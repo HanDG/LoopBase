@@ -1,6 +1,6 @@
 # 2026-09-04 微信生态对「小微商户 AI 助理 SaaS 平台」的可行性边界调研
 
-- 调研日期：2026-09-04
+- 调研日期：2026-09-04（§1.6 为 2026-09-05 增补——第五轮外部评审发现 spec 引用的事实未入账本）
 - 服务对象：LoopBase（面向小微商户的 AI 助理平台；试点=牙科诊所）
 - 方法：全部结论优先引用微信官方文档原文（developers.weixin.qq.com / mp.weixin.qq.com / developer.work.weixin.qq.com / open.weixin.qq.com 的具体页面），每条证据附 URL。官方文档无法确认的结论显式标注「未从官方文档确认」及来源等级。
 
@@ -65,6 +65,24 @@
 - 证据：
   - 「次数限制：开通支付能力的小程序下发上限是3kw/日，没开通的是1kw/日」—— https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/subscribe-message.html
 - 未从官方文档确认（等级 C）：小程序长期订阅的类目清单（页面仅见「金融业-银行、金融业-收单商户服务」示例）；商业医疗机构是否可用长期订阅。
+
+### 1.6 发送结果回执与事件推送细节（2026-09-05 增补，spec v5/v6 的事实底座）
+
+> 本节由第五轮外部评审驱动增补：v5 的 spec 引用了 40249、订阅事件字段、subscribe_msg_sent_event、TEMPLATESENDJOBFINISH 等事实但未入账本，且「模板消息同步即最终」被官方文档推翻。以下全部为本次直接抓取官方文档页面原文（等级 A）。
+
+- **模板消息发送接口同步返回 msgid + errcode**（等级 A）：
+  - 「`"msgid number 消息id"`」「`"errcode number 错误码"`」及返回示例「`"errcode":0,"errmsg":"ok","msgid":200228332`」—— https://developers.weixin.qq.com/doc/service/api/notify/template/api_sendtemplatemessage
+- **模板消息有异步发送结果事件 TEMPLATESENDJOBFINISH**（等级 A）——同步成功 ≠ 送达：
+  - 字段：ToUserName、FromUserName、CreateTime、MsgType、Event、**MsgID**、Status；示例「`<Event><![CDATA[TEMPLATESENDJOBFINISH]]></Event> <MsgID>200163836</MsgID> <Status><![CDATA[success]]></Status>`」；失败状态示例「`failed:user block`」「`failed: system failed`」—— https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Template_Message_Interface.html
+- **错误码 40249 禁止发送营销内容**（等级 A，发送接口错误码表）：
+  - 「`40249 禁止发送营销内容`」（该行未给出解决方案说明）；接口页另有原则表述「不支持广告等营销类消息以及其他所有可能对用户造成骚扰的消息」—— https://developers.weixin.qq.com/doc/service/api/notify/template/api_sendtemplatemessage 、 https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Template_Message_Interface.html
+- **订阅授权/拒收事件的官方字段**（等级 A，**无通用事件 id、无 MsgId**）：
+  - 弹窗操作场景：ToUserName、FromUserName、CreateTime、TemplateId、SubscribeStatusString、PopupScene（TemplateId 描述为「模板 id（一次订阅可能有多条通知，带有多个 id）」；PopupScene 合法值「1 弹窗来自 H5 页面」「2 弹窗来自图文消息」）；管理订阅场景：ToUserName、FromUserName、CreateTime、TemplateId、SubscribeStatusString，且「仅推送用户拒收通知」—— https://developers.weixin.qq.com/doc/service/guide/product/subscription_messages/push.html
+- **订阅通知发送结果事件 subscribe_msg_sent_event 字段**（等级 A，**含 MsgID**）：
+  - ToUserName、FromUserName、CreateTime、TemplateId、**MsgID（消息 id）**、ErrorCode（「推送结果状态码（0表示成功）」）、ErrorStatus（推送结果状态码文字含义）—— https://developers.weixin.qq.com/doc/service/guide/product/subscription_messages/push.html
+- **微信服务器事件推送的重试机制**（等级 A）：
+  - 「微信服务器在五秒内收不到响应会断掉连接，并且重新发起请求，总共重试三次」；回复空串则「微信服务器不会对此作任何处理，并且不会发起重试」—— https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Passive_user_reply_message.html
+- 未从官方文档确认（等级 C）：**重试发起的请求内容是否与原请求完全相同**（原文只写「重新发起请求」）——若重试内容有变化，按内容计算的自然幂等键可能失效；设计上以「余额为保守计数」的产品语义兜底（主规格 §7.2），注册后用真实回调验证重试内容一致性。
 
 ---
 
@@ -238,7 +256,9 @@
 | 主题 | URL |
 |---|---|
 | 模板消息接口 | https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Template_Message_Interface.html |
-| 发送模板消息（跳转字段） | https://developers.weixin.qq.com/doc/service/api/notify/template/api_sendtemplatemessage |
+| 发送模板消息（跳转字段/同步返回/40249） | https://developers.weixin.qq.com/doc/service/api/notify/template/api_sendtemplatemessage |
+| 订阅通知事件推送（授权/拒收字段/subscribe_msg_sent_event） | https://developers.weixin.qq.com/doc/service/guide/product/subscription_messages/push.html |
+| 被动回复（回调重试机制） | https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Passive_user_reply_message.html |
 | 公众号订阅通知（接口） | https://developers.weixin.qq.com/doc/offiaccount/Subscription_Messages/api.html |
 | 公众号订阅通知（介绍/类目） | https://developers.weixin.qq.com/doc/offiaccount/Subscription_Messages/intro.html |
 | 群发消息 | https://developers.weixin.qq.com/doc/service/guide/product/message/Batch_Sends.html |
