@@ -66,9 +66,9 @@
   - 「次数限制：开通支付能力的小程序下发上限是3kw/日，没开通的是1kw/日」—— https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/subscribe-message.html
 - 未从官方文档确认（等级 C）：小程序长期订阅的类目清单（页面仅见「金融业-银行、金融业-收单商户服务」示例）；商业医疗机构是否可用长期订阅。
 
-### 1.6 发送结果回执与事件推送细节（2026-09-05 增补，spec v5/v6 的事实底座）
+### 1.6 发送结果回执与事件推送细节（2026-09-05 增补，spec v5/v6 的事实底座；同日六轮评审后二次补账；七轮评审后三次补账）
 
-> 本节由第五轮外部评审驱动增补：v5 的 spec 引用了 40249、订阅事件字段、subscribe_msg_sent_event、TEMPLATESENDJOBFINISH 等事实但未入账本，且「模板消息同步即最终」被官方文档推翻。以下全部为本次直接抓取官方文档页面原文（等级 A）。
+> 本节由第五轮外部评审驱动增补：v5 的 spec 引用了 40249、订阅事件字段、subscribe_msg_sent_event、TEMPLATESENDJOBFINISH 等事实但未入账本，且「模板消息同步即最终」被官方文档推翻。以下全部为直接抓取官方文档页面原文（等级 A）。六轮评审发现仍有两条 spec 承重事实未入账（体验版调试、防重入 key）与一条订阅通道 msgid 事实缺口，同日二次补账（标"补 2"）。**七轮评审证实补 2 的「订阅消息事件 MsgID 与发送返回同源」为跨产品误引（引文出自小程序文档，通道是服务号 bizsend），并驱动三次补账（标"补 3"）：直接核验了服务号订阅通知发送接口 bizsend 的返回参数表——无 msgid，事实与 spec v7 声称的底座相反，v7 该行作废，spec v8 重设计订阅通道回执建模。**
 
 - **模板消息发送接口同步返回 msgid + errcode**（等级 A）：
   - 「`"msgid number 消息id"`」「`"errcode number 错误码"`」及返回示例「`"errcode":0,"errmsg":"ok","msgid":200228332`」—— https://developers.weixin.qq.com/doc/service/api/notify/template/api_sendtemplatemessage
@@ -82,7 +82,28 @@
   - ToUserName、FromUserName、CreateTime、TemplateId、**MsgID（消息 id）**、ErrorCode（「推送结果状态码（0表示成功）」）、ErrorStatus（推送结果状态码文字含义）—— https://developers.weixin.qq.com/doc/service/guide/product/subscription_messages/push.html
 - **微信服务器事件推送的重试机制**（等级 A）：
   - 「微信服务器在五秒内收不到响应会断掉连接，并且重新发起请求，总共重试三次」；回复空串则「微信服务器不会对此作任何处理，并且不会发起重试」—— https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Passive_user_reply_message.html
-- 未从官方文档确认（等级 C）：**重试发起的请求内容是否与原请求完全相同**（原文只写「重新发起请求」）——若重试内容有变化，按内容计算的自然幂等键可能失效；设计上以「余额为保守计数」的产品语义兜底（主规格 §7.2），注册后用真实回调验证重试内容一致性。
+  - **来源范围说明**：该原文出自公众号「被动回复用户消息」文档，描述的是微信服务器向开发者服务器推送消息/事件的重试行为；对异步回执事件（TEMPLATESENDJOBFINISH、subscribe_msg_sent_event）推送的重试适用面未在文档中单独明示——回执事件本身也可能按同机制重试，spec 的回执处理按「至多一次状态迁移」幂等设计，不依赖重试次数。
+- **~~订阅消息事件的 MsgID 与发送接口返回值同源~~（补 2 登记，补 3 作废——跨产品误引）**：
+  - 补 2 引的「**消息id（调用接口时也会返回）**」出自**小程序**订阅消息文档（ https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/subscribe-message.html ）；但 spec 的订阅通知通道走的是**服务号** bizsend 接口，**服务号**的事件推送文档中 MsgID 字段说明仅「消息 id」二字、无「调用接口时也会返回」表述（ https://developers.weixin.qq.com/doc/service/guide/product/subscription_messages/push.html ）。七轮评审指出该误引，补 3 直接核验服务号发送接口返回参数表后证实：bizsend 同步返回**无 msgid**（见下条），「同源」的前提不存在。此条保留作误引修正记录，**不得再作为任何设计的事实依据**。
+- **服务号订阅通知发送接口 bizsend 的同步返回参数表：仅 errcode + errmsg，无 msgid**（等级 A，补 3——spec v8 订阅通道回执重设计的事实底座）：
+  - 接口页： https://developers.weixin.qq.com/doc/service/api/notify/notify/api_sendnewsubscribemsg.html （path `/cgi-bin/message/subscribe/bizsend`；适用范围：公众号（仅认证）、服务号（仅认证））
+  - 返回参数仅两行：「`errcode number 错误码`」「`errmsg string 错误描述`」；返回示例「`{"errcode":0,"errmsg":"ok"}`」——**参数表中无 msgid 字段**。
+  - 「无特殊错误码，可参考通用错误码」「本接口无特殊注意事项」。
+  - 请求参数：template_id（必）、page（否，「点击模板卡片后的跳转页面，**仅限本小程序内的页面**」）、touser（必）、data（必）、miniprogram_state（必，「developer为开发版；trial为体验版；formal为正式版；默认为正式版」）、lang（必，正文语言）。
+  - **文档自相矛盾迹象（等级 C，注册后实测）**：代码示例含 `"client_msg_id":"MSG_000001"` 但参数表无 client_msg_id；代码示例含参数表未列的 `miniprogram` 对象（appid、pagepath）。参数表与代码示例至少有一处失真，**发送返回是否实际携带 msgid/client_msg_id 以注册后实测为准**；在实测前，设计不得假设 bizsend 返回可用于回执关联的标识。
+  - **产品事实（补 3）**：订阅通知模板卡片的 page 跳转目标「仅限本小程序内的页面」——服务号订阅通知的跳转端是**小程序页面**，无独立 H5 落地能力（与模板消息可跳 url 不同）；此事实影响「会员侧仅 H5、无小程序」假设——会员要点开订阅通知卡片即需进入绑定的小程序。
+- **服务号订阅通知事件推送 = 三事件，字段口径（等级 A，补 3 重新核验）**：
+  - subscribe_msg_popup_event（用户操作订阅通知弹窗）：FromUserName、CreateTime、TemplateId（「模板 id（一次订阅可能有多条通知，带有多个 id）」）、SubscribeStatusString（accept=「用户点击"同意"」/reject=「用户点击"取消"」）、PopupScene（「场景」：1=「弹窗来自 H5 页面」、2=「弹窗来自图文消息」）
+  - subscribe_msg_change_event（用户管理订阅通知）：**仅推送 reject**
+  - subscribe_msg_sent_event（发送订阅通知，场景=「调用 bizsend 接口发送通知」）：ToUserName、FromUserName、CreateTime、TemplateId、MsgID（「消息 id」，无更多说明）、ErrorCode（「推送结果状态码（0表示成功）」）、ErrorStatus（「推送结果状态码文字含义」）；脚注「*失败仅包含因异步推送导致的系统失败」
+  - 全部出自 https://developers.weixin.qq.com/doc/service/guide/product/subscription_messages/push.html （补 2 已登记其中两事件字段，补 3 补齐三事件全口径并确认 MsgID 说明无「调用接口时也会返回」字样）
+- **文档树重组（补 3，影响后续核验的 URL 体系）**：
+  - 旧 `/doc/offiaccount/` 文档树已拆分为 `/doc/subscription/`（公众号，原订阅号）与 `/doc/service/`（服务号）两套；旧 offiaccount 部分页面（如 Subscription_Message/api.html）现只返回升级公告。**本项目通道是认证服务号，核验一律走 `/doc/service/` 树**；既有引文中 offiaccount 路径的（模板消息事件页、被动回复页）仍可访问，暂沿用。
+- **模板消息发送接口的防重入参数 client_msg_id**（等级 A，补 2）：
+  - 「`client_msg_id string 防重入id。对于同一个openid + client_msg_id, 只发送一条消息,10分钟有效,超过10分钟不保证效果。若无防重入需求，可不填`」—— https://developers.weixin.qq.com/doc/service/api/notify/template/api_sendtemplatemessage
+- **开发者工具与真机调试模式跳过服务器域名校验**（等级 A，补 2——第一关联调路径的底座）：
+  - 「在微信开发者工具中及手机开启调试模式时，不会进行服务器域名的校验。」；正式域名要求：「小程序只可以跟指定的域名进行网络通信」「域名必须经过 ICP 备案」（HTTPS/WSS）—— https://developers.weixin.qq.com/miniprogram/dev/framework/ability/network.html
+- 未从官方文档确认（等级 C）：**重试发起的请求内容是否与原请求完全相同**（原文只写「重新发起请求」）——若重试内容有变化，按内容计算的自然幂等键可能失效；设计上以「余额为保守计数」的产品语义兜底（主规格 §7.2），注册后用真实回调验证重试内容一致性。~~另（等级 B）：订阅消息发送接口返回参数表的字段名与结构~~（补 3 已核验：服务号 bizsend 返回参数表仅 errcode/errmsg、无 msgid，等级 A，见上；遗留等级 C 项=代码示例与参数表不一致处——client_msg_id、miniprogram 对象——注册后实测真实返回）。
 
 ---
 
@@ -261,6 +282,8 @@
 | 被动回复（回调重试机制） | https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Passive_user_reply_message.html |
 | 公众号订阅通知（接口） | https://developers.weixin.qq.com/doc/offiaccount/Subscription_Messages/api.html |
 | 公众号订阅通知（介绍/类目） | https://developers.weixin.qq.com/doc/offiaccount/Subscription_Messages/intro.html |
+| 发送订阅通知 bizsend（服务号；返回仅 errcode/errmsg 无 msgid） | https://developers.weixin.qq.com/doc/service/api/notify/notify/api_sendnewsubscribemsg.html |
+| 服务号订阅通知指南索引（文档树重组后的入口） | https://developers.weixin.qq.com/doc/service/guide/ |
 | 群发消息 | https://developers.weixin.qq.com/doc/service/guide/product/message/Batch_Sends.html |
 | 客服消息（服务号） | https://developers.weixin.qq.com/doc/service/guide/product/kf/intro.html |
 | 小程序订阅消息 | https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/subscribe-message.html |
@@ -268,7 +291,7 @@
 | 网页授权 OAuth2 | https://developers.weixin.qq.com/doc/service/guide/h5/auth.html |
 | UnionID | https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/union-id.html |
 | 自定义菜单 | https://developers.weixin.qq.com/doc/offiaccount/Custom_Menus/Creating_Custom-Defined_Menu.html |
-| 网络能力（WebSocket 5 并发） | https://developers.weixin.qq.com/miniprogram/dev/framework/ability/network.html |
+| 网络能力（WebSocket 5 并发；调试模式跳过域名校验） | https://developers.weixin.qq.com/miniprogram/dev/framework/ability/network.html |
 | 选图 wx.chooseMedia | https://developers.weixin.qq.com/miniprogram/dev/api/media/video/wx.chooseMedia.html |
 | 录音 RecorderManager | https://developers.weixin.qq.com/miniprogram/dev/api/media/recorder/wx.getRecorderManager.html |
 | 第三方平台（服务商模式） | https://developers.weixin.qq.com/doc/oplatform/Third-party_Platforms/2.0/product/Third_party_platform_appid.html |
