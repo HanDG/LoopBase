@@ -1,0 +1,68 @@
+# LoopBase 实施进度主记录
+
+本文件是唯一进度主记录（协作规划 §3.2）：每个 Task 一节，记录状态与交接；较长日志与审核报告放 `notes/` 下并由本记录链接，聊天消息不作为完成证据。计划 checkbox 与 dashboard 由产品经理在核对证据后更新，实现者不改。
+
+---
+
+## M0 / Task 0：后端骨架与内核墙（2026-09-09）
+
+- **状态**：实现完成，已提交，**等待独立复审（Codex/Sol）与最终验收（Codex/Terra）**——尚未放行，T1 未开始。
+- **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1（§3a 无 SMS 结构不变量）、内核规格 v19（§3 包根与依赖矩阵、两条 v5 冻结通道层规则）、实施计划 v3.1（§8 T0、D10/D11/§10.1）。
+- **起始提交**：`0f6dfec`（docs: spec v18 —— T0 全部改动之前的 HEAD）。
+- **结束提交**：本记录所在提交自身（提交无法预知自身哈希，由产品经理归档时补记）。
+
+### 改动范围（本次提交内容，与计划 §8 T0「模块/文件」逐项对应）
+
+| 文件 | 内容 |
+|---|---|
+| `backend/pom.xml` | Spring Boot 3.3.13 parent / Java 17；依赖 web、MyBatis Plus 3.5.9（spring-boot3-starter）、flyway-core + flyway-database-postgresql、postgresql(runtime)、spring-boot-starter(test)、archunit-junit5 1.3.0(test)；surefire includes `*Test`/`*Tests`/`*IT`（IT 由 `-Dloopbase.postgres.enabled` 门控） |
+| `backend/docker-compose.yml` | 项目名 `loopbase`；服务 pg = postgres:16-alpine，容器 `loopbase-pg`，`55432:5432`，卷 `loopbase_pgdata`，healthcheck pg_isready；`./docker/init` 挂载为 initdb 脚本 |
+| `backend/docker/init/01-create-test-db.sql` | `CREATE DATABASE loopbase_test;` |
+| `backend/src/main/java/com/loopbase/platform/LoopBaseApplication.java` | `@SpringBootApplication` + `@MapperScan("com.loopbase.kernel.identity.mapper")`（T1 起落 mapper） |
+| `backend/src/main/java/com/loopbase/platform/WebConfig.java` | T0 占位空类（T2 落地过滤器注册 + D19 精确白名单） |
+| `backend/src/main/resources/application.yml` | `server.port=8090`；数据源 `localhost:55432/loopbase`；Flyway enabled；`loopbase.wechat.mode=fake`、`loopbase.admin.bootstrap-phone=""`（空占位，实参走环境变量）、`loopbase.session.ttl-hours=12`；**无任何 sms 配置键** |
+| `backend/src/main/resources/db/migration/.gitkeep` | 计划外小项：git 不收空目录，占位保证 Flyway location 随仓库存在（T1 在此落 `V1__identity_tenancy.sql`） |
+| `backend/src/test/java/com/loopbase/architecture/ArchitectureWallTest.java` | 6 用例：kernel 墙（对 channel/assistant/pack/platform 全禁）、channel 墙（→assistant ✗、→channel.conversation ✗ 两条 v5 冻结、→pack ✗、→platform ✗）、无 `Sms*` 类、无 `channel.sms` 包、pom 无短信 SDK 坐标、yml 无 sms 键；kernel/channel 包 T0 无类，规则先立（`allowEmptyShould(true)`） |
+| `scripts/backend-pg-tests.sh` | v3.1 防漏跑门控（可执行）：四步 PG 预检（容器运行/pg_isready/loopbase_test 可连/宿主 55432 可通）→ `mvn test -Dloopbase.postgres.enabled=true` → 枚举 `target/test-classes` 具体 `*IT` 类（javap 判定排除抽象基类/接口、排除内部类）→ 逐类核对 surefire 报告（无报告/零执行/全跳过 = 违规）→ 合并 Tests run > 0 兜底 |
+| `notes/t0-evidence/01–09` | 全部证据日志（下表链接） |
+
+### 验收要求逐项证据（计划 §8 T0 验收①–⑤，全部对应**最终交付版本**）
+
+| # | 验收要求 | 结果 | 证据 |
+|---|---|---|---|
+| ① | `mvn test` 通过且 Tests run ≥ 1 | **Tests run: 6, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS**（ArchitectureWallTest 六用例） | [01-mvn-test-green.txt](t0-evidence/01-mvn-test-green.txt) |
+| ② | compose up -d 后 psql（经 55432）可连两库 | loopbase-pg healthy；`docker run --network host psql -h 127.0.0.1 -p 55432` 连 `loopbase` 与 `loopbase_test` 均返回正确 `current_database()`；shopcove 5 容器全程未受影响 | [02-compose-and-two-dbs.txt](t0-evidence/02-compose-and-two-dbs.txt) |
+| ③ | kernel 类 import channel → ArchUnit 失败 | 临时探针 `TempKernelWallProbe`（kernel.identity）import 并调用 `TempChannelProbe`（channel.shared）→ **EXIT=1**，`kernelMustNotDependOnUpperLayers` 违规 2 次，构造调用与方法调用两条依赖边均被点名；探针删除后复绿 6/6 | [03-archunit-wall-negative.txt](t0-evidence/03-archunit-wall-negative.txt) |
+| ④ | 无 PG 时脚本明确失败退出 | `docker stop loopbase-pg` 后运行脚本 → **EXIT=1**「PostgreSQL 不可用：loopbase-pg 容器未运行……」（预检第一步即失败，不静默、不自动起容器；随后 `docker start` 恢复 healthy） | [05-gate-no-pg-fail.txt](t0-evidence/05-gate-no-pg-fail.txt) |
+| ⑤ | 门控自验：抽象基类排除正常 + 漏跑明确失败 | Case A（抽象 `AbstractProbeBaseIT` + 具体 `ProbeRunsIT`）：EXIT=0，抽象基类被显式排除、具体 IT 逐类核对通过 → [06](t0-evidence/06-gate-selfcheck-caseA-pass.txt)；Case B（追加 `ProbeSkippedIT` 全跳过 + `ProbeNoReportIT` 无报告，mvn 自身 BUILD SUCCESS 但门控 **EXIT=1**，两违规精确点名）→ [07](t0-evidence/07-gate-selfcheck-caseB-fail.txt)；夹具删除后干净复跑 EXIT=0（预期 0、合并 6）→ [08](t0-evidence/08-gate-clean-pass.txt)。**自验抓到 2 个真实脚本缺陷并已修复**（javap 只看首行 `Compiled from` 漏判抽象类；陈旧 surefire 报告既虚增计数又可能掩盖漏跑）→ [09](t0-evidence/09-gate-selfcheck-bugs-found.txt) |
+| 附 | 目标项「应用可启动（空路由）」 | `mvn spring-boot:run` → Tomcat started on 8090、Flyway 建立空 schema history、`Started LoopBaseApplication`；`curl http://localhost:8090/` 与任意未知路径均 404；停止后端口释放、无残留进程 | [04-app-start-8090.txt](t0-evidence/04-app-start-8090.txt) |
+
+### 实际命令与结果（关键序列，工作目录均为 WSL `/mnt/d/Project/LoopBase`）
+
+1. 只读核验：`pwd`；`git status --short --branch`（既有未提交文档改动保留未动）；`git log --oneline -8`（HEAD = `0f6dfec`）；`java -version` 17.0.20、`mvn -version` 3.8.7、`docker` 29.3.0 / Compose v5.1.0；端口实测 8080 被 `shopcove-backend` 占用（→ 用 8090）、55432 空闲——与计划 §11 一致。
+2. 首次 `mvn test`：**编译失败**——首版 ArchUnit 用例引用了 1.3.0 不存在的旧 API（`ImportOption.DontIncludeTests`、`doNotResideInAPackage` 等）；用 `javap` 核对实际 jar 后改用 `ImportOption.Predefined.DO_NOT_INCLUDE_TESTS` + `withImportOption()` + `resideOutsideOfPackages` 修正，改为纯 JUnit `rule.check()` 风格。
+3. `docker compose -f backend/docker-compose.yml up -d` → loopbase-pg（healthy）；期间 shopcove-mysql/redis/backend/minio/nginx 持续运行未动（02）。
+4. 两库连接 + 应用启动演示（02、04）。
+5. ArchUnit 反例取证 → 删除探针 → 复绿（03、01）。
+6. 门控脚本无 PG 失败取证（05）。
+7. 门控自验三轮（旧版抓出 2 缺陷 → 修复 → 最终版 Case A/B/干净复跑全取证，06–09）。
+
+### 未执行项（按主开发者指令与计划排除）
+
+- T1 及以后全部内容：无 DDL、无 9 表、无 AbstractPostgresIT、无服务/控制器/页面/业务接口。
+- 未 push、未合并远端、未改计划 checkbox、未运行 dashboard、未宣布 GO——均属产品经理/复审/验收职责。
+- 未提交既有工作树内容：`.gitignore`、`AGENTS.md`、`CLAUDE.md`、`docs/` 改动（详见下节 `.gitignore` 说明）。
+- Astra M0 基础复审：按指令待 T0、T1 均独立验收后再安排。
+
+### 环境缺口与偏差记录
+
+- **Docker 启动瞬态**：会话初期 `docker` 短暂不可用（"could not be found in this WSL 2 distro"）——Docker Desktop 启动中，稍后自愈（29.3.0），不影响任何结论。
+- **宿主无 psql**：两库连接证据用 `docker run --rm --network host postgres:16-alpine psql`（Docker Desktop 下 WSL 发行版共享网络命名空间，`--network host` 容器可达 `localhost:55432`；需 `PGPASSWORD=loopbase`）；脚本预检用 `docker exec` + `/dev/tcp` 组合。
+- **无免密 sudo**：本任务未需要。
+- **`.gitignore`**：计划 T0 要求仓库含 `target/`、密钥文件忽略条目——已写入工作树（`/backend/target/`、`*.env`）。但该文件是既有未跟踪内容（还含 dashboard 等更早条目），按主开发者指令不纳入本提交，由产品经理随文档统一提交处理。**复审提示**：clone 后首次构建前需自行确保忽略 `backend/target/`。
+- **flyway_schema_history**：应用启动演示在 `loopbase` 库建立了空迁移集的 schema history（预期行为）；`loopbase_test` 仍为空库，T1 迁移验证将使用它。
+- **计划外小项**：`db/migration/.gitkeep`（见改动范围表内说明）。
+
+### 交接
+
+实现者（Claude Code）自本提交起**停止写入**。下一步：Codex/Sol 独立复审 T0 → Codex/Terra 最终验收 → 产品经理（Codex/Terra）核对证据、更新本记录与计划 checkbox、运行 `python3 scripts/plan-dashboard.py` 并核对三者一致 → 明确交接后方可开始 T1（Flyway 基线与身份切片 9 表）。

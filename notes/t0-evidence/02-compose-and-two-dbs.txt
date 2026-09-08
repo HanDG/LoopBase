@@ -1,0 +1,26 @@
+=== docker compose ps（backend/ 目录）===
+NAME          IMAGE                COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+loopbase-pg   postgres:16-alpine   "docker-entrypoint.s…"   pg        18 minutes ago   Up 2 minutes (healthy)   0.0.0.0:55432->5432/tcp, [::]:55432->5432/tcp
+
+=== docker ps（loopbase-pg + shopcove 5 容器均运行）===
+NAMES              STATUS                    PORTS
+loopbase-pg        Up 2 minutes (healthy)    0.0.0.0:55432->5432/tcp, [::]:55432->5432/tcp
+shopcove-mysql     Up 47 minutes (healthy)   0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp
+shopcove-redis     Up 47 minutes (healthy)   0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+shopcove-backend   Up 47 minutes             0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+shopcove-minio     Up 47 minutes (healthy)   0.0.0.0:9000-9001->9000-9001/tcp, [::]:9000-9001->9000-9001/tcp
+shopcove-nginx     Up 47 minutes             0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
+
+=== psql 经 127.0.0.1:55432 连 loopbase ===
+ current_database | current_user 
+------------------+--------------
+ loopbase         | loopbase
+(1 row)
+
+
+=== psql 经 127.0.0.1:55432 连 loopbase_test ===
+ current_database | current_user 
+------------------+--------------
+ loopbase_test    | loopbase
+(1 row)
+

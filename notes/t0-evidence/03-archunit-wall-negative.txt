@@ -1,0 +1,75 @@
+# 验收③：kernel→channel 依赖反例——临时探针类（TempKernelWallProbe import 并调用 TempChannelProbe），mvn test 失败输出
+# 两条被点名的依赖边：构造调用 + 方法调用。取证后两探针文件已删除并复跑复绿（见 01）。
+
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------< [0;36mcom.loopbase:loopbase-backend[0;1m >--------------------[m
+[[1;34mINFO[m] [1mBuilding loopbase-backend 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:resources[m [1m(default-resources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Copying 1 resource from src/main/resources to target/classes
+[[1;34mINFO[m] Copying 1 resource from src/main/resources to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged source code[m.
+[[1;34mINFO[m] Compiling 4 source files with javac [debug parameters release 17] to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:testResources[m [1m(default-testResources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged dependency[m.
+[[1;34mINFO[m] Compiling 1 source file with javac [debug parameters release 17] to target/test-classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m] Running com.loopbase.architecture.[1mArchitectureWallTest[m
+06:00:34.238 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 17.0.20
+[[1;31mERROR[m] [1;31mTests [0;1mrun: [0;1m6[m, [1;31mFailures: [0;1;31m1[m, Errors: 0, Skipped: 0, Time elapsed: 3.161 s[1;31m <<< FAILURE![m -- in com.loopbase.architecture.[1mArchitectureWallTest[m
+[[1;31mERROR[m] com.loopbase.architecture.ArchitectureWallTest.kernelMustNotDependOnUpperLayers -- Time elapsed: 0.367 s <<< FAILURE!
+java.lang.AssertionError: 
+Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package 'com.loopbase.kernel..' should depend on classes that reside in any package ['com.loopbase.channel..', 'com.loopbase.assistant..', 'com.loopbase.pack..', 'com.loopbase.platform..'], because 内核规格 §3 矩阵行 kernel 对上四层全部禁止，依赖倒置只经端口' was violated (2 times):
+Method <com.loopbase.kernel.identity.TempKernelWallProbe.callChannel()> calls constructor <com.loopbase.channel.shared.TempChannelProbe.<init>()> in (TempKernelWallProbe.java:12)
+Method <com.loopbase.kernel.identity.TempKernelWallProbe.callChannel()> calls method <com.loopbase.channel.shared.TempChannelProbe.probe()> in (TempKernelWallProbe.java:12)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.assertNoViolation(ArchRule.java:94)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:86)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)
+	at com.loopbase.architecture.ArchitectureWallTest.kernelMustNotDependOnUpperLayers(ArchitectureWallTest.java:51)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;31mERROR[m] [1;31mFailures: [m
+[[1;31mERROR[m] [1;31m  ArchitectureWallTest.kernelMustNotDependOnUpperLayers:51 Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package 'com.loopbase.kernel..' should depend on classes that reside in any package ['com.loopbase.channel..', 'com.loopbase.assistant..', 'com.loopbase.pack..', 'com.loopbase.platform..'], because 内核规格 §3 矩阵行 kernel 对上四层全部禁止，依赖倒置只经端口' was violated (2 times):
+Method <com.loopbase.kernel.identity.TempKernelWallProbe.callChannel()> calls constructor <com.loopbase.channel.shared.TempChannelProbe.<init>()> in (TempKernelWallProbe.java:12)
+Method <com.loopbase.kernel.identity.TempKernelWallProbe.callChannel()> calls method <com.loopbase.channel.shared.TempChannelProbe.probe()> in (TempKernelWallProbe.java:12)[m
+[[1;34mINFO[m] 
+[[1;31mERROR[m] [1;31mTests run: 6, Failures: 1, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;31mBUILD FAILURE[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  7.401 s
+[[1;34mINFO[m] Finished at: 2026-09-09T06:00:37+08:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;31mERROR[m] Failed to execute goal [32morg.apache.maven.plugins:maven-surefire-plugin:3.2.5:test[m [1m(default-test)[m on project [36mloopbase-backend[m: [1;31mThere are test failures.[m
+[[1;31mERROR[m] [1;31m[m
+[[1;31mERROR[m] [1;31mPlease refer to /mnt/d/Project/LoopBase/backend/target/surefire-reports for the individual test results.[m
+[[1;31mERROR[m] [1;31mPlease refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.[m
+[[1;31mERROR[m] -> [1m[Help 1][m
+[[1;31mERROR[m] 
+[[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the [1m-e[m switch.
+[[1;31mERROR[m] Re-run Maven using the [1m-X[m switch to enable full debug logging.
+[[1;31mERROR[m] 
+[[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+[[1;31mERROR[m] [1m[Help 1][m http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+EXIT=1

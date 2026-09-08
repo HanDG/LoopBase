@@ -1,0 +1,25 @@
+# 门控自验过程中抓到的两个真实脚本缺陷（验收⑤的价值证明——先失败、后修复、再复验）
+
+## 缺陷 1：javap 只看首行「Compiled from ...」导致抽象基类未被排除
+# 复现（临时夹具 AbstractProbeBaseIT 抽象 + ProbeRunsIT 具体，首版脚本，EXIT=1）：
+
+backend-pg-tests: PostgreSQL 预检通过（loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通）
+backend-pg-tests: 预期集成测试类 2 个（逐类核对 surefire 报告）
+backend-pg-tests: 失败：防漏跑门控发现 1 处违规：
+  - 预期集成测试类无 surefire 报告（未执行）: com.loopbase.itprobe.AbstractProbeBaseIT
+
+# javap 实际输出（首行是 Compiled from，类声明在第 2 行）：
+$ javap -classpath target/test-classes com.loopbase.itprobe.AbstractProbeBaseIT | head -2
+Compiled from "AbstractProbeBaseIT.java"
+public abstract class com.loopbase.itprobe.AbstractProbeBaseIT {
+
+# 修复：判定行 head -n1 → head -n2（两行内必含类声明；声明行意外缺失则不排除 → 显式失败，fail-closed 不静默跳过）
+
+## 缺陷 2：陈旧 surefire 报告留在 target/ 下——既虚增合并计数，也可能把「本次未执行的类」误判为已执行
+# 复现（删除全部夹具后首版脚本干净复跑，合并计数 9 = 本次 6 + 上次残留 3，EXIT=0）：
+
+backend-pg-tests: PostgreSQL 预检通过（loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通）
+backend-pg-tests: 本次构建无可独立执行的具体 *IT 类（预期集合为空）
+backend-pg-tests: 通过——预期 0 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 9
+
+# 修复：脚本在 mvn 运行前 rm -rf target/surefire-reports——逐类核对只针对本次运行产生的报告

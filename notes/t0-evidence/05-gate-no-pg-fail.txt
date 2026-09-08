@@ -1,0 +1,5 @@
+# 验收④：无 PostgreSQL 时门控脚本明确失败（最终版脚本）——docker stop loopbase-pg 后运行
+
+backend-pg-tests: 失败：PostgreSQL 不可用：loopbase-pg 容器未运行。先执行 docker compose -f backend/docker-compose.yml up -d
+
+EXIT=1（随后 docker start loopbase-pg 恢复 healthy）

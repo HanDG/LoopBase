@@ -1,0 +1,28 @@
+# LoopBase 专用 PostgreSQL 16（实施计划 D10/D11）
+# compose 项目名 loopbase、容器 loopbase-pg、卷 loopbase_pgdata、宿主端口 55432——
+# 与运行中的 shopcove-* 容器（8080/3306/6379/9000-9001/80/443）完全隔离，绝不复用。
+# 两库：loopbase（开发）与 loopbase_test（集成测试，由 docker/init/01-create-test-db.sql 创建）。
+name: loopbase
+
+services:
+  pg:
+    image: postgres:16-alpine
+    container_name: loopbase-pg
+    environment:
+      POSTGRES_USER: loopbase
+      POSTGRES_PASSWORD: loopbase
+      POSTGRES_DB: loopbase
+    ports:
+      - "55432:5432"
+    volumes:
+      - loopbase_pgdata:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loopbase -d loopbase"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  loopbase_pgdata:
+    name: loopbase_pgdata

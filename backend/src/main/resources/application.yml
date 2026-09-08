@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: loopbase
+  datasource:
+    url: jdbc:postgresql://localhost:55432/loopbase
+    username: loopbase
+    password: loopbase
+  flyway:
+    enabled: true
+
+server:
+  port: 8090
+
+loopbase:
+  wechat:
+    mode: fake
+  admin:
+    bootstrap-phone: ""   # 空占位：部署时经环境变量注入（真实凭证纪律：密钥不入仓库）
+  session:
+    ttl-hours: 12
