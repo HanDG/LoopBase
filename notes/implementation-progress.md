@@ -101,6 +101,12 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §9（9 表字段语义）、实施计划 v3.1（T1 段：字段清单、关键 SQL、验收要求）。
 - **起始提交**：`2546572`（T0 Terra 验收归档后的 HEAD）。
 
+### 产品经理同步（2026-09-09）
+
+- 已核对 `6dfd93c` 为 33 文件的 T1 独立提交，进度主记录与 `notes/t1-evidence/01–05` 均在提交内；既有未提交规格、计划、`AGENTS.md`、`CLAUDE.md` 未混入。
+- 计划 T1 的四个实现步骤已据此标记完成，并已在 WSL 刷新 dashboard。
+- `uk_session_token_hash` 属实现者已显式登记的计划外 DDL 决策，交由 Sol 在独立复审中判断；本同步不预先认可该偏差，也不构成 T1 放行。
+
 ### 改动范围（与计划 §8 T1「模块/文件」对应：`V1__identity_tenancy.sql`、`AbstractPostgresIT.java`、各表 PO/枚举骨架 domain）
 
 | 文件 | 内容 |
