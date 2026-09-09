@@ -97,7 +97,7 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 
 ## M0 / Task 1：Flyway 数据库基线与身份切片 9 表（2026-09-09）
 
-- **状态**：T1 实现、Sol 独立复审与 Terra 最终验收均**通过**；T1 已放行。M0 仍未通过（Astra 基础复审未完成），不构成正式 GO。
+- **状态**：T1 实现、Sol 独立复审与 Terra 最终验收均**通过**；Astra M0 基础独立审查亦**通过**。M0 本地阶段验收通过，但不构成正式 GO。
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §9（9 表字段语义）、实施计划 v3.1（T1 段：字段清单、关键 SQL、验收要求）。
 - **起始提交**：`2546572`（T0 Terra 验收归档后的 HEAD）；实现提交 `6dfd93c`；Terra 修复提交见下。
 
@@ -128,6 +128,14 @@ Terra 最终验收结论**待修复**，两项阻塞（验收者在 WSL 独立�
 - 验收结论：**T1 通过**。详情见 [t1-terra-acceptance.md](t1-terra-acceptance.md)。
 - WSL 独立复跑 `mvn -f backend/pom.xml -ntp test` 为 15 run、9 skipped；`./scripts/backend-pg-tests.sh` 为 15/15 全绿，具体 IT 实际执行；psql 约束定义与修复一致。
 - 此结论仅放行 T1；M0 仍需独立“Astra审核官”基础复审，不构成正式 GO。
+
+### Astra M0 基础独立审查归档（2026-09-09）
+
+- 审查结论：**M0 通过**；审查范围 `0f6dfec..2dab494`，未发现需要修复的 M0 阻塞项。详情见 [m0-astra-review.md](m0-astra-review.md)。
+- 审查核对 T0/T1 提交链、ArchUnit 架构墙、LoopBase 专用 PostgreSQL 实例与测试库隔离、Flyway V1 校验和及具体 `IdentityMigrationIT` 的实际发现/执行；确认 `AbstractPostgresIT` 正确排除。
+- 门控反例覆盖具体 IT 全跳过、零执行和 Docker 不可用，均 fail-closed。普通 Maven 的 15 run／9 skipped 不作为 IT 通过证据。
+- 未重新执行会清空共享测试库的完整迁移 IT；结论以已提交日志、当前代码/报告和数据库现场交叉核对为依据。共享测试库后续仍须串行执行。
+- 此结论为 M0 本地阶段验收，不构成正式 GO；未启动 T2。
 
 ### 改动范围（与计划 §8 T1「模块/文件」对应：`V1__identity_tenancy.sql`、`AbstractPostgresIT.java`、各表 PO/枚举骨架 domain）
 
@@ -176,4 +184,4 @@ Terra 最终验收结论**待修复**，两项阻塞（验收者在 WSL 独立�
 
 ### 交接
 
-T1 的实现、Sol 独立复审与 Terra 最终验收均已完成，相关执行者停止写入。下一步：独立“Astra审核官”执行 M0 基础复审；其通过前 M0 不放行。
+T1 的实现、Sol 独立复审与 Terra 最终验收，以及 Astra 的 M0 基础独立审查均已完成，相关执行者停止写入。M0 已通过本地阶段验收，但不构成正式 GO；未启动 T2。
