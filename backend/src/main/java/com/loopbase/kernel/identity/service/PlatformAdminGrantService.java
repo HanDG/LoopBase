@@ -26,10 +26,13 @@ import org.springframework.transaction.annotation.Transactional;
  * bootstrap、授予、停用、在位判定全部只读写 platform_admin_grant——
  * 不写任何 role 表平台管理员行（§10 单一权威源断言）。
  *
- * <p>bootstrap 与停用共用 grant 域串行化：事务首句 {@code pg_advisory_xact_lock(920501)}——
- * bootstrap 锁内「表空检查 + 写入」单事务（并发至多一个成功，v7）；
- * 停用锁内「active 计数 &gt; 1 校验 + 置 REVOKED + 撤销该身份平台会话」单事务
- * （并发互停至多一个提交，v8）。bootstrap 一次性持久化消费条件 = 表空
+ * <p>授权域全部写操作（bootstrap、授予、停用）共用 grant 域串行化：事务首句
+ * {@code pg_advisory_xact_lock(920501)}——bootstrap 锁内「表空检查 + 写入」单事务
+ * （并发至多一个成功，v7）；停用锁内「active 计数 &gt; 1 校验 + 置 REVOKED + 撤销该身份
+ * 平台会话」单事务（并发互停至多一个提交，v8）。AdminGuard 在事务外校验操作人，
+ * 存在 TOCTOU 窗口（操作人在 Guard 放行后被停用）：授予与停用在锁内重校验操作人
+ * active grant 才变更——在途请求的操作人若已失效，必须在此闭合（§4a「只能由持
+ * active grant 的既有管理员执行」）。bootstrap 一次性持久化消费条件 = 表空
  * （表内任何记录——含已停用——即永久拒绝，不依赖事后删除配置）。
  */
 @Service
@@ -84,6 +87,9 @@ public class PlatformAdminGrantService {
     /** 既有管理员授予他人（被授予身份可无凭证——可认领状态，§3a）。 */
     @Transactional
     public GrantView grant(String phone, Long operatorIdentityId) {
+        grantMapper.advisoryXactLock(GRANT_DOMAIN_LOCK_KEY);
+        // 锁内重校验操作人在位：Guard 事务外校验后操作人可能已被停用（TOCTOU 闭合点）
+        requireActiveOperator(operatorIdentityId);
         Identity grantee = identityService.locateOrCreateByPhone(phone);
         PlatformAdminGrant grant;
         try {
@@ -103,6 +109,9 @@ public class PlatformAdminGrantService {
     @Transactional
     public void revoke(Long grantId, Long operatorIdentityId) {
         grantMapper.advisoryXactLock(GRANT_DOMAIN_LOCK_KEY);
+        // 锁内重校验操作人在位（TOCTOU 闭合点）：自停场景不受影响——校验先于变更，
+        // 自身 grant 此刻仍 ACTIVE；在途停用他人者若已被停用则在此拒绝
+        requireActiveOperator(operatorIdentityId);
         PlatformAdminGrant grant = grantMapper.selectById(grantId);
         if (grant == null || grant.getStatus() != GrantStatus.ACTIVE) {
             throw new AdminGrantException("授权不存在或已停用");
@@ -132,6 +141,13 @@ public class PlatformAdminGrantService {
                 AdminOperatorKind.IDENTITY, operatorIdentityId,
                 grant.getGranteeIdentityId(), affectedTenantsOf(grant.getGranteeIdentityId()),
                 "grantId=" + grantId);
+    }
+
+    /** 锁内重校验操作人在位（§4a：授权域写操作只能由持 active grant 的既有管理员执行）。 */
+    private void requireActiveOperator(Long operatorIdentityId) {
+        if (!hasActiveGrant(operatorIdentityId)) {
+            throw new AdminGrantException("操作人管理授权已失效");
+        }
     }
 
     /** 在位判定（AdminGuard 动态校验 + 会话校验共用权威源）。 */

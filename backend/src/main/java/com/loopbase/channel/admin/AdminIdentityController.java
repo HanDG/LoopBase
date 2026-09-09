@@ -41,10 +41,11 @@ public class AdminIdentityController {
         }
     }
 
-    /** 授予他人管理员 grant（操作人 = 当前管理员身份）。 */
+    /** 授予他人管理员 grant（操作人 = 当前管理员身份）。空 / 畸形请求体在进方法前被
+     * GlobalExceptionHandler 翻译 400——这里只做语义校验（phone 非空）。 */
     @PostMapping("/api/admin/grants")
     public ResponseEntity<?> grant(@RequestBody GrantPhoneRequest request, HttpServletRequest http) {
-        if (request == null || request.phone() == null || request.phone().isBlank()) {
+        if (request.phone() == null || request.phone().isBlank()) {
             return ResponseEntity.badRequest()
                     .body(new ApiError("bad_request", "phone 必填"));
         }

@@ -1,0 +1,18 @@
+# 命令: python3 /tmp/t4-501-server.py &   # 本地一次性 HTTP 服务，POST 恒返 501（复现复审 P2 手法）
+#       LOOPBASE_BASE_URL=http://127.0.0.1:18099 ./scripts/bootstrap-admin.sh
+# 退出码: 22（curl: (22) The requested URL returned error: 501）——修复前同场景退出码 0（复审实测）
+# 时间: 2026-09-09T23:47:20Z
+# 工作目录: /mnt/d/Project/LoopBase (WSL)
+# 结果: bootstrap-admin.sh 加 --fail-with-body 后，HTTP 501 使脚本以 22 失败退出，
+#   响应体仍打印（--fail-with-body 不吞 body）；部署自动化可凭退出码判断成败。
+# 辅助服务（用后即删）: /tmp/t4-501-server.py——http.server 对任意 POST 回 501 + JSON body。
+#
+# 脚本完整输出:
+#   exit_code=22
+#   curl: (22) The requested URL returned error: 501
+#   {"error":"not_implemented"}
+#   HTTP 501
+#
+# 对照（修复前形态 curl -sS 无 --fail-with-body，复审 Sol 实测）: 同 501 场景输出 HTTP 501、
+#   退出码 0——本次修复对象即该差异。另：git mode 由 100644 修正为 100755
+#   （git update-index --chmod=+x；DrvFs 上 chmod 不改变 git 记录的 mode）。

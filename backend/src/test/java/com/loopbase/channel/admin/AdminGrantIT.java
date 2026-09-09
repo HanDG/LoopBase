@@ -1,6 +1,7 @@
 package com.loopbase.channel.admin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.loopbase.channel.shared.AdminGuard;
@@ -9,6 +10,7 @@ import com.loopbase.kernel.identity.AbstractPostgresIT;
 import com.loopbase.kernel.identity.domain.RoleType;
 import com.loopbase.kernel.identity.domain.SessionChannel;
 import com.loopbase.kernel.identity.domain.SessionKind;
+import com.loopbase.kernel.identity.service.AdminGrantException;
 import com.loopbase.kernel.identity.service.PlatformAdminGrantService;
 import com.loopbase.kernel.identity.service.SessionService;
 import com.loopbase.platform.LoopBaseApplication;
@@ -28,6 +30,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -38,7 +41,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
  * 首 bootstrap（不造 role + 审计）、表非空永久拒绝（含全 REVOKED 后）、
  * 并发 bootstrap 至多一个成功、最后一名拒绝撤销 + 同事务撤会话、
  * 两名并发互停至多一个提交、伪造管理员 role 无权限（守卫只认 grant）、
- * grant 审计平台范围 + 受影响租户清单。
+ * grant 审计平台范围 + 受影响租户清单；复审修复回归：撤权操作人在途授予 /
+ * 停用被锁内重校验拒绝（P1）、无效请求体 / 非法 {id} 统一 400（P2）。
  *
  * <p>门控：仅 -Dloopbase.postgres.enabled=true（scripts/backend-pg-tests.sh 传入）时执行；
  * 条件注解必须标在本具体类（JUnit 不沿超类查找条件注解，见 AbstractPostgresIT javadoc）。
@@ -346,5 +350,62 @@ class AdminGrantIT extends AbstractPostgresIT {
                 tokenA, Map.of("phone", "13900009333"))), "重复授予在位管理员 → 拒绝");
         assertEquals(List.of("1"), queryStrings(
                 "SELECT count(*) FROM platform_admin_grant WHERE grantee_identity_id = " + c));
+    }
+
+    // ---------------------------------------------------- 复审修复：P1 / P2 回归
+
+    /**
+     * 复审 P1：操作人在位重校验在授权域锁内闭合——AdminGuard 事务外校验的 TOCTOU
+     * 窗口不残留。模拟交错：B 的请求已过 Guard 后暂停，A 停用 B 并提交（A/C 仍在位，
+     * 计数检查本可通过），B 的在途授予 / 停用必须被拒。服务层直调即确定性覆盖。
+     */
+    @Test
+    void revokedOperatorRejectedInsideGrantDomainLock() throws SQLException {
+        long adminA = bootstrapFirstAdmin();
+        String tokenA = adminToken(adminA);
+        assertEquals(200, status(exchange(HttpMethod.POST, "/api/admin/grants",
+                tokenA, Map.of("phone", "13900009111"))), "A 授予 B");
+        assertEquals(200, status(exchange(HttpMethod.POST, "/api/admin/grants",
+                tokenA, Map.of("phone", "13900009122"))), "A 授予 C");
+        long b = identityIdByPhone("13900009111");
+
+        // B 的 grant 已失效（等价于 A 停用 B 并提交后 B 的在途请求恢复）
+        exec("UPDATE platform_admin_grant SET status = 'REVOKED', revoked_at = now() "
+                + "WHERE grantee_identity_id = " + b, "模拟 B 在 Guard 放行后已被停用并提交");
+
+        AdminGrantException onGrant = assertThrows(AdminGrantException.class,
+                () -> grantService.grant("13900009999", b), "B 在途授予 D → 锁内操作人重校验拒绝");
+        assertEquals("操作人管理授权已失效", onGrant.getMessage());
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM identity WHERE phone = '13900009999'"),
+                "操作人校验先于被授予身份建档——无半途副作用");
+
+        AdminGrantException onRevoke = assertThrows(AdminGrantException.class,
+                () -> grantService.revoke(grantIdOf(adminA), b), "B 在途停用 A → 同一重校验拒绝");
+        assertEquals("操作人管理授权已失效", onRevoke.getMessage());
+        assertEquals(List.of("2"), queryStrings(
+                "SELECT count(*) FROM platform_admin_grant WHERE status = 'ACTIVE'"),
+                "A/C 保持在位，无停用副作用");
+    }
+
+    /** 复审 P2：空 / 畸形请求体与非数字 {id} 是客户端输入错误——统一 400，不落 500。 */
+    @Test
+    void invalidClientInputTranslatedTo400Not500() throws SQLException {
+        long admin = bootstrapFirstAdmin();
+        String token = adminToken(admin);
+
+        assertEquals(400, status(exchange(HttpMethod.POST, "/api/admin/grants", token, null)),
+                "空请求体 → 400（HttpMessageNotReadableException 在进方法前抛出）");
+        assertEquals(400, status(exchange(HttpMethod.POST, "/api/admin/grants/abc/revoke",
+                token, null)), "非数字 {id} → 400（MethodArgumentTypeMismatchException）");
+
+        // 畸形 JSON：显式 Content-Type application/json + 非法负载
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setBearerAuth(token);
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        assertEquals(400, status(rest.exchange("/api/admin/grants", HttpMethod.POST,
+                new HttpEntity<>("not-json", jsonHeaders),
+                new ParameterizedTypeReference<Map<String, Object>>() {
+                })), "畸形 JSON 请求体 → 400，不被兜底翻成 500");
     }
 }

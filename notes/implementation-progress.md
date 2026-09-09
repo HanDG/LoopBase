@@ -426,3 +426,15 @@ T4 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 已核对 `d2e7dd9` 为 T4 独立提交（18 个文件），含实现、IT、两态验证日志与本节记录；既有 `.gitignore`、specs 与计划文件未混入。
 - 已按提交证据勾选 T4 的五个计划步骤并在 WSL 刷新 dashboard。步骤完成仅表示证据齐全，T4 仍待 Sol 独立复审、Terra 最终验收及 M1 Astra 阶段审查，不构成放行或正式 GO。
 - T4 实现者已停止写入；下一步为独立 Codex/Sol 复审，限定审查 `d2e7dd9`、T4 契约与现有测试证据。
+
+### Sol 复审修复（2026-09-10）
+
+复审结论「待修复」：Spec P1 ×1 + Standards P2 ×2（`0938fcf` 确认为 PM 证据同步、无代码改动）。修复以复审给出的最小闭合点为准，HEAD 起点 `0938fcf`。
+
+- **[Spec P1] 操作人 active grant 校验 TOCTOU**：AdminGuard 在服务事务外校验操作人——Guard 放行后操作人被停用并提交时，在途 `grant()`/`revoke()` 仍可变更。修复：`grant()` 事务首句加入 `pg_advisory_xact_lock(920501)`（与 bootstrap/revoke 同域串行化）；`grant()` 与 `revoke()` 在锁内、任何变更之前经 `requireActiveOperator`（新私有方法，复用 `hasActiveGrant`）重校验操作人在位，失效即抛 `AdminGrantException("操作人管理授权已失效")`（通道层统一 409）。自停语义不变——校验先于变更，操作人自身 grant 此刻仍 ACTIVE。操作人校验置于 `locateOrCreateByPhone` 之前，被授予身份零半途副作用。
+- **[Standards P2-①] bootstrap 脚本 HTTP 失败退出 0**：`scripts/bootstrap-admin.sh` curl 加 `--fail-with-body`（本地 501 一次性服务实测退出码 22、响应体仍打印，修复前同场景退出 0）；git mode `git update-index --chmod=+x` 由 100644 修正为 100755（DrvFs chmod 不改 git 记录的 mode）。
+- **[Standards P2-②] 无效请求体统一 500**：`GlobalExceptionHandler` 增 `HttpMessageNotReadableException`（空/畸形 JSON，进 controller 方法前抛出）与 `MethodArgumentTypeMismatchException`（非数字 `{id}`）→ 400 处理器；`AdminIdentityController.grant` 删除无效的 `request == null` 死代码（该检查接不住进方法前的异常），保留 phone 非空语义校验。
+- **回归用例**（AdminGrantIT，9 = 7 + 2）：`revokedOperatorRejectedInsideGrantDomainLock`——A/B/C 三名在位，SQL 置 B 的 grant REVOKED（模拟「B 已过 Guard、A 停用 B 并提交」，A/C 两名在位使计数检查本可通过），服务层直调断言 B 的在途授予与停用均抛 AdminGrantException且无半途副作用（D 不建档、A/C 保持在位）——确定性覆盖 TOCTOU 闭合点，无需插桩暂停 HTTP 线程；`invalidClientInputTranslatedTo400Not500`——空请求体、畸形 JSON（显式 Content-Type: application/json）、非数字 `{id}` 均断言 400 不落 500。
+- **两态验证**：plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：42 total = 13 run + 29 skipped（AdminGrantIT 9 全跳过）→ [03](t4-evidence/03-t4-fix-plain-mvn.txt)；`./scripts/backend-pg-tests.sh` → EXIT=0：**42/42 全绿，预期 4 个 IT 类全部实际执行**（AdminGrantIT 9/9，surefire XML 用例名单含两个新用例核对一致）→ [04](t4-evidence/04-t4-fix-gate-full.txt)；脚本退出码验证 → [05](t4-evidence/05-t4-fix-script-fail-with-body.txt)。
+- **既有用例影响核对**：互停用例败笔断言 ∈ {401, 409} 不变——新增操作人重校验后败笔仍收口为 409（原为在位计数 409，现为操作人重校验 409，两形态均在断言集合内）；最后一名拒绝用例的 A 自停路径经操作人校验（仍 ACTIVE）后由计数检查拒绝，语义不变；其余 6 用例不涉操作人失效路径，门控实测全绿。
+- 提交范围：仅复审修复代码（服务、控制器、异常处理器、脚本）、AdminGrantIT 回归用例、证据 03–05 与本节；既有 `.gitignore`、specs×2、`docs/superpowers/plans/` 未触碰、未混入；不 push、不合并；停止写入，交回 Sol 复验。

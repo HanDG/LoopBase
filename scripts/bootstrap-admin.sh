@@ -7,7 +7,9 @@
 #
 # 用法（WSL）：./scripts/bootstrap-admin.sh
 # 前置：后端已运行（默认 http://localhost:8090；LOOPBASE_BASE_URL 可覆盖）。
+# --fail-with-body：HTTP ≥400 时 curl 以退出码 22 失败（响应体仍打印）——
+# 部署自动化凭退出码判断成败，不把 4xx/5xx 误报为成功。
 set -euo pipefail
 BASE_URL="${LOOPBASE_BASE_URL:-http://localhost:8090}"
-curl -sS -X POST -H 'Content-Type: application/json' \
+curl -sS --fail-with-body -X POST -H 'Content-Type: application/json' \
   "$BASE_URL/api/admin/bootstrap" -w '\nHTTP %{http_code}\n'
