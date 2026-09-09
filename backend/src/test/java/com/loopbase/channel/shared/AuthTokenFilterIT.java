@@ -115,6 +115,11 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
                         + " AND kind = '" + kind + "'").get(0));
     }
 
+    private String expiresAtOf(long sessionId) throws SQLException {
+        return queryStrings("SELECT to_char(expires_at, 'YYYYMMDDHH24MISSUS') FROM session WHERE id = "
+                + sessionId).get(0);
+    }
+
     // ------------------------------------------------------------------ tests
 
     /** 白名单五端点放行（404 = 放行后无 handler）；method 变体与其余路径无 token 一律 401。 */
@@ -168,7 +173,7 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
                 HttpMethod.GET, "/api/auth/login-confirmation/status", issuePlatform(memberId, true))));
     }
 
-    /** restricted 会话仅放行 status/cancel/complete；全权会话访问这三端点 403、pending/confirm/reject 放行。 */
+    /** restricted 会话仅放行 status/cancel/complete；pending/confirm/reject 仅限小程序全权会话（D19：受限与其他形态均 403）。 */
     @Test
     void restrictedSessionOnlyConfirmationEndpoints() throws SQLException {
         long identityId = insertActiveIdentity("13800000001");
@@ -189,36 +194,76 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/cancel", full)));
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/complete", full)));
         assertEquals(404, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending", full)));
+
+        // PC 端全权会话（PLATFORM_ADMIN + PC）：非小程序形态，pending/confirm/reject 一律 403（D19「其他形态拒绝」）
+        String pcAdmin = freshAdminSession("009");
+        assertEquals(200, status(exchange(HttpMethod.GET, "/api/me", pcAdmin)), "PC 管理员会话本身有效");
+        assertEquals(403, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending", pcAdmin)));
+        assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/confirm", pcAdmin)));
+        assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/reject", pcAdmin)));
+
+        // 小程序全权 TENANT 会话（select-tenant 换发形态）同为小程序全权：pending 放行
+        assertEquals(404, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending",
+                freshTenantSession("010").token())));
     }
 
-    /** renew：有效会话延展（DB 侧实证）；撤销/角色版本/租户停用/过期/授权撤销后一律 401 不可续。 */
+    /** 同三元组 DISABLED 历史行 + 新 ACTIVE 行并存（部分唯一索引允许）：按 ACTIVE 行判定，不 500。 */
+    @Test
+    void roleHistoryRowsDoNotBreakTenantValidation() throws SQLException {
+        TenantSession session = freshTenantSession("001");
+        // 撤权（DISABLED 留痕，version=1）后重新授权（新 ACTIVE 行 version=2）：历史行与新行并存
+        exec("UPDATE role SET status = 'DISABLED', version = 1, disabled_at = now() "
+                + "WHERE identity_id = " + session.identityId(), "角色撤权留痕");
+        exec("INSERT INTO role (identity_id, tenant_id, role_type, status, version) VALUES ("
+                + session.identityId() + ", " + session.tenantId() + ", 'OWNER', 'ACTIVE', 2)",
+                "重新授权新 ACTIVE 行");
+
+        // 旧会话（携带 version=0）401：与新 ACTIVE 行版本不符——而非 TooManyResultsException 500
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", session.token())));
+
+        // 新签发会话（携带新 ACTIVE 行 version=2）200：只按 ACTIVE 行判定
+        String reissued = sessionService.issue(new SessionService.IssueSpec(
+                session.identityId(), SessionKind.TENANT, false, session.tenantId(),
+                RoleType.OWNER, 2L, 0L, SessionChannel.MINIAPP)).token();
+        ResponseEntity<Map<String, Object>> me = exchange(HttpMethod.GET, "/api/me", reissued);
+        assertEquals(200, status(me));
+        assertEquals("TENANT", me.getBody().get("kind"));
+    }
+
+    /**
+     * renew：有效会话延展（DB 侧实证）；撤销/角色版本/租户停用/过期/授权撤销/身份合并后
+     * 一律 401 不可续且 DB expires_at 不变（CAS 谓词含完整有效性，无「先校验后延展」间隙）。
+     */
     @Test
     void renewExtendsValidAndRejectsInvalid() throws SQLException {
         // (a) 有效 TENANT 会话：renew 200 且 DB expires_at 实际被滑动延展
         TenantSession valid = freshTenantSession("001");
         long sessionId = sessionIdOf(valid.identityId(), "TENANT");
-        String before = queryStrings("SELECT to_char(expires_at, 'YYYYMMDDHH24MISSUS') "
-                + "FROM session WHERE id = " + sessionId).get(0);
+        String before = expiresAtOf(sessionId);
         ResponseEntity<Map<String, Object>> renewed = exchange(HttpMethod.POST, "/api/session/renew", valid.token());
         assertEquals(200, status(renewed));
         assertTrue(renewed.getBody().containsKey("expiresAt"));
-        String after = queryStrings("SELECT to_char(expires_at, 'YYYYMMDDHH24MISSUS') "
-                + "FROM session WHERE id = " + sessionId).get(0);
+        String after = expiresAtOf(sessionId);
         assertTrue(after.compareTo(before) > 0, "renew 后 DB expires_at 应延展: " + before + " -> " + after);
 
-        // (b) 已撤销：me / renew 401
+        // (b) 已撤销：me / renew 401，且 CAS 不延展
         TenantSession revoked = freshTenantSession("002");
         long revokedId = sessionIdOf(revoked.identityId(), "TENANT");
+        String revokedExpiresAt = expiresAtOf(revokedId);
         exec("UPDATE session SET revoked = true, revoked_at = now() WHERE id = " + revokedId, "撤销会话");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", revoked.token())));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", revoked.token())));
+        assertEquals(revokedExpiresAt, expiresAtOf(revokedId), "已撤销会话不得被 CAS 延展");
 
-        // (c) 角色版本不符（撤权递增 version）：会话携带旧版本 → 401
+        // (c) 角色版本不符（撤权递增 version）：会话携带旧版本 → 401 且不延展
         TenantSession roleBumped = freshTenantSession("003");
+        long bumpedId = sessionIdOf(roleBumped.identityId(), "TENANT");
+        String bumpedExpiresAt = expiresAtOf(bumpedId);
         exec("UPDATE role SET version = version + 1 WHERE identity_id = " + roleBumped.identityId(),
                 "角色版本递增");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", roleBumped.token())));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", roleBumped.token())));
+        assertEquals(bumpedExpiresAt, expiresAtOf(bumpedId), "版本不符会话不得被 CAS 延展");
 
         // (d) 租户停用（status + version 同变）：TENANT 会话 401
         TenantSession tenantDisabled = freshTenantSession("004");
@@ -234,15 +279,19 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", expired.token())));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", expired.token())));
 
-        // (f) PLATFORM_ADMIN 授权撤销（无 active grant）：me / renew 401
+        // (f) PLATFORM_ADMIN 授权撤销（无 active grant）：me / renew 401 且不延展
         String admin = freshAdminSession("006");
         assertEquals(200, status(exchange(HttpMethod.GET, "/api/me", admin)), "撤销前应有效");
+        long adminSessionId = Long.parseLong(queryStrings(
+                "SELECT id FROM session WHERE kind = 'PLATFORM_ADMIN'").get(0));
+        String adminExpiresAt = expiresAtOf(adminSessionId);
         exec("UPDATE platform_admin_grant SET status = 'REVOKED', revoked_at = now()", "撤销管理员授权");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", admin)));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", admin)));
+        assertEquals(adminExpiresAt, expiresAtOf(adminSessionId), "授权撤销后不得被 CAS 延展");
     }
 
-    /** 身份合并为 MERGED：其全部存量会话立即 401（me / renew / 非确认端点）。 */
+    /** 身份合并为 MERGED：其全部存量会话立即 401（me / renew / 非确认端点），且 renew 不可延展。 */
     @Test
     void mergedIdentityInvalidatesAllSessionsImmediately() throws SQLException {
         long identityId = insertActiveIdentity("13800000001");
@@ -255,12 +304,16 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         String tenant = sessionService.issue(new SessionService.IssueSpec(
                 identityId, SessionKind.TENANT, false, tenantId, RoleType.OWNER, 0L, 0L,
                 SessionChannel.MINIAPP)).token();
+        long tenantSessionId = sessionIdOf(identityId, "TENANT");
+        String tenantExpiresAt = expiresAtOf(tenantSessionId);
         assertEquals(200, status(exchange(HttpMethod.GET, "/api/me", platform)), "合并前应有效");
 
         exec("UPDATE identity SET status = 'MERGED' WHERE id = " + identityId, "身份合并");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", platform)));
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", tenant)));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", tenant)));
+        assertEquals(tenantExpiresAt, expiresAtOf(tenantSessionId),
+                "MERGED 身份的会话不得被 CAS 延展（外部有效性并入谓词）");
     }
 
     /** logout：撤销本会话并留痕（revoked + revoked_at）；随后 me / renew 401。 */

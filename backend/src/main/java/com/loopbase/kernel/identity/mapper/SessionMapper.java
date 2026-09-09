@@ -10,9 +10,24 @@ public interface SessionMapper extends BaseMapper<Session> {
 
     /**
      * 续期 CAS（规格 §8「触发的失效不可续」的构造性满足，计划 §6.3）：
-     * 仅当当前仍有效（未撤销且未过期）时滑动延展；影响 0 行 = 会话已失效。
+     * WHERE 谓词承载完整有效性——撤销、过期、身份状态（MERGED 全拒）与 kind 对应校验
+     * （PLATFORM_ADMIN 需 active grant；TENANT 需 active 角色 + 版本相等 + active 租户 + 版本相等），
+     * 与 {@code SessionService.validateRow} 的校验序一致；任何一条不成立即影响 0 行（不可续）。
+     * role_version / tenant_version 与源列均 NOT NULL DEFAULT 0，直接等值比较。
      */
-    @Update("UPDATE session SET expires_at = #{newExpiresAt} "
-            + "WHERE id = #{id} AND revoked = false AND expires_at > now()")
+    @Update("UPDATE session s SET expires_at = #{newExpiresAt} "
+            + "WHERE s.id = #{id} "
+            + "AND s.revoked = false AND s.expires_at > now() "
+            + "AND EXISTS (SELECT 1 FROM identity i WHERE i.id = s.identity_id AND i.status = 'ACTIVE') "
+            + "AND CASE s.kind "
+            + "WHEN 'PLATFORM' THEN true "
+            + "WHEN 'PLATFORM_ADMIN' THEN EXISTS (SELECT 1 FROM platform_admin_grant g "
+            + "WHERE g.grantee_identity_id = s.identity_id AND g.status = 'ACTIVE') "
+            + "WHEN 'TENANT' THEN EXISTS (SELECT 1 FROM role r "
+            + "WHERE r.identity_id = s.identity_id AND r.tenant_id = s.tenant_id "
+            + "AND r.role_type = s.role_type AND r.status = 'ACTIVE' AND r.version = s.role_version) "
+            + "AND EXISTS (SELECT 1 FROM tenant t "
+            + "WHERE t.id = s.tenant_id AND t.status = 'ACTIVE' AND t.version = s.tenant_version) "
+            + "ELSE false END")
     int casExtend(@Param("id") Long id, @Param("newExpiresAt") OffsetDateTime newExpiresAt);
 }

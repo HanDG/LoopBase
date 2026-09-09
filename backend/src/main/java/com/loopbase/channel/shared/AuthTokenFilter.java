@@ -1,6 +1,7 @@
 package com.loopbase.channel.shared;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.loopbase.kernel.identity.domain.SessionChannel;
 import com.loopbase.kernel.identity.service.SessionService;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -16,7 +17,9 @@ import java.util.Set;
 /**
  * 请求四分类过滤器的鉴权面（计划 T2/§1a/D19）：
  * 白名单外一切路径无有效会话一律 401；受限会话仅放行登录确认的 status/cancel/complete
- * 三端点（其余 403）；非受限会话访问受限三端点同样 403（D19「其余一律 403」）。
+ * 三端点（其余 403）；非受限会话访问受限三端点同样 403（D19「其余一律 403」）；
+ * pending/confirm/reject 仅限小程序全权会话（channel=MINIAPP 且非受限，受限会话与其他
+ * 形态——如 PC 端管理员会话——均 403，D19）。
  *
  * <p>免会话白名单逐项枚举 method + path（D19），不用 {@code /api/auth/**} 通配——
  * 白名单通配会把需会话端点错误暴露为免会话入口。静态资源 GET 仅根路径（PC 页面与
@@ -37,6 +40,12 @@ public class AuthTokenFilter implements Filter {
             "GET /api/auth/login-confirmation/status",
             "POST /api/auth/login-confirmation/cancel",
             "POST /api/auth/login-confirmation/complete");
+
+    /** 小程序全权会话专属端点（D19：pending/confirm/reject 受限会话与其他形态均拒绝）。 */
+    public static final Set<String> MINIAPP_FULL_SESSION_WHITELIST = Set.of(
+            "GET /api/auth/login-confirmation/pending",
+            "POST /api/auth/login-confirmation/confirm",
+            "POST /api/auth/login-confirmation/reject");
 
     // 会话上下文请求属性（过滤器注入，端点读取；TENANT 租户上下文为 T9/T11 隔离断言打底）
     public static final String ATTR_SESSION_ID = "loopbase.sessionId";
@@ -86,6 +95,12 @@ public class AuthTokenFilter implements Filter {
         if (!session.restricted() && restrictedOnly) {
             reject(httpResponse, HttpServletResponse.SC_FORBIDDEN,
                     new ApiError("forbidden", "该端点仅限登录确认受限会话"));
+            return;
+        }
+        boolean miniappOnly = MINIAPP_FULL_SESSION_WHITELIST.contains(entry);
+        if (miniappOnly && (session.restricted() || session.channel() != SessionChannel.MINIAPP)) {
+            reject(httpResponse, HttpServletResponse.SC_FORBIDDEN,
+                    new ApiError("forbidden", "该端点仅限小程序全权会话"));
             return;
         }
 

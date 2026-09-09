@@ -63,7 +63,8 @@ public class SessionService {
             SessionKind kind,
             boolean restricted,
             Long tenantId,
-            RoleType roleType) {
+            RoleType roleType,
+            SessionChannel channel) {
     }
 
     private final SessionMapper sessionMapper;
@@ -117,13 +118,12 @@ public class SessionService {
         return validateRow(row);
     }
 
-    /** 续期（计划 §6.3）：完整校验序通过后，单条 CAS UPDATE 滑动延展；任何失效 → null（401）。 */
+    /**
+     * 续期（计划 §6.3）：单条 CAS UPDATE 承载完整有效性（撤销/过期/身份状态/kind 对应校验
+     * 全部并入 WHERE 谓词），不存在「先校验后延展」的间隙；影响 0 行 = 已失效 → null（401）。
+     */
     @Transactional
     public OffsetDateTime renew(Long sessionId) {
-        Session row = sessionMapper.selectById(sessionId);
-        if (row == null || validateRow(row).isEmpty()) {
-            return null;
-        }
         OffsetDateTime newExpiresAt = OffsetDateTime.now().plus(ttl);
         return sessionMapper.casExtend(sessionId, newExpiresAt) > 0 ? newExpiresAt : null;
     }
@@ -162,12 +162,13 @@ public class SessionService {
                 }
             }
             case TENANT -> {
+                // 只查 active 行：部分唯一索引允许同三元组保留 DISABLED 历史行 + 新 ACTIVE 行并存
                 Role role = roleMapper.selectOne(Wrappers.<Role>lambdaQuery()
                         .eq(Role::getIdentityId, s.getIdentityId())
                         .eq(Role::getTenantId, s.getTenantId())
-                        .eq(Role::getRoleType, s.getRoleType()));
-                if (role == null || role.getStatus() != RoleStatus.ACTIVE
-                        || missingAsZero(role.getVersion()) != missingAsZero(s.getRoleVersion())) {
+                        .eq(Role::getRoleType, s.getRoleType())
+                        .eq(Role::getStatus, RoleStatus.ACTIVE));
+                if (role == null || missingAsZero(role.getVersion()) != missingAsZero(s.getRoleVersion())) {
                     return Optional.empty();
                 }
                 Tenant tenant = tenantMapper.selectById(s.getTenantId());
@@ -178,7 +179,8 @@ public class SessionService {
             }
         }
         return Optional.of(new SessionView(s.getId(), s.getIdentityId(), identity.getPhone(),
-                s.getKind(), Boolean.TRUE.equals(s.getRestricted()), s.getTenantId(), s.getRoleType()));
+                s.getKind(), Boolean.TRUE.equals(s.getRestricted()), s.getTenantId(), s.getRoleType(),
+                s.getChannel()));
     }
 
     private static long missingAsZero(Long value) {

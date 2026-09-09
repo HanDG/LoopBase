@@ -213,7 +213,7 @@ T1 的实现、Sol 独立复审与 Terra 最终验收，以及 Astra 的 M0 基�
 | # | 要求 | 结果 | 证据 |
 |---|---|---|---|
 | ① | 白名单精确 method+path、无通配、`GET /api/auth/login/pc` 必须 401 | WhitelistTest 5 用例（集合相等 + 无 `*?**` + 六确认端点均不在免会话白名单）；IT `whitelistExactMatchAndMethodVariants`：五白名单无 token 放行（404=无 handler 非 401）、GET login/pc / DELETE miniapp/session / PUT / 均 401 | [01](t2-evidence/01-t2-plain-mvn.txt)、[02](t2-evidence/02-t2-gate-full.txt) |
-| ② | 四分类校验序 + TENANT 双版本匹配 | IT `fourSessionKindsValidateAndMe`：PLATFORM / PLATFORM_ADMIN / TENANT 全权 me 200（kind 正确、TENANT 含 tenantId/roleType、phoneTail 尾 4 位）；PLATFORM+restricted me 403；`renewExtendsValidAndRejectsInvalid`：(c) 角色版本 bump → 401、(d) 租户停用+版本 bump → 401 | [02](t2-evidence/02-t2-gate-full.txt) |
+| ② | 四分类校验序 + TENANT 双版本匹配 | IT `fourSessionKindsValidateAndMe`：PLATFORM / PLATFORM_ADMIN / TENANT 全权 me 200（kind 正确、TENANT 含 tenantId/roleType、phoneTail 尾 4 位）；PLATFORM+restricted me 403；`renewExtendsValidAndRejectsInvalid`：(c) 角色版本 bump → 401、(d) 租户停用+版本 bump → 401。**注：「跨租户参数拒绝」不在本项内——T2 无带租户参数端点，该验收项 pending（见计划外决策）** | [02](t2-evidence/02-t2-gate-full.txt) |
 | ③ | restricted 会话仅登录确认端点，其余 403 | IT `restrictedSessionOnlyConfirmationEndpoints`：受限会话 status/cancel/complete 放行（404=放行无 handler）、me/renew/pending 403；全权会话反向访问三端点 403、pending 放行 | [02](t2-evidence/02-t2-gate-full.txt) |
 | ④ | renew 单条「当前仍有效」UPDATE；撤销/版本不符/MERGED 均 401 | `SessionMapper.casExtend`（`WHERE revoked=false AND expires_at>now()`）；IT：(a) 有效 renew 200 且 DB `expires_at` 实际延展（to_char 微秒比较）、(b) 已撤销 401、(c)(d) 版本/停用 401、(e) 过期 401、(f) grant 撤销 401 | [02](t2-evidence/02-t2-gate-full.txt) |
 | ⑤ | MERGED 立即失效 | IT `mergedIdentityInvalidatesAllSessionsImmediately`：同一身份 PLATFORM+TENANT 两会话，identity 置 MERGED 后 me/renew 全 401 | [02](t2-evidence/02-t2-gate-full.txt) |
@@ -234,8 +234,8 @@ T1 的实现、Sol 独立复审与 Terra 最终验收，以及 Astra 的 M0 基�
 - **test-scope `httpclient5`**：JDK HttpURLConnection 对「带 Authorization 头的 POST 收到 401」触发重认证且流式不可重试直接抛 `HttpRetryException`（首轮 IT 实测）；Boot 自动探测 Apache HttpClient 5 接管 TestRestTemplate，401 正常返回。仅测试类路径，不入生产制品。
 - **`AbstractPostgresIT.resetDatabase` 改 protected**：T2 IT 跨包（channel.shared）继承基类，包私有 @BeforeEach 跨包回调可见性不可靠；行为与 T1 完全一致（T1 同包不受影响，IdentityMigrationIT 9/9 复跑通过）。
 - **PG17 boolean 文本**：`boolean::text` 输出 `true`/`false`（非旧版 `t`/`f`）；logout 留痕断言改用 `count(*)`。
-- **renew 并发微秒窗口**（接受）：validateRow 通过后、casExtend 执行前若版本被 bump，UPDATE 仍可能延展——但延展后的会话下一次请求仍 401，无危害路径。
-- **TENANT 隔离落地口径**：T2 层面 = role/tenant 双版本 + 状态校验（上表②）；「跨租户参数拒绝」的完整断言随 T9/T11 出现带租户参数的真实业务端点时补。
+- **renew 并发微秒窗口**（复审修复后已闭死，取代本条原「接受」决策）：`casExtend` 谓词并入完整有效性（身份状态 + kind 对应校验 + 双版本等值），`renew` 不再存在前置读校验——延展与有效性判定是同一条原子 UPDATE，无间隙。
+- **TENANT 隔离落地口径**（复审修订）：T2 已验收部分 = role/tenant 双版本 + 状态校验（上表②）；**「跨租户参数拒绝」为 pending 验收项，不计入 T2 已验收**——T2 端点集（me/renew/logout）无目标租户参数可构造不一致请求，最小可运行探针不存在承载端点；待 T9/T11 出现带租户参数的真实业务端点时验收。
 
 ### 未执行项（按主开发者指令排除）
 
@@ -252,3 +252,14 @@ T2 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 已核对 `08f3872` 为 T2 独立提交（20 个文件），含实现、两态验证日志与本节记录；既有 specs、`AGENTS.md`、`CLAUDE.md`、`docs/BK/`、计划文件未混入。
 - 已按提交证据勾选 T2 的四个计划步骤并在 WSL 刷新 dashboard。步骤完成仅表示证据齐全，T2 仍待 Sol 独立复审、Terra 最终验收及 M1 Astra 阶段审查，不构成放行或正式 GO。
 - T2 实现者已停止写入；下一步为独立 Codex/Sol 复审，限定审查 `08f3872`、T2 契约及现有测试证据。
+
+### 复审修复（2026-09-09，复审结论：待修复 P1×2 + P2×2）
+
+复审对 `08f3872` 给出**待修复**结论（Standards 0 项、Spec/行为 4 项；复审者独立复跑 plain 26 total/11 run/15 skipped 与门控 26/26 全绿，反例数据与临时服务已清理）。按给定最小修复路径执行，**独立修复提交**，未混入工作树既有规格改动：
+
+- **P1-1（D19 未校验小程序渠道）**：`pending/confirm/reject` 只拦了受限会话，未拦「其他形态」——`PLATFORM_ADMIN + PC + 全权`会话实测放行（404）。修复：`SessionView` 增加 `channel`；过滤器新增 `MINIAPP_FULL_SESSION_WHITELIST`（三端点常量穷举 + 单测），`channel=MINIAPP 且非受限`才放行，其余 403；D19「受限会话与其他形态拒绝」完整落地。回归：IT 补 PC 管理员会话访问三端点 403、小程序全权 TENANT 会话（select-tenant 形态）放行、六端点两专属白名单精确划分单测。
+- **P1-2（历史角色行致 500）**：TENANT 校验的 `roleMapper.selectOne` 未限定 `status=ACTIVE`，而部分唯一索引允许同三元组 DISABLED 历史行 + 新 ACTIVE 行并存 → `TooManyResultsException` → me 500。修复：查询加 `ACTIVE` 谓词（版本比较保留——旧会话携带旧版本仍 401，新会话按新 ACTIVE 行 200）。回归：IT 新用例 `roleHistoryRowsDoNotBreakTenantValidation`（撤权留痕 + 重新授权两行并存：旧会话 401 非 500、新会话 200）。
+- **P2-3（renew 的 CAS 不含完整有效性）**：`validateRow`（读）与 `casExtend`（写）分离，UPDATE 只查撤销/过期——两步之间身份合并/授权撤销/版本变化时失效会话仍被延展返回 200。修复：`casExtend` 谓词并入完整有效性（`EXISTS` 身份 ACTIVE + `CASE kind` 分支：PLATFORM_ADMIN 需 active grant、TENANT 需 active 角色 + 版本等值 + active 租户 + 版本等值、`ELSE false` fail-closed）；`renew` 删前置读校验，路径上唯一语句即该 CAS UPDATE——**延展与有效性判定是同一条原子 UPDATE，间隙结构性消除**（取代原「微秒窗口接受」决策）。回归：IT 失效子用例（撤销/版本/停用/授权撤销/MERGED）全部补「DB `expires_at` 不变」断言——修复后这些 401 仅由 CAS 谓词承载，谓词缺任一条件即测试失败。
+- **P2-4（跨租户参数拒绝无证据）**：复审指出验收表②不能计为已覆盖。修订：该项明确标记 **pending，不计入 T2 已验收**——T2 端点集无目标租户参数，不存在可构造不一致请求的承载端点；待 T9/T11 带租户参数端点落地时验收（验收表②与计划外决策两处同步修订）。
+- **修复验证**：plain `mvn test` 29 total = 13 run（墙 6 + 白名单单测 7，新增渠道门两用例）+ 16 skipped → [03](t2-evidence/03-t2-fix-plain-mvn.txt)；`./scripts/backend-pg-tests.sh` EXIT=0 **29/29 全绿**（墙 6 + AuthTokenFilterIT 7 + 白名单单测 7 + IdentityMigrationIT 9，脚本自检排除抽象基类、预期 2 个 IT 类全部实际执行）→ [04](t2-evidence/04-t2-fix-gate-full.txt)。
+- **修复提交**：见 git log（T2 修复独立提交）。实现者随后再次停止写入。

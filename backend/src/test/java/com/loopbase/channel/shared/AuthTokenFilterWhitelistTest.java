@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,10 @@ class AuthTokenFilterWhitelistTest {
             assertFalse(entry.contains("*") || entry.contains("?") || entry.contains("**"),
                     "受限白名单不得含通配符: " + entry);
         }
+        for (String entry : AuthTokenFilter.MINIAPP_FULL_SESSION_WHITELIST) {
+            assertFalse(entry.contains("*") || entry.contains("?") || entry.contains("**"),
+                    "小程序全权白名单不得含通配符: " + entry);
+        }
     }
 
     @Test
@@ -64,10 +69,33 @@ class AuthTokenFilterWhitelistTest {
     }
 
     @Test
+    void miniappFullSessionWhitelistIsExactlyPendingConfirmReject() {
+        assertEquals(Set.of(
+                "GET /api/auth/login-confirmation/pending",
+                "POST /api/auth/login-confirmation/confirm",
+                "POST /api/auth/login-confirmation/reject"),
+                AuthTokenFilter.MINIAPP_FULL_SESSION_WHITELIST);
+    }
+
+    /** 六端点被受限专属与小程序全权两集合精确划分：无重叠、无遗漏。 */
+    @Test
+    void sixConfirmationEndpointsPartitionIntoTwoWhitelists() {
+        Set<String> partition = new HashSet<>();
+        partition.addAll(AuthTokenFilter.RESTRICTED_ONLY_WHITELIST);
+        partition.addAll(AuthTokenFilter.MINIAPP_FULL_SESSION_WHITELIST);
+        assertEquals(new HashSet<>(LOGIN_CONFIRMATION_ENDPOINTS), partition,
+                "六登录确认端点须被两专属白名单精确划分（无重叠无遗漏）");
+    }
+
+    @Test
     void restrictedOnlyWhitelistDisjointFromSessionFree() {
         for (String entry : AuthTokenFilter.RESTRICTED_ONLY_WHITELIST) {
             assertFalse(AuthTokenFilter.SESSION_FREE_WHITELIST.contains(entry),
                     "受限专属端点不得同时免会话: " + entry);
+        }
+        for (String entry : AuthTokenFilter.MINIAPP_FULL_SESSION_WHITELIST) {
+            assertFalse(AuthTokenFilter.SESSION_FREE_WHITELIST.contains(entry),
+                    "小程序全权专属端点不得同时免会话: " + entry);
         }
     }
 }
