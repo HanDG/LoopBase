@@ -182,6 +182,54 @@ class IdentityMigrationIT extends AbstractPostgresIT {
                 + "VALUES (2, '13900002222', 'FRONTDESK', 'PENDING', 1)");
     }
 
+    // ---- D17：邀请 role_type 仅 FRONTDESK；invalidate_reason 与 INVALIDATED 状态双向绑定 ----
+
+    /** Terra 验收修复项：老板角色唯一来源 = 管理员直接物化（开租户/老板转让），永不经邀请。 */
+    @Test
+    void invitationRoleTypeRestrictedToFrontdesk() throws SQLException {
+        exec("INSERT INTO tenant (id, name, business_type, status) VALUES (1, '测试租户', 'DENTAL', 'ACTIVE')");
+        exec("INSERT INTO identity (id, phone, status) VALUES (1, '13800004444', 'ACTIVE')");
+
+        SQLException owner = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                        + "VALUES (1, '13900004444', 'OWNER', 'PENDING', 1)"));
+        assertEquals(CHECK_VIOLATION, owner.getSQLState(), "D17：OWNER 不得经邀请产生");
+
+        SQLException member = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                        + "VALUES (1, '13900004444', 'MEMBER', 'PENDING', 1)"));
+        assertEquals(CHECK_VIOLATION, member.getSQLState(), "MEMBER 随会员建档属 c 阶段，本切片邀请仅 FRONTDESK");
+
+        exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                + "VALUES (1, '13900004444', 'FRONTDESK', 'PENDING', 1)",
+                "合法形态：FRONTDESK 邀请应放行");
+    }
+
+    /** Terra 验收修复项：invalidate_reason 仅 INVALIDATED 行携带（状态—原因双向绑定）。 */
+    @Test
+    void invitationReasonBoundToInvalidatedStatus() throws SQLException {
+        exec("INSERT INTO tenant (id, name, business_type, status) VALUES (1, '测试租户', 'DENTAL', 'ACTIVE')");
+        exec("INSERT INTO identity (id, phone, status) VALUES (1, '13800004445', 'ACTIVE')");
+
+        SQLException pendingWithReason = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO invitation (tenant_id, phone, role_type, status, invalidate_reason, created_by_identity_id) "
+                        + "VALUES (1, '13900004445', 'FRONTDESK', 'PENDING', 'MERGED', 1)"));
+        assertEquals(CHECK_VIOLATION, pendingWithReason.getSQLState(), "非 INVALIDATED 行不得携带失效原因");
+
+        exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                + "VALUES (1, '13900004445', 'FRONTDESK', 'PENDING', 1)",
+                "合法形态：PENDING 无原因");
+
+        SQLException invalidatedWithoutReason = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                        + "VALUES (1, '13900004446', 'FRONTDESK', 'INVALIDATED', 1)"));
+        assertEquals(CHECK_VIOLATION, invalidatedWithoutReason.getSQLState(), "INVALIDATED 行必须携带失效原因");
+
+        exec("INSERT INTO invitation (tenant_id, phone, role_type, status, invalidate_reason, invalidated_at, created_by_identity_id) "
+                        + "VALUES (1, '13900004446', 'FRONTDESK', 'INVALIDATED', 'REVOKED', now(), 1)",
+                "合法形态：INVALIDATED + REVOKED + 失效时间");
+    }
+
     // ---- grantor 表示空间分离（v7）：ck_grant_grantor ----
 
     @Test

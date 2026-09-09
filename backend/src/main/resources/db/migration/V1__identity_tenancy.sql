@@ -75,6 +75,9 @@ CREATE TABLE role (
 -- ----------------------------------------------------------------------------
 -- invitation（商户邀请，v19 收录——取代已删除的 sms_code）
 -- 同 (租户, 手机号) 至多一条待消费（uk_invitation_tenant_phone_pending）；
+-- role_type 值域本切片仅 FRONTDESK（D17：老板角色唯一来源 = 管理员直接物化[开租户/老板转让]，
+-- 永不经邀请；MEMBER 随会员建档属 c 阶段）；
+-- invalidate_reason 仅 INVALIDATED 行携带——状态与原因双向绑定（ck_invitation_reason_binding）。
 -- 生命周期与永不复活语义见规格 §4。
 -- ----------------------------------------------------------------------------
 CREATE TABLE invitation (
@@ -89,9 +92,12 @@ CREATE TABLE invitation (
     consumed_at             timestamptz,
     consumed_by_identity_id bigint       REFERENCES identity (id),
     invalidated_at          timestamptz,
-    CONSTRAINT ck_invitation_role_type CHECK (role_type IN ('OWNER', 'FRONTDESK', 'MEMBER')),
+    CONSTRAINT ck_invitation_role_type CHECK (role_type IN ('FRONTDESK')),
     CONSTRAINT ck_invitation_status CHECK (status IN ('PENDING', 'CONSUMED', 'INVALIDATED')),
-    CONSTRAINT ck_invitation_reason CHECK (invalidate_reason IN ('REVOKED', 'MERGED', 'PHONE_CHANGED', 'ROLE_CONFLICT'))
+    CONSTRAINT ck_invitation_reason CHECK (invalidate_reason IN ('REVOKED', 'MERGED', 'PHONE_CHANGED', 'ROLE_CONFLICT')),
+    CONSTRAINT ck_invitation_reason_binding CHECK (
+        (status = 'INVALIDATED' AND invalidate_reason IS NOT NULL)
+        OR (status <> 'INVALIDATED' AND invalidate_reason IS NULL))
 );
 COMMENT ON COLUMN invitation.invalidate_reason IS
     '仅 INVALIDATED 行携带：REVOKED=撤权同事务失效 / MERGED=合并失效 / PHONE_CHANGED=换号失效 / ROLE_CONFLICT=消费时互斥冲突（§4）';

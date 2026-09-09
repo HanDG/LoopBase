@@ -1,0 +1,30 @@
+# 命令: docker exec -i loopbase-pg psql -U loopbase -d loopbase_test < psql 反例脚本（见文件体）
+# 退出码: 0
+# 时间: 2026-09-09T05:40:32Z
+# 工作目录: /mnt/d/Project/LoopBase (WSL)
+
+=== 前置：FK 安全序清空业务表 ===
+TRUNCATE TABLE
+=== 约束定义核对：ck_invitation_role_type / ck_invitation_reason_binding ===
+           conname            |                                                                        pg_get_constraintdef                                                                         
+------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ck_invitation_reason_binding | CHECK (((((status)::text = 'INVALIDATED'::text) AND (invalidate_reason IS NOT NULL)) OR (((status)::text <> 'INVALIDATED'::text) AND (invalidate_reason IS NULL))))
+ ck_invitation_role_type      | CHECK (((role_type)::text = 'FRONTDESK'::text))
+(2 rows)
+
+INSERT 0 1
+INSERT 0 1
+=== Terra 反例1：PENDING + OWNER 必须被拒（D17）===
+=== Terra 反例2：PENDING + invalidate_reason=MERGED 必须被拒（状态—原因绑定）===
+ERROR:  new row for relation "invitation" violates check constraint "ck_invitation_role_type"
+DETAIL:  Failing row contains (1, 1, 13966667777, OWNER, PENDING, null, 1, 2026-09-09 05:38:48.087965+00, null, null, null).
+ERROR:  new row for relation "invitation" violates check constraint "ck_invitation_reason_binding"
+DETAIL:  Failing row contains (2, 1, 13966667777, FRONTDESK, PENDING, MERGED, 1, 2026-09-09 05:38:48.089079+00, null, null, null).
+=== 关联反例：INVALIDATED 不带 reason 也被拒（双向绑定）===
+ERROR:  new row for relation "invitation" violates check constraint "ck_invitation_reason_binding"
+DETAIL:  Failing row contains (3, 1, 13966667778, FRONTDESK, INVALIDATED, null, 1, 2026-09-09 05:38:48.089407+00, null, null, null).
+=== 合法形态：FRONTDESK PENDING 无 reason；INVALIDATED + REVOKED ===
+INSERT 0 1
+INSERT 0 1
+=== 清理取证数据 ===
+TRUNCATE TABLE

@@ -97,9 +97,9 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 
 ## M0 / Task 1：Flyway 数据库基线与身份切片 9 表（2026-09-09）
 
-- **状态**：T1 实现完成，Sol 独立复审**通过**（Standards 0、Spec 0），等待 Terra 最终验收。M0 仍未通过（最终验收与 Astra 基础复审未完成），不构成正式 GO。
+- **状态**：T1 实现完成，Sol 独立复审**通过**（Standards 0、Spec 0）；Terra 最终验收**待修复**（两项阻塞），最小修复已执行并独立提交，待 Terra 复验。M0 仍未通过（最终验收复验与 Astra 基础复审未完成），不构成正式 GO。
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §9（9 表字段语义）、实施计划 v3.1（T1 段：字段清单、关键 SQL、验收要求）。
-- **起始提交**：`2546572`（T0 Terra 验收归档后的 HEAD）。
+- **起始提交**：`2546572`（T0 Terra 验收归档后的 HEAD）；实现提交 `6dfd93c`；Terra 修复提交见下。
 
 ### 产品经理同步（2026-09-09）
 
@@ -112,6 +112,16 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 - 复审结论：**通过**；Standards 0、Spec 0，无需修复。详情见 [t1-sol-review.md](t1-sol-review.md)。
 - `uk_session_token_hash` 被判定为 T2 以 Bearer token 哈希唯一定位会话行所需的最小数据库自然键，未构成提前实现 T2。
 - 此结论不替代 Terra 最终验收或 M0 Astra 基础复审。
+
+### Terra 验收修复（2026-09-09，Terra 最终验收：待修复两项）
+
+Terra 最终验收结论**待修复**，两项阻塞（验收者在 WSL 独立复跑与反例验证后给出，验收报告由主开发者转达）。修复前已核对计划 D17 原文（166/207/854 行）：「老板角色的唯一来源 = 管理员直接物化（开租户/老板转让），永不经邀请；邀请的 role_type 值域本切片仅 FRONTDESK」。两项均成立，按最小修复执行，独立提交，未混入既有规格改动：
+
+- **阻塞 1（invitation `role_type` 放行 OWNER/FRONTDESK/MEMBER，违反 D17）**：实现曾复制 role 表值域（计划 T1 字段清单未单列邀请值域，是核对疏漏）。修复：`ck_invitation_role_type` 收紧为 `CHECK (role_type IN ('FRONTDESK'))`（保留 IN 形式便于 c 阶段放开 MEMBER），表头注释与 `Invitation` PO javadoc 补记 D17 语义；IT 新增 `invitationRoleTypeRestrictedToFrontdesk`（PENDING+OWNER / PENDING+MEMBER 均被拒 + FRONTDESK 合法放行）。
+- **阻塞 2（`invalidate_reason` 仅枚举 CHECK，未与 status 绑定 → PENDING+MERGED 可插入）**：修复：新增 `ck_invitation_reason_binding` 双向条件 CHECK（`INVALIDATED ⇒ reason 非空`且`非 INVALIDATED ⇒ reason 为空`）；IT 新增 `invitationReasonBoundToInvalidatedStatus`（PENDING+reason / INVALIDATED 无 reason 均被拒 + 两合法形态放行）。
+- **库重放**：V1 checksum 变更，先 `DROP SCHEMA public CASCADE; CREATE SCHEMA public` 清空 `loopbase_test`（开发库 `loopbase` 从未应用过 V1，无影响），随后 IT 迁移重建。
+- **修复验证**：gate 脚本 **15/15 全绿**（墙 6 + IT 9——含两个新增负例方法）、EXIT=0 → [07](t1-evidence/07-t1-fix-gate-full.txt)；plain `mvn test` 15 run / **9 skipped**（门控保持生效）→ [06](t1-evidence/06-t1-fix-plain-mvn.txt)；psql 独立取证（约束定义 + Terra 两个原始反例 + 关联反例 INVALIDATED 无 reason + 两合法形态）→ [08](t1-evidence/08-t1-fix-psql-negatives.txt)。
+- **修复提交**：见 git log（本节文件单独成提交）。实现者随后再次停止写入。
 
 ### 改动范围（与计划 §8 T1「模块/文件」对应：`V1__identity_tenancy.sql`、`AbstractPostgresIT.java`、各表 PO/枚举骨架 domain）
 
@@ -160,4 +170,4 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 
 ### 交接
 
-T1 的实现与 Sol 独立复审均已完成，执行者和 Sol 复审者停止写入。下一步：独立 Terra 最终验收 T1；通过后才可安排“Astra审核官”执行 M0 基础复审。
+T1 的实现、Sol 独立复审与 Terra 验收修复（两项阻塞的最小修复 + 复跑全绿）均已完成，执行者停止写入。下一步：Terra 复验修复提交；通过后才可安排“Astra审核官”执行 M0 基础复审。

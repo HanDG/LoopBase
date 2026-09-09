@@ -5,7 +5,11 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.OffsetDateTime;
 
-/** 商户邀请（invitation 表，v19 收录——取代已删除的 sms_code）。单次消费、永不复活（§4）。 */
+/**
+ * 商户邀请（invitation 表，v19 收录——取代已删除的 sms_code）。单次消费、永不复活（§4）。
+ * roleType 值域本切片仅 FRONTDESK（D17：老板角色唯一来源 = 管理员直接物化，永不经邀请；
+ * DDL ck_invitation_role_type 收紧）；invalidateReason 仅 status = INVALIDATED 行携带。
+ */
 @TableName("invitation")
 public class Invitation {
 
