@@ -263,3 +263,12 @@ T2 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - **P2-4（跨租户参数拒绝无证据）**：复审指出验收表②不能计为已覆盖。修订：该项明确标记 **pending，不计入 T2 已验收**——T2 端点集无目标租户参数，不存在可构造不一致请求的承载端点；待 T9/T11 带租户参数端点落地时验收（验收表②与计划外决策两处同步修订）。
 - **修复验证**：plain `mvn test` 29 total = 13 run（墙 6 + 白名单单测 7，新增渠道门两用例）+ 16 skipped → [03](t2-evidence/03-t2-fix-plain-mvn.txt)；`./scripts/backend-pg-tests.sh` EXIT=0 **29/29 全绿**（墙 6 + AuthTokenFilterIT 7 + 白名单单测 7 + IdentityMigrationIT 9，脚本自检排除抽象基类、预期 2 个 IT 类全部实际执行）→ [04](t2-evidence/04-t2-fix-gate-full.txt)。
 - **修复提交**：见 git log（T2 修复独立提交）。实现者随后再次停止写入。
+
+### 复验修复（2026-09-09，复验：仍待修复 1 项 P2）
+
+复验确认 P1-1/P1-2/P2-3 三项代码修复成立、P2-4 pending 口径正确、两态验证复跑一致；唯一遗留 P2：**CAS 失效分支测试未实际执行 CAS**——失效场景下 HTTP renew 被过滤器 401 截住，控制器与 `renew()` 不执行，「expires_at 不变」证明的是过滤器拦截而非 CAS 谓词拒绝（删除 casExtend 新增谓词测试仍会通过）；且租户停用分支缺不变断言。修复：
+
+- 每个失效分支在 HTTP 401 断言之外，**直调 `sessionService.renew(sessionId)`**（修复后 renew 是纯 CAS，无前置校验路径），断言返回 `null` 且 DB `expires_at` 不变——六个谓词分支（撤销/角色版本/租户停用+版本/过期/grant 撤销/MERGED）逐一由直调断言独立钉死：删除 casExtend 对应谓词则该分支 `null` 断言失败。租户停用分支补齐缺失的不变断言。
+- 修复验证：plain 29 total = 13 run + 16 skipped → [05](t2-evidence/05-t2-reverify-plain-mvn.txt)；门控 EXIT=0 29/29 全绿 → [06](t2-evidence/06-t2-reverify-gate-full.txt)。
+- **修复提交**：见 git log（复验修复独立提交，仅测试文件 + 证据 + 本记录）。实现者随后再次停止写入。
+- **提交事故与纠正（如实记录）**：首次复验修复提交曾把并行角色暂存未提交的 `docs/superpowers/plans/` 三文件一并带入——本人 `git add` 前未核对暂存区残留。发现后立即 `git reset --soft` 撤销该提交，`git restore --staged` 退出 plans 三文件（工作树内容未动），核对 `git diff --cached --stat` 后重新提交本任务 4 文件。同期并行改动（`.gitignore` 新增 AGENTS/CLAUDE 忽略规则、specs×2、`docs/BK/` 删除）均非本人所动、原样保留未提交。教训：提交前必须核对暂存区全量。

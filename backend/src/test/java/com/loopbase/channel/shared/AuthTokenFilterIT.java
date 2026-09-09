@@ -1,6 +1,7 @@
 package com.loopbase.channel.shared;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.loopbase.kernel.identity.AbstractPostgresIT;
@@ -232,7 +233,11 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
 
     /**
      * renew：有效会话延展（DB 侧实证）；撤销/角色版本/租户停用/过期/授权撤销/身份合并后
-     * 一律 401 不可续且 DB expires_at 不变（CAS 谓词含完整有效性，无「先校验后延展」间隙）。
+     * HTTP 401（过滤器拦截）且直调 CAS 亦不可续（null + DB expires_at 不变）。
+     *
+     * <p>失效后直接调 {@code sessionService.renew(sessionId)} 绕过过滤器——HTTP 401 路径
+     * 到不了 CAS（过滤器先拒），CAS 谓词的每个分支（撤销/过期/身份/角色版本/租户/grant）
+     * 由直调断言独立钉死：删除 casExtend 对应谓词则 null 断言失败。
      */
     @Test
     void renewExtendsValidAndRejectsInvalid() throws SQLException {
@@ -246,16 +251,17 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         String after = expiresAtOf(sessionId);
         assertTrue(after.compareTo(before) > 0, "renew 后 DB expires_at 应延展: " + before + " -> " + after);
 
-        // (b) 已撤销：me / renew 401，且 CAS 不延展
+        // (b) 已撤销：HTTP 401；直调 CAS null 且不延展
         TenantSession revoked = freshTenantSession("002");
         long revokedId = sessionIdOf(revoked.identityId(), "TENANT");
         String revokedExpiresAt = expiresAtOf(revokedId);
         exec("UPDATE session SET revoked = true, revoked_at = now() WHERE id = " + revokedId, "撤销会话");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", revoked.token())));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", revoked.token())));
+        assertNull(sessionService.renew(revokedId), "已撤销会话直调 CAS 须拒");
         assertEquals(revokedExpiresAt, expiresAtOf(revokedId), "已撤销会话不得被 CAS 延展");
 
-        // (c) 角色版本不符（撤权递增 version）：会话携带旧版本 → 401 且不延展
+        // (c) 角色版本不符（撤权递增 version）：HTTP 401；直调 CAS null 且不延展
         TenantSession roleBumped = freshTenantSession("003");
         long bumpedId = sessionIdOf(roleBumped.identityId(), "TENANT");
         String bumpedExpiresAt = expiresAtOf(bumpedId);
@@ -263,23 +269,30 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
                 "角色版本递增");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", roleBumped.token())));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", roleBumped.token())));
+        assertNull(sessionService.renew(bumpedId), "版本不符会话直调 CAS 须拒");
         assertEquals(bumpedExpiresAt, expiresAtOf(bumpedId), "版本不符会话不得被 CAS 延展");
 
-        // (d) 租户停用（status + version 同变）：TENANT 会话 401
+        // (d) 租户停用（status + version 同变）：HTTP 401；直调 CAS null 且不延展
         TenantSession tenantDisabled = freshTenantSession("004");
+        long disabledId = sessionIdOf(tenantDisabled.identityId(), "TENANT");
+        String disabledExpiresAt = expiresAtOf(disabledId);
         exec("UPDATE tenant SET status = 'DISABLED', version = version + 1, disabled_at = now() "
                 + "WHERE id = " + tenantDisabled.tenantId(), "停用租户");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", tenantDisabled.token())));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", tenantDisabled.token())));
+        assertNull(sessionService.renew(disabledId), "租户停用会话直调 CAS 须拒");
+        assertEquals(disabledExpiresAt, expiresAtOf(disabledId), "租户停用会话不得被 CAS 延展");
 
-        // (e) 已过期：me / renew 401
+        // (e) 已过期：HTTP 401；直调 CAS null
         TenantSession expired = freshTenantSession("005");
+        long expiredId = sessionIdOf(expired.identityId(), "TENANT");
         exec("UPDATE session SET expires_at = now() - interval '1 hour' WHERE identity_id = "
                 + expired.identityId(), "会话过期");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", expired.token())));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", expired.token())));
+        assertNull(sessionService.renew(expiredId), "已过期会话直调 CAS 须拒");
 
-        // (f) PLATFORM_ADMIN 授权撤销（无 active grant）：me / renew 401 且不延展
+        // (f) PLATFORM_ADMIN 授权撤销（无 active grant）：HTTP 401；直调 CAS null 且不延展
         String admin = freshAdminSession("006");
         assertEquals(200, status(exchange(HttpMethod.GET, "/api/me", admin)), "撤销前应有效");
         long adminSessionId = Long.parseLong(queryStrings(
@@ -288,6 +301,7 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         exec("UPDATE platform_admin_grant SET status = 'REVOKED', revoked_at = now()", "撤销管理员授权");
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", admin)));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", admin)));
+        assertNull(sessionService.renew(adminSessionId), "授权撤销后直调 CAS 须拒");
         assertEquals(adminExpiresAt, expiresAtOf(adminSessionId), "授权撤销后不得被 CAS 延展");
     }
 
@@ -312,6 +326,7 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", platform)));
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", tenant)));
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", tenant)));
+        assertNull(sessionService.renew(tenantSessionId), "MERGED 身份会话直调 CAS 须拒");
         assertEquals(tenantExpiresAt, expiresAtOf(tenantSessionId),
                 "MERGED 身份的会话不得被 CAS 延展（外部有效性并入谓词）");
     }
