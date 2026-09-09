@@ -1,15 +1,17 @@
 package com.loopbase.kernel.identity.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.loopbase.kernel.identity.mapper.LongArrayTypeHandler;
 import java.time.OffsetDateTime;
 
 /**
  * 管理审计（admin_audit 表，append-only：应用层只 INSERT 不 UPDATE/DELETE 纪律，§4a）。
  * 平台级操作必须展开记录全部受影响租户清单（affectedTenantIds）。
  */
-@TableName("admin_audit")
+@TableName(value = "admin_audit", autoResultMap = true)
 public class AdminAudit {
 
     @TableId(type = IdType.AUTO)
@@ -25,7 +27,8 @@ public class AdminAudit {
 
     private Long targetTenantId;
 
-    /** bigint[] 列；T4 审计基座落地写入时补 typeHandler（骨架阶段仅占位）。 */
+    /** bigint[] 列（受影响租户清单，平台级操作必填语义由写入方保证）。 */
+    @TableField(typeHandler = LongArrayTypeHandler.class)
     private Long[] affectedTenantIds;
 
     private Long targetIdentityId;

@@ -354,3 +354,69 @@ T3 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 身份并发经 PostgreSQL `ON CONFLICT` 后重查收敛为一个 ACTIVE 身份；MERGED 历史不阻塞新 ACTIVE 身份；凭据查询正确限定应用、身份 ACTIVE 和绑定状态。
 - WSL 实测：plain Maven 33 项通过（20 项门控跳过）；PG 门禁 33/33、0 失败、0 跳过，3 个具体 IT 均执行。
 - T3 已技术放行；M1 与后续任务仍未放行，不构成正式 GO，未启动 T4。
+
+## M1 / Task 4：管理员授权域与管理守卫（2026-09-09）
+
+按主开发者交接指令执行（唯一写入者）；计划依据：身份切片计划 v3.1 T4 段、规格 §8 ② v5–v8 冻结项 / §8 v9 单一权威源 / §4a 平台级第 3 项 / §10 断言组；HEAD 起点 `fd0814b`，既有脏改动（`.gitignore`、specs×2、`docs/superpowers/plans/`）全程未触碰。
+
+### 改动范围
+
+| 文件 | 内容 |
+|---|---|
+| `kernel/identity/domain/AdminAuditOpCode.java` | op_code 枚举基座：ADMIN_BOOTSTRAP / ADMIN_GRANT / ADMIN_REVOKE |
+| `kernel/identity/domain/AdminAudit.java` | `affectedTenantIds` 补 `@TableField(typeHandler = LongArrayTypeHandler)` + `autoResultMap`（T1 骨架注释预示的落地点） |
+| `kernel/identity/mapper/LongArrayTypeHandler.java` | PG `bigint[]` ↔ `Long[]`（受影响租户清单写入载体） |
+| `kernel/identity/mapper/AdminAuditMapper.java` | 新建，纯 BaseMapper（append-only 纪律在服务层） |
+| `kernel/identity/mapper/PlatformAdminGrantMapper.java` | 增 `advisoryXactLock(key)`：`SELECT count(*) FROM (SELECT pg_advisory_xact_lock(?)) locked`（返回 void 列无法映射，count 包裹，见计划外决策） |
+| `kernel/identity/service/AdminGrantException.java` | 授权域拒绝（内核不耦合 HTTP；通道层统一翻译 409） |
+| `kernel/identity/service/AdminAuditService.java` | append-only 基座：只 INSERT、无 UPDATE/DELETE 入口；平台级必带受影响租户清单 |
+| `kernel/identity/service/PlatformAdminGrantService.java` | bootstrap（锁内表空检查+写入，授予人 = SYSTEM_BOOTSTRAP）、grant（locateOrCreate 物化/复用 + DuplicateKeyException→409）、revoke（锁内 active 计数>1 + 置 REVOKED + 同事务撤该身份 PLATFORM/PLATFORM_ADMIN 会话）、hasActiveGrant（守卫/会话共用权威源） |
+| `channel/shared/AdminGuard.java` | `/api/admin/*` 守卫：仅 PLATFORM_ADMIN kind + active grant 动态成立；bootstrap 例外（D19 白名单）；role 行不构成任何权限（v9） |
+| `channel/admin/AdminIdentityController.java` | POST /api/admin/bootstrap（免会话）、POST /api/admin/grants {phone}、POST /api/admin/grants/{id}/revoke；AdminGrantException→409、缺 phone→400 |
+| `platform/WebConfig.java` | 注册 AdminGuard（`/api/admin/*`、order = HIGHEST_PRECEDENCE+1 即 AuthTokenFilter 之后、仅 REQUEST 派发） |
+| `channel/shared/GlobalExceptionHandler.java` | 兜底 500 补服务端日志（全栈只进日志、响应仍只回概要——修正静默吞异常，见计划外决策） |
+| `backend/src/test/.../AuthTokenFilterIT.java` | T2 白名单用例的一处断言更新（见计划外决策，白名单语义不变） |
+| `backend/src/test/.../AdminGrantIT.java` | 门控 IT 七用例（下表）；RANDOM_PORT 真实 HTTP 栈 + 守卫直调用例 |
+| `scripts/bootstrap-admin.sh` | bootstrap 脚本（curl POST，LOOPBASE_BASE_URL 可覆盖，默认 8090） |
+| `notes/t4-evidence/01–02` | 两态验证全量日志 |
+
+### 验收要求逐项证据（用户交接指令 / 计划 T4 验收，全在 AdminGrantIT）
+
+| # | 要求 | 结果 | 证据 |
+|---|---|---|---|
+| ① | 首 bootstrap | `bootstrapFirstAdminCreatesGrantOnlyAndAudits`：200；唯一 grant = 被授予人（配置手机号身份）+ ACTIVE + grantor_kind=SYSTEM_BOOTSTRAP + grantor_identity_id NULL（表示空间分离）；审计 ADMIN_BOOTSTRAP / operator=SYSTEM_BOOTSTRAP（无自然 id）/ PLATFORM / 目标=被授予人 | [02](t4-evidence/02-t4-gate-full.txt) |
+| ② | 重复拒绝 | `bootstrapRejectedPermanentlyOnceAnyGrantRowExists`：表非空再 bootstrap → 409；唯一 grant 直插 SQL 置 REVOKED（零在位）后仍 409——消费条件是「表空」而非「无 active」，永久性成立 | [02](t4-evidence/02-t4-gate-full.txt) |
+| ③ | 并发 bootstrap 至多一个成功 | `concurrentBootstrapAtMostOneSucceeds`：CyclicBarrier 双线程 → 恰一 200 + 一 409、grant count=1、同号身份归一 | [02](t4-evidence/02-t4-gate-full.txt) |
+| ④ | 最后一名拒绝撤销 | `revokeLastActiveAdminRejectedAndSessionsRevokedInSameTx`：A 停用 B → 200 + B 会话同事务撤销（me 401、session 行 revoked 留痕）+ ADMIN_REVOKE 审计（操作人=A、目标=B）；A 停用自己（最后一名）→ 409、A 保持 ACTIVE | [02](t4-evidence/02-t4-gate-full.txt) |
+| ⑤ | 两名并发互停至多一个提交 | `concurrentMutualRevokeAtMostOneCommits`：A↔B 互撤并发 → 恰一 200、败笔 ∈ {401 同事务会话已撤, 409 在位计数不足}、终态恰一 active + 两行留痕（无删除） | [02](t4-evidence/02-t4-gate-full.txt) |
+| ⑥ | bootstrap 不造 role | ①用例内断言 `SELECT count(*) FROM role` = 0 | [02](t4-evidence/02-t4-gate-full.txt) |
+| ⑦ | 伪造管理员 role 无权限 | `forgedAdminRoleGrantsNoAdminAccess`：OWNER role 行 + 全权 PLATFORM 会话 → 403；TENANT 会话 → 403；无会话 → 过滤器 401；守卫直调（绕过过滤器）PLATFORM_ADMIN 形态 + 无 active grant → 403 且不达下游，真管理员形态放行 | [02](t4-evidence/02-t4-gate-full.txt) |
+| ⑧ | grant 审计受影响租户清单 | `grantAuditRecordsAffectedTenants`：C 预置两租户角色（OWNER+MEMBER）→ A 授予 C → 审计 `PLATFORM\|ADMIN_GRANT\|A\|C\|{1,2}`（平台范围 + 全部角色所在租户）；授予复用既有身份；重复授予同一身份 → 409（uk_grant_grantee_active 冲突翻译） | [02](t4-evidence/02-t4-gate-full.txt) |
+
+### 实际命令与结果（工作目录 WSL `/mnt/d/Project/LoopBase`）
+
+1. 只读核验：`git log`（HEAD = `fd0814b`）、`git status`（既有脏改动在档未触碰）、loopbase-pg healthy；AGENTS.md、协作规划、计划 T4 段、规格 §4a/§8/§10、进度记录均已读。
+2. plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：**40 total = 13 run + 27 skipped（+7 = AdminGrantIT）**；跳过类证明以 surefire 报告为准 → [01](t4-evidence/01-t4-plain-mvn.txt)。
+3. `./scripts/backend-pg-tests.sh` → EXIT=0：**40/40 全绿（预期 4 个 IT 类全部实际执行，合并 Tests run = 40）** → [02](t4-evidence/02-t4-gate-full.txt)。
+4. 开发途中两轮失败（详见计划外决策③④）：首轮门控 AdminGrantIT 7/7 全 500——advisory lock void 列映射缺陷，经一次性诊断测试（已删）定位后 count(*) 包裹修正；次轮 T2 白名单用例一处断言随 T4 端点落地过时（404→非 401），修正后终态全绿。
+
+### 计划外决策与偏差记录
+
+- **advisory lock 语句形态**：`pg_advisory_xact_lock` 返回 PG void 列，MyBatis 无法把 void 映射为方法返回类型（`No constructor found in void`，服务端全 500）。改为 `SELECT count(*) FROM (SELECT pg_advisory_xact_lock(?)) locked`（恒 1 的 bigint）——锁语义不变，仅返回值可映射。
+- **撤销会话范围**：revoke 同事务撤销该身份 `kind IN (PLATFORM, PLATFORM_ADMIN)` 的全部未撤销会话（含受限管理员会话）；TENANT 会话是商户角色载体、不随 grant 停用——SPEC/计划未细言，此为最小忠实口径（grant 只授予平台管理权）。
+- **`GlobalExceptionHandler` 补服务端日志**：T2 实现静默吞异常（响应 500 但无任何日志），本次诊断被迫写一次性测试才拿到栈。补 `log.error` 全栈（响应仍只回概要）——T2 代码的一处运维缺陷修正，行为面（HTTP 响应）不变。
+- **T2 白名单用例断言更新**（`AuthTokenFilterIT.whitelistExactMatchAndMethodVariants`）：原断言「POST /api/admin/bootstrap 无 handler → 404」的前提随 T4 端点落地消失（该测试上下文未配置手机号 → handler 返回 409）。改为断言**非 401**——白名单语义（过滤器放行、不经会话校验）不变，409 同时证明 AdminGuard 对 bootstrap 的例外放行；bootstrap handler 行为由 AdminGrantIT 覆盖。该更新属 T4 端点落地的必然联动，非白名单语义变更。
+- **受影响租户清单口径**：目标身份**全部** role 行（含停用留痕行）的所在租户去重升序——§4a「全部商户角色关系所在租户」的字面忠实；清单是爆炸半径记录，超集无害。
+- **bootstrap 审计的 operator**：operator_kind=SYSTEM_BOOTSTRAP、operator_identity_id=NULL（ck_grant_grantor 同构的表示空间分离）。
+- **重复授予收口**：grant 捕获 `DuplicateKeyException`（uk_grant_grantee_active 冲突）翻译为 409——PG 事务内该语句后无后续写（直接抛出回滚），且冲突 ⇒ 身份既有 ⇒ locateOrCreate 未新建身份，回滚零损失。
+
+### 未执行项（按主开发者指令与计划排除）
+
+- 未做 T5+（小程序会话/绑定流、PC 登录确认、租户级管理操作、审计查询端点）；租户级操作（开/停租户、角色裁决）与平台级合并/换绑裁决不在本任务。
+- 管理员授权的授予人撤销自身（自停）未单独设用例——服务层无禁止（两名在位时 A 停 A 合法），已由互停用例的对称性覆盖同一锁路径。
+- 未做 Sol 复审、Terra 验收、Astra 里程碑复审；未勾计划 checkbox、未刷新 dashboard、未启动 T5。
+- 未 push、未合并远端；既有脏改动未触碰、未混入提交。
+
+### 交接
+
+T4 实现与两态验证完成，证据与进度记录在档；停止写入，交回产品经理进入串行复审流程（Sol → Terra → PM 同步）。

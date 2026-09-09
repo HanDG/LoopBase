@@ -1,0 +1,62 @@
+# 命令: mvn -f backend/pom.xml -ntp test   # T4 后 plain 两态验证（无门控属性）
+# 退出码: 0
+# 时间: 2026-09-09T14:03:33Z
+# 工作目录: /mnt/d/Project/LoopBase (WSL)
+# 结果: 40 total = 13 run（墙 6 + 白名单单测 7）+ 27 skipped（IdentityMigrationIT 9 + AuthTokenFilterIT 7
+#   + IdentityCredentialServiceIT 4 + AdminGrantIT 7）
+# 注: 控制台不回显全跳过类的 per-class 行；surefire 报告文件为准——
+#   AdminGrantIT.txt:               Tests run: 7,  Skipped: 7
+#   IdentityCredentialServiceIT.txt: Tests run: 4,  Skipped: 4
+#   AuthTokenFilterIT.txt:           Tests run: 7,  Skipped: 7
+#   IdentityMigrationIT.txt:         Tests run: 9,  Skipped: 9
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.loopbase:loopbase-backend >--------------------
+[INFO] Building loopbase-backend 0.0.1-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ loopbase-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ loopbase-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ loopbase-backend ---
+[INFO] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ loopbase-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 7 source files with javac [debug parameters release 17] to target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ loopbase-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.loopbase.architecture.ArchitectureWallTest
+22:01:29.420 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 17.0.20
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.139 s -- in com.loopbase.architecture.ArchitectureWallTest
+[INFO] Running com.loopbase.channel.admin.AdminGrantIT
+[WARNING] Tests run: 7, Failures: 0, Errors: 0, Skipped: 7, Time elapsed: 0.001 s -- in com.loopbase.channel.admin.AdminGrantIT
+[INFO] Running com.loopbase.channel.shared.AuthTokenFilterIT
+[WARNING] Tests run: 7, Failures: 0, Errors: 0, Skipped: 7, Time elapsed: 0 s -- in com.loopbase.channel.shared.AuthTokenFilterIT
+[INFO] Running com.loopbase.channel.shared.AuthTokenFilterWhitelistTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.893 s -- in com.loopbase.channel.shared.AuthTokenFilterWhitelistTest
+[INFO] Running com.loopbase.kernel.identity.IdentityCredentialServiceIT
+[WARNING] Tests run: 4, Failures: 0, Errors: 0, Skipped: 4, Time elapsed: 0 s -- in com.loopbase.kernel.identity.IdentityCredentialServiceIT
+[INFO] Running com.loopbase.kernel.identity.IdentityMigrationIT
+[WARNING] Tests run: 9, Failures: 0, Errors: 0, Skipped: 9, Time elapsed: 0 s -- in com.loopbase.kernel.identity.IdentityMigrationIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 40, Failures: 0, Errors: 0, Skipped: 27
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.392 s
+[INFO] Finished at: 2026-09-09T22:01:39+08:00
+[INFO] ------------------------------------------------------------------------

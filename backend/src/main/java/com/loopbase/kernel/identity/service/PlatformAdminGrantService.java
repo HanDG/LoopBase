@@ -1,0 +1,162 @@
+package com.loopbase.kernel.identity.service;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.loopbase.kernel.identity.domain.AdminAuditOpCode;
+import com.loopbase.kernel.identity.domain.AdminOperatorKind;
+import com.loopbase.kernel.identity.domain.AuditScope;
+import com.loopbase.kernel.identity.domain.GrantorKind;
+import com.loopbase.kernel.identity.domain.GrantStatus;
+import com.loopbase.kernel.identity.domain.Identity;
+import com.loopbase.kernel.identity.domain.PlatformAdminGrant;
+import com.loopbase.kernel.identity.domain.Role;
+import com.loopbase.kernel.identity.domain.Session;
+import com.loopbase.kernel.identity.domain.SessionKind;
+import com.loopbase.kernel.identity.mapper.PlatformAdminGrantMapper;
+import com.loopbase.kernel.identity.mapper.RoleMapper;
+import com.loopbase.kernel.identity.mapper.SessionMapper;
+import java.time.OffsetDateTime;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 平台管理员授权域服务（计划 T4 / §8 ② v5–v8 冻结项 + v9 单一权威源）：
+ * bootstrap、授予、停用、在位判定全部只读写 platform_admin_grant——
+ * 不写任何 role 表平台管理员行（§10 单一权威源断言）。
+ *
+ * <p>bootstrap 与停用共用 grant 域串行化：事务首句 {@code pg_advisory_xact_lock(920501)}——
+ * bootstrap 锁内「表空检查 + 写入」单事务（并发至多一个成功，v7）；
+ * 停用锁内「active 计数 &gt; 1 校验 + 置 REVOKED + 撤销该身份平台会话」单事务
+ * （并发互停至多一个提交，v8）。bootstrap 一次性持久化消费条件 = 表空
+ * （表内任何记录——含已停用——即永久拒绝，不依赖事后删除配置）。
+ */
+@Service
+public class PlatformAdminGrantService {
+
+    /** grant 域串行化锁键（计划 T4 指定）。 */
+    static final long GRANT_DOMAIN_LOCK_KEY = 920501L;
+
+    /** bootstrap / 授予结果视图。 */
+    public record GrantView(Long grantId, Long identityId, String phone, GrantStatus status) {
+    }
+
+    private final PlatformAdminGrantMapper grantMapper;
+    private final RoleMapper roleMapper;
+    private final SessionMapper sessionMapper;
+    private final IdentityService identityService;
+    private final AdminAuditService auditService;
+    private final String bootstrapPhone;
+
+    public PlatformAdminGrantService(PlatformAdminGrantMapper grantMapper, RoleMapper roleMapper,
+                                     SessionMapper sessionMapper, IdentityService identityService,
+                                     AdminAuditService auditService,
+                                     @Value("${loopbase.admin.bootstrap-phone:}") String bootstrapPhone) {
+        this.grantMapper = grantMapper;
+        this.roleMapper = roleMapper;
+        this.sessionMapper = sessionMapper;
+        this.identityService = identityService;
+        this.auditService = auditService;
+        this.bootstrapPhone = bootstrapPhone;
+    }
+
+    /** 空库 bootstrap 首位管理员（授予人 = system-bootstrap，表示空间分离）。 */
+    @Transactional
+    public GrantView bootstrap() {
+        if (bootstrapPhone == null || bootstrapPhone.isBlank()) {
+            throw new AdminGrantException("bootstrap 手机号未配置（loopbase.admin.bootstrap-phone）");
+        }
+        grantMapper.advisoryXactLock(GRANT_DOMAIN_LOCK_KEY);
+        Long rows = grantMapper.selectCount(null);
+        if (rows != null && rows > 0) {
+            throw new AdminGrantException("bootstrap 已消费：管理授权表非空，永久拒绝");
+        }
+        Identity grantee = identityService.locateOrCreateByPhone(bootstrapPhone);
+        PlatformAdminGrant grant = insertGrant(grantee.getId(), GrantorKind.SYSTEM_BOOTSTRAP, null);
+        auditService.record(AuditScope.PLATFORM,
+                AdminAuditOpCode.ADMIN_BOOTSTRAP,
+                AdminOperatorKind.SYSTEM_BOOTSTRAP, null,
+                grantee.getId(), affectedTenantsOf(grantee.getId()), "phone=" + bootstrapPhone);
+        return new GrantView(grant.getId(), grantee.getId(), grantee.getPhone(), grant.getStatus());
+    }
+
+    /** 既有管理员授予他人（被授予身份可无凭证——可认领状态，§3a）。 */
+    @Transactional
+    public GrantView grant(String phone, Long operatorIdentityId) {
+        Identity grantee = identityService.locateOrCreateByPhone(phone);
+        PlatformAdminGrant grant;
+        try {
+            grant = insertGrant(grantee.getId(), GrantorKind.NATURAL_IDENTITY, operatorIdentityId);
+        } catch (DuplicateKeyException e) {
+            // uk_grant_grantee_active：该身份已有 active 行（重复授予）；locateOrCreate 未新建身份，回滚零损失
+            throw new AdminGrantException("该身份已有在位管理授权");
+        }
+        auditService.record(AuditScope.PLATFORM,
+                AdminAuditOpCode.ADMIN_GRANT,
+                AdminOperatorKind.IDENTITY, operatorIdentityId,
+                grantee.getId(), affectedTenantsOf(grantee.getId()), "phone=" + phone);
+        return new GrantView(grant.getId(), grantee.getId(), grantee.getPhone(), grant.getStatus());
+    }
+
+    /** 停用 grant：至少一名在位不变量 + 同事务撤销该身份平台会话（v8）。 */
+    @Transactional
+    public void revoke(Long grantId, Long operatorIdentityId) {
+        grantMapper.advisoryXactLock(GRANT_DOMAIN_LOCK_KEY);
+        PlatformAdminGrant grant = grantMapper.selectById(grantId);
+        if (grant == null || grant.getStatus() != GrantStatus.ACTIVE) {
+            throw new AdminGrantException("授权不存在或已停用");
+        }
+        Long active = grantMapper.selectCount(Wrappers.<PlatformAdminGrant>lambdaQuery()
+                .eq(PlatformAdminGrant::getStatus, GrantStatus.ACTIVE));
+        if (active == null || active <= 1) {
+            throw new AdminGrantException("至少一名在位平台管理员，拒绝停用最后一名");
+        }
+        int updated = grantMapper.update(null, Wrappers.<PlatformAdminGrant>lambdaUpdate()
+                .eq(PlatformAdminGrant::getId, grantId)
+                .eq(PlatformAdminGrant::getStatus, GrantStatus.ACTIVE)
+                .set(PlatformAdminGrant::getStatus, GrantStatus.REVOKED)
+                .set(PlatformAdminGrant::getRevokedAt, OffsetDateTime.now()));
+        if (updated == 0) {
+            throw new AdminGrantException("授权不存在或已停用");
+        }
+        // 同一事务撤销该身份全部平台级会话（PLATFORM/PLATFORM_ADMIN；TENANT 会话是商户角色，不随 grant 停用）
+        sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
+                .eq(Session::getIdentityId, grant.getGranteeIdentityId())
+                .in(Session::getKind, SessionKind.PLATFORM, SessionKind.PLATFORM_ADMIN)
+                .eq(Session::getRevoked, false)
+                .set(Session::getRevoked, true)
+                .set(Session::getRevokedAt, OffsetDateTime.now()));
+        auditService.record(AuditScope.PLATFORM,
+                AdminAuditOpCode.ADMIN_REVOKE,
+                AdminOperatorKind.IDENTITY, operatorIdentityId,
+                grant.getGranteeIdentityId(), affectedTenantsOf(grant.getGranteeIdentityId()),
+                "grantId=" + grantId);
+    }
+
+    /** 在位判定（AdminGuard 动态校验 + 会话校验共用权威源）。 */
+    public boolean hasActiveGrant(Long identityId) {
+        Long count = grantMapper.selectCount(Wrappers.<PlatformAdminGrant>lambdaQuery()
+                .eq(PlatformAdminGrant::getGranteeIdentityId, identityId)
+                .eq(PlatformAdminGrant::getStatus, GrantStatus.ACTIVE));
+        return count != null && count > 0;
+    }
+
+    private PlatformAdminGrant insertGrant(Long granteeIdentityId, GrantorKind grantorKind,
+                                           Long grantorIdentityId) {
+        PlatformAdminGrant grant = new PlatformAdminGrant();
+        grant.setGranteeIdentityId(granteeIdentityId);
+        grant.setGrantorKind(grantorKind);
+        grant.setGrantorIdentityId(grantorIdentityId);
+        grant.setStatus(GrantStatus.ACTIVE);
+        grantMapper.insert(grant);
+        return grant;
+    }
+
+    /** 受影响租户清单 = 该身份全部商户角色关系所在租户（§4a；含停用留痕行，去重升序）。 */
+    private Long[] affectedTenantsOf(Long identityId) {
+        List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getIdentityId, identityId));
+        return roles.stream().map(Role::getTenantId).distinct().sorted().toArray(Long[]::new);
+    }
+}
