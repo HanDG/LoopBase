@@ -1,0 +1,14 @@
+# Local progress dashboard and its generated/browser-check artifacts.
+/docs/superpowers/dashboard/
+/scripts/plan-dashboard.py
+/scripts/test_plan_dashboard.py
+/scripts/__pycache__/
+/dash-light-full.png
+/.playwright-mcp/
+/.claude/settings.local.json
+
+# Backend build artifacts（T0）
+/backend/target/
+
+# 本地密钥/环境文件（真实凭证纪律：AppSecret 等一律不进仓库）
+*.env
