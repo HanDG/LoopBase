@@ -347,3 +347,10 @@ T3 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 手机号定位、`ON CONFLICT DO NOTHING` 后同事务重查、MERGED 号码释放重建及 active 凭证查询均符合 T3 契约；双线程测试与确定性 0-row 冲突测试共同覆盖并发分支。
 - 独立验证：plain Maven 33 个测试、0 失败、20 门控跳过；PG 门禁 33/33 通过，3 个具体 IT 类均实际执行。
 - 此结论不替代 Terra 最终验收、M1 Astra 审查或正式 GO。T3 仍未放行，未启动 T4。
+
+### Terra 最终验收归档（2026-09-09）
+
+- 验收结论：**T3 通过**。详情见 [t3-terra-acceptance.md](t3-terra-acceptance.md)。
+- 身份并发经 PostgreSQL `ON CONFLICT` 后重查收敛为一个 ACTIVE 身份；MERGED 历史不阻塞新 ACTIVE 身份；凭据查询正确限定应用、身份 ACTIVE 和绑定状态。
+- WSL 实测：plain Maven 33 项通过（20 项门控跳过）；PG 门禁 33/33、0 失败、0 跳过，3 个具体 IT 均执行。
+- T3 已技术放行；M1 与后续任务仍未放行，不构成正式 GO，未启动 T4。
