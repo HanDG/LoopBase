@@ -1,0 +1,203 @@
+# 命令: ./scripts/backend-pg-tests.sh   # T3 后 PG 门控全量（-Dloopbase.postgres.enabled=true）
+# 退出码: 0
+# 时间: 2026-09-09T09:36:55Z
+# 工作目录: /mnt/d/Project/LoopBase (WSL)
+# 结果: 33/33 全绿（run 33, fail 0, error 0, skipped 0）
+#   预期集成测试类 3 个（IdentityMigrationIT 9 + AuthTokenFilterIT 7 + IdentityCredentialServiceIT 4），
+#   逐类核对全部实际执行、跳过数均小于执行数，合并 Tests run = 33
+#   IdentityCredentialServiceIT 四用例: 并发同号归一 / MERGED 定位空+重建 / 冲突语句静默 0 行 / 凭证仅 active
+# 注: 首轮门控曾因断言笔误失败一次（SELECT status 列误比 ["1","2"]），修正后本文件为终态
+
+backend-pg-tests: PostgreSQL 预检通过（loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通）
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------< [0;36mcom.loopbase:loopbase-backend[0;1m >--------------------[m
+[[1;34mINFO[m] [1mBuilding loopbase-backend 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:resources[m [1m(default-resources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Copying 1 resource from src/main/resources to target/classes
+[[1;34mINFO[m] Copying 1 resource from src/main/resources to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:testResources[m [1m(default-testResources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m] Running com.loopbase.architecture.[1mArchitectureWallTest[m
+17:35:14.617 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 17.0.20
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.85 s -- in com.loopbase.architecture.[1mArchitectureWallTest[m
+[[1;34mINFO[m] Running com.loopbase.channel.shared.[1mAuthTokenFilterIT[m
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-09-09T17:35:31.407+08:00  INFO 25885 --- [loopbase] [           main] c.l.channel.shared.AuthTokenFilterIT     : Starting AuthTokenFilterIT using Java 17.0.20 with PID 25885 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-09-09T17:35:31.411+08:00  INFO 25885 --- [loopbase] [           main] c.l.channel.shared.AuthTokenFilterIT     : No active profile set, falling back to 1 default profile: "default"
+2026-09-09T17:35:37.434+08:00  INFO 25885 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-09-09T17:35:37.479+08:00  INFO 25885 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-09T17:35:37.480+08:00  INFO 25885 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-09-09T17:35:37.638+08:00  INFO 25885 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-09-09T17:35:37.640+08:00  INFO 25885 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 6125 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-09-09T17:35:38.548+08:00  INFO 25885 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-09T17:35:39.193+08:00  INFO 25885 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@15b23cb2
+2026-09-09T17:35:39.210+08:00  INFO 25885 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-09T17:35:39.312+08:00  INFO 25885 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-09T17:35:39.570+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.129s)
+2026-09-09T17:35:39.605+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:39.610+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:43.922+08:00  INFO 25885 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 37893 (http) with context path '/'
+2026-09-09T17:35:43.935+08:00  INFO 25885 --- [loopbase] [           main] c.l.channel.shared.AuthTokenFilterIT     : Started AuthTokenFilterIT in 14.212 seconds (process running for 32.56)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-09-09T17:35:47.277+08:00  INFO 25885 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-09T17:35:47.312+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.026s)
+2026-09-09T17:35:47.331+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:47.331+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:48.144+08:00  INFO 25885 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-09T17:35:48.145+08:00  INFO 25885 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-09T17:35:48.146+08:00  INFO 25885 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-09-09T17:35:48.772+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.027s)
+2026-09-09T17:35:48.790+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:48.791+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:49.795+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.026s)
+2026-09-09T17:35:49.810+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:49.811+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:50.183+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.025s)
+2026-09-09T17:35:50.204+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:50.205+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:50.501+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.021s)
+2026-09-09T17:35:50.516+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:50.516+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:51.475+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.028s)
+2026-09-09T17:35:51.491+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:51.492+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:51.745+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.023s)
+2026-09-09T17:35:51.764+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:51.765+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.40 s -- in com.loopbase.channel.shared.[1mAuthTokenFilterIT[m
+[[1;34mINFO[m] Running com.loopbase.channel.shared.[1mAuthTokenFilterWhitelistTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.loopbase.channel.shared.[1mAuthTokenFilterWhitelistTest[m
+[[1;34mINFO[m] Running com.loopbase.kernel.identity.[1mIdentityCredentialServiceIT[m
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-09-09T17:35:52.346+08:00  INFO 25885 --- [loopbase] [           main] c.l.k.i.IdentityCredentialServiceIT      : Starting IdentityCredentialServiceIT using Java 17.0.20 with PID 25885 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-09-09T17:35:52.347+08:00  INFO 25885 --- [loopbase] [           main] c.l.k.i.IdentityCredentialServiceIT      : No active profile set, falling back to 1 default profile: "default"
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-09-09T17:35:54.183+08:00  INFO 25885 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-09-09T17:35:54.196+08:00  INFO 25885 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@71bd5909
+2026-09-09T17:35:54.197+08:00  INFO 25885 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-09-09T17:35:54.199+08:00  INFO 25885 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-09T17:35:54.238+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.028s)
+2026-09-09T17:35:54.258+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:54.259+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:55.306+08:00  INFO 25885 --- [loopbase] [           main] c.l.k.i.IdentityCredentialServiceIT      : Started IdentityCredentialServiceIT in 3.089 seconds (process running for 43.931)
+2026-09-09T17:35:55.397+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.027s)
+2026-09-09T17:35:55.413+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:55.414+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:55.673+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.031s)
+2026-09-09T17:35:55.689+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:55.689+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:55.861+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.021s)
+2026-09-09T17:35:55.875+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:55.876+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:56.016+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.020s)
+2026-09-09T17:35:56.029+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:56.030+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.946 s -- in com.loopbase.kernel.identity.[1mIdentityCredentialServiceIT[m
+[[1;34mINFO[m] Running com.loopbase.kernel.identity.[1mIdentityMigrationIT[m
+2026-09-09T17:35:56.155+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.020s)
+2026-09-09T17:35:56.168+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:56.170+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:56.400+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.017s)
+2026-09-09T17:35:56.413+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:56.413+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:56.661+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.024s)
+2026-09-09T17:35:56.675+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:56.676+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:56.785+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-09-09T17:35:56.883+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema "public" (execution time 00:00.096s)
+2026-09-09T17:35:56.896+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema "public" (execution time 00:00.013s)
+2026-09-09T17:35:56.897+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-09-09T17:35:56.949+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-09-09T17:35:56.950+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.021s)
+2026-09-09T17:35:56.962+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-09-09T17:35:57.037+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-09-09T17:35:57.087+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - identity tenancy"
+2026-09-09T17:35:57.206+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.103s)
+2026-09-09T17:35:57.266+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.020s)
+2026-09-09T17:35:57.279+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:57.280+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:57.318+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-09-09T17:35:57.405+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema "public" (execution time 00:00.086s)
+2026-09-09T17:35:57.416+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema "public" (execution time 00:00.010s)
+2026-09-09T17:35:57.417+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-09-09T17:35:57.464+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-09-09T17:35:57.465+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.016s)
+2026-09-09T17:35:57.474+08:00  INFO 25885 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-09-09T17:35:57.501+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-09-09T17:35:57.529+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - identity tenancy"
+2026-09-09T17:35:57.644+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.108s)
+2026-09-09T17:35:57.690+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.021s)
+2026-09-09T17:35:57.703+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:57.704+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:57.890+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.029s)
+2026-09-09T17:35:57.904+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:57.905+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:58.133+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.024s)
+2026-09-09T17:35:58.146+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:58.147+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:58.333+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.022s)
+2026-09-09T17:35:58.347+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:58.347+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:58.517+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.021s)
+2026-09-09T17:35:58.530+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:58.531+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-09T17:35:58.709+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.022s)
+2026-09-09T17:35:58.724+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-09T17:35:58.725+08:00  INFO 25885 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m9[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.753 s -- in com.loopbase.kernel.identity.[1mIdentityMigrationIT[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 33, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  52.558 s
+[[1;34mINFO[m] Finished at: 2026-09-09T17:35:59+08:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+backend-pg-tests: 排除抽象基类/接口（不进入预期集合）: com.loopbase.kernel.identity.AbstractPostgresIT
+backend-pg-tests: 预期集成测试类 3 个（逐类核对 surefire 报告）
+backend-pg-tests: 通过——预期 3 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 33

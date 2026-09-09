@@ -286,3 +286,51 @@ T2 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - WSL 独立复跑 plain Maven 为 29 total（13 实跑、16 按门控跳过）；PG 门禁 29/29 通过，两个具体 IT 均实际执行。
 - D19 精确白名单、登录确认端点的渠道/受限双向限制、fail-closed 校验序、六类失效条件的单条 CAS、ACTIVE 角色查询及 SHA-256 token 存储均已验收。
 - P2-4 跨租户参数拒绝保留为 T9/T11 的 pending，不计入 T2 已验收范围。T2 已放行；M1 尚未通过，未启动 T3，且不构成正式 GO。
+
+## M1 / Task 3：身份与凭证内核服务（基座）（2026-09-09）
+
+按主开发者交接指令执行（唯一写入者）；计划依据：身份切片计划 v3.1 T3 段、规格 §2 第二层 / §9 凭证不变量；HEAD 起点 `dec321f`，既有脏改动（`.gitignore`、specs×2、`docs/superpowers/plans/`）全程未触碰。
+
+### 改动范围
+
+| 文件 | 内容 |
+|---|---|
+| `backend/src/main/java/com/loopbase/kernel/identity/service/IdentityService.java` | `locateActiveByPhone(phone)`（`status <> 'MERGED'`，与 uk_identity_phone_active 同口径）；`locateOrCreateByPhone(phone)`（@Transactional：先定位 → 未命中插入 → 重查归一） |
+| `backend/src/main/java/com/loopbase/kernel/identity/service/CredentialService.java` | `findActiveByIdentityAndApp(identityId, application)`、`findActiveByAppAndOpenid(application, openid)`——均限 `status = 'ACTIVE'`（两条 active 部分唯一索引各保证至多一行） |
+| `backend/src/main/java/com/loopbase/kernel/identity/mapper/IdentityMapper.java` | 增 `insertActiveIgnoreConflict(phone)`：`INSERT … ON CONFLICT DO NOTHING`（见计划外决策） |
+| `backend/src/main/java/com/loopbase/kernel/identity/mapper/WechatCredentialMapper.java` | 新建，纯 BaseMapper（@MapperScan 既有包内，无需改组合根） |
+| `backend/src/test/java/com/loopbase/kernel/identity/IdentityCredentialServiceIT.java` | 门控 IT 四用例（下表）；同包继承 `AbstractPostgresIT`，组合根经 classes 显式指定 |
+| `notes/t3-evidence/01–02` | 两态验证全量日志 |
+
+### 验收要求逐项证据（用户交接指令逐条）
+
+| # | 要求 | 结果 | 证据 |
+|---|---|---|---|
+| ① | 两个并发 `locateOrCreateByPhone` 返回同一 identity | IT `concurrentLocateOrCreateSamePhoneYieldsSingleIdentity`：CyclicBarrier 双线程同号并发 → 两结果 id 相等、`failures` 空（冲突未泄露给调用方）、该号 ACTIVE 行 count=1、事后 `locateActiveByPhone` 命中同一 id | [02](t3-evidence/02-t3-gate-full.txt) |
+| ② | MERGED 手机号定位为空且重新建档成功 | IT `mergedPhoneNotLocatedAndRecreatedAsNewIdentity`：直插 MERGED 终态行（合并流本体 T12）→ `locateActiveByPhone` empty → `locateOrCreateByPhone` 新建（id ≠ 留痕行、status=ACTIVE、定位命中新行）→ 库内 MERGED 留痕 + 新 ACTIVE 两行并存 | [02](t3-evidence/02-t3-gate-full.txt) |
+| ③ | 凭证查询只返回 active 行 | IT `credentialQueriesReturnOnlyActiveRows`：按（身份,应用）命中唯一 ACTIVE、跳过同身份同应用 UNBOUND 留痕、仅剩 UNBOUND 时 empty；按（应用,openid）UNBOUND openid 两处均 empty、MINIAPP openid 不被 OFFICE_ACCOUNT 口径命中 | [02](t3-evidence/02-t3-gate-full.txt) |
+| 补 | （非指令项）冲突语句本身的确定性证据 | IT `insertIgnoreConflictReturnsZeroRowsOnExistingActivePhone`：同号 ACTIVE 已存在时 `insertActiveIgnoreConflict` 返回 0 行且不抛 23505——并发用例的线程交错不保证必走冲突路径，此用例把「冲突 → 静默 0 行」钉死 | [02](t3-evidence/02-t3-gate-full.txt) |
+
+### 实际命令与结果（工作目录 WSL `/mnt/d/Project/LoopBase`）
+
+1. 只读核验：`git log`（HEAD = `dec321f`）、`git status`（既有脏改动在档未触碰）、loopbase-pg healthy；AGENTS.md、协作规划、计划 T3 段、规格 §2/§9、进度记录均已读。
+2. plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：**33 total = 13 run（墙 6 + 白名单单测 7）+ 20 skipped（IdentityMigrationIT 9 + AuthTokenFilterIT 7 + IdentityCredentialServiceIT 4）**；跳过类证明以 surefire 报告为准 → [01](t3-evidence/01-t3-plain-mvn.txt)。
+3. `./scripts/backend-pg-tests.sh` → EXIT=0：**33 run / 0 fail / 0 skipped 全绿**（预期 3 个 IT 类全部实际执行，合并 Tests run = 33）→ [02](t3-evidence/02-t3-gate-full.txt)。
+4. 首轮门控曾失败 1 处（测试自身断言笔误：`SELECT status` 列误比 `["1","2"]`，实际 `["MERGED","ACTIVE"]`——被测行为本身正确），修正后终态全绿。
+
+### 计划外决策与偏差记录
+
+- **冲突处理机制 = `ON CONFLICT DO NOTHING`，非「捕获 DuplicateKeyException 后重查」**：计划 T3 事务边界原文「索引冲突 → 单事务内重查并入（不报错给用户）」。PG 事务内语句一旦出错即中止（须 SAVEPOINT / Spring NESTED 才能捕获后继续），「先插入、捕获异常、同事务重查」在 PG 上不能直接成立。`ON CONFLICT DO NOTHING` 让冲突根本不成为错误——事务保持健康，同事务重查自然可行；可观察语义与计划一致：部分唯一索引承载并发、同一事务重查并入、不向调用方泄露冲突。无 SAVEPOINT 复杂度，是 PG 上的更简实现。
+- **`locateOrCreateByPhone` 先定位后插入**：已有身份走纯读路径（无写放大）；未命中才插入。并发交错下任何路径收敛到同一身份（①③证据 + 补充用例钉死冲突分支）。
+- **`selectOne` 安全性依赖部分唯一索引**：`locateActiveByPhone` 与两条凭证查询的谓词各与一条 active 部分唯一索引同口径（至多一行），与 T2 role 查询同一 reliance 模式。
+- **MERGED 终态行直插**：合并流本体是 T12，本任务 IT 以直插终态行验证定位/建档口径（计划 T3 验收原文即此口径，不涉合并过程语义）。
+
+### 未执行项（按主开发者指令与计划排除）
+
+- 未做绑定流（T5 会话端点 / 步骤⑦凭证写入）、PC 登录（T6）、控制器、fake 微信适配器、管理员授权（T4）、解绑（T14）——`CredentialService` 仅查询部分。
+- 未做 Sol 复审、Terra 验收、Astra 里程碑复审；未勾计划 checkbox、未刷新 dashboard、未启动 T4。
+- 未 push、未合并远端；既有脏改动未触碰、未混入提交。
+
+### 交接
+
+T3 实现与两态验证完成，证据与进度记录在档；停止写入，交回产品经理进入串行复审流程（Sol → Terra → PM 同步）。
