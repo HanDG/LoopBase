@@ -272,3 +272,10 @@ T2 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 修复验证：plain 29 total = 13 run + 16 skipped → [05](t2-evidence/05-t2-reverify-plain-mvn.txt)；门控 EXIT=0 29/29 全绿 → [06](t2-evidence/06-t2-reverify-gate-full.txt)。
 - **修复提交**：见 git log（复验修复独立提交，仅测试文件 + 证据 + 本记录）。实现者随后再次停止写入。
 - **提交事故与纠正（如实记录）**：首次复验修复提交曾把并行角色暂存未提交的 `docs/superpowers/plans/` 三文件一并带入——本人 `git add` 前未核对暂存区残留。发现后立即 `git reset --soft` 撤销该提交，`git restore --staged` 退出 plans 三文件（工作树内容未动），核对 `git diff --cached --stat` 后重新提交本任务 4 文件。同期并行改动（`.gitignore` 新增 AGENTS/CLAUDE 忽略规则、specs×2、`docs/BK/` 删除）均非本人所动、原样保留未提交。教训：提交前必须核对暂存区全量。
+
+### Sol 独立复审归档（2026-09-09）
+
+- 复审结论：**复验通过**；Standards 0、Spec / Evidence 0。详情见 [t2-sol-review.md](t2-sol-review.md)。
+- 复审核对修复链 `09b5907 → d7eed75`、提交范围、CAS 六个失效谓词的直调证明，以及两态测试证据：plain Maven 29 total（13 run、16 skipped）；PG 门禁 29/29 全绿，两个具体 IT 实际执行。
+- P1-1、P1-2、P2-3 均已关闭；P2-4 保持 pending，待 T9/T11 出现带租户参数的业务端点后验收，不计入 T2 已验收范围。
+- 此结论仅放行 T2 修复复验；T2 仍待 Terra 最终验收，不构成 M1 放行或正式 GO。T3 未启动。
