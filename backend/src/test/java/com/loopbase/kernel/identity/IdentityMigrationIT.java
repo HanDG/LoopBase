@@ -1,0 +1,209 @@
+package com.loopbase.kernel.identity;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.sql.SQLException;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+
+/**
+ * V1__identity_tenancy 迁移断言与库级不变量（实施计划 v3.1 T1 验收）：
+ * 空库迁移可重放（flyway clean→migrate 幂等）、9 表与全部指定索引/check 存在、
+ * 两类凭证 active 冲突被部分唯一索引拒绝、UNBOUND 留痕不阻塞重绑（active 口径）、
+ * MERGED 身份手机号可被新身份占用、重复 (租户, 手机号) PENDING 邀请被拒、
+ * grantor 表示空间分离 check 生效。
+ *
+ * <p>全部冲突用例为手工 SQL 反例——直接在库层证明约束承重，不经过任何服务代码（T2+ 才有服务）。
+ *
+ * <p>门控：仅 -Dloopbase.postgres.enabled=true（scripts/backend-pg-tests.sh 传入）时执行；
+ * 条件注解必须标在本具体类（JUnit 不沿超类查找条件注解，见 AbstractPostgresIT javadoc）。
+ */
+@EnabledIfSystemProperty(named = "loopbase.postgres.enabled", matches = "true")
+class IdentityMigrationIT extends AbstractPostgresIT {
+
+    private static final String UNIQUE_VIOLATION = "23505";   // PostgreSQL unique_violation
+    private static final String CHECK_VIOLATION = "23514";    // PostgreSQL check_violation
+
+    /** 计划 T1 指定的 6 个部分唯一索引 + 会话查找唯一键。 */
+    private static final List<String> REQUIRED_UNIQUE_INDEXES = List.of(
+            "uk_identity_phone_active",
+            "uk_credential_identity_app_active",
+            "uk_credential_app_openid_active",
+            "uk_role_identity_tenant_role_active",
+            "uk_grant_grantee_active",
+            "uk_invitation_tenant_phone_pending",
+            "uk_session_token_hash");
+
+    // ---- 验收：迁移在空库可重放（flyway clean→migrate 幂等）----
+
+    @Test
+    void migrationReplaysOnEmptyDatabase() throws SQLException {
+        FLYWAY.clean();
+        var first = FLYWAY.migrate();
+        assertEquals(1, first.migrationsExecuted, "clean 后首轮应执行 V1");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank"),
+                "schema history 应恰有一条版本迁移 V1");
+
+        var rerun = FLYWAY.migrate();
+        assertEquals(0, rerun.migrationsExecuted, "已迁移库再次 migrate 应为 no-op（幂等）");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM flyway_schema_history WHERE version IS NOT NULL"),
+                "幂等重跑不得新增 schema history 行");
+
+        FLYWAY.clean();
+        var replay = FLYWAY.migrate();
+        assertEquals(1, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1");
+    }
+
+    // ---- 验收：9 表与全部指定索引/check 存在 ----
+
+    @Test
+    void nineTablesAndAllSpecifiedObjectsExist() throws SQLException {
+        List<String> tables = queryStrings(
+                "SELECT table_name FROM information_schema.tables "
+                        + "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' "
+                        + "AND table_name <> 'flyway_schema_history' ORDER BY table_name");
+        assertEquals(List.of(
+                "admin_audit", "identity", "invitation", "login_confirmation",
+                "platform_admin_grant", "role", "session", "tenant", "wechat_credential"),
+                tables, "应恰为计划的 9 表（无 sms_code、无 c 阶段表）");
+
+        List<String> indexes = queryStrings(
+                "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'");
+        for (String required : REQUIRED_UNIQUE_INDEXES) {
+            assertTrue(indexes.contains(required), "缺少指定唯一索引: " + required);
+        }
+
+        for (String partial : REQUIRED_UNIQUE_INDEXES.subList(0, 6)) {
+            List<String> def = queryStrings(
+                    "SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' AND indexname = '" + partial + "'");
+            assertEquals(1, def.size(), "索引应存在: " + partial);
+            assertTrue(def.get(0).contains("WHERE"), partial + " 应为部分唯一索引（含 WHERE 谓词）: " + def.get(0));
+        }
+
+        assertEquals(List.of("ck_grant_grantor"), queryStrings(
+                "SELECT conname FROM pg_constraint WHERE conname = 'ck_grant_grantor' AND contype = 'c'"),
+                "grantor check 约束应存在");
+    }
+
+    // ---- 验收：两类凭证明文冲突直接违反部分唯一索引被库拒绝 ----
+
+    @Test
+    void activeCredentialConflictsRejectedByPartialUniqueIndexes() throws SQLException {
+        exec("INSERT INTO identity (id, phone, status) VALUES (1, '13800000001', 'ACTIVE')");
+        exec("INSERT INTO wechat_credential (identity_id, application, openid, status) "
+                + "VALUES (1, 'MINIAPP', 'openid-a', 'ACTIVE')");
+
+        // 场景一：同一身份同一应用第二条 active → uk_credential_identity_app_active（v12 ⑦并发载体）
+        SQLException sameIdentityApp = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO wechat_credential (identity_id, application, openid, status) "
+                        + "VALUES (1, 'MINIAPP', 'openid-b', 'ACTIVE')"));
+        assertEquals(UNIQUE_VIOLATION, sameIdentityApp.getSQLState());
+        assertTrue(sameIdentityApp.getMessage().contains("uk_credential_identity_app_active"),
+                "违规应点名 (identity_id, application) 索引: " + sameIdentityApp.getMessage());
+
+        // 场景二：同应用同 openid 绑到另一身份 → uk_credential_app_openid_active（v13 ⑤并发载体）
+        exec("INSERT INTO identity (id, phone, status) VALUES (2, '13800000002', 'ACTIVE')");
+        SQLException sameAppOpenid = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO wechat_credential (identity_id, application, openid, status) "
+                        + "VALUES (2, 'MINIAPP', 'openid-a', 'ACTIVE')"));
+        assertEquals(UNIQUE_VIOLATION, sameAppOpenid.getSQLState());
+        assertTrue(sameAppOpenid.getMessage().contains("uk_credential_app_openid_active"),
+                "违规应点名 (application, openid) 索引: " + sameAppOpenid.getMessage());
+
+        // 不同应用可同时 active（部分唯一谓词只约束同应用）
+        exec("INSERT INTO wechat_credential (identity_id, application, openid, status) "
+                + "VALUES (1, 'OFFICE_ACCOUNT', 'openid-a', 'ACTIVE')");
+    }
+
+    /** 解绑留痕行（UNBOUND）不阻塞同 openid / 同应用重绑——两索引均为 active 口径（v14）。 */
+    @Test
+    void unboundCredentialRowDoesNotBlockRebind() throws SQLException {
+        exec("INSERT INTO identity (id, phone, status) VALUES (1, '13800000001', 'ACTIVE')");
+        exec("INSERT INTO wechat_credential (id, identity_id, application, openid, status) "
+                + "VALUES (10, 1, 'MINIAPP', 'openid-a', 'ACTIVE')");
+        exec("UPDATE wechat_credential SET status = 'UNBOUND', unbound_at = now() WHERE id = 10");
+
+        exec("INSERT INTO wechat_credential (identity_id, application, openid, status) "
+                + "VALUES (1, 'MINIAPP', 'openid-a', 'ACTIVE')",
+                "UNBOUND 留痕行不得阻塞同 (身份, 应用) 且同 openid 的重绑");
+    }
+
+    // ---- 验收：MERGED 身份的手机号可被新身份占用（部分唯一索引行为断言）----
+
+    @Test
+    void mergedIdentityPhoneIsReleasable() throws SQLException {
+        exec("INSERT INTO identity (id, phone, status) VALUES (1, '13800001111', 'ACTIVE')");
+        exec("UPDATE identity SET status = 'MERGED' WHERE id = 1", "合并终态：原行保留手机号仅历史留痕");
+
+        exec("INSERT INTO identity (id, phone, status) VALUES (2, '13800001111', 'ACTIVE')",
+                "已合并身份的手机号应已释放，新身份可占用");
+
+        SQLException third = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO identity (id, phone, status) VALUES (3, '13800001111', 'ACTIVE')"),
+                "非 MERGED 身份之间手机号仍互斥");
+        assertEquals(UNIQUE_VIOLATION, third.getSQLState());
+
+        exec("UPDATE identity SET status = 'MERGED' WHERE id = 2");
+        exec("INSERT INTO identity (id, phone, status) VALUES (3, '13800001111', 'ACTIVE')",
+                "第二条 MERGED 后手机号再次释放");
+    }
+
+    // ---- 验收：同一 (租户, 手机号) 第二条 PENDING 邀请被唯一索引拒绝 ----
+
+    @Test
+    void duplicatePendingInvitationRejected() throws SQLException {
+        exec("INSERT INTO tenant (id, name, business_type, status) VALUES (1, '测试租户', 'DENTAL', 'ACTIVE')");
+        exec("INSERT INTO identity (id, phone, status) VALUES (1, '13800002222', 'ACTIVE')");
+        exec("INSERT INTO identity (id, phone, status) VALUES (2, '13800002223', 'ACTIVE')");
+        exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                + "VALUES (1, '13900002222', 'FRONTDESK', 'PENDING', 1)");
+
+        SQLException duplicate = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                        + "VALUES (1, '13900002222', 'FRONTDESK', 'PENDING', 1)"));
+        assertEquals(UNIQUE_VIOLATION, duplicate.getSQLState());
+        assertTrue(duplicate.getMessage().contains("uk_invitation_tenant_phone_pending"),
+                "违规应点名 (租户, 手机号) PENDING 索引: " + duplicate.getMessage());
+
+        // 消费后可再发新 PENDING（唯一性只约束待消费）
+        exec("UPDATE invitation SET status = 'CONSUMED', consumed_at = now(), consumed_by_identity_id = 2 "
+                + "WHERE tenant_id = 1 AND phone = '13900002222'");
+        exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                + "VALUES (1, '13900002222', 'FRONTDESK', 'PENDING', 1)");
+
+        // 不同租户同手机号 PENDING 并存
+        exec("INSERT INTO tenant (id, name, business_type, status) VALUES (2, '第二租户', 'DENTAL', 'ACTIVE')");
+        exec("INSERT INTO invitation (tenant_id, phone, role_type, status, created_by_identity_id) "
+                + "VALUES (2, '13900002222', 'FRONTDESK', 'PENDING', 1)");
+    }
+
+    // ---- grantor 表示空间分离（v7）：ck_grant_grantor ----
+
+    @Test
+    void grantorRepresentationSpaceCheckEnforced() throws SQLException {
+        exec("INSERT INTO identity (id, phone, status) VALUES (1, '13800003333', 'ACTIVE')");
+        exec("INSERT INTO identity (id, phone, status) VALUES (2, '13800003334', 'ACTIVE')");
+
+        SQLException missingIdentity = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO platform_admin_grant (grantee_identity_id, grantor_kind, grantor_identity_id, status) "
+                        + "VALUES (2, 'NATURAL_IDENTITY', NULL, 'ACTIVE')"));
+        assertEquals(CHECK_VIOLATION, missingIdentity.getSQLState(), "NATURAL_IDENTITY 必须带 grantor_identity_id");
+
+        SQLException forgedBootstrap = assertThrows(SQLException.class, () ->
+                exec("INSERT INTO platform_admin_grant (grantee_identity_id, grantor_kind, grantor_identity_id, status) "
+                        + "VALUES (2, 'SYSTEM_BOOTSTRAP', 1, 'ACTIVE')"));
+        assertEquals(CHECK_VIOLATION, forgedBootstrap.getSQLState(),
+                "SYSTEM_BOOTSTRAP 不得携带自然身份 id（system-bootstrap 不与自然身份共享表示空间）");
+
+        // 合法两形态：bootstrap 授予 + 自然身份授予
+        exec("INSERT INTO platform_admin_grant (grantee_identity_id, grantor_kind, status) "
+                + "VALUES (1, 'SYSTEM_BOOTSTRAP', 'ACTIVE')");
+        exec("INSERT INTO platform_admin_grant (grantee_identity_id, grantor_kind, grantor_identity_id, status) "
+                + "VALUES (2, 'NATURAL_IDENTITY', 1, 'ACTIVE')");
+    }
+}

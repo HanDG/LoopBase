@@ -1,0 +1,36 @@
+# 命令: docker exec loopbase-pg psql -U loopbase -d loopbase_test -c '\dt' -c 'uk_% 索引定义' -c 'ck_grant_grantor'
+# 退出码: 0
+# 时间: 2026-09-09T04:21:35Z
+# 工作目录: /mnt/d/Project/LoopBase (WSL)
+
+                 List of relations
+ Schema |         Name          | Type  |  Owner   
+--------+-----------------------+-------+----------
+ public | admin_audit           | table | loopbase
+ public | flyway_schema_history | table | loopbase
+ public | identity              | table | loopbase
+ public | invitation            | table | loopbase
+ public | login_confirmation    | table | loopbase
+ public | platform_admin_grant  | table | loopbase
+ public | role                  | table | loopbase
+ public | session               | table | loopbase
+ public | tenant                | table | loopbase
+ public | wechat_credential     | table | loopbase
+(10 rows)
+
+              indexname              |                                                                             indexdef                                                                             
+-------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ uk_credential_app_openid_active     | CREATE UNIQUE INDEX uk_credential_app_openid_active ON public.wechat_credential USING btree (application, openid) WHERE ((status)::text = 'ACTIVE'::text)
+ uk_credential_identity_app_active   | CREATE UNIQUE INDEX uk_credential_identity_app_active ON public.wechat_credential USING btree (identity_id, application) WHERE ((status)::text = 'ACTIVE'::text)
+ uk_grant_grantee_active             | CREATE UNIQUE INDEX uk_grant_grantee_active ON public.platform_admin_grant USING btree (grantee_identity_id) WHERE ((status)::text = 'ACTIVE'::text)
+ uk_identity_phone_active            | CREATE UNIQUE INDEX uk_identity_phone_active ON public.identity USING btree (phone) WHERE ((status)::text <> 'MERGED'::text)
+ uk_invitation_tenant_phone_pending  | CREATE UNIQUE INDEX uk_invitation_tenant_phone_pending ON public.invitation USING btree (tenant_id, phone) WHERE ((status)::text = 'PENDING'::text)
+ uk_role_identity_tenant_role_active | CREATE UNIQUE INDEX uk_role_identity_tenant_role_active ON public.role USING btree (identity_id, tenant_id, role_type) WHERE ((status)::text = 'ACTIVE'::text)
+ uk_session_token_hash               | CREATE UNIQUE INDEX uk_session_token_hash ON public.session USING btree (token_hash)
+(7 rows)
+
+     conname      |                                                                                     pg_get_constraintdef                                                                                     
+------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ck_grant_grantor | CHECK (((((grantor_kind)::text = 'SYSTEM_BOOTSTRAP'::text) AND (grantor_identity_id IS NULL)) OR (((grantor_kind)::text = 'NATURAL_IDENTITY'::text) AND (grantor_identity_id IS NOT NULL))))
+(1 row)
+

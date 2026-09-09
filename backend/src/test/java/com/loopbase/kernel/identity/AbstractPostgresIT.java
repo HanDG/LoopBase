@@ -1,0 +1,83 @@
+package com.loopbase.kernel.identity;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeEach;
+
+/**
+ * PostgreSQL 集成测试基类（实施计划 v3.1 T1）。
+ *
+ * <p>门控：由<b>具体子类</b>自行标注 {@code @EnabledIfSystemProperty(named = "loopbase.postgres.enabled",
+ * matches = "true")}——仅当 {@code -Dloopbase.postgres.enabled=true}（由 scripts/backend-pg-tests.sh 传入）
+ * 时执行；不带属性时整体跳过，本地无 PG 的 {@code mvn test} 不失败、不静默漏跑。
+ * 注意：JUnit 条件注解不沿超类查找（实测：标在本类上子类仍会执行），故必须逐具体类标注。
+ *
+ * <p>目标库：{@code loopbase_test}（与开发库 loopbase 隔离，由 docker/init/01-create-test-db.sql 创建，
+ * compose 端口 55432）。{@link Flyway} 实例开启 clean 仅供测试库取证 clean→migrate 重放；
+ * 开发库 loopbase 不经过本类。
+ */
+public abstract class AbstractPostgresIT {
+
+    protected static final String JDBC_URL = "jdbc:postgresql://localhost:55432/loopbase_test";
+    protected static final String DB_USER = "loopbase";
+    protected static final String DB_PASSWORD = "loopbase";
+
+    protected static final Flyway FLYWAY = Flyway.configure()
+            .dataSource(JDBC_URL, DB_USER, DB_PASSWORD)
+            .cleanDisabled(false)
+            .load();
+
+    /**
+     * 每个用例前重置：migrate() 幂等（库为空 / 上个用例 clean 过 → 建齐；已迁移 → no-op 校验），
+     * 随后按 FK 安全序清空全部业务表（RESTART IDENTITY 重置标识列）——用例间零数据残留。
+     */
+    @BeforeEach
+    void resetDatabase() throws SQLException {
+        FLYWAY.migrate();
+        truncateAllInFkSafeOrder();
+    }
+
+    /** FK 安全序清库：子表在前；九表同属一条 TRUNCATE（引用表全部在内，无悬挂引用）。 */
+    private void truncateAllInFkSafeOrder() throws SQLException {
+        exec("TRUNCATE TABLE session, admin_audit, login_confirmation, platform_admin_grant, "
+                + "invitation, role, wechat_credential, tenant, identity RESTART IDENTITY");
+    }
+
+    /** 执行单条 SQL（DDL/DML），返回受影响行数。 */
+    protected int exec(String sql) throws SQLException {
+        try (Connection conn = openConnection(); Statement st = conn.createStatement()) {
+            return st.executeUpdate(sql);
+        }
+    }
+
+    /** 同 {@link #exec(String)}，失败时把场景说明带进异常消息（定位反例用途）。 */
+    protected int exec(String sql, String description) throws SQLException {
+        try {
+            return exec(sql);
+        } catch (SQLException e) {
+            throw new SQLException(description + " — " + e.getMessage(), e.getSQLState(), e);
+        }
+    }
+
+    /** 单列字符串查询。 */
+    protected List<String> queryStrings(String sql) throws SQLException {
+        try (Connection conn = openConnection(); Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            List<String> rows = new ArrayList<>();
+            while (rs.next()) {
+                rows.add(rs.getString(1));
+            }
+            return rows;
+        }
+    }
+
+    protected Connection openConnection() throws SQLException {
+        return DriverManager.getConnection(JDBC_URL, DB_USER, DB_PASSWORD);
+    }
+}

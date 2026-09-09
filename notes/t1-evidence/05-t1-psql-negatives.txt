@@ -1,0 +1,25 @@
+# 命令: docker exec -i loopbase-pg psql -U loopbase -d loopbase_test < psql 反例脚本（见文件体）
+# 退出码: 0
+# 时间: 2026-09-09T04:21:35Z
+# 工作目录: /mnt/d/Project/LoopBase (WSL)
+
+=== 前置：FK 安全序清空业务表（IT @BeforeEach 同款）===
+TRUNCATE TABLE
+=== 反例1：非 MERGED 身份手机号互斥（uk_identity_phone_active，SQLState 23505）===
+INSERT 0 1
+ERROR:  duplicate key value violates unique constraint "uk_identity_phone_active"
+DETAIL:  Key (phone)=(13911112222) already exists.
+=== 正例：置 MERGED 后手机号释放，新身份可占用（v16 行为断言）===
+UPDATE 1
+INSERT 0 1
+=== 反例2：重复 (tenant, phone) PENDING 邀请（uk_invitation_tenant_phone_pending，SQLState 23505）===
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+=== 反例3：NATURAL_IDENTITY 不带 grantor_identity_id（ck_grant_grantor，SQLState 23514）===
+ERROR:  duplicate key value violates unique constraint "uk_invitation_tenant_phone_pending"
+DETAIL:  Key (tenant_id, phone)=(1, 13955556666) already exists.
+ERROR:  new row for relation "platform_admin_grant" violates check constraint "ck_grant_grantor"
+DETAIL:  Failing row contains (1, 1, NATURAL_IDENTITY, null, ACTIVE, 2026-09-09 04:20:53.496557+00, null).
+=== 清理取证数据（恢复空业务表）===
+TRUNCATE TABLE
