@@ -97,7 +97,7 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 
 ## M0 / Task 1：Flyway 数据库基线与身份切片 9 表（2026-09-09）
 
-- **状态**：T1 实现完成，Sol 独立复审**通过**（Standards 0、Spec 0）；Terra 最终验收**待修复**（两项阻塞），最小修复已执行并独立提交，待 Terra 复验。M0 仍未通过（最终验收复验与 Astra 基础复审未完成），不构成正式 GO。
+- **状态**：T1 实现、Sol 独立复审与 Terra 最终验收均**通过**；T1 已放行。M0 仍未通过（Astra 基础复审未完成），不构成正式 GO。
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §9（9 表字段语义）、实施计划 v3.1（T1 段：字段清单、关键 SQL、验收要求）。
 - **起始提交**：`2546572`（T0 Terra 验收归档后的 HEAD）；实现提交 `6dfd93c`；Terra 修复提交见下。
 
@@ -121,7 +121,13 @@ Terra 最终验收结论**待修复**，两项阻塞（验收者在 WSL 独立�
 - **阻塞 2（`invalidate_reason` 仅枚举 CHECK，未与 status 绑定 → PENDING+MERGED 可插入）**：修复：新增 `ck_invitation_reason_binding` 双向条件 CHECK（`INVALIDATED ⇒ reason 非空`且`非 INVALIDATED ⇒ reason 为空`）；IT 新增 `invitationReasonBoundToInvalidatedStatus`（PENDING+reason / INVALIDATED 无 reason 均被拒 + 两合法形态放行）。
 - **库重放**：V1 checksum 变更，先 `DROP SCHEMA public CASCADE; CREATE SCHEMA public` 清空 `loopbase_test`（开发库 `loopbase` 从未应用过 V1，无影响），随后 IT 迁移重建。
 - **修复验证**：gate 脚本 **15/15 全绿**（墙 6 + IT 9——含两个新增负例方法）、EXIT=0 → [07](t1-evidence/07-t1-fix-gate-full.txt)；plain `mvn test` 15 run / **9 skipped**（门控保持生效）→ [06](t1-evidence/06-t1-fix-plain-mvn.txt)；psql 独立取证（约束定义 + Terra 两个原始反例 + 关联反例 INVALIDATED 无 reason + 两合法形态）→ [08](t1-evidence/08-t1-fix-psql-negatives.txt)。
-- **修复提交**：见 git log（本节文件单独成提交）。实现者随后再次停止写入。
+- **修复提交**：`c998aa3`。实现者随后再次停止写入。
+
+### Terra 最终验收归档（2026-09-09）
+
+- 验收结论：**T1 通过**。详情见 [t1-terra-acceptance.md](t1-terra-acceptance.md)。
+- WSL 独立复跑 `mvn -f backend/pom.xml -ntp test` 为 15 run、9 skipped；`./scripts/backend-pg-tests.sh` 为 15/15 全绿，具体 IT 实际执行；psql 约束定义与修复一致。
+- 此结论仅放行 T1；M0 仍需独立“Astra审核官”基础复审，不构成正式 GO。
 
 ### 改动范围（与计划 §8 T1「模块/文件」对应：`V1__identity_tenancy.sql`、`AbstractPostgresIT.java`、各表 PO/枚举骨架 domain）
 
@@ -170,4 +176,4 @@ Terra 最终验收结论**待修复**，两项阻塞（验收者在 WSL 独立�
 
 ### 交接
 
-T1 的实现、Sol 独立复审与 Terra 验收修复（两项阻塞的最小修复 + 复跑全绿）均已完成，执行者停止写入。下一步：Terra 复验修复提交；通过后才可安排“Astra审核官”执行 M0 基础复审。
+T1 的实现、Sol 独立复审与 Terra 最终验收均已完成，相关执行者停止写入。下一步：独立“Astra审核官”执行 M0 基础复审；其通过前 M0 不放行。
