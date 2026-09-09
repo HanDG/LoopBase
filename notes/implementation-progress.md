@@ -6,7 +6,7 @@
 
 ## M0 / Task 0：后端骨架与内核墙（2026-09-09）
 
-- **状态**：实现完成，证据已归档、计划步骤已同步；Sol 独立复审结论**待修复**，P1/P3 已按复审意见修复（见下「复审修复」节），**等待复审确认与 Codex/Terra 最终验收**——尚未放行，T1 未开始。
+- **状态**：实现完成，证据已归档、计划步骤已同步；Sol 独立复审**通过**（Standards 0、Spec 0，P1/P3 已关闭），**等待 Codex/Terra 最终验收**——尚未放行，T1 未开始。
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1（§3a 无 SMS 结构不变量）、内核规格 v19（§3 包根与依赖矩阵、两条 v5 冻结通道层规则）、实施计划 v3.1（§8 T0、D10/D11/§10.1）。
 - **起始提交**：`0f6dfec`（docs: spec v18 —— T0 全部改动之前的 HEAD）。
 - **结束提交**：`5e57a72`（`feat(backend): M0/T0 后端骨架、内核墙与防漏跑门控（计划 v3.1 T0）`）。
@@ -16,6 +16,12 @@
 - 已核对 `5e57a72` 的 19 个文件、T0 逐项证据与执行者停止写入状态；计划 T0 的五个步骤据此标记为完成，并已在 WSL 刷新 dashboard。
 - 该同步仅表示**实现步骤有已归档证据**；独立 Sol 复审与 Terra 最终验收仍待完成，不构成 T0 放行、M0 通过或正式 GO。
 
+### Sol 独立复审归档（2026-09-09）
+
+- 复审结论：**通过**；Standards 0、Spec 0；P1/P3 已关闭。详情见 [t0-sol-review.md](t0-sol-review.md)。
+- 复审对象为 `5d8bcc2`（父提交 `2aa2eb2`）；复审者在 WSL 独立复跑 `mvn test` 为 6/6 通过，复跑后工作树无新增改动。
+- 该结论不替代 Codex/Terra 最终验收、M0 Astra 基础复审或正式 GO。
+
 ### 复审修复（2026-09-09，Sol 复审：待修复 P1/P3）
 
 Sol 独立复审对 `5e57a72` 给出**待修复**结论（复审报告未落盘，结论经主开发者转达，完整文本由产品经理酌情归档）。按复审给定的最小修复路径执行，**独立修复提交**，未混入工作树中任何既有规格改动：
@@ -23,7 +29,7 @@ Sol 独立复审对 `5e57a72` 给出**待修复**结论（复审报告未落盘�
 - **P1（`.gitignore` 未进入提交）**：计划 §8 T0 要求仓库新增 `.gitignore`（`target/`、密钥文件规则）。该文件此前为既有未跟踪内容、按主开发者原始指令未并入 `5e57a72`；复审明确交接写入权后，将**审定版本**（即复审时已在工作树、含 `/backend/target/`、`*.env` 及既有 dashboard 产物规则的版本）原样纳入仓库。上文「环境缺口」节中"由产品经理随文档统一提交处理"的说法由本修复提交取代。
 - **P3（`.gitkeep` 计划外占位，判断项）**：删除 `backend/src/main/resources/db/migration/.gitkeep` 及空目录——T1 落 `V1__identity_tenancy.sql` 时目录自然创建，占位无承重作用（删除后实测应用仍正常启动，见下）。此处置取代上文改动范围表中"计划外小项"行。
 - **修复验证**：[10-t0-fix-verification.txt](t0-evidence/10-t0-fix-verification.txt)——删除后 `spring-boot:run` 正常启动（Flyway 对缺失 location 仅 WARN「No migrations found」并校验 0 迁移；Tomcat 8090、空路由 404、停止后端口释放）；`mvn test` 6/6 全绿。
-- **修复提交**：本节所在提交自身（哈希由产品经理归档时补记）。实现者随后再次停止写入。
+- **修复提交**：`5d8bcc2`。实现者随后再次停止写入。
 
 ### 改动范围（本次提交内容，与计划 §8 T0「模块/文件」逐项对应）
 
@@ -65,7 +71,7 @@ Sol 独立复审对 `5e57a72` 给出**待修复**结论（复审报告未落盘�
 
 - T1 及以后全部内容：无 DDL、无 9 表、无 AbstractPostgresIT、无服务/控制器/页面/业务接口。
 - 未 push、未合并远端、未改计划 checkbox、未运行 dashboard、未宣布 GO——均属产品经理/复审/验收职责。
-- 未提交既有工作树内容：`.gitignore`、`AGENTS.md`、`CLAUDE.md`、`docs/` 改动（详见下节 `.gitignore` 说明）。
+- 未提交既有工作树内容：`AGENTS.md`、`CLAUDE.md`、`docs/` 改动；它们未混入 T0 或复审修复提交。
 - Astra M0 基础复审：按指令待 T0、T1 均独立验收后再安排。
 
 ### 环境缺口与偏差记录
@@ -73,10 +79,10 @@ Sol 独立复审对 `5e57a72` 给出**待修复**结论（复审报告未落盘�
 - **Docker 启动瞬态**：会话初期 `docker` 短暂不可用（"could not be found in this WSL 2 distro"）——Docker Desktop 启动中，稍后自愈（29.3.0），不影响任何结论。
 - **宿主无 psql**：两库连接证据用 `docker run --rm --network host postgres:16-alpine psql`（Docker Desktop 下 WSL 发行版共享网络命名空间，`--network host` 容器可达 `localhost:55432`；需 `PGPASSWORD=loopbase`）；脚本预检用 `docker exec` + `/dev/tcp` 组合。
 - **无免密 sudo**：本任务未需要。
-- **`.gitignore`**：计划 T0 要求仓库含 `target/`、密钥文件忽略条目——已写入工作树（`/backend/target/`、`*.env`）。但该文件是既有未跟踪内容（还含 dashboard 等更早条目），按主开发者指令不纳入本提交，由产品经理随文档统一提交处理。**复审提示**：clone 后首次构建前需自行确保忽略 `backend/target/`。
+- **`.gitignore`**：P1 已由 `5d8bcc2` 关闭；`/backend/target/`、`*.env` 及既有 dashboard 产物规则已入库并经实际命中核对。
 - **flyway_schema_history**：应用启动演示在 `loopbase` 库建立了空迁移集的 schema history（预期行为）；`loopbase_test` 仍为空库，T1 迁移验证将使用它。
 - **计划外小项**：`db/migration/.gitkeep`（见改动范围表内说明）。
 
 ### 交接
 
-实现者（Claude Code）自本提交起**停止写入**。下一步：Codex/Sol 独立复审 T0 → Codex/Terra 最终验收 → 产品经理（Codex/Terra）核对证据、更新本记录与计划 checkbox、运行 `python3 scripts/plan-dashboard.py` 并核对三者一致 → 明确交接后方可开始 T1（Flyway 基线与身份切片 9 表）。
+实现者（Claude Code）与 Sol 复审者均已**停止写入**。下一步：独立 Codex/Terra 最终验收 T0；产品经理根据其结论更新本记录并刷新 dashboard。只有最终验收通过后，方可明确交接开始 T1（Flyway 基线与身份切片 9 表）。
