@@ -56,6 +56,14 @@
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- TestRestTemplate 的 HTTP 客户端：JDK HttpURLConnection 对「带 Authorization 头的 POST
+         收到 401」会尝试重认证且流式不可重试直接抛 HttpRetryException（T2 IT 实测）；
+         Apache HttpClient 5 由 Boot 自动探测接管，正常返回 401。 -->
+    <dependency>
+      <groupId>org.apache.httpcomponents.client5</groupId>
+      <artifactId>httpclient5</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>com.tngtech.archunit</groupId>
       <artifactId>archunit-junit5</artifactId>

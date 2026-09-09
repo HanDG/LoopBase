@@ -185,3 +185,64 @@ Terra 最终验收结论**待修复**，两项阻塞（验收者在 WSL 独立�
 ### 交接
 
 T1 的实现、Sol 独立复审与 Terra 最终验收，以及 Astra 的 M0 基础独立审查均已完成，相关执行者停止写入。M0 已通过本地阶段验收，但不构成正式 GO；未启动 T2。
+
+## M1 / Task 2：会话服务与请求四分类过滤器（2026-09-09）
+
+按主开发者交接指令执行（唯一写入者）；计划依据：身份切片计划 v3.1 T2 段、D2/D19、规格 §1a/§2/§6.2/§6.3/§8；HEAD 起点 `5338541`，既有脏改动（specs×2、AGENTS.md、CLAUDE.md、docs/BK/、docs/superpowers/plans/）全程未触碰。
+
+### 改动范围
+
+| 文件 | 内容 |
+|---|---|
+| `backend/src/main/java/com/loopbase/kernel/identity/service/TokenGenerator.java` | 32B SecureRandom → Base64URL 无填充明文（仅签发时一次返回）+ SHA-256 hex（64 字符，对齐 `session.token_hash`） |
+| `backend/src/main/java/com/loopbase/kernel/identity/mapper/`（5 文件） | Identity/Role/Tenant/PlatformAdminGrant 纯 BaseMapper + SessionMapper（含 `casExtend`：单条带「当前仍有效」条件的 UPDATE） |
+| `backend/src/main/java/com/loopbase/kernel/identity/service/SessionService.java` | issue/validate/renew/revoke；校验序（§6.2）撤销 → 过期 → identity ACTIVE（MERGED 全拒）→ kind（PLATFORM_ADMIN 需 active grant；TENANT 需 role ACTIVE + 版本相等 + tenant ACTIVE + 版本相等）；TTL 经 `loopbase.session.ttl-hours` 注入（默认 12h） |
+| `backend/src/main/java/com/loopbase/channel/shared/AuthTokenFilter.java` | 免会话白名单（D19 五项，method+path 精确无通配）+ 受限专属白名单（status/cancel/complete）；restricted 会话访问其余端点 403、非受限访问受限三端点同样 403；通过后注入会话上下文请求属性 |
+| `backend/src/main/java/com/loopbase/channel/shared/ApiError.java` / `GlobalExceptionHandler.java` | `{error, message}` 契约 + 兜底 500（`NoResourceFoundException` 专门返回 404，见计划外决策） |
+| `backend/src/main/java/com/loopbase/channel/auth/SessionController.java` | `GET /api/me`（kind/restricted/phoneTail，TENANT 附 tenantId/roleType）、`POST /api/session/renew`（null → 401）、`POST /api/session/logout`（幂等撤销） |
+| `backend/src/main/java/com/loopbase/platform/WebConfig.java` | T0 占位改为注册 AuthTokenFilter（`/*`、HIGHEST_PRECEDENCE、仅 REQUEST 派发） |
+| `backend/src/main/java/com/loopbase/platform/LoopBaseApplication.java` | 组件扫描扩为 `com.loopbase` 全根（见计划外决策） |
+| `backend/src/test/java/com/loopbase/channel/shared/AuthTokenFilterWhitelistTest.java` | 纯 JUnit 5 用例：白名单恰五项、无通配符、登录确认六端点均需会话、受限白名单恰 status/cancel/complete、两白名单不相交 |
+| `backend/src/test/java/com/loopbase/channel/shared/AuthTokenFilterIT.java` | RANDOM_PORT 真实 HTTP 栈 IT 六用例（下表）；跨包继承 `AbstractPostgresIT` |
+| `backend/src/test/java/com/loopbase/kernel/identity/AbstractPostgresIT.java` | `resetDatabase` 包私有 → `protected`（跨包继承时 @BeforeEach 可见性，行为不变） |
+| `backend/pom.xml` | 增 test-scope `httpclient5`（见计划外决策） |
+| `notes/t2-evidence/01–02` | 两态验证全量日志 |
+
+### 验收要求逐项证据（用户交接指令逐条）
+
+| # | 要求 | 结果 | 证据 |
+|---|---|---|---|
+| ① | 白名单精确 method+path、无通配、`GET /api/auth/login/pc` 必须 401 | WhitelistTest 5 用例（集合相等 + 无 `*?**` + 六确认端点均不在免会话白名单）；IT `whitelistExactMatchAndMethodVariants`：五白名单无 token 放行（404=无 handler 非 401）、GET login/pc / DELETE miniapp/session / PUT / 均 401 | [01](t2-evidence/01-t2-plain-mvn.txt)、[02](t2-evidence/02-t2-gate-full.txt) |
+| ② | 四分类校验序 + TENANT 双版本匹配 | IT `fourSessionKindsValidateAndMe`：PLATFORM / PLATFORM_ADMIN / TENANT 全权 me 200（kind 正确、TENANT 含 tenantId/roleType、phoneTail 尾 4 位）；PLATFORM+restricted me 403；`renewExtendsValidAndRejectsInvalid`：(c) 角色版本 bump → 401、(d) 租户停用+版本 bump → 401 | [02](t2-evidence/02-t2-gate-full.txt) |
+| ③ | restricted 会话仅登录确认端点，其余 403 | IT `restrictedSessionOnlyConfirmationEndpoints`：受限会话 status/cancel/complete 放行（404=放行无 handler）、me/renew/pending 403；全权会话反向访问三端点 403、pending 放行 | [02](t2-evidence/02-t2-gate-full.txt) |
+| ④ | renew 单条「当前仍有效」UPDATE；撤销/版本不符/MERGED 均 401 | `SessionMapper.casExtend`（`WHERE revoked=false AND expires_at>now()`）；IT：(a) 有效 renew 200 且 DB `expires_at` 实际延展（to_char 微秒比较）、(b) 已撤销 401、(c)(d) 版本/停用 401、(e) 过期 401、(f) grant 撤销 401 | [02](t2-evidence/02-t2-gate-full.txt) |
+| ⑤ | MERGED 立即失效 | IT `mergedIdentityInvalidatesAllSessionsImmediately`：同一身份 PLATFORM+TENANT 两会话，identity 置 MERGED 后 me/renew 全 401 | [02](t2-evidence/02-t2-gate-full.txt) |
+| ⑥ | logout 撤销本会话 | IT `logoutRevokesCurrentSession`：200 `{ok:true}`、DB `revoked + revoked_at` 留痕（count=1）、随后 me/renew 401 | [02](t2-evidence/02-t2-gate-full.txt) |
+
+### 实际命令与结果（工作目录 WSL `/mnt/d/Project/LoopBase`）
+
+1. 只读核验：`git log`（HEAD = `5338541`）、`git status`（既有脏改动在档未触碰）、loopbase-pg healthy。
+2. plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：**26 total = 11 run（墙 6 + 白名单单测 5）+ 15 skipped（IdentityMigrationIT 9 + AuthTokenFilterIT 6）**；跳过类证明以 surefire 报告为准（控制台不回显全跳过类的 per-class 行）→ [01](t2-evidence/01-t2-plain-mvn.txt)。
+3. `./scripts/backend-pg-tests.sh` → EXIT=0：**26 run / 0 fail / 0 skipped 全绿**（墙 6 + AuthTokenFilterIT 6 + 白名单单测 5 + IdentityMigrationIT 9）；脚本自检排除 `AbstractPostgresIT`、预期 2 个 IT 类全部实际执行 → [02](t2-evidence/02-t2-gate-full.txt)。
+4. 首轮门控跑曾 6 处失败（4 处 500≠404、2 处客户端 I/O 异常、1 处 boolean 文本断言），三类根因与修复见下节——修复后复跑 1/2/3 全绿。
+
+### 计划外决策与偏差记录
+
+- **组件扫描扩根**（`LoopBaseApplication`）：T0 默认只扫 `com.loopbase.platform`；T2 首次向 kernel/channel 落 Spring bean，不扩扫描上下文无法启动。platform 是组合根（内核规格 §3），扫全根合法；ArchUnit 墙（kernel 不依赖上层）不受影响，墙测试 6/6 持续在跑。
+- **过滤器仅拦 REQUEST 派发**（`WebConfig` 显式 `setDispatcherTypes`）：Boot 的 `/error` ERROR 派发不得再被过滤器改写成 401（否则放行后的 404 会被覆写）。
+- **`GlobalExceptionHandler` 补 `NoResourceFoundException` → 404**：Spring 6.1 起无 handler 路径抛该异常，兜底 Exception handler 会吞成 500（首轮 IT 实测 404 全变 500）。
+- **test-scope `httpclient5`**：JDK HttpURLConnection 对「带 Authorization 头的 POST 收到 401」触发重认证且流式不可重试直接抛 `HttpRetryException`（首轮 IT 实测）；Boot 自动探测 Apache HttpClient 5 接管 TestRestTemplate，401 正常返回。仅测试类路径，不入生产制品。
+- **`AbstractPostgresIT.resetDatabase` 改 protected**：T2 IT 跨包（channel.shared）继承基类，包私有 @BeforeEach 跨包回调可见性不可靠；行为与 T1 完全一致（T1 同包不受影响，IdentityMigrationIT 9/9 复跑通过）。
+- **PG17 boolean 文本**：`boolean::text` 输出 `true`/`false`（非旧版 `t`/`f`）；logout 留痕断言改用 `count(*)`。
+- **renew 并发微秒窗口**（接受）：validateRow 通过后、casExtend 执行前若版本被 bump，UPDATE 仍可能延展——但延展后的会话下一次请求仍 401，无危害路径。
+- **TENANT 隔离落地口径**：T2 层面 = role/tenant 双版本 + 状态校验（上表②）；「跨租户参数拒绝」的完整断言随 T9/T11 出现带租户参数的真实业务端点时补。
+
+### 未执行项（按主开发者指令排除）
+
+- 未做 Sol 复审、Terra 验收、Astra 里程碑复审；未勾计划 checkbox、未刷新 dashboard、未启动 T3。
+- 白名单路径的端点本体（miniapp session/bind、PC login、admin bootstrap）属 T5/T6；登录确认六端点本体属 T6——T2 只立过滤器规则与白名单。
+- 未 push、未合并远端；既有脏改动未触碰、未混入提交。
+
+### 交接
+
+T2 实现与两态验证完成，证据与进度记录在档；停止写入，交回产品经理进入串行复审流程（Sol → Terra → PM 同步）。

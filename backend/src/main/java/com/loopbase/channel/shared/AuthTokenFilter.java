@@ -1,0 +1,117 @@
+package com.loopbase.channel.shared;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.loopbase.kernel.identity.service.SessionService;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * 请求四分类过滤器的鉴权面（计划 T2/§1a/D19）：
+ * 白名单外一切路径无有效会话一律 401；受限会话仅放行登录确认的 status/cancel/complete
+ * 三端点（其余 403）；非受限会话访问受限三端点同样 403（D19「其余一律 403」）。
+ *
+ * <p>免会话白名单逐项枚举 method + path（D19），不用 {@code /api/auth/**} 通配——
+ * 白名单通配会把需会话端点错误暴露为免会话入口。静态资源 GET 仅根路径（PC 页面与
+ * JS/CSS 随 T6+ 落地时扩充穷举）。
+ */
+public class AuthTokenFilter implements Filter {
+
+    /** 免会话白名单（D19 穷举；单测断言无通配符）。 */
+    public static final Set<String> SESSION_FREE_WHITELIST = Set.of(
+            "POST /api/auth/miniapp/session",
+            "POST /api/auth/miniapp/bind",
+            "POST /api/auth/login/pc",
+            "POST /api/admin/bootstrap",
+            "GET /");
+
+    /** 受限会话专属端点（登录确认 status/cancel/complete，端点本体 T6 落地）。 */
+    public static final Set<String> RESTRICTED_ONLY_WHITELIST = Set.of(
+            "GET /api/auth/login-confirmation/status",
+            "POST /api/auth/login-confirmation/cancel",
+            "POST /api/auth/login-confirmation/complete");
+
+    // 会话上下文请求属性（过滤器注入，端点读取；TENANT 租户上下文为 T9/T11 隔离断言打底）
+    public static final String ATTR_SESSION_ID = "loopbase.sessionId";
+    public static final String ATTR_IDENTITY_ID = "loopbase.identityId";
+    public static final String ATTR_KIND = "loopbase.kind";
+    public static final String ATTR_RESTRICTED = "loopbase.restricted";
+    public static final String ATTR_PHONE = "loopbase.phone";
+    public static final String ATTR_TENANT_ID = "loopbase.tenantId";
+    public static final String ATTR_ROLE_TYPE = "loopbase.roleType";
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private final SessionService sessionService;
+
+    public AuthTokenFilter(SessionService sessionService) {
+        this.sessionService = sessionService;
+    }
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
+        HttpServletRequest http = (HttpServletRequest) request;
+        HttpServletResponse httpResponse = (HttpServletResponse) response;
+        String entry = http.getMethod() + " " + http.getRequestURI();
+
+        if (SESSION_FREE_WHITELIST.contains(entry)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        String token = bearerToken(http);
+        Optional<SessionService.SessionView> view =
+                token == null ? Optional.empty() : sessionService.validate(token);
+        if (view.isEmpty()) {
+            reject(httpResponse, HttpServletResponse.SC_UNAUTHORIZED,
+                    new ApiError("unauthorized", "需要有效会话"));
+            return;
+        }
+
+        var session = view.get();
+        boolean restrictedOnly = RESTRICTED_ONLY_WHITELIST.contains(entry);
+        if (session.restricted() && !restrictedOnly) {
+            reject(httpResponse, HttpServletResponse.SC_FORBIDDEN,
+                    new ApiError("forbidden", "受限会话仅可访问登录确认端点"));
+            return;
+        }
+        if (!session.restricted() && restrictedOnly) {
+            reject(httpResponse, HttpServletResponse.SC_FORBIDDEN,
+                    new ApiError("forbidden", "该端点仅限登录确认受限会话"));
+            return;
+        }
+
+        http.setAttribute(ATTR_SESSION_ID, session.sessionId());
+        http.setAttribute(ATTR_IDENTITY_ID, session.identityId());
+        http.setAttribute(ATTR_KIND, session.kind().name());
+        http.setAttribute(ATTR_RESTRICTED, session.restricted());
+        http.setAttribute(ATTR_PHONE, session.phone());
+        http.setAttribute(ATTR_TENANT_ID, session.tenantId());
+        http.setAttribute(ATTR_ROLE_TYPE, session.roleType() == null ? null : session.roleType().name());
+        chain.doFilter(request, response);
+    }
+
+    private static String bearerToken(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (header == null || !header.startsWith("Bearer ")) {
+            return null;
+        }
+        String token = header.substring("Bearer ".length()).trim();
+        return token.isEmpty() ? null : token;
+    }
+
+    private static void reject(HttpServletResponse response, int status, ApiError error)
+            throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        JSON.writeValue(response.getWriter(), error);
+    }
+}

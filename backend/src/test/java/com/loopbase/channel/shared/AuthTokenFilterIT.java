@@ -1,0 +1,283 @@
+package com.loopbase.channel.shared;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.loopbase.kernel.identity.AbstractPostgresIT;
+import com.loopbase.kernel.identity.domain.RoleType;
+import com.loopbase.kernel.identity.domain.SessionChannel;
+import com.loopbase.kernel.identity.domain.SessionKind;
+import com.loopbase.kernel.identity.service.SessionService;
+import com.loopbase.platform.LoopBaseApplication;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+
+/**
+ * 请求四分类过滤器 + 会话端点 IT（计划 T2）：真实 HTTP 栈（RANDOM_PORT）覆盖
+ * 白名单精确性（method+path，无通配）、四类会话校验、restricted 403、
+ * TENANT 双版本匹配、renew 失效不可续、MERGED 即时失效。
+ *
+ * <p>断言语义：白名单路径放行但无 handler（端点本体 T5/T6 落地）→ 404（非 401）；
+ * 登录确认六端点本体未落地，过滤器行为以 404（放行）/403（拒）区分。
+ *
+ * <p>跨包继承 {@link AbstractPostgresIT}（kernel.identity）复用 loopbase_test 门控与
+ * 每用例清库；组合根经 {@code classes} 显式指定——过滤器所在 channel.shared 包
+ * 向上搜不到 platform 包的 {@code @SpringBootApplication}。
+ */
+@EnabledIfSystemProperty(named = "loopbase.postgres.enabled", matches = "true")
+@SpringBootTest(classes = LoopBaseApplication.class,
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        // 数据源与 AbstractPostgresIT 同库（loopbase_test:55432）——注解值只能用常量字面量，
+        // 跨包 protected 常量与类体字段均不在类声明注解的作用域内
+        properties = {
+                "spring.datasource.url=jdbc:postgresql://localhost:55432/loopbase_test",
+                "spring.datasource.username=loopbase",
+                "spring.datasource.password=loopbase"})
+class AuthTokenFilterIT extends AbstractPostgresIT {
+
+    @Autowired
+    private TestRestTemplate rest;
+
+    @Autowired
+    private SessionService sessionService;
+
+    // ---------------------------------------------------------------- helpers
+
+    private ResponseEntity<Map<String, Object>> exchange(HttpMethod method, String path, String token) {
+        HttpHeaders headers = new HttpHeaders();
+        if (token != null) {
+            headers.setBearerAuth(token);
+        }
+        return rest.exchange(path, method, new HttpEntity<>(headers),
+                new ParameterizedTypeReference<Map<String, Object>>() {
+                });
+    }
+
+    private static int status(ResponseEntity<?> response) {
+        return response.getStatusCode().value();
+    }
+
+    private long insertActiveIdentity(String phone) throws SQLException {
+        exec("INSERT INTO identity (phone, status) VALUES ('" + phone + "', 'ACTIVE')",
+                "插入 ACTIVE 身份 " + phone);
+        return Long.parseLong(queryStrings(
+                "SELECT id FROM identity WHERE phone = '" + phone + "'").get(0));
+    }
+
+    private String issuePlatform(long identityId, boolean restricted) {
+        return sessionService.issue(new SessionService.IssueSpec(
+                identityId, SessionKind.PLATFORM, restricted, null, null, null, null,
+                SessionChannel.MINIAPP)).token();
+    }
+
+    /** 独立身份 + 租户 + OWNER 角色（各 fixture 自带隔离的租户上下文，互不污染版本断言）。 */
+    private record TenantSession(String token, long identityId, long tenantId) {
+    }
+
+    private TenantSession freshTenantSession(String suffix) throws SQLException {
+        long identityId = insertActiveIdentity("1380000" + suffix);
+        exec("INSERT INTO tenant (name, business_type, status) VALUES ('t-" + suffix + "', 'DENTAL', 'ACTIVE')",
+                "插入租户 t-" + suffix);
+        long tenantId = Long.parseLong(queryStrings(
+                "SELECT id FROM tenant WHERE name = 't-" + suffix + "'").get(0));
+        exec("INSERT INTO role (identity_id, tenant_id, role_type, status) VALUES ("
+                + identityId + ", " + tenantId + ", 'OWNER', 'ACTIVE')", "插入 OWNER 角色");
+        String token = sessionService.issue(new SessionService.IssueSpec(
+                identityId, SessionKind.TENANT, false, tenantId, RoleType.OWNER, 0L, 0L,
+                SessionChannel.MINIAPP)).token();
+        return new TenantSession(token, identityId, tenantId);
+    }
+
+    /** 独立身份 + SYSTEM_BOOTSTRAP active 授权 + PLATFORM_ADMIN 会话。 */
+    private String freshAdminSession(String suffix) throws SQLException {
+        long identityId = insertActiveIdentity("1390000" + suffix);
+        exec("INSERT INTO platform_admin_grant (grantee_identity_id, grantor_kind, status) VALUES ("
+                + identityId + ", 'SYSTEM_BOOTSTRAP', 'ACTIVE')", "插入 active 管理员授权");
+        return sessionService.issue(new SessionService.IssueSpec(
+                identityId, SessionKind.PLATFORM_ADMIN, false, null, null, null, null,
+                SessionChannel.PC)).token();
+    }
+
+    private long sessionIdOf(long identityId, String kind) throws SQLException {
+        return Long.parseLong(queryStrings(
+                "SELECT id FROM session WHERE identity_id = " + identityId
+                        + " AND kind = '" + kind + "'").get(0));
+    }
+
+    // ------------------------------------------------------------------ tests
+
+    /** 白名单五端点放行（404 = 放行后无 handler）；method 变体与其余路径无 token 一律 401。 */
+    @Test
+    void whitelistExactMatchAndMethodVariants() {
+        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/miniapp/session", null)));
+        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/miniapp/bind", null)));
+        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/login/pc", null)));
+        assertEquals(404, status(exchange(HttpMethod.POST, "/api/admin/bootstrap", null)));
+        assertEquals(404, status(exchange(HttpMethod.GET, "/", null)));
+
+        // method 变体不在白名单（白名单精确到 method+path，无通配）
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/auth/login/pc", null)),
+                "GET login/pc 必须 401（白名单仅 POST）");
+        assertEquals(401, status(exchange(HttpMethod.DELETE, "/api/auth/miniapp/session", null)));
+        assertEquals(401, status(exchange(HttpMethod.PUT, "/", null)));
+
+        // 白名单外无 token 401，且错误体为 ApiError 契约
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", null)));
+        assertEquals("unauthorized", exchange(HttpMethod.GET, "/api/me", null).getBody().get("error"));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", null)));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/logout", null)));
+    }
+
+    /** 四类会话：PLATFORM / PLATFORM_ADMIN / TENANT 全权 me 200；PLATFORM+restricted me 403、确认端点放行。 */
+    @Test
+    void fourSessionKindsValidateAndMe() throws SQLException {
+        long memberId = insertActiveIdentity("13800000001");
+        TenantSession tenant = freshTenantSession("002");
+        String admin = freshAdminSession("003");
+
+        ResponseEntity<Map<String, Object>> me = exchange(HttpMethod.GET, "/api/me", issuePlatform(memberId, false));
+        assertEquals(200, status(me));
+        assertEquals("PLATFORM", me.getBody().get("kind"));
+        assertEquals(Boolean.FALSE, me.getBody().get("restricted"));
+        assertEquals("0001", me.getBody().get("phoneTail"));
+
+        me = exchange(HttpMethod.GET, "/api/me", admin);
+        assertEquals(200, status(me));
+        assertEquals("PLATFORM_ADMIN", me.getBody().get("kind"));
+
+        me = exchange(HttpMethod.GET, "/api/me", tenant.token());
+        assertEquals(200, status(me));
+        assertEquals("TENANT", me.getBody().get("kind"));
+        assertEquals(tenant.tenantId(), ((Number) me.getBody().get("tenantId")).longValue());
+        assertEquals("OWNER", me.getBody().get("roleType"));
+
+        // 第四类 = PLATFORM + restricted（管理员 PC 登录发起）：me 403，登录确认 status 放行（404 无 handler）
+        assertEquals(403, status(exchange(HttpMethod.GET, "/api/me", issuePlatform(memberId, true))));
+        assertEquals(404, status(exchange(
+                HttpMethod.GET, "/api/auth/login-confirmation/status", issuePlatform(memberId, true))));
+    }
+
+    /** restricted 会话仅放行 status/cancel/complete；全权会话访问这三端点 403、pending/confirm/reject 放行。 */
+    @Test
+    void restrictedSessionOnlyConfirmationEndpoints() throws SQLException {
+        long identityId = insertActiveIdentity("13800000001");
+        String restricted = issuePlatform(identityId, true);
+        String full = issuePlatform(identityId, false);
+
+        // 受限会话：三端点放行（404 = 过滤器放行、handler 随 T6 落地）；其余一切 403
+        assertEquals(404, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/status", restricted)));
+        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/cancel", restricted)));
+        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/complete", restricted)));
+        assertEquals(403, status(exchange(HttpMethod.GET, "/api/me", restricted)));
+        assertEquals(403, status(exchange(HttpMethod.POST, "/api/session/renew", restricted)));
+        assertEquals(403, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending", restricted)),
+                "pending/confirm/reject 属小程序全权会话（D19），受限会话 403");
+
+        // 全权会话：受限专属三端点 403；pending 放行（404 无 handler）
+        assertEquals(403, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/status", full)));
+        assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/cancel", full)));
+        assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/complete", full)));
+        assertEquals(404, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending", full)));
+    }
+
+    /** renew：有效会话延展（DB 侧实证）；撤销/角色版本/租户停用/过期/授权撤销后一律 401 不可续。 */
+    @Test
+    void renewExtendsValidAndRejectsInvalid() throws SQLException {
+        // (a) 有效 TENANT 会话：renew 200 且 DB expires_at 实际被滑动延展
+        TenantSession valid = freshTenantSession("001");
+        long sessionId = sessionIdOf(valid.identityId(), "TENANT");
+        String before = queryStrings("SELECT to_char(expires_at, 'YYYYMMDDHH24MISSUS') "
+                + "FROM session WHERE id = " + sessionId).get(0);
+        ResponseEntity<Map<String, Object>> renewed = exchange(HttpMethod.POST, "/api/session/renew", valid.token());
+        assertEquals(200, status(renewed));
+        assertTrue(renewed.getBody().containsKey("expiresAt"));
+        String after = queryStrings("SELECT to_char(expires_at, 'YYYYMMDDHH24MISSUS') "
+                + "FROM session WHERE id = " + sessionId).get(0);
+        assertTrue(after.compareTo(before) > 0, "renew 后 DB expires_at 应延展: " + before + " -> " + after);
+
+        // (b) 已撤销：me / renew 401
+        TenantSession revoked = freshTenantSession("002");
+        long revokedId = sessionIdOf(revoked.identityId(), "TENANT");
+        exec("UPDATE session SET revoked = true, revoked_at = now() WHERE id = " + revokedId, "撤销会话");
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", revoked.token())));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", revoked.token())));
+
+        // (c) 角色版本不符（撤权递增 version）：会话携带旧版本 → 401
+        TenantSession roleBumped = freshTenantSession("003");
+        exec("UPDATE role SET version = version + 1 WHERE identity_id = " + roleBumped.identityId(),
+                "角色版本递增");
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", roleBumped.token())));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", roleBumped.token())));
+
+        // (d) 租户停用（status + version 同变）：TENANT 会话 401
+        TenantSession tenantDisabled = freshTenantSession("004");
+        exec("UPDATE tenant SET status = 'DISABLED', version = version + 1, disabled_at = now() "
+                + "WHERE id = " + tenantDisabled.tenantId(), "停用租户");
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", tenantDisabled.token())));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", tenantDisabled.token())));
+
+        // (e) 已过期：me / renew 401
+        TenantSession expired = freshTenantSession("005");
+        exec("UPDATE session SET expires_at = now() - interval '1 hour' WHERE identity_id = "
+                + expired.identityId(), "会话过期");
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", expired.token())));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", expired.token())));
+
+        // (f) PLATFORM_ADMIN 授权撤销（无 active grant）：me / renew 401
+        String admin = freshAdminSession("006");
+        assertEquals(200, status(exchange(HttpMethod.GET, "/api/me", admin)), "撤销前应有效");
+        exec("UPDATE platform_admin_grant SET status = 'REVOKED', revoked_at = now()", "撤销管理员授权");
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", admin)));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", admin)));
+    }
+
+    /** 身份合并为 MERGED：其全部存量会话立即 401（me / renew / 非确认端点）。 */
+    @Test
+    void mergedIdentityInvalidatesAllSessionsImmediately() throws SQLException {
+        long identityId = insertActiveIdentity("13800000001");
+        exec("INSERT INTO tenant (name, business_type, status) VALUES ('t-merged', 'DENTAL', 'ACTIVE')",
+                "插入租户");
+        long tenantId = Long.parseLong(queryStrings("SELECT id FROM tenant WHERE name = 't-merged'").get(0));
+        exec("INSERT INTO role (identity_id, tenant_id, role_type, status) VALUES ("
+                + identityId + ", " + tenantId + ", 'OWNER', 'ACTIVE')", "插入 OWNER 角色");
+        String platform = issuePlatform(identityId, false);
+        String tenant = sessionService.issue(new SessionService.IssueSpec(
+                identityId, SessionKind.TENANT, false, tenantId, RoleType.OWNER, 0L, 0L,
+                SessionChannel.MINIAPP)).token();
+        assertEquals(200, status(exchange(HttpMethod.GET, "/api/me", platform)), "合并前应有效");
+
+        exec("UPDATE identity SET status = 'MERGED' WHERE id = " + identityId, "身份合并");
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", platform)));
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", tenant)));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", tenant)));
+    }
+
+    /** logout：撤销本会话并留痕（revoked + revoked_at）；随后 me / renew 401。 */
+    @Test
+    void logoutRevokesCurrentSession() throws SQLException {
+        long identityId = insertActiveIdentity("13800000001");
+        String token = issuePlatform(identityId, false);
+        assertEquals(200, status(exchange(HttpMethod.GET, "/api/me", token)), "登出前应有效");
+
+        ResponseEntity<Map<String, Object>> out = exchange(HttpMethod.POST, "/api/session/logout", token);
+        assertEquals(200, status(out));
+        assertEquals(Boolean.TRUE, out.getBody().get("ok"));
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM session WHERE identity_id = " + identityId
+                        + " AND revoked AND revoked_at IS NOT NULL"), "DB 侧撤销留痕");
+
+        assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", token)));
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/session/renew", token)));
+    }
+}

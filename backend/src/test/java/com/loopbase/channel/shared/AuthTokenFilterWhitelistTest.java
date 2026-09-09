@@ -1,0 +1,73 @@
+package com.loopbase.channel.shared;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+/**
+ * 白名单常量单测（计划 T2 验收：白名单常量单测断言无通配符；D19 穷举）。
+ * 纯 JUnit，无 PG 依赖——plain mvn test 内运行。
+ */
+class AuthTokenFilterWhitelistTest {
+
+    /** 登录确认六端点（D19：全部需会话，各按对应凭证校验，均不得进入免会话白名单）。 */
+    private static final List<String> LOGIN_CONFIRMATION_ENDPOINTS = List.of(
+            "GET /api/auth/login-confirmation/pending",
+            "POST /api/auth/login-confirmation/confirm",
+            "POST /api/auth/login-confirmation/reject",
+            "GET /api/auth/login-confirmation/status",
+            "POST /api/auth/login-confirmation/cancel",
+            "POST /api/auth/login-confirmation/complete");
+
+    @Test
+    void sessionFreeWhitelistIsExactlyFiveEntries() {
+        assertEquals(Set.of(
+                "POST /api/auth/miniapp/session",
+                "POST /api/auth/miniapp/bind",
+                "POST /api/auth/login/pc",
+                "POST /api/admin/bootstrap",
+                "GET /"), AuthTokenFilter.SESSION_FREE_WHITELIST);
+    }
+
+    @Test
+    void noWildcardInAnyWhitelist() {
+        for (String entry : AuthTokenFilter.SESSION_FREE_WHITELIST) {
+            assertFalse(entry.contains("*") || entry.contains("?") || entry.contains("**"),
+                    "免会话白名单不得含通配符: " + entry);
+            assertTrue(entry.matches("[A-Z]+ /[^*?]*"), "白名单项须为 METHOD /path 精确形式: " + entry);
+        }
+        for (String entry : AuthTokenFilter.RESTRICTED_ONLY_WHITELIST) {
+            assertFalse(entry.contains("*") || entry.contains("?") || entry.contains("**"),
+                    "受限白名单不得含通配符: " + entry);
+        }
+    }
+
+    @Test
+    void loginConfirmationEndpointsRequireSession() {
+        for (String endpoint : LOGIN_CONFIRMATION_ENDPOINTS) {
+            assertFalse(AuthTokenFilter.SESSION_FREE_WHITELIST.contains(endpoint),
+                    "登录确认端点不得免会话: " + endpoint);
+        }
+    }
+
+    @Test
+    void restrictedOnlyWhitelistIsExactlyStatusCancelComplete() {
+        assertEquals(Set.of(
+                "GET /api/auth/login-confirmation/status",
+                "POST /api/auth/login-confirmation/cancel",
+                "POST /api/auth/login-confirmation/complete"),
+                AuthTokenFilter.RESTRICTED_ONLY_WHITELIST);
+    }
+
+    @Test
+    void restrictedOnlyWhitelistDisjointFromSessionFree() {
+        for (String entry : AuthTokenFilter.RESTRICTED_ONLY_WHITELIST) {
+            assertFalse(AuthTokenFilter.SESSION_FREE_WHITELIST.contains(entry),
+                    "受限专属端点不得同时免会话: " + entry);
+        }
+    }
+}

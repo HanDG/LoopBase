@@ -38,7 +38,7 @@ public abstract class AbstractPostgresIT {
      * 随后按 FK 安全序清空全部业务表（RESTART IDENTITY 重置标识列）——用例间零数据残留。
      */
     @BeforeEach
-    void resetDatabase() throws SQLException {
+    protected void resetDatabase() throws SQLException {
         FLYWAY.migrate();
         truncateAllInFkSafeOrder();
     }
