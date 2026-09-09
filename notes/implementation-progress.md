@@ -97,7 +97,7 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 
 ## M0 / Task 1：Flyway 数据库基线与身份切片 9 表（2026-09-09）
 
-- **状态**：T1 实现完成，已停止写入，待 Sol 独立复审与 Terra 最终验收。M0 仍未通过（复审/验收未完成），不构成正式 GO。
+- **状态**：T1 实现完成，Sol 独立复审**通过**（Standards 0、Spec 0），等待 Terra 最终验收。M0 仍未通过（最终验收与 Astra 基础复审未完成），不构成正式 GO。
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §9（9 表字段语义）、实施计划 v3.1（T1 段：字段清单、关键 SQL、验收要求）。
 - **起始提交**：`2546572`（T0 Terra 验收归档后的 HEAD）。
 
@@ -106,6 +106,12 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 - 已核对 `6dfd93c` 为 33 文件的 T1 独立提交，进度主记录与 `notes/t1-evidence/01–05` 均在提交内；既有未提交规格、计划、`AGENTS.md`、`CLAUDE.md` 未混入。
 - 计划 T1 的四个实现步骤已据此标记完成，并已在 WSL 刷新 dashboard。
 - `uk_session_token_hash` 属实现者已显式登记的计划外 DDL 决策，交由 Sol 在独立复审中判断；本同步不预先认可该偏差，也不构成 T1 放行。
+
+### Sol 独立复审归档（2026-09-09）
+
+- 复审结论：**通过**；Standards 0、Spec 0，无需修复。详情见 [t1-sol-review.md](t1-sol-review.md)。
+- `uk_session_token_hash` 被判定为 T2 以 Bearer token 哈希唯一定位会话行所需的最小数据库自然键，未构成提前实现 T2。
+- 此结论不替代 Terra 最终验收或 M0 Astra 基础复审。
 
 ### 改动范围（与计划 §8 T1「模块/文件」对应：`V1__identity_tenancy.sql`、`AbstractPostgresIT.java`、各表 PO/枚举骨架 domain）
 
@@ -154,4 +160,4 @@ T0 已最终验收通过。下一步可明确交接 Claude Code 开始 T1（Flyw
 
 ### 交接
 
-T1 实现完成并已单独提交，实现者停止写入。请产品经理核对证据后交「Sol审核官」独立复审（复审对象 = 本任务提交），再交 Terra 最终验收；通过后方可安排 Astra 的 M0 基础复审。
+T1 的实现与 Sol 独立复审均已完成，执行者和 Sol 复审者停止写入。下一步：独立 Terra 最终验收 T1；通过后才可安排“Astra审核官”执行 M0 基础复审。
