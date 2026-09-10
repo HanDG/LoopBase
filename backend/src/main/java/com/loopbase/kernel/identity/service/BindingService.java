@@ -263,7 +263,8 @@ public class BindingService {
         SessionKind kind = grantService.hasActiveGrant(identity.getId())
                 ? SessionKind.PLATFORM_ADMIN : SessionKind.PLATFORM;
         SessionService.IssuedSession issued = sessionService.issue(new SessionService.IssueSpec(
-                identity.getId(), kind, false, null, null, null, null, SessionChannel.MINIAPP));
+                identity.getId(), kind, false, null, null, null, null, SessionChannel.MINIAPP,
+                openid));
         return new BindingResult(issued.token(), kind, identity.getId(), identity.getPhone(),
                 openid, firstBind, merchantsOf(identity.getId()));
     }

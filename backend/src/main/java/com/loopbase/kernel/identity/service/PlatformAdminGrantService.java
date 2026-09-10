@@ -64,6 +64,15 @@ public class PlatformAdminGrantService {
         this.bootstrapPhone = bootstrapPhone;
     }
 
+    /**
+     * grant 域串行化入口（T6 §8a 复审修复）：授权域外的写路径（登录确认换发 complete）
+     * 进入与授予/停用互斥的临界区时调用——事务内先锁域、再重验 active grant，
+     * 撤权并发窗口内不签发管理员会话。随事务提交/回滚自动释放。
+     */
+    public void lockGrantDomain() {
+        grantMapper.advisoryXactLock(GRANT_DOMAIN_LOCK_KEY);
+    }
+
     /** 空库 bootstrap 首位管理员（授予人 = system-bootstrap，表示空间分离）。 */
     @Transactional
     public GrantView bootstrap() {

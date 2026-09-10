@@ -34,9 +34,10 @@ import org.springframework.transaction.annotation.Transactional;
  * 受限平台会话（PLATFORM + restricted + PC 通道）。确认码明文仅发起结果返回一次。
  *
  * <p>确认（{@link #confirm}，单事务）：仅小程序全权会话（过滤器已裁决通道形态）；
- * 四项等值校验（credential.id == expected ∧ credential.identity_id == 管理员身份 ∧
- * 应用 == 小程序 ∧ 事务 PENDING）全部成立才 CAS 置 CONFIRMED——并发确认仅一笔成功；
- * 码错计失败，3 次即作废（须重新走登录流程）。
+ * 凭证由**会话 openid** 解析（会话行签发时冻结，§8a v10）——四项等值校验
+ * （credential.id == expected ∧ credential.identity_id == 管理员身份 ∧ 应用 == 小程序
+ * ∧ 事务 PENDING 未过期）全部成立才 CAS 置 CONFIRMED——并发确认仅一笔成功；
+ * 码错计失败，3 次即作废（须重新走登录流程）。拒绝（{@link #reject}）同门凭证校验。
  *
  * <p>过期为查询时惰性判定（无后台任务）：PENDING 且过 expires_at → CAS EXPIRED + 审计。
  * 拒绝（v19.1）= 小程序全权会话对本人名下当前 PENDING 原子置 VOIDED（与 PC 主动取消的
@@ -126,6 +127,12 @@ public class LoginConfirmationService {
             // 锁内重验：并发合并/换号交错 → 与身份不存在同文案拒绝
             throw new PcLoginRejectedException();
         }
+        // 锁内重载整行核对手机号（协议 v3.1，同 T5 bind 修复）：并发换号已提交时，
+        // 锁前定位的旧号不再属于此身份——旧号发起按统一拒绝收口，不得沿用锁前定位结果
+        Identity reloaded = identityMapper.selectById(located.getId());
+        if (reloaded == null || !phone.equals(reloaded.getPhone())) {
+            throw new PcLoginRejectedException();
+        }
         // 三查之二三（锁内读）：active grant + active 小程序凭证（期望凭证即冻结对象）
         if (!grantService.hasActiveGrant(located.getId())) {
             throw new PcLoginRejectedException();
@@ -170,7 +177,7 @@ public class LoginConfirmationService {
         // 受限平台会话（v19 唯一产生场景；权限面 = 仅 status/cancel/complete，过滤器承载）
         SessionService.IssuedSession restricted = sessionService.issue(new SessionService.IssueSpec(
                 located.getId(), SessionKind.PLATFORM, true, null, null, null, null,
-                SessionChannel.PC));
+                SessionChannel.PC, null));
 
         audit(AdminAuditOpCode.LOGIN_CONFIRM_INITIATED, located.getId(),
                 "attemptId=" + attemptId + " phone=" + phone);
@@ -197,11 +204,14 @@ public class LoginConfirmationService {
 
     /**
      * 小程序确认（§8a v10 单次原子消费）：四项等值 + 码校验 + CAS 置 CONFIRMED。
+     * 凭证解析入口 = **调用会话的 openid**（会话行签发时冻结，非「身份当前 active 凭证」）——
+     * 换绑后旧凭证签发的会话解析不到 active 凭证（openid → 已 UNBOUND）即拒，
+     * 新会话解析到的新凭证 id ≠ 发起时冻结的期望 id 同样拒。
      * false = 拒绝（无待确认 / 已过期 / 凭证不符 / 码错 / 并发败者）——不泄露细分原因，
      * 码错与凭证不符均不签发任何会话。并发确认仅一笔成功（CAS 载体）。
      */
     @Transactional
-    public boolean confirm(Long sessionIdentityId, String code) {
+    public boolean confirm(Long sessionIdentityId, String sessionOpenid, String code) {
         LoginConfirmation confirmation = currentPending(sessionIdentityId);
         if (confirmation == null) {
             return false;
@@ -210,34 +220,38 @@ public class LoginConfirmationService {
         if (confirmation.getStatus() != LoginConfirmationStatus.PENDING) {
             return false;
         }
-        // 四项等值校验之一二三：会话身份的 active 小程序凭证 == 期望凭证（冻结于发起）
-        // ∧ 凭证属管理员身份 ∧ 应用 == 小程序（服务号凭证/已解绑凭证/换绑后新凭证均不等值）
-        Optional<WechatCredential> credential = credentialService
-                .findActiveByIdentityAndApp(sessionIdentityId, WechatApplication.MINIAPP);
+        // 四项等值校验之一二三：**会话 openid** 解析的 active 小程序凭证 == 期望凭证
+        // （冻结于发起）∧ 凭证属管理员身份（应用 == 小程序由解析路径承载）。
+        // 服务号凭证/已解绑凭证/换绑后旧会话/他身份会话均解析不等值
+        Optional<WechatCredential> credential = sessionOpenid == null ? Optional.empty()
+                : credentialService.findActiveByAppAndOpenid(WechatApplication.MINIAPP, sessionOpenid);
         if (credential.isEmpty()
                 || !credential.get().getId().equals(confirmation.getExpectedWechatCredentialId())
-                || !credential.get().getIdentityId().equals(confirmation.getAdminIdentityId())
-                || credential.get().getApplication() != WechatApplication.MINIAPP) {
+                || !credential.get().getIdentityId().equals(confirmation.getAdminIdentityId())) {
             return false;
         }
         // 码校验（第四项之外独立计）：错则 SQL 侧自增计数（并发错码不丢更新），
-        // 满 3 次作废（须重新走登录流程）
+        // 满 3 次作废（须重新走登录流程）；过期事务不再计码错（CAS 并入未过期条件）
         if (!tokenGenerator.hash(code).equals(confirmation.getCodeHash())) {
             confirmationMapper.update(null, Wrappers.<LoginConfirmation>lambdaUpdate()
                     .eq(LoginConfirmation::getId, confirmation.getId())
                     .eq(LoginConfirmation::getStatus, LoginConfirmationStatus.PENDING)
+                    .gt(LoginConfirmation::getExpiresAt, OffsetDateTime.now())
                     .setSql("fail_count = COALESCE(fail_count, 0) + 1"));
             LoginConfirmation reloaded = confirmationMapper.selectById(confirmation.getId());
-            if (reloaded != null && reloaded.getFailCount() != null
+            if (reloaded != null && reloaded.getStatus() == LoginConfirmationStatus.PENDING
+                    && reloaded.getFailCount() != null
                     && reloaded.getFailCount() >= MAX_CODE_FAILURES) {
                 voidPending(reloaded, "code_fail_limit");
             }
             return false;
         }
-        // 第四项 + 原子置已确认：CAS WHERE PENDING——并发确认仅一笔成功
+        // 第四项 + 原子置已确认：CAS WHERE PENDING ∧ 未过期——并发确认仅一笔成功，
+        // 且过期判定并入迁移谓词（TOCTOU 闭合：阻塞跨过 expires_at 的事务不再放行）
         int updated = confirmationMapper.update(null, Wrappers.<LoginConfirmation>lambdaUpdate()
                 .eq(LoginConfirmation::getId, confirmation.getId())
                 .eq(LoginConfirmation::getStatus, LoginConfirmationStatus.PENDING)
+                .gt(LoginConfirmation::getExpiresAt, OffsetDateTime.now())
                 .set(LoginConfirmation::getStatus, LoginConfirmationStatus.CONFIRMED)
                 .set(LoginConfirmation::getConfirmedAt, OffsetDateTime.now()));
         if (updated == 0) {
@@ -250,11 +264,14 @@ public class LoginConfirmationService {
 
     /**
      * 小程序拒绝（§8a v19.1）：本人名下当前 PENDING 事务原子置 VOIDED（拒绝即作废，
-     * 与 PC 主动取消的 CANCELLED 区分）；无需输码。终态/不存在 → false（无可拒绝项，
-     * 不产生任何状态迁移）。拒绝后发起方受限会话仍有效（PC 可轮询到 VOIDED 终态）。
+     * 与 PC 主动取消的 CANCELLED 区分）；无需输码。与 confirm 同门凭证校验
+     * （v19.1「凭证校验与确认端点同门」）：会话 openid 解析的 active 小程序凭证 ==
+     * 期望凭证才可置 VOIDED——换绑后旧会话/他身份会话不可拒绝他人事务。
+     * 终态/不存在 → false（无可拒绝项，不产生任何状态迁移）。拒绝后发起方受限会话
+     * 仍有效（PC 可轮询到 VOIDED 终态）。
      */
     @Transactional
-    public boolean reject(Long sessionIdentityId) {
+    public boolean reject(Long sessionIdentityId, String sessionOpenid) {
         LoginConfirmation confirmation = currentPending(sessionIdentityId);
         if (confirmation == null) {
             return false;
@@ -263,9 +280,19 @@ public class LoginConfirmationService {
         if (confirmation.getStatus() != LoginConfirmationStatus.PENDING) {
             return false;
         }
+        // 同门凭证校验（与 confirm 一致）：会话 openid 解析凭证 == 发起时冻结的期望凭证
+        Optional<WechatCredential> credential = sessionOpenid == null ? Optional.empty()
+                : credentialService.findActiveByAppAndOpenid(WechatApplication.MINIAPP, sessionOpenid);
+        if (credential.isEmpty()
+                || !credential.get().getId().equals(confirmation.getExpectedWechatCredentialId())
+                || !credential.get().getIdentityId().equals(confirmation.getAdminIdentityId())) {
+            return false;
+        }
+        // CAS WHERE PENDING ∧ 未过期（与 confirm 同谓词，TOCTOU 同门闭合）
         int updated = confirmationMapper.update(null, Wrappers.<LoginConfirmation>lambdaUpdate()
                 .eq(LoginConfirmation::getId, confirmation.getId())
                 .eq(LoginConfirmation::getStatus, LoginConfirmationStatus.PENDING)
+                .gt(LoginConfirmation::getExpiresAt, OffsetDateTime.now())
                 .set(LoginConfirmation::getStatus, LoginConfirmationStatus.VOIDED));
         if (updated == 0) {
             return false;
@@ -308,7 +335,13 @@ public class LoginConfirmationService {
 
     /**
      * PC 换发全权会话（受限会话）：仅 CONFIRMED 事务放行——签发 PLATFORM_ADMIN 全权
-     * 会话（PC 通道）并撤销本受限会话（重放即 401）。empty = 不存在/不归属/未确认。
+     * 会话（PC 通道）并撤销本受限会话（重放即 401）。empty = 不存在/不归属/未确认/
+     * 授权已失效/并发败者。
+     *
+     * <p>单次原子消费（Sol 复审 P1 修复）：先入 grant 域串行化临界区（与授予/停用
+     * 互斥）锁内重验 active grant——撤权并发窗口内不签发管理员会话；再以受限会话行
+     * CAS（revoked false→true）为换发门闩：胜者（影响 1 行）才签发全权会话，
+     * 同一受限 token 并发换发恰一笔成功，败者与重放均 empty。
      */
     @Transactional
     public Optional<CompletedSession> complete(Long sessionIdentityId, Long restrictedSessionId,
@@ -319,10 +352,25 @@ public class LoginConfirmationService {
                 || confirmation.getStatus() != LoginConfirmationStatus.CONFIRMED) {
             return Optional.empty();
         }
+        // grant 域锁（与授予/停用互斥）+ 锁内重验 active grant：本事务持锁期间
+        // 任何停用无法提交——重验结果到提交为止稳定
+        grantService.lockGrantDomain();
+        if (!grantService.hasActiveGrant(sessionIdentityId)) {
+            return Optional.empty();
+        }
+        // 单次原子消费门闩：受限会话行 CAS（revoked false→true）——胜者换发并撤销
+        // （本条 UPDATE 即撤销，不再另调 revoke）；并发/重放均 0 行 → empty
+        int won = sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
+                .eq(Session::getId, restrictedSessionId)
+                .eq(Session::getRevoked, false)
+                .set(Session::getRevoked, true)
+                .set(Session::getRevokedAt, OffsetDateTime.now()));
+        if (won == 0) {
+            return Optional.empty();
+        }
         SessionService.IssuedSession full = sessionService.issue(new SessionService.IssueSpec(
                 sessionIdentityId, SessionKind.PLATFORM_ADMIN, false, null, null, null, null,
-                SessionChannel.PC));
-        sessionService.revoke(restrictedSessionId);
+                SessionChannel.PC, null));
         audit(AdminAuditOpCode.LOGIN_CONFIRM_COMPLETED, sessionIdentityId,
                 "attemptId=" + attemptId);
         return Optional.of(new CompletedSession(full.token(), full.expiresAt()));

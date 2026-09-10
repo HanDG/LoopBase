@@ -81,7 +81,7 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
     private String issuePlatform(long identityId, boolean restricted) {
         return sessionService.issue(new SessionService.IssueSpec(
                 identityId, SessionKind.PLATFORM, restricted, null, null, null, null,
-                SessionChannel.MINIAPP)).token();
+                SessionChannel.MINIAPP, null)).token();
     }
 
     /** 独立身份 + 租户 + OWNER 角色（各 fixture 自带隔离的租户上下文，互不污染版本断言）。 */
@@ -98,7 +98,7 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
                 + identityId + ", " + tenantId + ", 'OWNER', 'ACTIVE')", "插入 OWNER 角色");
         String token = sessionService.issue(new SessionService.IssueSpec(
                 identityId, SessionKind.TENANT, false, tenantId, RoleType.OWNER, 0L, 0L,
-                SessionChannel.MINIAPP)).token();
+                SessionChannel.MINIAPP, null)).token();
         return new TenantSession(token, identityId, tenantId);
     }
 
@@ -109,7 +109,7 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
                 + identityId + ", 'SYSTEM_BOOTSTRAP', 'ACTIVE')", "插入 active 管理员授权");
         return sessionService.issue(new SessionService.IssueSpec(
                 identityId, SessionKind.PLATFORM_ADMIN, false, null, null, null, null,
-                SessionChannel.PC)).token();
+                SessionChannel.PC, null)).token();
     }
 
     private long sessionIdOf(long identityId, String kind) throws SQLException {
@@ -233,7 +233,7 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         // 新签发会话（携带新 ACTIVE 行 version=2）200：只按 ACTIVE 行判定
         String reissued = sessionService.issue(new SessionService.IssueSpec(
                 session.identityId(), SessionKind.TENANT, false, session.tenantId(),
-                RoleType.OWNER, 2L, 0L, SessionChannel.MINIAPP)).token();
+                RoleType.OWNER, 2L, 0L, SessionChannel.MINIAPP, null)).token();
         ResponseEntity<Map<String, Object>> me = exchange(HttpMethod.GET, "/api/me", reissued);
         assertEquals(200, status(me));
         assertEquals("TENANT", me.getBody().get("kind"));
@@ -325,7 +325,7 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         String platform = issuePlatform(identityId, false);
         String tenant = sessionService.issue(new SessionService.IssueSpec(
                 identityId, SessionKind.TENANT, false, tenantId, RoleType.OWNER, 0L, 0L,
-                SessionChannel.MINIAPP)).token();
+                SessionChannel.MINIAPP, null)).token();
         long tenantSessionId = sessionIdOf(identityId, "TENANT");
         String tenantExpiresAt = expiresAtOf(tenantSessionId);
         assertEquals(200, status(exchange(HttpMethod.GET, "/api/me", platform)), "合并前应有效");

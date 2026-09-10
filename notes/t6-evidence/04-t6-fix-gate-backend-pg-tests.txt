@@ -1,0 +1,398 @@
+# 时间: 2026-09-10T09:28:22Z（UTC）
+# 工作目录: /mnt/d/Project/LoopBase
+# 退出码: 0
+# 命令: ./scripts/backend-pg-tests.sh
+# 结果: BUILD SUCCESS——Tests run: 82, Failures: 0, Errors: 0, Skipped: 0；门控脚本通过：预期 6 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 82（LoginConfirmationIT 16 用例 = 12 原有 + 4 修复回归）
+# 说明: T6 Sol 复审修复轮证据（04/04 之二）——PG 门控全量态；六 findings 修复的并发回归在此态验证（pg_locks 交错钉死 + CAS 门闩 + grant 域锁 + openid 凭证解析）
+
+backend-pg-tests: PostgreSQL 预检通过（loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通）
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.loopbase:loopbase-backend >--------------------
+[INFO] Building loopbase-backend 0.0.1-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ loopbase-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ loopbase-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ loopbase-backend ---
+[INFO] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ loopbase-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ loopbase-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.loopbase.architecture.ArchitectureWallTest
+17:26:02.721 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 17.0.20
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.821 s -- in com.loopbase.architecture.ArchitectureWallTest
+[INFO] Running com.loopbase.channel.admin.AdminGrantIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-09-10T17:26:13.805+08:00  INFO 115699 --- [loopbase] [           main] c.loopbase.channel.admin.AdminGrantIT    : Starting AdminGrantIT using Java 17.0.20 with PID 115699 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-09-10T17:26:13.807+08:00  INFO 115699 --- [loopbase] [           main] c.loopbase.channel.admin.AdminGrantIT    : No active profile set, falling back to 1 default profile: "default"
+2026-09-10T17:26:17.891+08:00  INFO 115699 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-09-10T17:26:17.921+08:00  INFO 115699 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-10T17:26:17.921+08:00  INFO 115699 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-09-10T17:26:18.014+08:00  INFO 115699 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-09-10T17:26:18.015+08:00  INFO 115699 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 4153 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-09-10T17:26:18.712+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-10T17:26:19.113+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3fe7963c
+2026-09-10T17:26:19.122+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-10T17:26:19.186+08:00  INFO 115699 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-10T17:26:19.335+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.099s)
+2026-09-10T17:26:19.356+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:19.360+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:22.305+08:00  INFO 115699 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 33457 (http) with context path '/'
+2026-09-10T17:26:22.313+08:00  INFO 115699 --- [loopbase] [           main] c.loopbase.channel.admin.AdminGrantIT    : Started AdminGrantIT in 9.427 seconds (process running for 21.24)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-09-10T17:26:24.045+08:00  INFO 115699 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-10T17:26:24.078+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.027s)
+2026-09-10T17:26:24.090+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:24.091+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:24.489+08:00  INFO 115699 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-10T17:26:24.489+08:00  INFO 115699 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-10T17:26:24.490+08:00  INFO 115699 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-09-10T17:26:25.579+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.039s)
+2026-09-10T17:26:25.597+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:25.598+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:25.761+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.021s)
+2026-09-10T17:26:25.774+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:25.775+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:25.928+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.022s)
+2026-09-10T17:26:25.939+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:25.939+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:26.198+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.020s)
+2026-09-10T17:26:26.209+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:26.210+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:26.415+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.022s)
+2026-09-10T17:26:26.427+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:26.428+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:26.559+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.028s)
+2026-09-10T17:26:26.570+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:26.571+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:26.730+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:26.742+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:26.742+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:26.933+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:26.943+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:26.943+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.81 s -- in com.loopbase.channel.admin.AdminGrantIT
+[INFO] Running com.loopbase.channel.auth.LoginConfirmationIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-09-10T17:26:27.204+08:00  INFO 115699 --- [loopbase] [           main] c.l.channel.auth.LoginConfirmationIT     : Starting LoginConfirmationIT using Java 17.0.20 with PID 115699 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-09-10T17:26:27.205+08:00  INFO 115699 --- [loopbase] [           main] c.l.channel.auth.LoginConfirmationIT     : No active profile set, falling back to 1 default profile: "default"
+2026-09-10T17:26:28.808+08:00  INFO 115699 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-09-10T17:26:28.809+08:00  INFO 115699 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-10T17:26:28.810+08:00  INFO 115699 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-09-10T17:26:28.835+08:00  INFO 115699 --- [loopbase] [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-09-10T17:26:28.835+08:00  INFO 115699 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1618 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-09-10T17:26:28.931+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-09-10T17:26:28.946+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@44cc45c1
+2026-09-10T17:26:28.946+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-09-10T17:26:28.949+08:00  INFO 115699 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-10T17:26:29.002+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.044s)
+2026-09-10T17:26:29.026+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:29.027+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:29.853+08:00  INFO 115699 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 41425 (http) with context path '/'
+2026-09-10T17:26:29.855+08:00  INFO 115699 --- [loopbase] [           main] c.l.channel.auth.LoginConfirmationIT     : Started LoginConfirmationIT in 2.733 seconds (process running for 28.782)
+2026-09-10T17:26:29.900+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:29.913+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:29.913+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:29.996+08:00  INFO 115699 --- [loopbase] [o-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-10T17:26:29.996+08:00  INFO 115699 --- [loopbase] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-10T17:26:29.997+08:00  INFO 115699 --- [loopbase] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-09-10T17:26:30.043+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900010601 openid=o-t6-cred-a
+2026-09-10T17:26:30.092+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900010602 openid=o-t6-cred-b
+2026-09-10T17:26:30.290+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.021s)
+2026-09-10T17:26:30.300+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:30.301+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:30.385+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900010901 openid=o-t6-supersede
+2026-09-10T17:26:30.555+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:30.565+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:30.566+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:30.651+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900010501 openid=o-t6-limit
+2026-09-10T17:26:31.778+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.021s)
+2026-09-10T17:26:31.788+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:31.788+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:31.876+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900010101 openid=o-t6-e2e
+2026-09-10T17:26:32.040+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.021s)
+2026-09-10T17:26:32.050+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:32.051+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:32.134+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900011101 openid=o-t6-cancel-a
+2026-09-10T17:26:32.262+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:32.271+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:32.272+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:32.355+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900010801 openid=o-t6-race
+2026-09-10T17:26:32.499+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:32.509+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:32.510+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:32.602+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900011401 openid=o-t6-surface
+2026-09-10T17:26:32.746+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.025s)
+2026-09-10T17:26:32.757+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:32.757+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:32.844+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900011301 openid=o-t6-complete
+2026-09-10T17:26:32.937+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.022s)
+2026-09-10T17:26:32.947+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:32.947+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:33.030+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900011201 openid=o-t6-expire
+2026-09-10T17:26:33.130+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.019s)
+2026-09-10T17:26:33.139+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:33.140+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:33.226+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900010701 openid=o-t6-fail
+2026-09-10T17:26:33.377+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.022s)
+2026-09-10T17:26:33.387+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:33.388+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:33.480+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900011001 openid=o-t6-reject
+2026-09-10T17:26:33.594+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.025s)
+2026-09-10T17:26:33.604+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:33.604+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:33.687+08:00  WARN 115699 --- [loopbase] [-auto-2-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900011901 openid=o-t6-stale-old
+2026-09-10T17:26:33.809+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.022s)
+2026-09-10T17:26:33.821+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:33.821+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:33.923+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900012001 openid=o-t6-renum
+2026-09-10T17:26:34.063+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:34.074+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:34.075+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:34.163+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900012101 openid=o-t6-grant2
+2026-09-10T17:26:34.338+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.023s)
+2026-09-10T17:26:34.347+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:34.348+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:34.425+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900010201 openid=o-t6-nogrant
+2026-09-10T17:26:34.543+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.019s)
+2026-09-10T17:26:34.554+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:34.555+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:34.645+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900011801 openid=o-t6-race2
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.637 s -- in com.loopbase.channel.auth.LoginConfirmationIT
+[INFO] Running com.loopbase.channel.auth.MiniappAuthControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.553 s -- in com.loopbase.channel.auth.MiniappAuthControllerTest
+[INFO] Running com.loopbase.channel.auth.MiniappAuthIT
+2026-09-10T17:26:35.596+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.073s)
+2026-09-10T17:26:35.647+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:35.650+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:35.824+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800007101 openid=o-race-shared
+2026-09-10T17:26:35.824+08:00  WARN 115699 --- [loopbase] [-auto-2-exec-10] c.l.k.identity.service.BindingService    : 并发绑定冲突回滚: identityId=1, openid=o-race-shared
+2026-09-10T17:26:35.850+08:00  WARN 115699 --- [loopbase] [-auto-2-exec-10] PlatformAlerts                           : event=bind_rejected reason=OPENID_CONFLICT phone=13800007102 openid=<openid-withheld>
+2026-09-10T17:26:36.025+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.052s)
+2026-09-10T17:26:36.051+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:36.051+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:36.215+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800003001 openid=o-admin-owner
+2026-09-10T17:26:36.329+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.032s)
+2026-09-10T17:26:36.346+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:36.348+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:36.619+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.038s)
+2026-09-10T17:26:36.638+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:36.639+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:36.787+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800002002 openid=o-claim-owner
+2026-09-10T17:26:36.892+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.049s)
+2026-09-10T17:26:36.911+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:36.913+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:37.006+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800007002 openid=o-solo-a
+2026-09-10T17:26:37.046+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-7] PlatformAlerts                           : event=bind_rejected reason=REPLACE phone=13800007002 openid=<openid-withheld>
+2026-09-10T17:26:37.123+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.027s)
+2026-09-10T17:26:37.135+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:37.135+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:37.390+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.030s)
+2026-09-10T17:26:37.404+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:37.404+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:37.479+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800005001 openid=o-shared
+2026-09-10T17:26:37.513+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-3] PlatformAlerts                           : event=bind_rejected reason=OPENID_CONFLICT phone=13800005002 openid=<openid-withheld>
+2026-09-10T17:26:37.600+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.034s)
+2026-09-10T17:26:37.613+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:37.614+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:37.716+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800007001 openid=o-race-b
+2026-09-10T17:26:37.729+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-9] PlatformAlerts                           : event=bind_rejected reason=REPLACE phone=13800007001 openid=<openid-withheld>
+2026-09-10T17:26:37.835+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.032s)
+2026-09-10T17:26:37.852+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:37.852+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:37.932+08:00  WARN 115699 --- [loopbase] [-auto-2-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800004001 openid=o-first
+2026-09-10T17:26:37.959+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-1] PlatformAlerts                           : event=bind_rejected reason=REPLACE phone=13800004001 openid=<openid-withheld>
+2026-09-10T17:26:38.057+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.037s)
+2026-09-10T17:26:38.071+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:38.072+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:38.171+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=o-new
+2026-09-10T17:26:38.273+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:38.284+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:38.284+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:38.419+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800008101 openid=o-invited
+2026-09-10T17:26:38.586+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800008102 openid=o-owner-new-wechat
+2026-09-10T17:26:38.676+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.028s)
+2026-09-10T17:26:38.689+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:38.690+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:38.822+08:00  WARN 115699 --- [loopbase] [o-auto-2-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800002001 openid=o-claim-grant
+2026-09-10T17:26:38.881+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.022s)
+2026-09-10T17:26:38.891+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:38.891+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:39.031+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.025s)
+2026-09-10T17:26:39.042+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:39.042+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.776 s -- in com.loopbase.channel.auth.MiniappAuthIT
+[INFO] Running com.loopbase.channel.shared.AuthTokenFilterIT
+2026-09-10T17:26:39.186+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.029s)
+2026-09-10T17:26:39.197+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:39.197+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:39.352+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.026s)
+2026-09-10T17:26:39.363+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:39.364+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:39.513+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:39.525+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:39.526+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:39.760+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.025s)
+2026-09-10T17:26:39.771+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:39.771+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:39.964+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.021s)
+2026-09-10T17:26:39.974+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:39.975+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:40.548+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.025s)
+2026-09-10T17:26:40.560+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:40.560+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:40.752+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.025s)
+2026-09-10T17:26:40.761+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:40.762+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.854 s -- in com.loopbase.channel.shared.AuthTokenFilterIT
+[INFO] Running com.loopbase.channel.shared.AuthTokenFilterWhitelistTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.loopbase.channel.shared.AuthTokenFilterWhitelistTest
+[INFO] Running com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.143 s -- in com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest
+[INFO] Running com.loopbase.kernel.identity.IdentityCredentialServiceIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-09-10T17:26:41.332+08:00  INFO 115699 --- [loopbase] [           main] c.l.k.i.IdentityCredentialServiceIT      : Starting IdentityCredentialServiceIT using Java 17.0.20 with PID 115699 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-09-10T17:26:41.333+08:00  INFO 115699 --- [loopbase] [           main] c.l.k.i.IdentityCredentialServiceIT      : No active profile set, falling back to 1 default profile: "default"
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-09-10T17:26:43.376+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-09-10T17:26:43.388+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@48fe6df0
+2026-09-10T17:26:43.389+08:00  INFO 115699 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-09-10T17:26:43.392+08:00  INFO 115699 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-10T17:26:43.441+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.039s)
+2026-09-10T17:26:43.463+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:43.464+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:44.584+08:00  INFO 115699 --- [loopbase] [           main] c.l.k.i.IdentityCredentialServiceIT      : Started IdentityCredentialServiceIT in 3.419 seconds (process running for 43.369)
+2026-09-10T17:26:44.627+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.023s)
+2026-09-10T17:26:44.638+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:44.638+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:44.806+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.026s)
+2026-09-10T17:26:44.816+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:44.816+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:44.937+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.023s)
+2026-09-10T17:26:44.947+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:44.947+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:45.056+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.023s)
+2026-09-10T17:26:45.069+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:45.069+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.004 s -- in com.loopbase.kernel.identity.IdentityCredentialServiceIT
+[INFO] Running com.loopbase.kernel.identity.IdentityMigrationIT
+2026-09-10T17:26:45.159+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.023s)
+2026-09-10T17:26:45.169+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:45.170+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:45.291+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.020s)
+2026-09-10T17:26:45.300+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:45.300+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:45.482+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.021s)
+2026-09-10T17:26:45.491+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:45.491+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:45.555+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-09-10T17:26:45.614+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema "public" (execution time 00:00.058s)
+2026-09-10T17:26:45.624+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema "public" (execution time 00:00.009s)
+2026-09-10T17:26:45.625+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-09-10T17:26:45.664+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-09-10T17:26:45.665+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.018s)
+2026-09-10T17:26:45.674+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-09-10T17:26:45.734+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-09-10T17:26:45.770+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - identity tenancy"
+2026-09-10T17:26:45.878+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - session openid"
+2026-09-10T17:26:45.892+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.077s)
+2026-09-10T17:26:45.944+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.024s)
+2026-09-10T17:26:45.954+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:45.955+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:45.980+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-09-10T17:26:46.037+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema "public" (execution time 00:00.055s)
+2026-09-10T17:26:46.045+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema "public" (execution time 00:00.007s)
+2026-09-10T17:26:46.045+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-09-10T17:26:46.085+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-09-10T17:26:46.086+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.020s)
+2026-09-10T17:26:46.092+08:00  INFO 115699 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-09-10T17:26:46.112+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-09-10T17:26:46.136+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - identity tenancy"
+2026-09-10T17:26:46.245+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - session openid"
+2026-09-10T17:26:46.255+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.091s)
+2026-09-10T17:26:46.289+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.020s)
+2026-09-10T17:26:46.299+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:46.300+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:46.407+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.019s)
+2026-09-10T17:26:46.416+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:46.416+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:46.564+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.020s)
+2026-09-10T17:26:46.573+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:46.573+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:46.712+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.026s)
+2026-09-10T17:26:46.722+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:46.722+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:46.852+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.023s)
+2026-09-10T17:26:46.861+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:46.861+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T17:26:46.989+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.023s)
+2026-09-10T17:26:46.999+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-09-10T17:26:46.999+08:00  INFO 115699 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.963 s -- in com.loopbase.kernel.identity.IdentityMigrationIT
+[INFO] Running com.loopbase.kernel.identity.service.BindingServiceClassifyTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.loopbase.kernel.identity.service.BindingServiceClassifyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 82, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  49.784 s
+[INFO] Finished at: 2026-09-10T17:26:47+08:00
+[INFO] ------------------------------------------------------------------------
+backend-pg-tests: 排除抽象基类/接口（不进入预期集合）: com.loopbase.kernel.identity.AbstractPostgresIT
+backend-pg-tests: 预期集成测试类 6 个（逐类核对 surefire 报告）
+backend-pg-tests: 通过——预期 6 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 82

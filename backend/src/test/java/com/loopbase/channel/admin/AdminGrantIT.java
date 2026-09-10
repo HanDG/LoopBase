@@ -107,7 +107,7 @@ class AdminGrantIT extends AbstractPostgresIT {
 
     private String adminToken(long identityId) {
         return sessionService.issue(new SessionService.IssueSpec(identityId,
-                SessionKind.PLATFORM_ADMIN, false, null, null, null, null, SessionChannel.PC)).token();
+                SessionKind.PLATFORM_ADMIN, false, null, null, null, null, SessionChannel.PC, null)).token();
     }
 
     // ------------------------------------------------------------ 验收：bootstrap
@@ -281,12 +281,12 @@ class AdminGrantIT extends AbstractPostgresIT {
                 + x + ", 1, 'OWNER', 'ACTIVE')", "X 伪造商户角色行");
 
         String platformToken = sessionService.issue(new SessionService.IssueSpec(x,
-                SessionKind.PLATFORM, false, null, null, null, null, SessionChannel.PC)).token();
+                SessionKind.PLATFORM, false, null, null, null, null, SessionChannel.PC, null)).token();
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/admin/grants",
                 platformToken, Map.of("phone", "13900009999"))),
                 "OWNER role 行 + 全权平台会话 ≠ 管理员（守卫只认 grant）");
         String tenantToken = sessionService.issue(new SessionService.IssueSpec(x,
-                SessionKind.TENANT, false, 1L, RoleType.OWNER, 0L, 0L, SessionChannel.MINIAPP)).token();
+                SessionKind.TENANT, false, 1L, RoleType.OWNER, 0L, 0L, SessionChannel.MINIAPP, null)).token();
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/admin/grants",
                 tenantToken, Map.of("phone", "13900009999"))), "租户会话同样 403");
         assertEquals(401, status(exchange(HttpMethod.POST, "/api/admin/grants",

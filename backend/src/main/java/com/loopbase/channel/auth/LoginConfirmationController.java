@@ -51,14 +51,16 @@ public class LoginConfirmationController {
                 .orElseGet(() -> Collections.singletonMap("attemptId", null));
     }
 
-    /** 小程序确认：四项等值 + 码校验通过 → CONFIRMED（并发仅一笔成功）；否则 400。 */
+    /** 小程序确认：四项等值 + 码校验通过 → CONFIRMED（并发仅一笔成功）；否则 400。
+     * 凭证由会话 openid 解析（过滤器注入，§8a v10）。 */
     @PostMapping("/api/auth/login-confirmation/confirm")
     public ResponseEntity<?> confirm(@RequestBody ConfirmRequest body, HttpServletRequest request) {
         if (body.code() == null || body.code().isBlank()) {
             return ResponseEntity.badRequest().body(new ApiError("bad_request", "code 必填"));
         }
         Long identityId = (Long) request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
-        boolean confirmed = loginConfirmationService.confirm(identityId, body.code());
+        String openid = (String) request.getAttribute(AuthTokenFilter.ATTR_OPENID);
+        boolean confirmed = loginConfirmationService.confirm(identityId, openid, body.code());
         if (!confirmed) {
             return ResponseEntity.badRequest().body(
                     new ApiError("confirm_rejected", "确认失败：无可确认事务或校验未通过"));
@@ -70,7 +72,8 @@ public class LoginConfirmationController {
     @PostMapping("/api/auth/login-confirmation/reject")
     public Map<String, Object> reject(HttpServletRequest request) {
         Long identityId = (Long) request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
-        return Map.of("rejected", loginConfirmationService.reject(identityId));
+        String openid = (String) request.getAttribute(AuthTokenFilter.ATTR_OPENID);
+        return Map.of("rejected", loginConfirmationService.reject(identityId, openid));
     }
 
     /** PC 状态轮询（受限会话）：PENDING 过期在此惰性收口；attemptId 不归属 → 404。 */
@@ -99,7 +102,8 @@ public class LoginConfirmationController {
         return ResponseEntity.ok(Map.of("cancelled", cancelled));
     }
 
-    /** PC 换发（受限会话）：仅 CONFIRMED 放行，换发全权会话并撤销受限会话（重放即 401）。 */
+    /** PC 换发（受限会话）：仅 CONFIRMED 放行，换发全权会话并撤销受限会话（重放即 401；
+     * 并发/重放/授权失效均 400）。 */
     @PostMapping("/api/auth/login-confirmation/complete")
     public ResponseEntity<?> complete(@RequestBody AttemptRequest body, HttpServletRequest request) {
         if (body.attemptId() == null || body.attemptId().isBlank()) {
@@ -116,6 +120,6 @@ public class LoginConfirmationController {
                     return ResponseEntity.ok(responseBody);
                 })
                 .orElseGet(() -> ResponseEntity.badRequest()
-                        .body(new ApiError("not_confirmed", "换发失败：事务不存在或未确认")));
+                        .body(new ApiError("not_confirmed", "换发失败：事务不存在、未确认或授权已失效")));
     }
 }

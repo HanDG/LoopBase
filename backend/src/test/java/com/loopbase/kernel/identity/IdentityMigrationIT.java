@@ -43,20 +43,20 @@ class IdentityMigrationIT extends AbstractPostgresIT {
     void migrationReplaysOnEmptyDatabase() throws SQLException {
         FLYWAY.clean();
         var first = FLYWAY.migrate();
-        assertEquals(1, first.migrationsExecuted, "clean 后首轮应执行 V1");
-        assertEquals(List.of("1"), queryStrings(
+        assertEquals(2, first.migrationsExecuted, "clean 后首轮应执行 V1 + V2");
+        assertEquals(List.of("1", "2"), queryStrings(
                 "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank"),
-                "schema history 应恰有一条版本迁移 V1");
+                "schema history 应恰有两条版本迁移 V1 + V2");
 
         var rerun = FLYWAY.migrate();
         assertEquals(0, rerun.migrationsExecuted, "已迁移库再次 migrate 应为 no-op（幂等）");
-        assertEquals(List.of("1"), queryStrings(
+        assertEquals(List.of("2"), queryStrings(
                 "SELECT count(*) FROM flyway_schema_history WHERE version IS NOT NULL"),
                 "幂等重跑不得新增 schema history 行");
 
         FLYWAY.clean();
         var replay = FLYWAY.migrate();
-        assertEquals(1, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1");
+        assertEquals(2, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1 + V2");
     }
 
     // ---- 验收：9 表与全部指定索引/check 存在 ----
@@ -88,6 +88,12 @@ class IdentityMigrationIT extends AbstractPostgresIT {
         assertEquals(List.of("ck_grant_grantor"), queryStrings(
                 "SELECT conname FROM pg_constraint WHERE conname = 'ck_grant_grantor' AND contype = 'c'"),
                 "grantor check 约束应存在");
+
+        // V2（T6 复审修复）：session.openid 可空列——MINIAPP 会话签发时冻结 openid 的载体
+        assertEquals(List.of("openid"), queryStrings(
+                "SELECT column_name FROM information_schema.columns "
+                        + "WHERE table_schema = 'public' AND table_name = 'session' AND column_name = 'openid'"),
+                "session.openid 列应存在（V2）");
     }
 
     // ---- 验收：两类凭证明文冲突直接违反部分唯一索引被库拒绝 ----

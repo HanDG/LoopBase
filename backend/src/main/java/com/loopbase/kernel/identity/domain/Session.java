@@ -32,6 +32,9 @@ public class Session {
 
     private SessionChannel channel;
 
+    /** MINIAPP 通道签发时冻结的 openid（服务端置换，§8a v10 确认凭证解析载体）；PC 会话为 null。 */
+    private String openid;
+
     private OffsetDateTime expiresAt;
 
     private Boolean revoked;
@@ -118,6 +121,14 @@ public class Session {
 
     public void setChannel(SessionChannel channel) {
         this.channel = channel;
+    }
+
+    public String getOpenid() {
+        return openid;
+    }
+
+    public void setOpenid(String openid) {
+        this.openid = openid;
     }
 
     public OffsetDateTime getExpiresAt() {

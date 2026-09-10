@@ -10,12 +10,16 @@ import com.loopbase.kernel.identity.domain.SessionChannel;
 import com.loopbase.kernel.identity.domain.SessionKind;
 import com.loopbase.kernel.identity.service.SessionService;
 import com.loopbase.platform.LoopBaseApplication;
+import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -32,9 +36,13 @@ import org.springframework.http.ResponseEntity;
  * 登录确认流 IT（计划 T6 验收，规格 §8/§8a v19.1）：成功路径 A 端到端（发起→
  * 待确认卡片→确认→轮询→换发→旧受限会话 401）、统一拒绝防枚举（四失败同文案同码）、
  * 限流 429 与回滚、四项等值（他身份凭证/服务号/已解绑/换绑均不放行且不计码错）、
- * 码错三次作废、并发确认唯一成功、新发起替代旧尝试（旧会话 401 收口）、
- * 小程序拒绝置 VOIDED、PC 取消幂等与归属、惰性过期、complete 前置/重放边界、
- * 受限会话权限面与跨端独立。
+ * 码错三次作废、并发确认唯一成功（pg_locks 两等待者钉死交错）、新发起替代旧尝试
+ * （旧会话 401 收口）、小程序拒绝置 VOIDED、PC 取消幂等与归属、惰性过期、
+ * complete 前置/重放边界、受限会话权限面与跨端独立。
+ *
+ * <p>Sol 复审回归（真实事务交错）：并发换发 CAS 门闩恰一笔（P1）、撤权并发换发锁内
+ * 重验拒绝且不消费尝试（P1）、换绑后旧凭证签发会话不可确认新凭证事务（Spec P1）、
+ * 换号并发发起锁内核对手机号统一拒绝（P2）。
  *
  * <p>门控：仅 -Dloopbase.postgres.enabled=true 时执行（见 AbstractPostgresIT javadoc）。
  * code 经 FakeMiniappSessionExchange："dev:openid:xxx" 透出 openid=xxx。
@@ -140,6 +148,113 @@ class LoginConfirmationIT extends AbstractPostgresIT {
     private String oneAuditParams(String opCode) throws SQLException {
         return queryStrings("SELECT params_summary FROM admin_audit WHERE op_code = '" + opCode
                 + "' ORDER BY id").get(0);
+    }
+
+    // ---------------------------------- Sol 复审：交错钉死模板（同 MiniappAuthIT）
+
+    /** 持锁交错事务（线程 + 异常收集）。 */
+    private record LockTxn(Thread thread, List<Throwable> failures) {
+    }
+
+    /**
+     * 持锁交错事务（MiniappAuthIT 模板移植）：独立 JDBC 事务执行 lockSql 取行锁
+     * → updateSql（须为真实 UPDATE——分配 xid，纯 FOR UPDATE 不分配，等待者无从探测）→
+     * latch（已持锁——被测调用的锁前读必见旧值）→ 等待 minWaiters 个被测事务阻塞在
+     * 本事务行锁上（pg_locks：xid 等待 ∨ 同表 tuple 锁等待——并发多等待者呈等待链：
+     * 首者持 tuple 锁等 xid，次者排队等前者的 tuple 锁，两种形态都计）→ commit
+     * （此后被测事务的锁后重验必见新值）。阻塞即其锁前读已完成（读后才会发 CAS）。
+     * 两个同步点把交错钉死；barrier 只在 HTTP 前不构成此证明（Sol P2）。
+     */
+    private LockTxn holdLockThen(String lockSql, String updateSql, String relation,
+                                 long minWaiters, CountDownLatch locked) {
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread t = new Thread(() -> {
+            try (Connection conn = openConnection()) {
+                conn.setAutoCommit(false);
+                try (Statement st = conn.createStatement()) {
+                    st.executeQuery(lockSql);
+                    if (updateSql != null) {
+                        st.executeUpdate(updateSql);
+                    }
+                    locked.countDown();
+                    awaitNBlockedOnOurLock(st, relation, minWaiters);
+                }
+                conn.commit();
+            } catch (Throwable e) {
+                failures.add(e);
+                locked.countDown();
+            }
+        });
+        t.start();
+        return new LockTxn(t, failures);
+    }
+
+    /**
+     * grant 域 advisory 锁版本（T4 GRANT_DOMAIN_LOCK_KEY=920501 包外不可见，字面同步）：
+     * 持锁 + updateSql（如撤权）+ latch → 等待被测事务排队进域（advisory 未授予行）→
+     * commit。被测换发 complete 须在域内重验 active grant——本交错钉死「锁内置 REVOKED
+     * 未提交时换发已在途」的窗口。
+     */
+    private LockTxn holdGrantDomainLockThen(String updateSql, CountDownLatch locked) {
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread t = new Thread(() -> {
+            try (Connection conn = openConnection()) {
+                conn.setAutoCommit(false);
+                try (Statement st = conn.createStatement()) {
+                    st.executeQuery("SELECT pg_advisory_xact_lock(920501)");
+                    if (updateSql != null) {
+                        st.executeUpdate(updateSql);
+                    }
+                    locked.countDown();
+                    awaitGrantDomainWaiter(st);
+                }
+                conn.commit();
+            } catch (Throwable e) {
+                failures.add(e);
+                locked.countDown();
+            }
+        });
+        t.start();
+        return new LockTxn(t, failures);
+    }
+
+    /** 等待 ≥minWaiters 个被测事务阻塞在本事务行锁上（xid 等待 ∨ 同表 tuple 锁等待链；
+     * 50ms 轮询 / 10s 超时显式失败，不留假阳性窗口）。 */
+    private static void awaitNBlockedOnOurLock(Statement st, String relation, long minWaiters)
+            throws Exception {
+        String sql = "SELECT count(DISTINCT l.pid) FROM pg_locks l"
+                + " WHERE NOT l.granted AND l.pid <> pg_backend_pid()"
+                + " AND ( (l.locktype = 'tuple' AND l.relation = '" + relation + "'::regclass)"
+                + "    OR (l.locktype = 'transactionid' AND l.transactionid::text = txid_current()::text) )";
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            try (ResultSet rs = st.executeQuery(sql)) {
+                rs.next();
+                if (rs.getLong(1) >= minWaiters) {
+                    return;
+                }
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError(minWaiters + " 个被测事务 10s 内未阻塞在本事务锁上——交错未固定，"
+                + "本测试不得以未确认的时序出结果");
+    }
+
+    /** 等待被测事务排队在 grant 域 advisory 锁（单键 bigint：classid=0, objid=920501）。 */
+    private static void awaitGrantDomainWaiter(Statement st) throws Exception {
+        String sql = "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted"
+                + " AND classid = 0 AND objid = 920501";
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            try (ResultSet rs = st.executeQuery(sql)) {
+                rs.next();
+                if (rs.getLong(1) > 0) {
+                    return;
+                }
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("被测事务 10s 内未阻塞在 grant 域 advisory 锁上——交错未固定");
     }
 
     // -------------------------------------------------------------- 成功路径 A
@@ -300,10 +415,11 @@ class LoginConfirmationIT extends AbstractPostgresIT {
                 + a.identityId(), "解绑旧凭证");
         assertEquals(400, status(confirm(code, a.miniappToken())), "已解绑凭证不等值");
 
-        // 4) 换绑：旧凭证 UNBOUND、新凭证 ACTIVE——active 凭证 id ≠ 发起时冻结的期望 id
+        // 4) 换绑：旧凭证 UNBOUND、新凭证 ACTIVE——会话 openid 冻结旧值，解析不到 active 凭证
+        //    （发起时冻结的期望 id = 旧凭证；期望 id ≠ 任何可由会话 openid 解析出的凭证）
         exec("INSERT INTO wechat_credential (identity_id, application, openid, status) VALUES ("
                 + a.identityId() + ", 'MINIAPP', 'o-t6-cred-new', 'ACTIVE')", "换绑后新凭证");
-        assertEquals(400, status(confirm(code, a.miniappToken())), "换绑后新凭证 id 不等于冻结的期望 id");
+        assertEquals(400, status(confirm(code, a.miniappToken())), "换绑后旧会话 openid 解析不到 active 凭证");
 
         // 四类凭证不符均不计码错（码错才计）：fail_count 恒 0、仍 PENDING、未确认审计
         assertEquals(List.of("0"), confirmationField(attemptId, "fail_count::text"));
@@ -339,13 +455,27 @@ class LoginConfirmationIT extends AbstractPostgresIT {
 
     // ------------------------------------------------------------- 并发唯一成功
 
-    /** 并发确认同一事务（正码 ×2）：恰一笔 200，败者 400；DB 恰一条 CONFIRMED 审计。 */
+    /** 并发确认同一事务（正码 ×2，交错钉死）：外部事务持确认行锁 → 两确认事务均已完成
+     * 锁前读（PENDING）并阻塞在 CAS 上（pg_locks ≥2 transactionid 等待者——两事务都已
+     * 读取 PENDING 的硬证明）→ 持锁提交 → CAS 串行化恰一笔 200。
+     * 修复前实现也可能偶然通过 barrier 版（Sol P2）；本版以锁等待者探测钉死交错。 */
     @Test
     void concurrentConfirmSingleWinner() throws Exception {
         AdminReady admin = adminReady("13900010801", "o-t6-race");
         Map<String, Object> initiation = initiateOk(admin.phone());
         String attemptId = (String) initiation.get("attemptId");
         String code = (String) initiation.get("confirmCode");
+
+        CountDownLatch locked = new CountDownLatch(1);
+        // updateSql 为语义空操作（fail_count 不变）：仅为给持锁事务分配真实 xid——
+        // 纯 SELECT FOR UPDATE 无 xid，等待者无法以 transactionid 锁形式被探测
+        LockTxn txn = holdLockThen(
+                "SELECT status FROM login_confirmation WHERE pc_attempt_id = '" + attemptId
+                        + "' FOR UPDATE",
+                "UPDATE login_confirmation SET fail_count = fail_count WHERE pc_attempt_id = '"
+                        + attemptId + "'",
+                "login_confirmation", 2, locked);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
 
         List<ResponseEntity<Map<String, Object>>> results = new CopyOnWriteArrayList<>();
         List<Throwable> failures = new CopyOnWriteArrayList<>();
@@ -363,9 +493,11 @@ class LoginConfirmationIT extends AbstractPostgresIT {
             t.start();
             threads.add(t);
         }
+        txn.thread().join(15_000);
         for (Thread t : threads) {
             t.join(15_000);
         }
+        assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
         assertEquals(List.of(), failures, "并发线程无异常");
 
         assertEquals(2, results.size());
@@ -377,6 +509,57 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         assertEquals(List.of("CONFIRMED"), confirmationField(attemptId, "status"));
         assertEquals(List.of("1"), queryStrings("SELECT count(*) FROM admin_audit "
                 + "WHERE op_code = 'LOGIN_CONFIRM_CONFIRMED'"), "恰一条确认审计");
+    }
+
+    /** 并发换发同一受限 token（8 路，Sol P1）：CAS 门闩恰一笔 200（败者 400 或
+     * 过滤器 401），恰一条有效 PLATFORM_ADMIN PC 会话（修复前 64 并发 37 条）。 */
+    @Test
+    void concurrentCompleteSingleExchange() throws Exception {
+        AdminReady admin = adminReady("13900011801", "o-t6-race2");
+        Map<String, Object> initiation = initiateOk(admin.phone());
+        String attemptId = (String) initiation.get("attemptId");
+        String restrictedToken = (String) initiation.get("token");
+        assertEquals(200, status(confirm((String) initiation.get("confirmCode"), admin.miniappToken())));
+
+        List<ResponseEntity<Map<String, Object>>> results = new CopyOnWriteArrayList<>();
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        CyclicBarrier barrier = new CyclicBarrier(8);
+        List<Thread> threads = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            Thread t = new Thread(() -> {
+                try {
+                    barrier.await(10, TimeUnit.SECONDS);
+                    results.add(post("/api/auth/login-confirmation/complete",
+                            Map.of("attemptId", attemptId), restrictedToken));
+                } catch (Throwable e) {
+                    failures.add(e);
+                }
+            });
+            t.start();
+            threads.add(t);
+        }
+        for (Thread t : threads) {
+            t.join(15_000);
+        }
+        assertEquals(List.of(), failures, "并发线程无异常");
+        assertEquals(8, results.size());
+
+        long okCount = results.stream().filter(r -> status(r) == 200).count();
+        assertEquals(1, okCount, "恰一笔换发成功: " + results.stream().map(r -> status(r)).toList());
+        for (ResponseEntity<Map<String, Object>> r : results) {
+            assertTrue(status(r) == 200 || status(r) == 400 || status(r) == 401,
+                    "败者 400（CAS 0 行）或 401（胜者提交后过滤器见已撤销）: " + status(r));
+        }
+        long distinctTokens = results.stream().filter(r -> status(r) == 200)
+                .map(r -> (String) r.getBody().get("token")).distinct().count();
+        assertEquals(1, distinctTokens, "胜者 token 唯一");
+
+        assertEquals(List.of("1"), queryStrings("SELECT count(*) FROM session WHERE identity_id = "
+                        + admin.identityId() + " AND kind = 'PLATFORM_ADMIN' AND channel = 'PC' "
+                        + "AND revoked = false"),
+                "恰一条有效 PC 全权会话（修复前 64 并发 37 条）");
+        assertEquals(List.of("1"), queryStrings("SELECT count(*) FROM admin_audit "
+                + "WHERE op_code = 'LOGIN_CONFIRM_COMPLETED'"), "恰一条换发审计");
     }
 
     // ------------------------------------------------------------- 新发起替代
@@ -462,7 +645,7 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         // 他身份受限会话取消 A 的 attemptId → false（归属校验，非 403/500）
         long other = insertActiveIdentity("13900011102");
         String otherRestricted = sessionService.issue(new SessionService.IssueSpec(
-                other, SessionKind.PLATFORM, true, null, null, null, null, SessionChannel.PC)).token();
+                other, SessionKind.PLATFORM, true, null, null, null, null, SessionChannel.PC, null)).token();
         assertEquals(Boolean.FALSE, post("/api/auth/login-confirmation/cancel",
                 Map.of("attemptId", attemptId), otherRestricted).getBody().get("cancelled"),
                 "不归属 attemptId → false");
@@ -561,5 +744,132 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         // 期间小程序登录通道不受影响：重登（NO_CHANGE）正常换会话
         assertEquals(200, status(post("/api/auth/miniapp/session",
                 Map.of("code", "dev:openid:o-t6-surface"), null)), "受限窗口不干扰小程序登录");
+    }
+
+    // --------------------------------------------------- Sol 复审回归（交错钉死）
+
+    /** 换绑后旧凭证签发的小程序会话（openid 冻结旧值）不可确认冻结到新凭证的事务
+     * （Sol Spec P1：确认须绑定调用会话的 openid，非「身份当前 active 凭证」）；
+     * 新会话可确认，旧会话拒绝不计码错。 */
+    @Test
+    void staleSessionCannotConfirmAttemptFrozenToNewCredential() throws Exception {
+        AdminReady admin = adminReady("13900011901", "o-t6-stale-old");
+        // 换绑（SQL 模拟管理员裁决换绑结果）：旧凭证 UNBOUND + 新凭证 ACTIVE
+        exec("UPDATE wechat_credential SET status = 'UNBOUND', unbound_at = now() "
+                + "WHERE identity_id = " + admin.identityId() + " AND openid = 'o-t6-stale-old'",
+                "解绑旧凭证");
+        exec("INSERT INTO wechat_credential (identity_id, application, openid, status) VALUES ("
+                + admin.identityId() + ", 'MINIAPP', 'o-t6-stale-new', 'ACTIVE')", "换绑新凭证");
+
+        // 发起：期望凭证冻结为新凭证（发起时身份的 active 凭证）
+        Map<String, Object> initiation = initiateOk(admin.phone());
+        String attemptId = (String) initiation.get("attemptId");
+        String code = (String) initiation.get("confirmCode");
+
+        // 旧凭证签发的会话（openid 冻结旧值）持正码确认 → 400：openid 解析不到 active 凭证
+        // （修复前：按身份解析 active 凭证 == 新凭证 == expected，旧会话可通过）
+        assertEquals(400, status(confirm(code, admin.miniappToken())),
+                "旧凭证签发的会话不可确认冻结到新凭证的事务");
+        assertEquals(List.of("0"), confirmationField(attemptId, "fail_count::text"),
+                "凭证不符不计码错");
+        assertEquals(List.of("PENDING"), confirmationField(attemptId, "status"));
+
+        // 新凭证登录的会话（openid 冻结新值）确认 → 200
+        String freshToken = (String) post("/api/auth/miniapp/session",
+                Map.of("code", "dev:openid:o-t6-stale-new"), null).getBody().get("token");
+        assertEquals(200, status(confirm(code, freshToken)), "新会话可确认（openid 解析 == expected）");
+        assertEquals(List.of("CONFIRMED"), confirmationField(attemptId, "status"));
+    }
+
+    /** 换号并发发起（Sol P2）：外部事务持身份行锁换号提交，并发用旧号发起——锁内重载
+     * 核对手机号：统一 401 拒绝、零事务零受限会话零审计（修复前：沿用锁前定位继续建事务）。 */
+    @Test
+    void initiateRejectedWhenPhoneRenumberedUnderIdentityLock() throws Exception {
+        AdminReady admin = adminReady("13900012001", "o-t6-renum");
+        CountDownLatch locked = new CountDownLatch(1);
+        LockTxn txn = holdLockThen(
+                "SELECT status FROM identity WHERE id = " + admin.identityId() + " FOR UPDATE",
+                "UPDATE identity SET phone = '13900012002' WHERE id = " + admin.identityId(),
+                "identity", 1, locked);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> results = new CopyOnWriteArrayList<>();
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread caller = new Thread(() -> {
+            try {
+                results.add(post("/api/auth/login/pc", Map.of("phone", admin.phone()), null));
+            } catch (Throwable e) {
+                failures.add(e);
+            }
+        });
+        caller.start();
+        txn.thread().join(15_000);
+        caller.join(15_000);
+        assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
+        assertEquals(List.of(), failures, "被测调用线程无异常");
+
+        assertEquals(1, results.size());
+        assertEquals(401, status(results.get(0)), "旧号发起统一拒绝（锁内重载手机号核对）");
+        assertEquals("login_failed", results.get(0).getBody().get("error"));
+        assertEquals("13900012002", queryStrings("SELECT phone FROM identity WHERE id = "
+                + admin.identityId()).get(0), "身份保持换号结果");
+        assertEquals(List.of("0"), queryStrings("SELECT count(*) FROM login_confirmation "
+                + "WHERE admin_identity_id = " + admin.identityId()), "零确认事务");
+        assertEquals(List.of("0"), queryStrings("SELECT count(*) FROM session WHERE identity_id = "
+                + admin.identityId() + " AND restricted = true"), "零受限会话");
+        assertEquals(List.of("0"), queryStrings("SELECT count(*) FROM admin_audit "
+                + "WHERE op_code LIKE 'LOGIN_CONFIRM%'"), "拒绝零审计");
+    }
+
+    /** 撤权并发换发（Sol P1）：外部事务持 grant 域 advisory 锁内置 REVOKED（未提交），
+     * complete 排队进域后锁内重验 → 400、零全权会话、受限会话未被消费（仍可轮询）；
+     * 重新授权后同一 CONFIRMED 事务仍可换发。 */
+    @Test
+    void completeRejectedWhenGrantRevokedUnderDomainLock() throws Exception {
+        AdminReady admin = adminReady("13900012101", "o-t6-grant2");
+        Map<String, Object> initiation = initiateOk(admin.phone());
+        String attemptId = (String) initiation.get("attemptId");
+        String restrictedToken = (String) initiation.get("token");
+        assertEquals(200, status(confirm((String) initiation.get("confirmCode"), admin.miniappToken())));
+
+        CountDownLatch locked = new CountDownLatch(1);
+        LockTxn txn = holdGrantDomainLockThen(
+                "UPDATE platform_admin_grant SET status = 'REVOKED', revoked_at = now() "
+                        + "WHERE grantee_identity_id = " + admin.identityId(), locked);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁撤权事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> results = new CopyOnWriteArrayList<>();
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread caller = new Thread(() -> {
+            try {
+                results.add(post("/api/auth/login-confirmation/complete",
+                        Map.of("attemptId", attemptId), restrictedToken));
+            } catch (Throwable e) {
+                failures.add(e);
+            }
+        });
+        caller.start();
+        txn.thread().join(15_000);
+        caller.join(15_000);
+        assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
+        assertEquals(List.of(), failures, "被测调用线程无异常");
+
+        assertEquals(1, results.size());
+        assertEquals(400, status(results.get(0)), "撤权窗口内换发被拒（锁内重验 active grant）");
+        assertEquals(List.of("0"), queryStrings("SELECT count(*) FROM session WHERE identity_id = "
+                        + admin.identityId() + " AND kind = 'PLATFORM_ADMIN' AND channel = 'PC'"),
+                "零 PC 全权管理员会话（bind 的小程序会话不计——kind 同为 PLATFORM_ADMIN）");
+        assertEquals(List.of("0"), queryStrings("SELECT count(*) FROM admin_audit "
+                + "WHERE op_code = 'LOGIN_CONFIRM_COMPLETED'"), "零换发审计");
+        assertEquals("CONFIRMED", pollStatus(attemptId, restrictedToken).getBody().get("status"),
+                "受限会话未被消费（换发门闩未动），仍可轮询");
+
+        // 重新授权后同一 CONFIRMED 事务仍可换发（grant 失败路径不消费尝试）
+        exec("UPDATE platform_admin_grant SET status = 'ACTIVE' WHERE grantee_identity_id = "
+                + admin.identityId(), "重新授权");
+        ResponseEntity<Map<String, Object>> completed = post("/api/auth/login-confirmation/complete",
+                Map.of("attemptId", attemptId), restrictedToken);
+        assertEquals(200, status(completed), "重新授权后换发成功: " + completed);
+        assertEquals("PLATFORM_ADMIN", completed.getBody().get("kind"));
     }
 }

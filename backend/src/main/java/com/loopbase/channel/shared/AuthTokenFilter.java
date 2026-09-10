@@ -55,6 +55,8 @@ public class AuthTokenFilter implements Filter {
     public static final String ATTR_PHONE = "loopbase.phone";
     public static final String ATTR_TENANT_ID = "loopbase.tenantId";
     public static final String ATTR_ROLE_TYPE = "loopbase.roleType";
+    /** MINIAPP 会话签发时冻结的 openid（§8a v10 confirm/reject 凭证解析入口）；PC 会话为 null。 */
+    public static final String ATTR_OPENID = "loopbase.openid";
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -111,6 +113,7 @@ public class AuthTokenFilter implements Filter {
         http.setAttribute(ATTR_PHONE, session.phone());
         http.setAttribute(ATTR_TENANT_ID, session.tenantId());
         http.setAttribute(ATTR_ROLE_TYPE, session.roleType() == null ? null : session.roleType().name());
+        http.setAttribute(ATTR_OPENID, session.openid());
         chain.doFilter(request, response);
     }
 

@@ -652,3 +652,22 @@ T6 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 已核对 `5816f5e` 为 T6 独立提交：13 个文件，限于登录确认服务、端点、最小测试更新及两态证据；既有 `.gitignore`、specs×2 与 `docs/superpowers/plans/` 未混入。
 - 已按提交证据勾选 T6 的五个计划步骤并在 WSL 刷新 dashboard。步骤完成仅表示实现与验证证据齐全；T6 仍待独立 Sol 复审、Terra 最终验收及 M1 Astra 认证路径复审，不构成 M1 放行或正式 GO。
 - 实现者已停止写入。下一步为 Sol 对交接段所列 `LoginConfirmationService`、控制器错误面、12 个 IT 与过滤器断言更新作只读独立复审；不启动 T7。
+
+### Sol 复审修复（2026-09-10，复审结论：NO-GO 待修复——Standards P1×2 + P2×2，Spec P1×3）
+
+复审对 `5816f5e` 给出**NO-GO**结论（两个子代理结论一致，复审者实测 64 并发 complete 得 37 个 200/37 枚 token/37 条有效管理员会话；未修改仓库、临时服务已停止、`loopbase_test` 已清空）。按给定最小修复顺序执行，**独立修复提交**，未混入工作树既有脏改动（`.gitignore`、specs×2、`docs/superpowers/plans/`）：
+
+- **[Standards P1] complete 非原子消费**：同一受限 token 并发换发多枚 PLATFORM_ADMIN token。修复：`complete` 以受限会话行 CAS（`revoked false→true`）为换发门闩——胜者（影响 1 行）才签发全权会话（该条 UPDATE 本身即撤销，不再另调 revoke），并发/重放均 0 行 → empty。回归：`concurrentCompleteSingleExchange`（8 路并发同一受限 token：恰一 200、恰一条有效 PC 全权会话、恰一条换发审计）。
+- **[Standards P1] 未与 grant 授权域串行化**：换发前不在锁内重验 active grant。修复：`PlatformAdminGrantService` 新增公开 `lockGrantDomain()`（事务内 `pg_advisory_xact_lock(920501)`，与 bootstrap/授予/停用同域互斥）；`complete` 先入域再 `hasActiveGrant` 重验——持锁期间停用无法提交，撤权窗口内不签发；grant 失败路径不消费尝试（CAS 门闩未动，受限会话可轮询）。回归：`completeRejectedWhenGrantRevokedUnderDomainLock`（advisory 交错钉死：持锁撤权未提交 → complete 排队进域探测 → 提交 → 锁内读 REVOKED → 400 + 零全权会话；重新授权后同一 CONFIRMED 事务仍可换发）。
+- **[Standards P2] 并发确认测试不足**：barrier 仅在 HTTP 调用前，不能保证两个事务都已读取 PENDING。修复：`concurrentConfirmSingleWinner` 重写为 pg_locks 钉死版——外部事务持确认行锁（语义空操作 UPDATE 分配 xid）→ 两确认事务均已完成锁前读并阻塞在 CAS 上（探测合并两形态：xid 等待 ∨ 同表 tuple 锁等待——并发多等待者呈等待链，纯 transactionid 分支数不到 2，实测锁定）→ 持锁提交 → CAS 串行化恰一笔 200。测试辅助 `holdLockThen`/`awaitNBlockedOnOurLock` 移植自 MiniappAuthIT 模板并推广到多等待者。
+- **[Standards P2] 发起复用锁前手机号结果**：身份加锁后只重验状态未核对手机号。修复：`initiatePcLogin` 锁内 `selectById` 重载整行核对 `phone` 等值（协议 v3.1，同 T5 bind 修复）——并发换号提交后旧号发起按统一拒绝收口。回归：`initiateRejectedWhenPhoneRenumberedUnderIdentityLock`（持锁换号 → 并发旧号发起阻塞探测 → 提交 → 401 + 零事务零受限会话零审计）。
+- **[Spec P1] 确认未绑定调用会话的微信凭证**：按 identity 查「当前 active 凭证」而非由会话 openid 解析。修复：**结构载体 = V2 migration `session.openid`（varchar(64) 可空）**——MINIAPP 通道会话签发时由服务端 code2session 置换冻结（不信任客户端提交；PC 会话为 null）：`Session.openid` 字段、`SessionService` IssueSpec/SessionView/issue/validateRow 四处、`BindingService` 签发传 openid、`AuthTokenFilter` 注入 `ATTR_OPENID`；`confirm`/`reject`（同门凭证校验，v19.1「凭证校验与确认端点同门」）改由调用会话 openid 经 `findActiveByAppAndOpenid(MINIAPP, openid)` 解析凭证，`credential.id == expected ∧ credential.identity_id == 管理员身份` 才迁移——换绑后旧凭证签发会话解析不到 active 凭证即拒，新会话解析新凭证 ≠ 冻结期望 id 同拒。回归：`staleSessionCannotConfirmAttemptFrozenToNewCredential`（换绑后旧会话正码 400 不计码错 + 新会话 200 对照）；既有 `confirmValidatesCredentialEquality` 四子用例在新解析语义下复核成立（场景四注释同步改口径）。
+- **[Spec P1] 过期检查 TOCTOU**：到期判断与确认 CAS 分离。修复：CONFIRMED CAS 与码错自增 UPDATE 均并入 `.gt(expires_at, now())` 谓词——阻塞跨过五分钟的事务不再放行/计错；`reject` 的 VOIDED CAS 同谓词（同门闭合）。
+- **[Spec P1] complete 并发重放**（与前两条同根）：CAS 门闩承载——重放时受限会话已 revoked → 过滤器 401；并发败者 CAS 0 行 → 400。
+- **测试连带**：IssueSpec 加 openid 参数后 10 处构造点补参（BindingService 真实 openid；LoginConfirmationService 两处与 AuthTokenFilterIT×5/AdminGrantIT×3/LoginConfirmationIT×1 测试 fixture 传 null）；`IdentityMigrationIT` 迁移断言 V1 → V1+V2（migrationsExecuted 1→2、schema history 两条、重放幂等同步）+ `session.openid` 列存在断言。
+- **修复验证**：plain `mvn -f backend/pom.xml -ntp test` **BUILD SUCCESS，82 total = 23 run + 59 skipped**（4 个新增 IT 用例随门控关闭计入 skipped；run 数与修复轮交付一致）→ [03](t6-evidence/03-t6-fix-plain-mvn-test.txt)；`./scripts/backend-pg-tests.sh` EXIT=0 **82/82 全绿**（6 个 IT 类全部实际执行；LoginConfirmationIT 16 用例 = 12 原有 + 4 修复回归）→ [04](t6-evidence/04-t6-fix-gate-backend-pg-tests.txt)。过程中两处测试自身缺陷修正（生产代码无关）：① 断言查询漏 `channel='PC'` 把 bind 签发的 MINIAPP 通道 PLATFORM_ADMIN 会话误计入「全权管理员会话」；② 并发确认探测的纯 transactionid 分支数不到第二等待者（PG 行锁等待链：首者持 tuple 锁等 xid、次者排队等 tuple 锁）——合并两形态计数修复。
+- **修复提交**：见 git log（T6 复审修复独立提交，含 V2 migration、8 个主源码文件、4 个测试文件、证据 03/04 与本记录）。实现者随后再次停止写入。
+
+### 交接（Sol 复审修复）
+
+六 findings（Standards P1×2 + P2×2、Spec P1×3，含 complete 并发重放同根项）全部闭合，两态验证与证据在档；停止写入，交回主开发者进入修复复审（Sol 重审 → Terra 验收 → PM 同步）。建议复审重点：`complete` 的 grant 域锁 + CAS 门闩原子性（LoginConfirmationService complete 与 PlatformAdminGrantService.lockGrantDomain）、`session.openid` 冻结链（V2 migration → SessionService issue/validateRow → AuthTokenFilter ATTR_OPENID → confirm/reject 解析）、锁后手机号核对、四个新交错回归测试的钉死有效性（pg_locks 两形态探测）、IdentityMigrationIT V2 断言更新。

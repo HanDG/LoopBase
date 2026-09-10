@@ -48,7 +48,8 @@ public class SessionService {
             RoleType roleType,
             Long roleVersion,
             Long tenantVersion,
-            SessionChannel channel) {
+            SessionChannel channel,
+            String openid) {
     }
 
     /** 签发结果：明文 token 仅此一次返回（服务端只存哈希，§6.3）。 */
@@ -64,7 +65,8 @@ public class SessionService {
             boolean restricted,
             Long tenantId,
             RoleType roleType,
-            SessionChannel channel) {
+            SessionChannel channel,
+            String openid) {
     }
 
     private final SessionMapper sessionMapper;
@@ -102,6 +104,7 @@ public class SessionService {
         row.setRoleVersion(missingAsZero(spec.roleVersion()));
         row.setTenantVersion(missingAsZero(spec.tenantVersion()));
         row.setChannel(spec.channel());
+        row.setOpenid(spec.openid());
         row.setExpiresAt(expiresAt);
         row.setRevoked(false);
         sessionMapper.insert(row);
@@ -180,7 +183,7 @@ public class SessionService {
         }
         return Optional.of(new SessionView(s.getId(), s.getIdentityId(), identity.getPhone(),
                 s.getKind(), Boolean.TRUE.equals(s.getRestricted()), s.getTenantId(), s.getRoleType(),
-                s.getChannel()));
+                s.getChannel(), s.getOpenid()));
     }
 
     private static long missingAsZero(Long value) {
