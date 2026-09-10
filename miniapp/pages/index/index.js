@@ -47,7 +47,10 @@ Page({
       return;
     }
     wx.login({
-      success: res => cb(res.code),
+      success: res => {
+        if (gen !== this.loginGen) return;   // 身份已切换 → 旧取码不得发起请求（Sol 复审 P1 项 2）
+        cb(res.code);
+      },
       fail: () => {
         if (gen !== this.loginGen) return;   // 身份已切换 → 旧代次结果忽略
         this._loginInFlight = false;

@@ -18,8 +18,11 @@ async function api(path, options = {}) {
   });
   let body = null;
   try { body = await res.json(); } catch (e) { /* 非 JSON 响应 */ }
-  if (auth && res.status === 401 && !options.keepTokenOn401) {
-    localStorage.removeItem(TOKEN_KEY);
+  if (auth && res.status === 401) {
+    // 只清本请求实际使用的 token：旧请求（已被新登录替代）迟到的 401 不得清掉新 token
+    if (localStorage.getItem(TOKEN_KEY) === token) {
+      localStorage.removeItem(TOKEN_KEY);
+    }
   }
   if (!res.ok) {
     const err = new Error((body && body.message) || ('请求失败 (' + res.status + ')'));
@@ -35,6 +38,7 @@ async function api(path, options = {}) {
 const el = id => document.getElementById(id);
 const VIEWS = ['idle', 'waiting', 'failed', 'invalid', 'done'];
 const state = { attemptId: null, pollTimer: null, countdownTimer: null };
+let startSeq = 0;   // 发起代次：并发 startLogin（双击）时旧迟到响应不覆盖新流程
 
 function showView(name) {
   for (const v of VIEWS) {
@@ -58,6 +62,7 @@ el('btn-start').addEventListener('click', startLogin);
 el('phone').addEventListener('keydown', e => { if (e.key === 'Enter') startLogin(); });
 
 async function startLogin() {
+  const seq = ++startSeq;
   const phone = el('phone').value.trim();
   el('idle-error').hidden = true;
   if (!/^\d{6,20}$/.test(phone)) {
@@ -67,6 +72,7 @@ async function startLogin() {
   }
   try {
     const data = await api('/api/auth/login/pc', { method: 'POST', body: { phone } });
+    if (seq !== startSeq) return;   // 已被更新的发起取代 → 旧响应丢弃
     localStorage.setItem(TOKEN_KEY, data.token);
     state.attemptId = data.attemptId;
     el('code').textContent = data.confirmCode;
@@ -93,11 +99,13 @@ function failWith(message) {
 
 el('btn-back-failed').addEventListener('click', () => showView('idle'));
 
-/* --- 轮询：串行自续（上次完成才排下次，杜绝并发 complete——Sol 复审高项 2）---
- *     PENDING 继续等待；CONFIRMED → complete；EXPIRED → 过期；VOIDED/CANCELLED → 失效；
- *     轮询 401 → 被新发起替代（失效信号，不跳通用登录、不继续轮询）；
- *     其余 4xx（403/404 等——多标签页换全权会话后本页受限会话 403）→ 非瞬时，
- *     停止轮询并提示，不永久等待（Sol 复审中项 4）；网络错误 / 5xx / 408 / 429 → 瞬时继续 */
+/* --- 轮询：串行自续（上次完成才排下次，杜绝并发 complete）---
+ *     代次纪律（Sol 复审 P1-1）：pollOnce 捕获 attemptId 即代次，每次 await 后、
+ *     任何副作用前校验 state.attemptId 仍为捕获值——旧 status/complete 响应
+ *     （VOIDED/EXPIRED/401/4xx/完整回包）一律不得影响新流程的 token、attemptId 与视图；
+ *     PENDING 继续等待；CONFIRMED → complete(attemptId)；EXPIRED → 过期；
+ *     VOIDED/CANCELLED → 失效；轮询 401 → 被新发起替代（失效信号，不跳通用登录）；
+ *     其余 4xx（403/404 等）→ 非瞬时，停止轮询并提示；网络错误 / 5xx / 408 / 429 → 瞬时继续 */
 async function pollOnce() {
   const attemptId = state.attemptId;
   if (!attemptId) return;
@@ -105,14 +113,12 @@ async function pollOnce() {
   try {
     const data = await api('/api/auth/login-confirmation/status?attemptId=' +
       encodeURIComponent(attemptId));
+    if (state.attemptId !== attemptId) return;   // 旧 status 响应：新流程已接管 → 丢弃
     switch (data.status) {
       case 'CONFIRMED':
         terminal = true;
         stopTimers();
-        // 轮询在途时用户已重新发起（attemptId 换新/置空）→ 交新流程，不代完成
-        if (state.attemptId === attemptId) {
-          await completeLogin();
-        }
+        await completeLogin(attemptId);
         return;
       case 'EXPIRED':
         terminal = true;
@@ -126,14 +132,13 @@ async function pollOnce() {
       default: // PENDING → 继续等待
     }
   } catch (e) {
-    if (state.attemptId === attemptId) {
-      if (e.status === 401) {
-        terminal = true;
-        invalidate('该确认已失效，请重新发起登录');
-      } else if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
-        terminal = true;
-        invalidate('登录确认已不可用，请重新发起登录');
-      }
+    if (state.attemptId !== attemptId) return;   // 旧响应失败：不打扰新流程
+    if (e.status === 401) {
+      terminal = true;
+      invalidate('该确认已失效，请重新发起登录');
+    } else if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
+      terminal = true;
+      invalidate('登录确认已不可用，请重新发起登录');
     }
     // 其余（网络错误 / 5xx / 408 / 429）→ 瞬时，保持轮询，不中断
   }
@@ -142,21 +147,25 @@ async function pollOnce() {
   }
 }
 
-async function completeLogin() {
+async function completeLogin(attemptId) {
+  let data;
   try {
-    const data = await api('/api/auth/login-confirmation/complete',
-      { method: 'POST', body: { attemptId: state.attemptId } });
-    localStorage.setItem(TOKEN_KEY, data.token);   // 换发全权会话（受限会话已撤销）
-    state.attemptId = null;
-    showView('done');
-    loadMe();
+    data = await api('/api/auth/login-confirmation/complete',
+      { method: 'POST', body: { attemptId } });
   } catch (e) {
+    if (state.attemptId !== attemptId) return;   // 新流程已接管：旧 complete 失败不打扰
     if (e.status >= 400 && e.status < 500) {
       invalidate('该确认已失效，请重新发起登录');
     } else {
       invalidate('网络或服务异常，请重新发起登录');
     }
+    return;
   }
+  if (state.attemptId !== attemptId) return;   // 新流程已接管：不覆盖新 token/状态
+  localStorage.setItem(TOKEN_KEY, data.token);   // 换发全权会话（受限会话已撤销）
+  state.attemptId = null;
+  showView('done');
+  loadMe();
 }
 
 function invalidate(message) {

@@ -81,4 +81,23 @@ assert.strictEqual(p3.data.binding, false, 'S3: getCode 失败后 binding 必须
 assert.strictEqual(p3.data.state, 'failed', 'S3: 失败态展示');
 console.log('S3 OK  getCode 失败后 binding=false（按钮不再残留 disabled）');
 
-console.log('\n全部通过：T7 修复轮 miniapp 状态机三项自检 OK');
+/* --- 场景 4：绑定取码在途时切换身份 → 旧取码成功也不发起绑定（finding P1-2） --- */
+const loginOpts = [], reqs = [];
+wx.login = opts => { loginOpts.push(opts); };
+wx.request = opts => { reqs.push(opts); };
+const p4 = makePage();
+p4.data.state = 'unbound';               // 到达绑定表单
+p4.data.phone = '13800138000';
+p4.submitBind();                         // gen=G：wx.login[0] 在途（绑定取码）
+assert.strictEqual(loginOpts.length, 1, 'S4: submitBind 应取码');
+p4.onSelectIdentity({ currentTarget: { dataset: { id: 'sim-boss' } } });   // 切换 → gen+1 新取码
+assert.strictEqual(loginOpts.length, 2, 'S4: 切换应立即以新身份取码');
+loginOpts[0].success({ code: 'old-code' });   // 旧取码迟到成功 → 必须丢弃
+assert.strictEqual(reqs.filter(r => r.url.endsWith('/api/auth/miniapp/bind')).length, 0,
+  'S4: 旧取码成功不得发起 /bind（不得把手机号绑给旧身份）');
+loginOpts[1].success({ code: 'new-code' });
+assert.strictEqual(reqs.filter(r => r.url.endsWith('/api/auth/miniapp/session')).length, 1,
+  'S4: 新代次正常发起登录');
+console.log('S4 OK  切换后旧取码成功不发 /bind（防服务端副作用）');
+
+console.log('\n全部通过：T7 修复轮 miniapp 状态机四项自检 OK');

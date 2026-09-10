@@ -788,3 +788,19 @@ Sol 独立复审结论「待修复」：5 个 finding（Standards 阻断×1 + �
 - 限流预算说明：S1-S4 用满 per-identity 5 次/小时配额，S5（403 多标签页实景）被 429 阻挡（窗口未释放）；finding 2/4 已由 PC harness 以可运行断言覆盖，无需等窗口。
 
 **提交与交接**：提交范围 = `miniapp/`（index.js 修复 1/3/5）、`backend/src/main/resources/static/app.js`（修复 2/4）、`notes/implementation-progress.md` 本段、`notes/t7-evidence/`（新增 09-16 + harness×2）；未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`；不 push、不合并、不勾计划 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 复审。
+
+### T7 修复轮 2（Sol 复审 NO-GO → 跨代次守卫 + 凭证处置，2026-09-11）
+
+Sol 复审 `f7ff30e` 结论 NO-GO：两个 P1 代码 finding（旧异步请求破坏新流程 / getCode 成功漏守卫）+ 提交含明文凭证 + 路径 A 未完成。本轮处置：
+
+**P1-1 PC 跨代次守卫（app.js）**：pollOnce 捕获 attemptId 即代次，**每次 await 后、任何副作用前**校验 `state.attemptId` 仍为捕获值——旧 status 迟到的 VOIDED/EXPIRED/CANCELLED、旧 401、旧 complete 回包均不得影响新流程的 token/attemptId/视图；`completeLogin(attemptId)` 携代次参数，请求内/后双重校验；`api()` 401 清理改为**只删本请求实际使用的 token**（`getItem(TOKEN_KEY) === 捕获 token`），旧请求迟到的 401 不再清掉新 token；startLogin 加 `startSeq` 代次（双击并发发起时旧响应丢弃）。
+
+**P1-2 miniapp getCode 成功守卫（index.js）**：`wx.login.success` 在调用 `cb` 前校验 `gen !== this.loginGen` 即丢弃——旧取码成功不再发出 `/bind`/`/session` 请求（响应侧守卫无法撤销已发生的服务端副作用）。
+
+**回归断言（harness 扩展，node 直跑全过）**：
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js) 新增 T-C/T-D/T-E：旧 status VOIDED 迟到 / 旧 401 迟到 / 旧 complete 迟到回包，各断言新流程 token=B-token、attemptId=TB、视图不变 —— **全过（T-A..T-E 五项）**
+- [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js) 新增 S4：绑定取码在途切换身份 → 旧取码成功 `/bind` 请求数为 0（防服务端副作用）—— **全过（S1..S4 四项）**
+
+**凭证处置（P1-3）**：5 个泄漏 token 定位 `session` 表（id 9/10/12/13 受限会话服务端已 revoked；**id 14 S4 全权 PLATFORM_ADMIN 会话 revoked=false 且未过期——已 `UPDATE session SET revoked=true`**）；证据 12-15 的 token 与 confirmCode 全部替换为 `<redacted>`（attemptId 保留可追溯）；12-15 的 PNG（内嵌控制台含 token）已删除；以上通过 `git commit --amend` 改写原提交（现为 `5d78a03`），明文凭证不再存在于仓库历史。12-15 仍保留完整网络日志序列作为区分证据。
+
+**本轮未改后端 Java**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11），无需重跑；未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 复审。
