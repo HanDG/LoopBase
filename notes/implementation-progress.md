@@ -671,3 +671,21 @@ T6 实现与两态验证完成，证据与进度记录在档；停止写入，�
 ### 交接（Sol 复审修复）
 
 六 findings（Standards P1×2 + P2×2、Spec P1×3，含 complete 并发重放同根项）全部闭合，两态验证与证据在档；停止写入，交回主开发者进入修复复审（Sol 重审 → Terra 验收 → PM 同步）。建议复审重点：`complete` 的 grant 域锁 + CAS 门闩原子性（LoginConfirmationService complete 与 PlatformAdminGrantService.lockGrantDomain）、`session.openid` 冻结链（V2 migration → SessionService issue/validateRow → AuthTokenFilter ATTR_OPENID → confirm/reject 解析）、锁后手机号核对、四个新交错回归测试的钉死有效性（pg_locks 两形态探测）、IdentityMigrationIT V2 断言更新。
+
+### Sol 独立复审归档（2026-09-10，修复轮复核）
+
+- 复审结论：**GO**——六 findings 中 5 条结构性闭合，F6（过期 TOCTOU 同根项）部分闭合并残留 P3 非阻塞判定锚偏差；全部实测反例除该偏差外与预期一致。详情见 [t6-sol-review.md](t6-sol-review.md)。
+- 反例独立复跑：64 并发 complete 恰 1×200/16×400/47×401、distinct token=1、恰 1 有效全权会话+1 审计；撤权域锁交错 complete 排队 4.617s → 400 零签发、重授权后同事务 200；双态计数与证据 03/04 一致。「重授权后同事务可重新 complete」裁定为规格允许。
+- **F6 残留（P3 非阻塞）**：过期谓词绑定参数 now() 冻结于语句发出时刻——READ COMMITTED 阻塞 UPDATE 经 EPQ 重评估 WHERE 不重绑参数，实测持行锁跨 expires_at 正码 confirm 阻塞 6.462s 后 200（无竞争基线 400/EXPIRED 正确）。API 威胁模型不可达（应用层毫秒级短事务构造不出秒级行锁）故非阻塞，但修复注释「TOCTOU 闭合」宣称被证伪。F7（cancel 无过期谓词）维持 P3：CANCELLED/EXPIRED 同属终态拒绝面，无放行放大；全库无 CONFIRMED 回退路径。
+- attempt 6 瞬态 401（一次性，DB/日志无对应解释，同流程复现正常）记录在案不追。
+- 此结论仅放行 T6 修复轮复核；T6 仍待 Terra 最终验收，M1 未完成，不构成正式 GO，未启动 T7。
+
+### F6 微修（2026-09-10，主开发者裁定方案 A：立即闭合）
+
+Sol 修复轮 GO 残留 F6（P3 非阻塞）经主开发者裁定立即微修闭合（基线 `2c13aec`；方案 B「仅注释诚实化后延」被否——注释无论如何必须改，A 相对 B 净增量仅三行谓词与一个测试，换来偏差真正闭合）：
+
+- **判定锚改执行时刻**：confirm 码错自增、confirm CONFIRMED CAS、reject VOIDED CAS 三处过期谓词由绑定参数 `.gt(expiresAt, OffsetDateTime.now())`（冻结于语句发出时刻）改为 SQL 侧 `.apply("expires_at > clock_timestamp()")`——clock_timestamp() 为 volatile 函数，READ COMMITTED 下被行锁阻塞的 UPDATE 在锁释放后经 EPQ 重评估 WHERE 时逐次求值（执行时刻判定），排队跨过 expires_at 的语句不再误放行。上一节「阻塞跨过五分钟的事务不再放行/计错」的表述按 Sol F6 结论修正：绑定参数锚下该宣称不成立，本节闭合后方为真。被证伪的注释重写为锚说明（含 F6 出处与回归用例名）。
+- **钉死回归**：`expiryAnchorIsExecutionTimeNotStatementStart`（LoginConfirmationIT 第 17 用例）——过期缩至 4s；外部事务持确认行锁（FOR UPDATE + 空操作 UPDATE 分配 xid）、pg_locks 探测到三个被测语句（正码 CONFIRMED CAS / 错码自增 / reject VOIDED CAS）均已阻塞后**逗留 4.5s 跨过 expires_at 再提交**（提交晚于过期为恒不等式：逗留起点 = 全部等待者已阻塞 ≥ 各语句发出时刻 > 缩短时刻）→ 三者经 EPQ 重评估全部以执行时刻判定拒绝：正码 400、错码 400 且 fail_count 不动、reject false；事务保持 PENDING、受限会话未被消费（可轮询惰性 EXPIRED）、审计只有发起+过期。测试辅助 `holdLockThen` 增 commitDelayMillis 重载（既有用例 0 延迟语义不变）。
+- **父提交失败对照**（T5 先例）：worktree 检出 `2c13aec` 原样服务代码、仅换入新版 LoginConfirmationIT → 门控属性直跑该类：**17 用例恰 1 失败**——正码断言 expected: <400> but was: <200>（父提交绑定参数跨过期误放行，与 Sol F6 实测 200 一致），其余 16 通过；修复树 17/17——钉死用例具判别力，非恒通过。worktree 验证后即移除，主工作树全程未动。
+- **两态验证**：plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：**83 total = 23 run + 60 skipped** → [05](t6-evidence/05-t6-f6-plain-mvn-test.txt)；`./scripts/backend-pg-tests.sh` → EXIT=0：**83/83 全绿**（6 个 IT 类全部实际执行；LoginConfirmationIT 17/17，新用例实跑 4.889s；首跑与取证复跑连续两次全绿）→ [06](t6-evidence/06-t6-f6-gate-backend-pg-tests.txt)；父提交对照 → [07](t6-evidence/07-t6-f6-parent-verify-fail.txt)。
+- 提交范围：仅 F6 微修（LoginConfirmationService 三谓词 + 注释、LoginConfirmationIT 钉死用例 + holdLockThen 重载）、证据 05–07、Sol 复审归档 [t6-sol-review.md](t6-sol-review.md) 与本记录；既有 `.gitignore`、specs×2、`docs/superpowers/plans/` 未触碰、未混入；不 push、不合并；停止写入，交回 Sol 定向复检（建议范围：三处 `.apply("expires_at > clock_timestamp()")` 的 EPQ 语义与 SQL 注入面、新用例钉死与判别力（父提交对照 07）、两态计数、commitDelayMillis 重载不改变既有用例语义）。

@@ -231,12 +231,14 @@ public class LoginConfirmationService {
             return false;
         }
         // 码校验（第四项之外独立计）：错则 SQL 侧自增计数（并发错码不丢更新），
-        // 满 3 次作废（须重新走登录流程）；过期事务不再计码错（CAS 并入未过期条件）
+        // 满 3 次作废（须重新走登录流程）；过期事务不计码错——过期谓词用 SQL 侧
+        // clock_timestamp()（执行时刻求值），不用绑定参数（冻结于语句发出时刻，
+        // 见下方 CONFIRMED CAS 处的锚说明）
         if (!tokenGenerator.hash(code).equals(confirmation.getCodeHash())) {
             confirmationMapper.update(null, Wrappers.<LoginConfirmation>lambdaUpdate()
                     .eq(LoginConfirmation::getId, confirmation.getId())
                     .eq(LoginConfirmation::getStatus, LoginConfirmationStatus.PENDING)
-                    .gt(LoginConfirmation::getExpiresAt, OffsetDateTime.now())
+                    .apply("expires_at > clock_timestamp()")
                     .setSql("fail_count = COALESCE(fail_count, 0) + 1"));
             LoginConfirmation reloaded = confirmationMapper.selectById(confirmation.getId());
             if (reloaded != null && reloaded.getStatus() == LoginConfirmationStatus.PENDING
@@ -246,12 +248,16 @@ public class LoginConfirmationService {
             }
             return false;
         }
-        // 第四项 + 原子置已确认：CAS WHERE PENDING ∧ 未过期——并发确认仅一笔成功，
-        // 且过期判定并入迁移谓词（TOCTOU 闭合：阻塞跨过 expires_at 的事务不再放行）
+        // 第四项 + 原子置已确认：CAS WHERE PENDING ∧ 未过期——并发确认仅一笔成功。
+        // 过期判定锚 = 执行时刻（clock_timestamp()，volatile 逐次求值）：READ COMMITTED
+        // 下被行锁阻塞的 UPDATE 在锁释放后经 EPQ 对最新行版本重评估 WHERE 谓词，
+        // 但不重绑参数——绑定参数（Java 侧 now()）冻结于语句发出时刻，「语句发出时
+        // 未过期、排队跨过 expires_at 后执行」将用旧时刻误放行（Sol 修复轮复审 F6
+        // 实测证伪旧注释的「TOCTOU 闭合」宣称；回归 expiryAnchorIsExecutionTimeNotStatementStart）
         int updated = confirmationMapper.update(null, Wrappers.<LoginConfirmation>lambdaUpdate()
                 .eq(LoginConfirmation::getId, confirmation.getId())
                 .eq(LoginConfirmation::getStatus, LoginConfirmationStatus.PENDING)
-                .gt(LoginConfirmation::getExpiresAt, OffsetDateTime.now())
+                .apply("expires_at > clock_timestamp()")
                 .set(LoginConfirmation::getStatus, LoginConfirmationStatus.CONFIRMED)
                 .set(LoginConfirmation::getConfirmedAt, OffsetDateTime.now()));
         if (updated == 0) {
@@ -288,11 +294,12 @@ public class LoginConfirmationService {
                 || !credential.get().getIdentityId().equals(confirmation.getAdminIdentityId())) {
             return false;
         }
-        // CAS WHERE PENDING ∧ 未过期（与 confirm 同谓词，TOCTOU 同门闭合）
+        // CAS WHERE PENDING ∧ 未过期——与 confirm 同谓词同锚（clock_timestamp()
+        // 执行时刻判定，排队跨过期不误置 VOIDED）
         int updated = confirmationMapper.update(null, Wrappers.<LoginConfirmation>lambdaUpdate()
                 .eq(LoginConfirmation::getId, confirmation.getId())
                 .eq(LoginConfirmation::getStatus, LoginConfirmationStatus.PENDING)
-                .gt(LoginConfirmation::getExpiresAt, OffsetDateTime.now())
+                .apply("expires_at > clock_timestamp()")
                 .set(LoginConfirmation::getStatus, LoginConfirmationStatus.VOIDED));
         if (updated == 0) {
             return false;

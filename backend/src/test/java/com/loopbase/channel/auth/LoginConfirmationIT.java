@@ -42,7 +42,8 @@ import org.springframework.http.ResponseEntity;
  *
  * <p>Sol 复审回归（真实事务交错）：并发换发 CAS 门闩恰一笔（P1）、撤权并发换发锁内
  * 重验拒绝且不消费尝试（P1）、换绑后旧凭证签发会话不可确认新凭证事务（Spec P1）、
- * 换号并发发起锁内核对手机号统一拒绝（P2）。
+ * 换号并发发起锁内核对手机号统一拒绝（P2）、过期判定锚 = 执行时刻 clock_timestamp()
+ * （修复轮 F6：排队跨过 expires_at 的语句以执行时刻拒绝）。
  *
  * <p>门控：仅 -Dloopbase.postgres.enabled=true 时执行（见 AbstractPostgresIT javadoc）。
  * code 经 FakeMiniappSessionExchange："dev:openid:xxx" 透出 openid=xxx。
@@ -167,6 +168,16 @@ class LoginConfirmationIT extends AbstractPostgresIT {
      */
     private LockTxn holdLockThen(String lockSql, String updateSql, String relation,
                                  long minWaiters, CountDownLatch locked) {
+        return holdLockThen(lockSql, updateSql, relation, minWaiters, locked, 0L);
+    }
+
+    /**
+     * commitDelayMillis 版：探测到全部等待者后、提交前的逗留时长（F6 回归）——
+     * 逗留跨过 expires_at 等业务时刻，钉死被测语句以执行时刻判定（EPQ 重评估时
+     * 逐次求值）。0 = 探测即提交（既有用例语义不变）。
+     */
+    private LockTxn holdLockThen(String lockSql, String updateSql, String relation,
+                                 long minWaiters, CountDownLatch locked, long commitDelayMillis) {
         List<Throwable> failures = new CopyOnWriteArrayList<>();
         Thread t = new Thread(() -> {
             try (Connection conn = openConnection()) {
@@ -178,6 +189,9 @@ class LoginConfirmationIT extends AbstractPostgresIT {
                     }
                     locked.countDown();
                     awaitNBlockedOnOurLock(st, relation, minWaiters);
+                    if (commitDelayMillis > 0) {
+                        Thread.sleep(commitDelayMillis);
+                    }
                 }
                 conn.commit();
             } catch (Throwable e) {
@@ -871,5 +885,86 @@ class LoginConfirmationIT extends AbstractPostgresIT {
                 Map.of("attemptId", attemptId), restrictedToken);
         assertEquals(200, status(completed), "重新授权后换发成功: " + completed);
         assertEquals("PLATFORM_ADMIN", completed.getBody().get("kind"));
+    }
+
+    /** 判定锚 = 执行时刻（Sol 修复轮 F6，P3）：外部事务持确认行锁、探测到三个被测
+     * 语句（正码 CONFIRMED CAS / 错码自增 / reject VOIDED CAS）均已阻塞后再逗留
+     * 跨过 expires_at 才提交——READ COMMITTED 下三者经 EPQ 重评估 WHERE，过期
+     * 谓词以 clock_timestamp()（执行时刻逐次求值）判定 → 全部拒绝：正码 400、错码
+     * 400 且不计失败、reject false，事务保持 PENDING、fail_count 不动，随后惰性
+     * EXPIRED。修复前（绑定参数冻结于语句发出时刻）：正码确认跨过期成功 CONFIRMED
+     * （Sol 实测阻塞 6.462s 后 200）。 */
+    @Test
+    void expiryAnchorIsExecutionTimeNotStatementStart() throws Exception {
+        AdminReady admin = adminReady("13900012201", "o-t6-anchor");
+        Map<String, Object> initiation = initiateOk(admin.phone());
+        String attemptId = (String) initiation.get("attemptId");
+        String code = (String) initiation.get("confirmCode");
+        String wrongCode = "000000".equals(code) ? "999999" : "000000";
+        String restrictedToken = (String) initiation.get("token");
+
+        // 过期缩至 4s；持锁事务探测到 3 个等待者后逗留 4.5s——提交必晚于 expires_at
+        // （逗留起点 = 全部等待者已阻塞 ≥ 各语句发出时刻 > 缩短时刻，恒不等式成立）
+        exec("UPDATE login_confirmation SET expires_at = now() + interval '4 seconds' "
+                + "WHERE pc_attempt_id = '" + attemptId + "'", "缩短过期窗口");
+
+        CountDownLatch locked = new CountDownLatch(1);
+        LockTxn txn = holdLockThen(
+                "SELECT status FROM login_confirmation WHERE pc_attempt_id = '" + attemptId
+                        + "' FOR UPDATE",
+                "UPDATE login_confirmation SET fail_count = fail_count WHERE pc_attempt_id = '"
+                        + attemptId + "'",
+                "login_confirmation", 3, locked, 4_500L);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        // 三个语句并发发出（锁前读均见 PENDING 未过期），全部阻塞在持锁者的行锁上
+        List<ResponseEntity<Map<String, Object>>> correct = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> wrong = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> rejected = new CopyOnWriteArrayList<>();
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        CyclicBarrier barrier = new CyclicBarrier(3);
+        List<Thread> threads = new ArrayList<>();
+        for (Runnable call : List.<Runnable>of(
+                () -> correct.add(confirm(code, admin.miniappToken())),
+                () -> wrong.add(confirm(wrongCode, admin.miniappToken())),
+                () -> rejected.add(post("/api/auth/login-confirmation/reject", null,
+                        admin.miniappToken())))) {
+            Thread t = new Thread(() -> {
+                try {
+                    barrier.await(10, TimeUnit.SECONDS);
+                    call.run();
+                } catch (Throwable e) {
+                    failures.add(e);
+                }
+            });
+            t.start();
+            threads.add(t);
+        }
+        txn.thread().join(20_000);
+        for (Thread t : threads) {
+            t.join(20_000);
+        }
+        assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
+        assertEquals(List.of(), failures, "并发线程无异常");
+        assertEquals(1, correct.size(), "正码确认恰一笔响应");
+        assertEquals(1, wrong.size(), "错码确认恰一笔响应");
+        assertEquals(1, rejected.size(), "拒绝恰一笔响应");
+
+        assertEquals(400, status(correct.get(0)), "正码：执行时刻已过期 → 拒绝（修复前 200 CONFIRMED）");
+        assertEquals(400, status(wrong.get(0)), "错码：执行时刻已过期 → 拒绝");
+        assertEquals(200, status(rejected.get(0)), "拒绝端点 200（false 非错误）");
+        assertEquals(Boolean.FALSE, rejected.get(0).getBody().get("rejected"),
+                "执行时刻已过期 → 不可置 VOIDED");
+
+        assertEquals(List.of("PENDING"), confirmationField(attemptId, "status"),
+                "三个语句均未迁移状态");
+        assertEquals(List.of("0"), confirmationField(attemptId, "fail_count::text"),
+                "错码未计失败（执行时刻判定）");
+
+        // 受限会话未被消费：轮询触达惰性 EXPIRED；审计只有发起与过期
+        assertEquals("EXPIRED", pollStatus(attemptId, restrictedToken).getBody().get("status"),
+                "过期由查询路径收口（非 VOIDED/CANCELLED/CONFIRMED）");
+        assertEquals(List.of("LOGIN_CONFIRM_INITIATED", "LOGIN_CONFIRM_EXPIRED"), confirmAudits(),
+                "零确认/拒绝审计");
     }
 }
