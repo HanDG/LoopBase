@@ -38,7 +38,8 @@ async function api(path, options = {}) {
 const el = id => document.getElementById(id);
 const VIEWS = ['idle', 'waiting', 'failed', 'invalid', 'done'];
 const state = { attemptId: null, pollTimer: null, countdownTimer: null };
-let startSeq = 0;   // 发起代次：并发 startLogin（双击）时旧迟到响应不覆盖新流程
+let flowSeq = 0;   // 流程代次：start/cancel/logout 共用，每次用户动作自增；
+                   // 每个 await 后、任何 UI 副作用前核对（迟到旧回包一律不覆盖/不清除新流程）
 
 function showView(name) {
   for (const v of VIEWS) {
@@ -62,7 +63,6 @@ el('btn-start').addEventListener('click', startLogin);
 el('phone').addEventListener('keydown', e => { if (e.key === 'Enter') startLogin(); });
 
 async function startLogin() {
-  const seq = ++startSeq;
   const phone = el('phone').value.trim();
   el('idle-error').hidden = true;
   if (!/^\d{6,20}$/.test(phone)) {
@@ -70,9 +70,11 @@ async function startLogin() {
     el('idle-error').hidden = false;
     return;
   }
+  const seq = ++flowSeq;   // 校验通过后才递增（无效输入不得作废在途动作）
   try {
     const data = await api('/api/auth/login/pc', { method: 'POST', body: { phone } });
-    if (seq !== startSeq) return;   // 已被更新的发起取代 → 旧响应丢弃
+    if (seq !== flowSeq) return;   // 已被更新的动作取代 → 旧响应丢弃
+    stopTimers();   // 新发起接管：清旧流程的轮询/倒计时定时器，避免双轮询链
     localStorage.setItem(TOKEN_KEY, data.token);
     state.attemptId = data.attemptId;
     el('code').textContent = data.confirmCode;
@@ -82,6 +84,7 @@ async function startLogin() {
     startCountdown(data.expiresAt);
     pollOnce();   // 首次立即轮询；后续由 pollOnce 尾部串行 setTimeout 自续（2500ms）
   } catch (e) {
+    if (seq !== flowSeq) return;   // 旧发起失败不得遮蔽新流程（Sol 复审 P1）
     if (e.status === 401) {
       failWith((e.body && e.body.message) || '登录失败：请确认手机号正确且已完成小程序绑定');
     } else if (e.status === 429) {
@@ -184,10 +187,12 @@ el('btn-restart').addEventListener('click', restart);
 el('btn-back-invalid').addEventListener('click', restart);
 
 el('btn-cancel').addEventListener('click', async () => {
+  const seq = ++flowSeq;
   try {
     await api('/api/auth/login-confirmation/cancel',
       { method: 'POST', body: { attemptId: state.attemptId } });
   } catch (e) { /* 取消失败也回表单（新发起会收口旧尝试） */ }
+  if (seq !== flowSeq) return;   // 期间已有更新动作（新发起/退出）→ 旧取消不清新流程
   restart();
 });
 
@@ -216,7 +221,9 @@ async function loadMe() {
 }
 
 el('btn-logout').addEventListener('click', async () => {
+  const seq = ++flowSeq;
   try { await api('/api/session/logout', { method: 'POST' }); } catch (e) { /* 本地仍清除 */ }
+  if (seq !== flowSeq) return;   // 期间已建立新流程 → 旧退出回包不清除（Sol 复审 P1）
   resetFlow();
   showView('idle');
 });

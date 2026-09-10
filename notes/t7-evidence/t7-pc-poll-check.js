@@ -6,7 +6,9 @@
  *   4) 中——非瞬时 4xx（403 多标签页）→ 停止轮询、显示「登录确认已不可用」，
  *      不永久等待；
  *   P1-1——跨代次反例×3：旧 status 迟到 VOIDED / 401 / 旧 complete 迟到回包，
- *      均不得影响新流程的 token、attemptId 与视图。
+ *      均不得影响新流程的 token、attemptId 与视图；
+ *   P1-2——flowSeq 贯穿 start/cancel/logout：旧发起迟到失败、迟到取消、
+ *      迟到退出回包，均不得覆盖/清除期间建立的新流程。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -19,9 +21,15 @@ const appSrc = fs.readFileSync(
 
 const els = {};
 const store = {};
+// 定时器追踪：任何场景结束后残留定时器（双轮询链等）→ 进程挂起 → 尾部断言失败
+const rawSetTimeout = setTimeout, rawClearTimeout = clearTimeout;
+const rawSetInterval = setInterval, rawClearInterval = clearInterval;
+const activeTimers = new Set();
 const sandbox = {
   document: { getElementById: id => (els[id] || (els[id] = {
-    hidden: true, textContent: '', value: '', addEventListener() {}
+    hidden: true, textContent: '', value: '',
+    listeners: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; }
   })) },
   localStorage: {
     getItem: k => (k in store ? store[k] : null),
@@ -30,7 +38,10 @@ const sandbox = {
   },
   window: { addEventListener() {} },
   fetch: null,
-  setTimeout, clearTimeout, setInterval, clearInterval,
+  setTimeout: (fn, ms) => { const id = rawSetTimeout(() => { activeTimers.delete(id); fn(); }, ms); activeTimers.add(id); return id; },
+  clearTimeout: id => { if (activeTimers.delete(id)) rawClearTimeout(id); },
+  setInterval: (fn, ms) => { const id = rawSetInterval(fn, ms); activeTimers.add(id); return id; },
+  clearInterval: id => { if (activeTimers.delete(id)) rawClearInterval(id); },
   Date, console, encodeURIComponent, Math, Promise, JSON
 };
 vm.createContext(sandbox);
@@ -172,5 +183,104 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   vm.runInContext('stopTimers()', sandbox);
   console.log('T-E OK  旧 complete 迟到回包 → 新流程 token/attemptId/视图不变');
 
-  console.log('\n全部通过：T7 修复轮 PC 轮询五项自检 OK');
+  /* --- T-F：旧发起迟到失败不得遮蔽新流程（flowSeq 守卫 catch 分支） --- */
+  let pcCalls = 0;
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc')) {
+      pcCalls++;
+      if (pcCalls === 1)
+        return new Promise(res => setTimeout(() => res({ ok: false, status: 500, json: async () => ({ message: 'boom' }) }), 3000));
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'B-token', attemptId: 'TB', confirmCode: '111222', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    }
+    if (u.includes('login-confirmation/status'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  vm.runInContext('resetFlow()', sandbox);
+  els.phone.value = '13800138000';
+  vm.runInContext('startLogin()', sandbox);      // A（延迟 500）
+  await sleep(100);
+  vm.runInContext('startLogin()', sandbox);      // B（立即成功）→ waiting
+  await sleep(3400);                             // A 的 500 已到达
+  const afterF = vm.runInContext(`({
+    attemptId: state.attemptId,
+    token: localStorage.getItem('loopbase_token'),
+    waiting: !document.getElementById('view-waiting').hidden,
+    failed: !document.getElementById('view-failed').hidden
+  })`, sandbox);
+  assert.strictEqual(afterF.attemptId, 'TB', 'T-F: 旧发起失败不得改动新 attemptId');
+  assert.strictEqual(afterF.token, 'B-token', 'T-F: 旧发起失败不得改动新 token');
+  assert.strictEqual(afterF.waiting, true, 'T-F: 等待视图保持');
+  assert.strictEqual(afterF.failed, false, 'T-F: 不得被旧失败覆盖为 failed');
+  vm.runInContext('stopTimers()', sandbox);
+  console.log('T-F OK  旧发起迟到 500 → 新流程保持 waiting，不被覆盖为 failed');
+
+  /* --- T-G：迟到取消不得清空新流程 --- */
+  pcCalls = 0;
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc')) {
+      pcCalls++;
+      const second = pcCalls >= 2;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: second ? 'C-token' : 'B-token', attemptId: second ? 'TC' : 'TB', confirmCode: '111222', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    }
+    if (u.includes('login-confirmation/cancel'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 3000));
+    if (u.includes('login-confirmation/status'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  vm.runInContext('resetFlow()', sandbox);
+  vm.runInContext('startLogin()', sandbox);      // 先到等待（TB）
+  await sleep(100);
+  els['btn-cancel'].listeners.click();           // 取消在途（3s）
+  await sleep(100);
+  vm.runInContext('startLogin()', sandbox);      // 新发起 C（TC）
+  await sleep(3400);                             // 旧取消回包（3s）已到达
+  const afterG = vm.runInContext(`({
+    attemptId: state.attemptId,
+    token: localStorage.getItem('loopbase_token'),
+    waiting: !document.getElementById('view-waiting').hidden,
+    idle: !document.getElementById('view-idle').hidden
+  })`, sandbox);
+  assert.strictEqual(afterG.attemptId, 'TC', 'T-G: 迟到取消不得清空新 attemptId');
+  assert.strictEqual(afterG.token, 'C-token', 'T-G: 迟到取消不得清空新 token');
+  assert.strictEqual(afterG.waiting, true, 'T-G: 新流程等待视图保持');
+  assert.strictEqual(afterG.idle, false, 'T-G: 不得被旧取消带回表单');
+  vm.runInContext('stopTimers()', sandbox);
+  console.log('T-G OK  迟到取消回包 → 新流程 token/attemptId/视图保持');
+
+  /* --- T-H：迟到退出不得清空期间建立的新流程 --- */
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'C-token', attemptId: 'TC', confirmCode: '111222', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('/api/session/logout'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 3000));
+    if (u.includes('login-confirmation/status'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  vm.runInContext('resetFlow(); state.attemptId = "TB"; localStorage.setItem("loopbase_token", "B-token"); showView("done");', sandbox);
+  els['btn-logout'].listeners.click();           // 退出在途（3s）
+  await sleep(100);
+  vm.runInContext('startLogin()', sandbox);      // 期间建立新流程 C（TC）
+  await sleep(3400);                             // 旧退出回包（3s）已到达
+  const afterH = vm.runInContext(`({
+    attemptId: state.attemptId,
+    token: localStorage.getItem('loopbase_token'),
+    waiting: !document.getElementById('view-waiting').hidden,
+    idle: !document.getElementById('view-idle').hidden
+  })`, sandbox);
+  assert.strictEqual(afterH.attemptId, 'TC', 'T-H: 迟到退出不得清空新 attemptId');
+  assert.strictEqual(afterH.token, 'C-token', 'T-H: 迟到退出不得清空新 token');
+  assert.strictEqual(afterH.waiting, true, 'T-H: 新流程等待视图保持');
+  assert.strictEqual(afterH.idle, false, 'T-H: 不得被旧退出带回表单');
+  vm.runInContext('stopTimers()', sandbox);
+  console.log('T-H OK  迟到退出回包 → 期间建立的新流程保持');
+
+  assert.strictEqual(activeTimers.size, 0, '全部场景后不得残留定时器（串行轮询纪律）');
+
+  console.log('\n全部通过：T7 修复轮 PC 轮询八项自检 OK（无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -801,6 +801,27 @@ Sol 复审 `f7ff30e` 结论 NO-GO：两个 P1 代码 finding（旧异步请求�
 - [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js) 新增 T-C/T-D/T-E：旧 status VOIDED 迟到 / 旧 401 迟到 / 旧 complete 迟到回包，各断言新流程 token=B-token、attemptId=TB、视图不变 —— **全过（T-A..T-E 五项）**
 - [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js) 新增 S4：绑定取码在途切换身份 → 旧取码成功 `/bind` 请求数为 0（防服务端副作用）—— **全过（S1..S4 四项）**
 
-**凭证处置（P1-3）**：5 个泄漏 token 定位 `session` 表（id 9/10/12/13 受限会话服务端已 revoked；**id 14 S4 全权 PLATFORM_ADMIN 会话 revoked=false 且未过期——已 `UPDATE session SET revoked=true`**）；证据 12-15 的 token 与 confirmCode 全部替换为 `<redacted>`（attemptId 保留可追溯）；12-15 的 PNG（内嵌控制台含 token）已删除；以上通过 `git commit --amend` 改写原提交（现为 `5d78a03`），明文凭证不再存在于仓库历史。12-15 仍保留完整网络日志序列作为区分证据。
+**凭证处置（P1-3）**：5 个泄漏 token 定位 `session` 表（id 9/10/12/13 受限会话服务端已 revoked；**id 14 S4 全权 PLATFORM_ADMIN 会话 revoked=false 且未过期——已 `UPDATE session SET revoked=true`**）；证据 12-15 的 token 与 confirmCode 全部替换为 `<redacted>`（attemptId 保留可追溯）；12-15 的 PNG（内嵌控制台含 token）已删除；以上通过 `git commit --amend` 改写原提交（现为 `5d78a03`），当前可达分支历史无明文凭证（旧 `f7ff30e` 对象仍存于本机 reflog，仅不再被分支/普通 ref 引用；彻底清除需另行授权 reflog 过期与对象清理，未执行）。12-15 仍保留完整网络日志序列作为区分证据。
 
 **本轮未改后端 Java**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11），无需重跑；未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 复审。
+
+### T7 修复轮 3（Sol 复审 NO-GO → flowSeq 贯穿全部异步出口，2026-09-11）
+
+Sol 复审 `5c66b0b` 结论 NO-GO：P1 指出 `startSeq` 只守 success，三个异步出口仍有迟到旧回包破坏新流程的路径。本轮修复：
+
+**app.js 统一流程代次 `flowSeq`**（替代 `startSeq`，start/cancel/logout 共用）：
+- 每次用户动作（start/cancel/logout）进入时 `++flowSeq` 捕获代次；**每个 `await` 后、任何 UI 副作用前核对 `seq === flowSeq`**，不等则返回（迟到旧回包一律不覆盖/不清除新流程）。
+- start：代次递增移到手机号校验**之后**（无效输入不作废在途动作）；catch 分支补代次守卫——旧发起迟到失败（双击 A 500）不再把 waiting 覆盖为 failed（闭合 P1 反例 1 + P2-1 等待页持续呈现）；成功接管时 `stopTimers()` 清旧流程轮询/倒计时定时器（harness 定时器追踪抓到：快速二次发起会残留旧 pollTimer 形成双轮询链，串行不变量被破坏）。
+- cancel：回包后核对代次再 `restart()`——先返回的取消允许新流程启动后，迟到的旧取消回包不再清空新 token/attempt（闭合反例 2）。
+- logout：回包后核对代次再 `resetFlow()`——期间建立的新流程不被旧退出清除（闭合反例 3）。
+- pollOnce/completeLogin 保持 attemptId 代次（轮询为后台续行非用户动作，round-2 已闭合其迟到回包）。
+
+**回归断言（PC harness 新增 T-F/T-G/T-H，node 直跑全过）**：
+- T-F 旧发起迟到 500 → 新流程保持 waiting、不被覆盖为 failed；
+- T-G 迟到取消回包 → 新流程 token/attemptId/视图保持、不被带回表单；
+- T-H 迟到退出回包 → 期间建立的新流程保持、不被清除。
+- **PC harness 八项（T-A..T-H）+ miniapp 四项（S1..S4）全部通过**；`node --check` 全过。
+
+**历史口径更正（P2-2）**：round-2「明文凭证不再存在于仓库历史」表述过满，更正为「当前可达分支历史无明文凭证」——旧 `f7ff30e` 对象仍存于本机 reflog（不被分支/普通 ref 引用）；彻底清除需另行授权 reflog 过期与对象清理，未执行。DB 只读复核 session 9/10/12/13/14 均 `revoked=true`。
+
+**本轮未改后端 Java**：门禁证据沿用 round-1（83 total / 83-83）；未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审。
