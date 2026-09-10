@@ -696,3 +696,10 @@ Sol 修复轮 GO 残留 F6（P3 非阻塞）经主开发者裁定立即微修闭
 - `clock_timestamp()` 对应用层 UPDATE 的 EPQ 重评估路径有效；父提交对照、两态门禁与 17 个 LoginConfirmationIT 用例均支持该结论。
 - 残留 P3 如实记录：纯 `SELECT ... FOR UPDATE` 持锁者不产生新行版本，谓词仍锚定扫描时刻。该构造仅 DB 层可造、API 面不可达，非本轮阻断；注释与用例说明应在后续最小修订中限定适用前提。
 - T6 仍待 Terra 最终验收；M1 Astra 认证路径复审、M1 阶段放行与正式 GO 均未发生，未启动 T7。
+
+### Terra 最终验收归档（2026-09-10）
+
+- 验收结论：**通过，T6 Task acceptance 通过**。详情见 [t6-terra-acceptance.md](t6-terra-acceptance.md)。
+- Terra 只读核对 Task 6、`5816f5e → 2c13aec → 2aeae1c` 与 Sol 证据，未重跑测试或数据库命令；CAS 门闩、grant 域锁、openid 冻结链、锁后手机号重验、V2 migration 与 API UPDATE 的过期判定证据均支持放行。
+- 纯 `SELECT FOR UPDATE` 持锁的 P3 残留仅 DB 层直接可造、API 路径不可达，非阻断；后续注释和用例说明维持该适用前提。
+- M1 Astra 认证路径复审仍待 T2–T7 均具备证据；M1 阶段放行与正式 GO 均未发生，未启动 T7。
