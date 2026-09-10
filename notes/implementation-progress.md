@@ -754,3 +754,9 @@ Sol 修复轮 GO 残留 F6（P3 非阻塞）经主开发者裁定立即微修闭
 
 - 提交范围：`miniapp/`、`backend/src/main/resources/static/`、AuthTokenFilter×2、`notes/implementation-progress.md` 本段、`notes/t7-evidence/`；未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`；不 push、不合并、不勾计划 checkbox、不刷新 dashboard、不启动 T8。
 - 停止写入，交回 Sol 复审。建议复审重点：白名单穷举 8 项与测试断言、`app.js` 轮询收口分支（401 不跳通用登录）、miniapp fakeIdentity 纪律（false 不接管 wx.login、切换清 token、绑定前重新取 code）。
+
+### 产品经理同步（2026-09-10）
+
+- 已核对 `9f16ff8` 为 T7 独立提交：最小小程序/PC 页面、静态资源白名单穷举与页面证据均在该提交内；既有 `.gitignore`、specs×2 与 `docs/superpowers/plans/` 未混入。
+- 已按证据勾选 request/config、index、login-confirm、login.html 与 commit 五个步骤并刷新 dashboard。**路径 A 联调实录保持未勾选**：微信开发者工具/真机未实际运行，不能以 `node --check` 或 PC Playwright 代替。
+- PC Playwright 已覆盖主路径、拒绝、替代旧尝试的 401 收口、三次错码和 429；`btn-cancel` 未完整实测受一小时限流阻断，记录为非强制项。T7 仍待 Sol 复审、Terra 最终验收及用户的 DevTools 实测，不构成 M1 放行或正式 GO；不启动 T8。
