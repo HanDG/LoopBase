@@ -14,6 +14,8 @@ server:
 loopbase:
   wechat:
     mode: fake
+    appid: ""             # 空占位：真实凭证经环境变量注入，不入仓库（T16 接真）
+    secret: ""
   admin:
     bootstrap-phone: ""   # 空占位：部署时经环境变量注入（真实凭证纪律：密钥不入仓库）
   session:

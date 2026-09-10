@@ -124,11 +124,13 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
 
     // ------------------------------------------------------------------ tests
 
-    /** 白名单五端点放行（无 handler 的仍 404）；method 变体与其余路径无 token 一律 401。 */
+    /** 白名单五端点放行（放行后到达 handler / 无 handler 的仍 404）；method 变体与其余路径无 token 一律 401。 */
     @Test
     void whitelistExactMatchAndMethodVariants() {
-        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/miniapp/session", null)));
-        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/miniapp/bind", null)));
+        // miniapp 两端点本体已随 T5 落地：放行后到达 handler（空请求体 → 400，GlobalExceptionHandler）；
+        // 白名单语义证明 = 非 401（过滤器放行）——与 bootstrap 行同款断言
+        assertNotEquals(401, status(exchange(HttpMethod.POST, "/api/auth/miniapp/session", null)));
+        assertNotEquals(401, status(exchange(HttpMethod.POST, "/api/auth/miniapp/bind", null)));
         assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/login/pc", null)));
         // bootstrap 端点本体已随 T4 落地：放行后到达 handler（本上下文未配置 bootstrap 手机号 → 409，
         // 亦证明 AdminGuard 对 bootstrap 的例外放行）；白名单语义证明 = 非 401（过滤器放行）

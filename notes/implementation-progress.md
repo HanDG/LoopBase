@@ -452,3 +452,77 @@ T4 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - bootstrap 表空永久消费条件、SYSTEM_BOOTSTRAP 表示空间、grant-domain 锁内操作人重校验、最后一名与互停保护、动态 AdminGuard、平台审计与受影响租户清单均已验收。
 - WSL PG 门禁 42/42，0 failure/error/skipped；4 个具体 IT 均实际执行，AdminGrantIT 9/9。无效 body/路径参数返回 400，bootstrap 脚本可执行且 HTTP 失败保留响应体。
 - T4 已技术放行；M1 与后续任务仍未放行，不构成正式 GO，未启动 T5。
+
+## M1 / Task 5：小程序会话与绑定流（v1 子集）（2026-09-10）
+
+按主开发者交接指令执行（唯一写入者）；计划依据：身份切片计划 v3.1 T5 段、规格 §3/§3a/§5（D6 分类序）/§6.1（邀请消费）/§6.4（绑定事务伪代码）/D2（会话签发规则）/D8（PlatformAlerts）/§9（部分唯一索引）；HEAD 起点 `5fd4069`，既有脏改动（`.gitignore`、specs×2、`docs/superpowers/plans/`）全程未触碰。
+
+### 改动范围
+
+| 文件 | 内容 |
+|---|---|
+| `kernel/identity/port/MiniappSessionExchange.java` | 端口：`record Session(openid, unionid)` + `exchange(code)`（内核只认端口，微信实现住通道层） |
+| `kernel/identity/port/MiniappExchangeException.java` | code2session 失败（内核不耦合 HTTP；通道层统一翻译 401） |
+| `channel/wechat/FakeMiniappSessionExchange.java` | 假交换器（`loopbase.wechat.mode=fake` 默认）：`dev:openid:xxx` 透出 openid=xxx（IT 精确指认身份），其余固定 `dev-openid-default`（同一微信反复登录语义） |
+| `channel/wechat/WeChatMiniappSessionExchange.java` | 真实 code2session 适配器骨架（`mode=real`）：RestClient GET jscode2session、errcode≠0 / openid 缺失 → MiniappExchangeException；appid/secret 经 `@Value` 环境变量注入（真实验证留 T16） |
+| `application.yml` | `loopbase.wechat.appid/secret` 空占位（真实凭证纪律：密钥不入仓库） |
+| `kernel/identity/mapper/IdentityMapper.java` | 增 `lockStatusById`：`SELECT status … FOR UPDATE`（身份行锁协议 v3.1；String 返回——行不存在返回 null 即合并删行语义，见计划外决策②） |
+| `kernel/identity/mapper/InvitationMapper.java` | 新建，纯 BaseMapper（消费逻辑在服务层） |
+| `kernel/identity/service/UnboundException.java` | 未绑定（会话路径）；通道层 403 UNBOUND |
+| `kernel/identity/service/BindingRejectedException.java` | 分类拒绝：携带 Reason（OPENID_CONFLICT/REPLACE/ADD/MERGED_IDENTITY，仅日志/测试）+ 对外统一文案「绑定未完成，请联系平台管理员」 |
+| `kernel/identity/service/InvitationService.java` | 消费部分（发放端点 T8）：`consumePendingFor(identityId, phone)`——§6.1 三态：无 active 同角色 → 物化新 ACTIVE role + CONSUMED；有 active 同角色 → 幂等仅 CONSUMED；active 异角色商户（老板/前台互斥）→ INVALIDATED(ROLE_CONFLICT) 绑定继续；DISABLED 永不复活 |
+| `kernel/identity/service/PlatformAlerts.java` | D8 告警：`LoggerFactory.getLogger("PlatformAlerts")` WARN 结构化日志行（first_bind_completed / bind_rejected）；无 SMS / 无外部渠道（ArchitectureWallTest 无 SMS 结构断言已在套件） |
+| `kernel/identity/service/BindingService.java` | 核心：`loginByCode`（exchange → (MINIAPP,openid) 查凭证 → 空则 UNBOUND → 锁行重验非 MERGED → 消费 PENDING 邀请（D5②）→ 签发）；`bindByCodeAndPhone`（§6.4 全序：exchange 冻结 openid → locateOrCreateByPhone → 锁行重验 → classify → 拒绝/消费 → 写凭证 + 签发）；`classify` 纯静态函数（可单测）；FIRST_BIND 凭证插入捕获 DuplicateKeyException → 分类拒绝（并发收口）；`merchantsOf` active 角色×租户概要 |
+| `channel/auth/MiniappAuthController.java` | POST /api/auth/miniapp/session {code}、POST /api/auth/miniapp/bind {code, phone}；错误面：UNBOUND→403、分类拒绝→400 统一文案、置换失败→401、blank 字段→400；FIRST_BIND 事务提交后（服务返回）调 PlatformAlerts |
+| `backend/src/test/.../AuthTokenFilterIT.java` | T2 白名单用例断言更新（miniapp 两端点随 T5 落地，同 T4 对 bootstrap 的既有处理模式，白名单语义不变，见计划外决策①） |
+| `backend/src/test/.../BindingServiceClassifyTest.java` | classify 纯函数单测 6 用例（无 PG 也跑）：全分支 + MERGED 优先序 + null status（行不存在）防御 |
+| `backend/src/test/.../MiniappAuthIT.java` | 门控 IT 12 用例（下表）；RANDOM_PORT 真实 HTTP 栈 + Logback ListAppender 断言告警行 |
+| `notes/t5-evidence/01–02` | 两态验证全量日志 |
+
+### 验收要求逐项证据（用户交接指令 / 计划 T5 验收，MiniappAuthIT 12 用例 + classify 单测 6）
+
+| # | 要求 | 结果 | 证据 |
+|---|---|---|---|
+| ① | 基础绑定 | `firstBindThenSessionAndUnboundGuide`：FIRST_BIND 200（kind=PLATFORM、restricted=false、token 签发、merchants 空）；凭证落库 MINIAPP\|openid\|ACTIVE；恰一笔 PLATFORM/MINIAPP 会话 | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ② | 未绑定 403 UNBOUND | 同①用例：未绑定微信先打 session → 403 `{error:"UNBOUND"}` 引导绑定流 | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ③ | 认领边界（预授予 grant） | `claimingPrestinedGrantYieldsPlatformAdmin`：无凭证身份预授予 grant → 首次填写该手机号的微信认领 → bind 200 且 kind=**PLATFORM_ADMIN**（复用既有身份，不新建） | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ④ | 认领边界（预授予角色）+ 角色在位仍先 PLATFORM | `claimingPrestinedOwnerRoleYieldsPlatformSessionWithMerchant`：预授予 OWNER 角色 → 认领 bind 200 但 kind=**PLATFORM**（D2：TENANT 只能经 select-tenant，T9）、merchants 含认领租户与角色 | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑤ | grant 优先 PLATFORM_ADMIN | `grantTakesPrecedenceOverRolesForSessionKind`：OWNER 角色 + active grant 并存 → bind/session 均 PLATFORM_ADMIN 且 merchants 照常返回 | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑥ | NO_CHANGE 不带手机号 | ①用例后半 + `invitationConsumptionThreeStates` ②：bind 同 openid 同手机号 / session 端点（无 phone 字段）→ 200 凭证零变化（count 不变、openid 不重写）、重登不触发新告警 | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑦ | REPLACE 拒绝 | `replaceRejectedWithNoCredentialChange`：新 openid 声明已绑定手机号 → 400 统一文案；原凭证原样、新 openid 不落库、不签发会话（会话数不变） | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑧ | OPENID_CONFLICT 拒绝 | `openidConflictSameShapeAsReplace`：openid 属他身份 + 新手机号 → 400 与 REPLACE **同响应形态**（不泄露类别）；冲突身份不建档（回滚）、openid 仍属原身份 | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑨ | 并发：同 openid 两身份 | `concurrentSameOpenidTwoPhonesExactlyOneCommits`：两手机号并发认领同一 openid → 恰一 200、败笔 ∈ {400, 409}；(应用, openid) active 唯一恰一行；胜者恰一笔会话；**败者事务整体回滚（含建档）**，无半绑定 | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑩ | 并发：同身份两 openid | `concurrentSamePhoneTwoOpenidsExactlyOneCommits`：同手机号两 openid 并发 → 建档归一（T3 语义）→ 恰一 200、败笔 ∈ {400, 409}（锁内分类见对方凭证 → REPLACE）、归一身份恰一条 active 凭证；`concurrentSameIdentityTwoOpenidsExactlyOneCredential` 确定性补版（先绑后第二条 → REPLACE） | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑪ | MERGED 防御 | `BindingServiceClassifyTest.mergedIdentityTakesPrecedence`：MERGED / null status（行不存在）即使凭证形态满足他分支仍先拒；IT `mergedIdentityRejectedByServiceDefense`：MERGED 身份既有凭证 → session 403、零会话签发 | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑫ | 邀请消费三态（§6.1） | `invitationConsumptionThreeStates`：①FIRST_BIND 按声明手机号物化 FRONTDESK 角色 + CONSUMED（消费人 = 认领身份）+ merchants 含新租户；②重登（NO_CHANGE）按身份手机号消费新 PENDING 邀请 → 幂等不新增角色行（D5②重新入职路径）；③老板在位 + 前台邀请 → INVALIDATED(ROLE_CONFLICT)、前台角色不产生、**绑定继续**（会话照常签发） | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑬ | 告警落账与无 SMS | ①用例 Logback ListAppender：FIRST_BIND 恰一条 WARN `event=first_bind_completed identityId=… phone=… openid=…`；重登零告警；无 SMS 由 ArchitectureWallTest 无 SMS 结构断言承载（6/6 在套件内全绿） | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+| ⑭ | 输入面 | `blankFieldsAndMalformedBodyRejected`：blank code / blank phone → 400；畸形 JSON → 400（GlobalExceptionHandler，不落 500） | [02](t5-evidence/02-t5-backend-pg-tests.txt) |
+
+### 实际命令与结果（工作目录 WSL `/mnt/d/Project/LoopBase`）
+
+1. 只读核验：`git log`（HEAD = `5fd4069`）、`git status`（既有脏改动在档未触碰）；AGENTS.md、协作规划、计划 T5 段 + §4.1/§5/§6/§7、规格 §3/§3a/§4/§5/§6/§9/§10、进度记录、既有代码（SessionService/IdentityService/CredentialService/PlatformAdminGrantService/AuthTokenFilter/域类/V1 DDL）均已读。
+2. plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：**60 total = 19 run + 41 skipped（基线 42=13 run+29 skipped 之上新增：classify 单测 6 跑、MiniappAuthIT 12 跳过待门控）** → [01](t5-evidence/01-t5-plain-mvn-test.txt)。
+3. `./scripts/backend-pg-tests.sh` → EXIT=0：**60/60 全绿（0 skipped），预期 5 个 IT 类全部实际执行**（IdentityMigration 9、IdentityCredentialService 4、AdminGrant 9、AuthTokenFilter 7、MiniappAuth 12；surefire XML 用例名单核对一致）→ [02](t5-evidence/02-t5-backend-pg-tests.txt)。
+4. 开发途中三轮修正（见计划外决策）：classify null-status 防御缺口与 openid 属本身份分支（单测首跑暴露）；IT JOIN 列名歧义；T2 白名单用例两处断言随端点落地过时（404→非 401，同 T4 既有模式）。
+
+### 计划外决策与偏差记录
+
+- **① T2 白名单用例断言更新**（`AuthTokenFilterIT.whitelistExactMatchAndMethodVariants`）：原断言「POST /api/auth/miniapp/session、/bind 无 handler → 404」的前提随 T5 端点落地消失（空请求体到达 handler → 400）。改为断言**非 401**——与 T4 对 `/api/admin/bootstrap` 的既有处理完全同款（白名单语义 = 过滤器放行，非 401 即证明）；handler 行为由 MiniappAuthIT 覆盖。白名单本身（AuthTokenFilter / 白名单单测）零改动。
+- **② classify 对 null status（行不存在）的防御**：首版仅 `equals(MERGED)` 判定——行不存在（T15 合并删行语义，lockStatusById 返回 null）会漏到 FIRST_BIND。改为「非 ACTIVE 即 MERGED_IDENTITY 拒绝」：MERGED 或行不存在均拒（classify 单测覆盖）。v1 手机号路径两者均结构性不可达（locate 口径排除 MERGED、事务内行不可能消失），防御性拒绝无副作用。
+- **③ classify openid 属本身份分支**：owner（(MINIAPP, openid) active 凭证）属本身份而 identityMiniapp 查询为空时，首版落 REPLACE。语义上 openid 既是本身份 active 凭证即重登（NO_CHANGE）——两查询同事务内必一致，此分支为防御性收口（单测覆盖）。
+- **④ 并发冲突的 Reason 归类**：FIRST_BIND 凭证插入捕获 DuplicateKeyException（两个 active 部分唯一索引均可触发）统一翻译为 OPENID_CONFLICT 类别的 BindingRejectedException（detail「并发绑定冲突，一笔已成功」）——对外文案与 HTTP 形态与其他拒绝一致，Reason 仅日志/测试用；uk_credential_identity_app_active 触发时归类为 OPENID_CONFLICT 在命名上不精确，但对外零差异且 IT 断言只认统一形态。
+- **⑤ bind_rejected 告警不落 openid**：控制器 catch 块调 PlatformAlerts.bindRejected 时 openid 以 `<openid-withheld>` 占位——BindingRejectedException 不携带 openid（服务层 detail 含 identityId/openid 但仅服务端日志），控制器侧最小改动不回查。first_bind_completed 告警全要素（identityId/phone/openid）经 BindingResult 携带。
+- **⑥ 邀请消费按手机号多租户循环**：consumePendingFor 拉取该手机号全部 PENDING 邀请逐条消费——(租户, 手机号) 部分唯一索引保证每租户至多一条，同一手机号可在多租户各持一条 PENDING，逐条消费语义与 §6.1 一致。
+- **⑦ merchants 概要口径**：active 角色 × active 租户、按 tenantId 升序、含租户名（T5 最小实现；T9 select-tenant 细化）。DISABLED 角色 / 非 active 租户不出现。
+- **⑧ Fake 交换器 code 形态**：`dev:openid:xxx` 前缀透出（IT 精确指认身份），其余 code 一律 `dev-openid-default`——「同一微信反复登录」的开发语义；真实微信会话同一 openid 恒定，形态对齐。
+
+### 未执行项（按主开发者指令与计划排除）
+
+- 未做 select-tenant（T9）、PC 登录（T6）、页面、租户级管理操作、邀请发放端点（T8——IT 以 SQL 直造 PENDING 行构造消费场景）；真实微信联调（T16——real 适配器仅代码落位与 mode 切换）。
+- 短信 / 验证码 / 人工核身 / 额外认证通道：明确不做（手机号仅声明，§3a）；ArchitectureWallTest 无 SMS 结构断言保持在套件。
+- 未做 Sol 复审、Terra 验收、PM 同步、Astra 里程碑复审；未勾计划 checkbox、未刷新 dashboard、未启动 T6。
+- 未 push、未合并远端；既有脏改动未触碰、未混入提交。
+
+### 交接
+
+T5 实现与两态验证完成，证据与进度记录在档；停止写入，交回产品经理进入串行复审流程（Sol → Terra → PM 同步）。

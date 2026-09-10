@@ -1,0 +1,51 @@
+package com.loopbase.channel.wechat;
+
+import com.loopbase.kernel.identity.port.MiniappExchangeException;
+import com.loopbase.kernel.identity.port.MiniappSessionExchange;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+/**
+ * 真实微信 code2session 适配器（T5 仅代码落位，T16 才对真实微信验证）。
+ * 凭证经环境变量注入（LOOPBASE_WECHAT_APPID / LOOPBASE_WECHAT_SECRET），仓库只留空占位。
+ */
+@Component
+@ConditionalOnProperty(name = "loopbase.wechat.mode", havingValue = "real")
+public class WeChatMiniappSessionExchange implements MiniappSessionExchange {
+
+    private final RestClient restClient;
+    private final String appid;
+    private final String secret;
+
+    public WeChatMiniappSessionExchange(RestClient.Builder builder,
+                                        @Value("${loopbase.wechat.appid:}") String appid,
+                                        @Value("${loopbase.wechat.secret:}") String secret) {
+        this.restClient = builder.build();
+        this.appid = appid;
+        this.secret = secret;
+    }
+
+    @Override
+    public Session exchange(String code) {
+        Code2SessionResponse response = restClient.get()
+                .uri("https://api.weixin.qq.com/sns/jscode2session?appid={appid}&secret={secret}"
+                        + "&js_code={code}&grant_type=authorization_code", appid, secret, code)
+                .retrieve()
+                .body(Code2SessionResponse.class);
+        if (response == null || response.errcode() != null && response.errcode() != 0) {
+            int errcode = response == null || response.errcode() == null ? -1 : response.errcode();
+            String errmsg = response == null || response.errmsg() == null ? "empty response" : response.errmsg();
+            throw new MiniappExchangeException("code2session 失败: errcode=" + errcode + ", errmsg=" + errmsg);
+        }
+        if (response.openid() == null || response.openid().isBlank()) {
+            throw new MiniappExchangeException("code2session 未返回 openid");
+        }
+        return new Session(response.openid(), response.unionid());
+    }
+
+    /** 微信 code2session 响应（errcode=0 或缺省为成功）。 */
+    record Code2SessionResponse(Integer errcode, String errmsg, String openid, String unionid) {
+    }
+}

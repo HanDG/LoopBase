@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.loopbase.kernel.identity.domain.Identity;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 public interface IdentityMapper extends BaseMapper<Identity> {
 
@@ -16,4 +17,12 @@ public interface IdentityMapper extends BaseMapper<Identity> {
      */
     @Insert("INSERT INTO identity (phone, status) VALUES (#{phone}, 'ACTIVE') ON CONFLICT DO NOTHING")
     int insertActiveIgnoreConflict(@Param("phone") String phone);
+
+    /**
+     * 行锁取状态（计划 T5 身份行锁协议 v3.1）：SELECT … FOR UPDATE——绑定事务锁 identity 行，
+     * 锁内重验 status（防 T15 合并交错）。返回 String 而非枚举：身份不存在时返回 null
+     * （合并删行语义，v3.1），枚举映射对 null 不友好。
+     */
+    @Select("SELECT status FROM identity WHERE id = #{id} FOR UPDATE")
+    String lockStatusById(@Param("id") long id);
 }
