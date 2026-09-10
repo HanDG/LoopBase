@@ -646,3 +646,9 @@ T5 实现与两态验证完成，证据与进度记录在档；停止写入，�
 ### 交接
 
 T6 实现与两态验证完成，证据与进度记录在档；停止写入，交回主开发者进入串行复审流程（Sol → Terra → PM 同步）。Sol 独立复审建议范围：LoginConfirmationService 全部状态迁移与事务边界（行锁串行化、同事务作废/撤销、CAS 各路径、惰性过期）、AuthController/LoginConfirmationController 错误面与防枚举、LoginConfirmationIT 12 用例对计划 Task 6 验收项的覆盖度、AuthTokenFilterIT 断言更新合理性。
+
+### 产品经理同步（2026-09-10）
+
+- 已核对 `5816f5e` 为 T6 独立提交：13 个文件，限于登录确认服务、端点、最小测试更新及两态证据；既有 `.gitignore`、specs×2 与 `docs/superpowers/plans/` 未混入。
+- 已按提交证据勾选 T6 的五个计划步骤并在 WSL 刷新 dashboard。步骤完成仅表示实现与验证证据齐全；T6 仍待独立 Sol 复审、Terra 最终验收及 M1 Astra 认证路径复审，不构成 M1 放行或正式 GO。
+- 实现者已停止写入。下一步为 Sol 对交接段所列 `LoginConfirmationService`、控制器错误面、12 个 IT 与过滤器断言更新作只读独立复审；不启动 T7。
