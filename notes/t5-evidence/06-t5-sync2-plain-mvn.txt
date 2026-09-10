@@ -1,0 +1,65 @@
+# 时间: 2026-09-10T06:10:09Z
+# 工作目录: /mnt/d/Project/LoopBase (WSL)
+# 退出码: 0
+# 命令: mvn -f backend/pom.xml -ntp test
+# 结果: Tests run: 66, Failures: 0, Errors: 0, Skipped: 43（23 执行 + 43 跳过，与 f437192 基线一致——第二同步点改造零用例数变化）。
+# 对应: Sol 复验 P1 修复（holdIdentityLockThen 第二同步点）后的 plain 态；门控全量见 07。
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.loopbase:loopbase-backend >--------------------
+[INFO] Building loopbase-backend 0.0.1-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ loopbase-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ loopbase-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ loopbase-backend ---
+[INFO] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ loopbase-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ loopbase-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.loopbase.architecture.ArchitectureWallTest
+14:09:33.783 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 17.0.20
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.956 s -- in com.loopbase.architecture.ArchitectureWallTest
+[INFO] Running com.loopbase.channel.admin.AdminGrantIT
+[WARNING] Tests run: 9, Failures: 0, Errors: 0, Skipped: 9, Time elapsed: 0.001 s -- in com.loopbase.channel.admin.AdminGrantIT
+[INFO] Running com.loopbase.channel.auth.MiniappAuthControllerTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.698 s -- in com.loopbase.channel.auth.MiniappAuthControllerTest
+[INFO] Running com.loopbase.channel.auth.MiniappAuthIT
+[WARNING] Tests run: 14, Failures: 0, Errors: 0, Skipped: 14, Time elapsed: 0.001 s -- in com.loopbase.channel.auth.MiniappAuthIT
+[INFO] Running com.loopbase.channel.shared.AuthTokenFilterIT
+[WARNING] Tests run: 7, Failures: 0, Errors: 0, Skipped: 7, Time elapsed: 0 s -- in com.loopbase.channel.shared.AuthTokenFilterIT
+[INFO] Running com.loopbase.channel.shared.AuthTokenFilterWhitelistTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.809 s -- in com.loopbase.channel.shared.AuthTokenFilterWhitelistTest
+[INFO] Running com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.277 s -- in com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest
+[INFO] Running com.loopbase.kernel.identity.IdentityCredentialServiceIT
+[WARNING] Tests run: 4, Failures: 0, Errors: 0, Skipped: 4, Time elapsed: 0 s -- in com.loopbase.kernel.identity.IdentityCredentialServiceIT
+[INFO] Running com.loopbase.kernel.identity.IdentityMigrationIT
+[WARNING] Tests run: 9, Failures: 0, Errors: 0, Skipped: 9, Time elapsed: 0.001 s -- in com.loopbase.kernel.identity.IdentityMigrationIT
+[INFO] Running com.loopbase.kernel.identity.service.BindingServiceClassifyTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.loopbase.kernel.identity.service.BindingServiceClassifyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 66, Failures: 0, Errors: 0, Skipped: 43
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.910 s
+[INFO] Finished at: 2026-09-10T14:09:46+08:00
+[INFO] ------------------------------------------------------------------------

@@ -549,3 +549,16 @@ T5 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - **两态验证**：plain → EXIT=0：66 total = 23 run + 43 skipped → [03](t5-evidence/03-t5-fix-plain-mvn.txt)；`./scripts/backend-pg-tests.sh` → EXIT=0：**66/66 全绿**，5 个 IT 类全部实际执行（MiniappAuthIT 14/14 含两个新回归用例，surefire 名单核对一致）→ [04](t5-evidence/04-t5-fix-gate-full.txt)。
 - **既有用例影响核对**：local-cache-scope=statement 全局生效后全部既有 60 用例（含 T3 建档归一、T4 授权域、T5 并发两用例）门控实测通过——一级缓存本是透明优化，关闭后无任何依赖缓存语义的路径；T3 的 insert 后重查（不同语句）不受影响。
 - 提交范围：仅复审修复（BindingService、BindingRejectedException、WeChatMiniappSessionExchange、application.yml、两个单测类、MiniappAuthIT 回归用例）、证据 03–04 与本节；既有 `.gitignore`、specs×2、`docs/superpowers/plans/` 未触碰、未混入；不 push、不合并；停止写入，交回 Sol 复验。
+
+### Sol 复验补充修复：第二同步点（2026-09-10）
+
+复验结论「暂不通过」：生产修复四项（loginByCode 锁后重查、bind 锁后重载及重试、statement 级缓存、传输异常包装）均被确认符合目标，**生产代码零改动**；缺口在测试确定性证据——`holdIdentityLockThen` 的固定 `Thread.sleep(400)` 只证明更新事务已持锁，无法证明被测调用已完成锁前读取、正阻塞在行锁上；测试线程延迟超过睡眠窗口时更新事务先提交，父提交旧实现也会直接读到新状态通过（假阳性）。上一节「两用例的时序鲁棒」的表述按复验结论修正：那正是未成立的声称。
+
+- **第二同步点（`awaitTestTxnBlockedOnOurLock`）**：持锁事务 latch 后不再固定睡眠，改为从本事务连接内轮询 `pg_locks`（50ms 间隔，10s 上限）——PG 行锁等待在 pg_locks 呈现为**对持锁者 transactionid 的未授予锁请求**（`waiter NOT granted JOIN holder granted AND holder.pid = pg_backend_pid()`）。探测到等待者 = 被测调用已完成锁前读取、正阻塞在 FOR UPDATE 行锁上，**此刻才 commit**；10s 未见等待者则抛 AssertionError 显式失败——交错未固定时测试不得出结果，绝不留假阳性窗口。
+- **交错由此钉死**：同步点 #1（latch）= 持锁+更新先于服务调用 → 服务锁前读必见旧值；同步点 #2（pg_locks 等待者探测）= 提交后于被测事务阻塞 → 锁后重验必见新值。两同步点合取，测试结果与线程调度、测试机负载无关。
+- **父提交失败对照证明**（复验要求「证明测试在父提交 `5b963ef` 失败、在 `f437192` 通过」）：`git worktree add --detach /tmp/lb-parent-verify 5b963ef`，仅换入新版 MiniappAuthIT（其余为父提交原样）→ 门控属性直跑该类 → **Tests run: 14, Failures: 1, Errors: 1，两用例各 ~0.2s 完成**：
+  - `sessionRejectedWhenCredentialUnboundUnderIdentityLock` FAILURE——Expected UnboundException to be thrown, but nothing was thrown（旧实现锁后不复验凭证，用锁前 ACTIVE 签发）；
+  - `bindLandsOnFreshIdentityWhenPhoneRenumberedUnderIdentityLock` ERROR——IndexOutOfBoundsException: Index 0 out of bounds for length 0（旧实现 openid/会话落已换号原身份，旧手机号无新身份行，identityIdByPhone 空表）；
+  - 其余 12 用例通过；worktree 验证后即移除，主工作树全程未动。两用例 ~0.2s 即失败同时证明握手即时生效（被测事务确曾阻塞、探测即中，非 10s 超时兜底）。
+- **两态验证**（当前树，第二同步点落地后）：plain → EXIT=0：66 total = 23 run + 43 skipped → [06](t5-evidence/06-t5-sync2-plain-mvn.txt)；`./scripts/backend-pg-tests.sh` → EXIT=0：**66/66 全绿**，5 个 IT 类全部实际执行，MiniappAuthIT 14/14 含两回归用例 → [07](t5-evidence/07-t5-sync2-gate-full.txt)。父提交失败证据 → [05](t5-evidence/05-t5-parent-commit-verify-fail.txt)。
+- 提交范围：仅 MiniappAuthIT（holdIdentityLockThen 改造 + awaitTestTxnBlockedOnOurLock 新增 + session 用例 javadoc 同步）、证据 05–07 与本节；既有 `.gitignore`、specs×2、`docs/superpowers/plans/` 未触碰、未混入；不 push、不合并；停止写入，交回 Sol 复验。

@@ -1,0 +1,189 @@
+# 时间: 2026-09-10T06:09:05Z
+# 工作目录: /tmp/lb-parent-verify（git worktree --detach @ 5b963ef，仅换入当前树新版 MiniappAuthIT.java；已验证后移除，主工作树全程未动）
+# 退出码: 1
+# 命令: mvn -f backend/pom.xml -ntp test -Dtest=MiniappAuthIT -Dloopbase.postgres.enabled=true
+# 结果: Tests run: 14, Failures: 1, Errors: 1 —— 两个复审 P1 回归用例在父提交 5b963ef 旧实现上确定性失败：
+#   - sessionRejectedWhenCredentialUnboundUnderIdentityLock（FAILURE）: Expected UnboundException to be thrown, but nothing was thrown
+#     —— 旧实现锁后不复验凭证，用锁前 ACTIVE 直接签发（Sol 复审 P1 交错一的原始缺陷）。
+#   - bindLandsOnFreshIdentityWhenPhoneRenumberedUnderIdentityLock（ERROR）: IndexOutOfBoundsException: Index 0 out of bounds for length 0
+#     —— 旧实现 openid/会话落已换号原身份，旧手机号无新身份行（identityIdByPhone 空表）。
+#   其余 12 用例通过；两用例各 ~0.2s 完成——第二同步点（pg_locks 等待者探测）即时确认被测事务阻塞在行锁后才提交，
+#   交错被钉死，失败与提交顺序无关（对照：旧固定 sleep 版本无法给出此保证——Sol 复验 P1）。
+# 结论: 同一测试文件在父提交 5b963ef 失败、在 f437192+第二同步点通过（见 06/07）——并发回归证据成立，非假阳性。
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.loopbase:loopbase-backend >--------------------
+[INFO] Building loopbase-backend 0.0.1-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ loopbase-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ loopbase-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 59 source files with javac [debug parameters release 17] to target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ loopbase-backend ---
+[INFO] skip non existing resourceDirectory /tmp/lb-parent-verify/backend/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ loopbase-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 17] to target/test-classes
+[INFO] /tmp/lb-parent-verify/backend/src/test/java/com/loopbase/channel/auth/MiniappAuthIT.java: /tmp/lb-parent-verify/backend/src/test/java/com/loopbase/channel/auth/MiniappAuthIT.java uses unchecked or unsafe operations.
+[INFO] /tmp/lb-parent-verify/backend/src/test/java/com/loopbase/channel/auth/MiniappAuthIT.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ loopbase-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.loopbase.channel.auth.MiniappAuthIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-09-10T14:07:28.049+08:00  INFO 49545 --- [loopbase] [           main] c.loopbase.channel.auth.MiniappAuthIT    : Starting MiniappAuthIT using Java 17.0.20 with PID 49545 (started by hermes in /tmp/lb-parent-verify/backend)
+2026-09-10T14:07:28.051+08:00  INFO 49545 --- [loopbase] [           main] c.loopbase.channel.auth.MiniappAuthIT    : No active profile set, falling back to 1 default profile: "default"
+2026-09-10T14:07:28.963+08:00  INFO 49545 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-09-10T14:07:28.975+08:00  INFO 49545 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-10T14:07:28.976+08:00  INFO 49545 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-09-10T14:07:29.014+08:00  INFO 49545 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-09-10T14:07:29.016+08:00  INFO 49545 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 950 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-09-10T14:07:29.221+08:00  INFO 49545 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-10T14:07:29.457+08:00  INFO 49545 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7e58f697
+2026-09-10T14:07:29.459+08:00  INFO 49545 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-10T14:07:29.496+08:00  INFO 49545 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-10T14:07:29.578+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.053s)
+2026-09-10T14:07:29.606+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:29.612+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:30.790+08:00  INFO 49545 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 46305 (http) with context path '/'
+2026-09-10T14:07:30.802+08:00  INFO 49545 --- [loopbase] [           main] c.loopbase.channel.auth.MiniappAuthIT    : Started MiniappAuthIT in 3.0 seconds (process running for 3.925)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-09-10T14:07:31.335+08:00  INFO 49545 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-10T14:07:31.348+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.006s)
+2026-09-10T14:07:31.362+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:31.362+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:31.502+08:00  INFO 49545 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-10T14:07:31.502+08:00  INFO 49545 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-10T14:07:31.503+08:00  INFO 49545 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-09-10T14:07:31.663+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800007102 openid=o-race-shared
+2026-09-10T14:07:31.754+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-3] c.l.k.identity.service.BindingService    : 并发绑定冲突回滚: identityId=2, openid=o-race-shared
+2026-09-10T14:07:31.756+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-3] PlatformAlerts                           : event=bind_rejected reason=OPENID_CONFLICT phone=13800007101 openid=<openid-withheld>
+2026-09-10T14:07:31.827+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:31.842+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:31.842+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:31.974+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800003001 openid=o-admin-owner
+2026-09-10T14:07:32.022+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:32.035+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:32.036+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:32.224+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:32.238+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:32.239+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:32.360+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800002002 openid=o-claim-owner
+2026-09-10T14:07:32.402+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.004s)
+2026-09-10T14:07:32.414+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:32.415+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:32.492+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800007002 openid=o-solo-a
+2026-09-10T14:07:32.514+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=bind_rejected reason=REPLACE phone=13800007002 openid=<openid-withheld>
+2026-09-10T14:07:32.545+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.004s)
+2026-09-10T14:07:32.556+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:32.557+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:32.735+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:32.747+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:32.747+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:32.813+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800005001 openid=o-shared
+2026-09-10T14:07:32.824+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-9] PlatformAlerts                           : event=bind_rejected reason=OPENID_CONFLICT phone=13800005002 openid=<openid-withheld>
+2026-09-10T14:07:32.867+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:32.879+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:32.880+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:32.950+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800007001 openid=o-race-a
+2026-09-10T14:07:32.956+08:00  WARN 49545 --- [loopbase] [-auto-1-exec-10] PlatformAlerts                           : event=bind_rejected reason=REPLACE phone=13800007001 openid=<openid-withheld>
+2026-09-10T14:07:33.013+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:33.028+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:33.029+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:33.095+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800004001 openid=o-first
+2026-09-10T14:07:33.117+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-2] PlatformAlerts                           : event=bind_rejected reason=REPLACE phone=13800004001 openid=<openid-withheld>
+2026-09-10T14:07:33.177+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:33.192+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:33.192+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:33.266+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=o-new
+2026-09-10T14:07:33.341+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:33.353+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:33.354+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:33.464+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800008101 openid=o-invited
+2026-09-10T14:07:33.590+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800008102 openid=o-owner-new-wechat
+2026-09-10T14:07:33.641+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:33.654+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:33.654+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:33.770+08:00  WARN 49545 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800002001 openid=o-claim-grant
+2026-09-10T14:07:33.811+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.004s)
+2026-09-10T14:07:33.821+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:33.822+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-10T14:07:33.934+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.005s)
+2026-09-10T14:07:33.947+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-09-10T14:07:33.947+08:00  INFO 49545 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[ERROR] Tests run: 14, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 6.625 s <<< FAILURE! -- in com.loopbase.channel.auth.MiniappAuthIT
+[ERROR] com.loopbase.channel.auth.MiniappAuthIT.sessionRejectedWhenCredentialUnboundUnderIdentityLock -- Time elapsed: 0.199 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 锁后凭证已 UNBOUND → 必须按未绑定拒绝（修复前：锁前 ACTIVE 仍签发） ==> Expected com.loopbase.kernel.identity.service.UnboundException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:39)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3131)
+	at com.loopbase.channel.auth.MiniappAuthIT.sessionRejectedWhenCredentialUnboundUnderIdentityLock(MiniappAuthIT.java:578)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[ERROR] com.loopbase.channel.auth.MiniappAuthIT.bindLandsOnFreshIdentityWhenPhoneRenumberedUnderIdentityLock -- Time elapsed: 0.186 s <<< ERROR!
+java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)
+	at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)
+	at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)
+	at java.base/java.util.Objects.checkIndex(Objects.java:361)
+	at java.base/java.util.ArrayList.get(ArrayList.java:427)
+	at com.loopbase.channel.auth.MiniappAuthIT.identityIdByPhone(MiniappAuthIT.java:143)
+	at com.loopbase.channel.auth.MiniappAuthIT.bindLandsOnFreshIdentityWhenPhoneRenumberedUnderIdentityLock(MiniappAuthIT.java:613)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   MiniappAuthIT.sessionRejectedWhenCredentialUnboundUnderIdentityLock:578 锁后凭证已 UNBOUND → 必须按未绑定拒绝（修复前：锁前 ACTIVE 仍签发） ==> Expected com.loopbase.kernel.identity.service.UnboundException to be thrown, but nothing was thrown.
+[ERROR] Errors: 
+[ERROR]   MiniappAuthIT.bindLandsOnFreshIdentityWhenPhoneRenumberedUnderIdentityLock:613->identityIdByPhone:143 » IndexOutOfBounds Index 0 out of bounds for length 0
+[INFO] 
+[ERROR] Tests run: 14, Failures: 1, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.322 s
+[INFO] Finished at: 2026-09-10T14:07:34+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project loopbase-backend: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /tmp/lb-parent-verify/backend/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -14,6 +14,7 @@ import com.loopbase.kernel.identity.service.BindingService;
 import com.loopbase.kernel.identity.service.UnboundException;
 import com.loopbase.platform.LoopBaseApplication;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -64,7 +65,13 @@ class MiniappAuthIT extends AbstractPostgresIT {
 
     // ---------------------------------------------------------------- helpers
 
-    /** 持锁交错事务：独立 JDBC 事务内锁 identity 行 → 执行 updateSql → latch 通知 → 停顿后提交。 */
+    /**
+     * 持锁交错事务：独立 JDBC 事务内锁 identity 行 → 执行 updateSql → latch #1（已持锁——
+     * 保证服务调用的锁前读必见旧值）→ 第二同步点：确认被测事务已阻塞在本事务行锁上
+     * （其锁前读已完成、正等 FOR UPDATE）→ commit（此后锁后重验必见新值）。
+     * 两个同步点把交错钉死；固定 sleep 不构成此证明——睡眠窗口滑过则提交先于被测读，
+     * 父提交旧实现也会直接读到新值通过（Sol 复验 P1：假阳性窗口）。
+     */
     private record LockTxn(Thread thread, List<Throwable> failures) {
     }
 
@@ -77,7 +84,7 @@ class MiniappAuthIT extends AbstractPostgresIT {
                     st.executeQuery("SELECT status FROM identity WHERE id = " + identityId + " FOR UPDATE");
                     st.executeUpdate(updateSql);
                     locked.countDown();
-                    Thread.sleep(400);
+                    awaitTestTxnBlockedOnOurLock(st);
                 }
                 conn.commit();
             } catch (Throwable e) {
@@ -87,6 +94,31 @@ class MiniappAuthIT extends AbstractPostgresIT {
         });
         t.start();
         return new LockTxn(t, failures);
+    }
+
+    /**
+     * 第二同步点：等待「有事务正在等待本事务 xid」——被测调用已完成锁前读取、阻塞在行锁上
+     * （PG 行锁等待在 pg_locks 呈现为对本事务 transactionid 的未授予锁请求）。
+     * 未见等待者绝不提交（交错未固定，测试不得出结果）；10s 超时显式失败，不留假阳性窗口。
+     */
+    private static void awaitTestTxnBlockedOnOurLock(Statement st) throws Exception {
+        String sql = "SELECT count(*) FROM pg_locks waiter JOIN pg_locks holder"
+                + " ON holder.locktype = 'transactionid' AND holder.granted"
+                + " AND holder.transactionid = waiter.transactionid"
+                + " WHERE waiter.locktype = 'transactionid' AND NOT waiter.granted"
+                + " AND holder.pid = pg_backend_pid()";
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            try (ResultSet rs = st.executeQuery(sql)) {
+                rs.next();
+                if (rs.getLong(1) > 0) {
+                    return;
+                }
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("10s 内未见阻塞在本事务行锁上的被测事务——交错未固定，"
+                + "本测试不得以未确认的时序出结果");
     }
 
     private ResponseEntity<Map<String, Object>> post(String path, Object body) {
@@ -525,7 +557,8 @@ class MiniappAuthIT extends AbstractPostgresIT {
      * 复审 P1 交错一：持锁事务将凭证置 UNBOUND 并提交，并发 session 请求锁前读到旧 ACTIVE——
      * 修复前等锁拿到后仍用锁前状态签发（credential=UNBOUND 但新增 session）。
      * 修复后锁内重验凭证（仍 active 且仍指向本身份），按未绑定拒绝、零会话。
-     * latch 保证持锁先于服务调用；两种时序（阻塞在锁上 / 提交后才读）均收敛同一结论。
+     * 两个同步点钉死交错：latch=持锁先于服务调用（锁前读必见旧 ACTIVE），
+     * pg_locks 等待者探测=被测调用阻塞在行锁后才提交（锁后重验必见 UNBOUND）。
      */
     @Test
     void sessionRejectedWhenCredentialUnboundUnderIdentityLock() throws Exception {
