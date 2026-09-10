@@ -1,0 +1,6 @@
+=== T7 修复轮 gate: plain mvn test ===
+--- 2026-09-10T21:08:02+08:00 ---
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.279 s -- in com.loopbase.channel.wechat.[1mWeChatMiniappSessionExchangeTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.loopbase.kernel.identity.service.[1mBindingServiceClassifyTest[m
+[[1;33mWARNING[m] [1;33mTests run: 83, Failures: 0, Errors: 0, Skipped: 60[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m

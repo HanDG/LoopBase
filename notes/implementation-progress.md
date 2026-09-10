@@ -760,3 +760,31 @@ Sol 修复轮 GO 残留 F6（P3 非阻塞）经主开发者裁定立即微修闭
 - 已核对 `9f16ff8` 为 T7 独立提交：最小小程序/PC 页面、静态资源白名单穷举与页面证据均在该提交内；既有 `.gitignore`、specs×2 与 `docs/superpowers/plans/` 未混入。
 - 已按证据勾选 request/config、index、login-confirm、login.html 与 commit 五个步骤并刷新 dashboard。**路径 A 联调实录保持未勾选**：微信开发者工具/真机未实际运行，不能以 `node --check` 或 PC Playwright 代替。
 - PC Playwright 已覆盖主路径、拒绝、替代旧尝试的 401 收口、三次错码和 429；`btn-cancel` 未完整实测受一小时限流阻断，记录为非强制项。T7 仍待 Sol 复审、Terra 最终验收及用户的 DevTools 实测，不构成 M1 放行或正式 GO；不启动 T8。
+
+### T7 修复轮（Sol 复审待修复 → 修复 + 补强证据，2026-09-10）
+
+Sol 独立复审结论「待修复」：5 个 finding（Standards 阻断×1 + 高×1；Spec 高×1 + 中×2），另有证据分层批评（05/06/07 截图 SHA-256 相同不能区分触发；仓库无 Playwright 脚本/trace/网络日志）。本轮逐一修复并补可区分、可运行证据。
+
+| # | 级别 | finding | 修复 |
+|---|------|---------|------|
+| 1 | Standards 阻断 | 初态 `state:'loading'` 兼作请求在途判定 → 首次 onShow 的 autoLogin 被自己挡掉，小程序首次打开不登录 | 独立 `_loginInFlight` 标志（展示态不再兼作判定），首次必发起 |
+| 2 | Standards 高 | PC 轮询 `setInterval` + 立即轮询，慢响应（>2.5s）时两次 complete 并发 | 串行自续：上次完成才 `setTimeout(pollOnce, 2500)`；`state.attemptId` 变更即交新流程（`app.js:101-143`） |
+| 3 | Spec 高 | 身份切换后旧请求在途 → 回调写回旧身份 token | `loginGen` 代次自增 + 回调携带代次，旧代次一律丢弃；切换 `force` 立即以新代次发起（`index.js:31-32,61-77,92-101`） |
+| 4 | Spec 中 | 403/404 等非瞬时 4xx 被吞，页面永久等待 | 轮询 catch：401→失效；其余 4xx（排除 408/429 瞬时）→ 停止轮询并提示「登录确认已不可用」；网络/5xx/408/429 瞬时继续 |
+| 5 | Spec 中 | 绑定前重取 code 失败后 `binding` 残留 → 表单永久禁用 | getCode fail 与 autoLogin 起点双保险复位 `binding:false`；顺带修 harness 抓到的真 bug：`submitBind` 漏传 `gen` 给 getCode（`}, gen);`，否则代次守卫提前返回、binding 永不复位 |
+
+**证据补强（均为本轮新增、可运行/可区分）**：
+
+- 门禁复跑（WSL 实跑）：plain `mvn -f backend/pom.xml -ntp test` **83 total = 23 run + 60 skipped** → [10-t7-fix-plain-mvn-test.txt](t7-evidence/10-t7-fix-plain-mvn-test.txt)；`./scripts/backend-pg-tests.sh` **EXIT=0 83/83** → [11-t7-fix-gate-backend-pg-tests.txt](t7-evidence/11-t7-fix-gate-backend-pg-tests.txt)；重建 jar 重启后端（PID 212331，静态资源来自 jar）→ [09-t7-fix-backend-run.log](t7-evidence/09-t7-fix-backend-run.log)。
+- 浏览器实测（localhost:8090，fetch wrapper 逐请求记 console 网络日志，替代旧截图无法区分的问题）：
+  - S1 小程序 reject → 16×PENDING 后 `status:"VOIDED"`（区别于 401 路径）→ [12-t7-fix-S1-reject-console.txt](t7-evidence/12-t7-fix-S1-reject-console.txt)
+  - S2 PC 二次发起替代 → 旧页轮询 `-> 401 {"error":"unauthorized"}`（明确 401 收口信号）→ [13-t7-fix-S2-superseded-console.txt](t7-evidence/13-t7-fix-S2-superseded-console.txt)
+  - S3 三次错码 → `status:"VOIDED"`（audit 侧 reason=code_fail_limit, fail_count=3 佐证）→ [14-t7-fix-S3-wrongcode-console.txt](t7-evidence/14-t7-fix-S3-wrongcode-console.txt)
+  - S4 主路径 → PENDING→CONFIRMED→complete 200→`/api/me` 200 PLATFORM_ADMIN phoneTail 8000（complete 恰一次）→ [15-t7-fix-S4-mainpath-console.txt](t7-evidence/15-t7-fix-S4-mainpath-console.txt)
+  - DB 审计链（login_confirmation 全行 + admin_audit id≥13）区分四场景触发：S1 REJECTED / S2 superseded / S3 code_fail_limit / S4 CONFIRMED+COMPLETED → [16-t7-fix-audit-trail.txt](t7-evidence/16-t7-fix-audit-trail.txt)
+- **可运行自检 harness×2**（提交进证据目录，node 直跑无依赖）：
+  - [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js)（mock wx/Page）钉死 finding 1/3/5：首次 onShow 必发起、切换丢弃旧回调（存储最终为新身份 token）、getCode 失败 binding=false —— **全过**
+  - [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js)（vm 沙箱跑真实 `app.js`，mock fetch/DOM）钉死 finding 2/4：慢响应（4s > 2.5s 间隔）下 `maxInFlight=1`、`completeCount=1`（旧实现会 2 并发 2 complete）；status 403 → 停止轮询 + 「登录确认已不可用」→ **全过**
+- 限流预算说明：S1-S4 用满 per-identity 5 次/小时配额，S5（403 多标签页实景）被 429 阻挡（窗口未释放）；finding 2/4 已由 PC harness 以可运行断言覆盖，无需等窗口。
+
+**提交与交接**：提交范围 = `miniapp/`（index.js 修复 1/3/5）、`backend/src/main/resources/static/app.js`（修复 2/4）、`notes/implementation-progress.md` 本段、`notes/t7-evidence/`（新增 09-16 + harness×2）；未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`；不 push、不合并、不勾计划 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 复审。

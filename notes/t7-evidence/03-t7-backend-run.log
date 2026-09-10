@@ -31,3 +31,5 @@
 2026-09-10T20:16:41.176+08:00  INFO 200347 --- [loopbase] [nio-8090-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-09-10T20:16:41.177+08:00  INFO 200347 --- [loopbase] [nio-8090-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
 2026-09-10T20:16:41.179+08:00  INFO 200347 --- [loopbase] [nio-8090-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-09-10T21:06:15.768+08:00  INFO 200347 --- [loopbase] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-09-10T21:06:15.783+08:00  INFO 200347 --- [loopbase] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

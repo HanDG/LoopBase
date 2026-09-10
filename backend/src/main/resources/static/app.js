@@ -1,6 +1,7 @@
 /* LoopBase PC 前端（计划 T7 / D12）：同源 fetch 封装（Bearer 注入、token 存取）
  * 与登录页控制器。401 统一清除 token；唯一例外 = 等待页轮询把 401 当「确认已失效」
- * 信号（§8a v19.1 收口——新发起已在同事务撤销旧受限会话），不跳通用登录、不继续轮询。 */
+ * 信号（§8a v19.1 收口——新发起已在同事务撤销旧受限会话），不跳通用登录、不继续轮询。
+ * 轮询为串行自续（上次完成才排下次），杜绝并发 complete（Sol 复审高项 2）。 */
 const TOKEN_KEY = 'loopbase_token';
 
 async function api(path, options = {}) {
@@ -42,7 +43,7 @@ function showView(name) {
 }
 
 function stopTimers() {
-  if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+  if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
   if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = null; }
 }
 
@@ -73,8 +74,7 @@ async function startLogin() {
     el('poll-status').textContent = '等待小程序确认…';
     showView('waiting');
     startCountdown(data.expiresAt);
-    pollOnce();
-    state.pollTimer = setInterval(pollOnce, 2500);   // 2–3s 轮询
+    pollOnce();   // 首次立即轮询；后续由 pollOnce 尾部串行 setTimeout 自续（2500ms）
   } catch (e) {
     if (e.status === 401) {
       failWith((e.body && e.body.message) || '登录失败：请确认手机号正确且已完成小程序绑定');
@@ -93,32 +93,52 @@ function failWith(message) {
 
 el('btn-back-failed').addEventListener('click', () => showView('idle'));
 
-/* --- 轮询：PENDING 继续等待；CONFIRMED → complete；EXPIRED → 过期；VOIDED/CANCELLED → 失效；
- *     轮询 401 → 被新发起替代（失效信号，不跳通用登录、不继续轮询） --- */
+/* --- 轮询：串行自续（上次完成才排下次，杜绝并发 complete——Sol 复审高项 2）---
+ *     PENDING 继续等待；CONFIRMED → complete；EXPIRED → 过期；VOIDED/CANCELLED → 失效；
+ *     轮询 401 → 被新发起替代（失效信号，不跳通用登录、不继续轮询）；
+ *     其余 4xx（403/404 等——多标签页换全权会话后本页受限会话 403）→ 非瞬时，
+ *     停止轮询并提示，不永久等待（Sol 复审中项 4）；网络错误 / 5xx / 408 / 429 → 瞬时继续 */
 async function pollOnce() {
-  if (!state.attemptId) return;
+  const attemptId = state.attemptId;
+  if (!attemptId) return;
+  let terminal = false;
   try {
     const data = await api('/api/auth/login-confirmation/status?attemptId=' +
-      encodeURIComponent(state.attemptId));
+      encodeURIComponent(attemptId));
     switch (data.status) {
       case 'CONFIRMED':
+        terminal = true;
         stopTimers();
-        await completeLogin();
+        // 轮询在途时用户已重新发起（attemptId 换新/置空）→ 交新流程，不代完成
+        if (state.attemptId === attemptId) {
+          await completeLogin();
+        }
         return;
       case 'EXPIRED':
+        terminal = true;
         invalidate('确认码已过期，请重新发起登录');
         return;
       case 'VOIDED':
       case 'CANCELLED':
+        terminal = true;
         invalidate('该确认已失效，请重新发起登录');
         return;
       default: // PENDING → 继续等待
     }
   } catch (e) {
-    if (e.status === 401) {
-      invalidate('该确认已失效，请重新发起登录');
+    if (state.attemptId === attemptId) {
+      if (e.status === 401) {
+        terminal = true;
+        invalidate('该确认已失效，请重新发起登录');
+      } else if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
+        terminal = true;
+        invalidate('登录确认已不可用，请重新发起登录');
+      }
     }
-    // 其余瞬时错误（网络等）→ 保持轮询，不中断
+    // 其余（网络错误 / 5xx / 408 / 429）→ 瞬时，保持轮询，不中断
+  }
+  if (!terminal && state.attemptId === attemptId) {
+    state.pollTimer = setTimeout(pollOnce, 2500);   // 2–3s 串行轮询
   }
 }
 
@@ -131,7 +151,7 @@ async function completeLogin() {
     showView('done');
     loadMe();
   } catch (e) {
-    if (e.status === 401 || e.status === 400) {
+    if (e.status >= 400 && e.status < 500) {
       invalidate('该确认已失效，请重新发起登录');
     } else {
       invalidate('网络或服务异常，请重新发起登录');

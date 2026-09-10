@@ -23,6 +23,14 @@ Page({
     merchants: []
   },
 
+  // 请求进行标志与代次（不入 data，仅防重入与旧回调丢弃用）：
+  // _loginInFlight——会话请求在途防重入（初始展示态即 loading，不可兼作判定，
+  //   否则首次 onShow 的 autoLogin 会被自己挡掉，Sol 复审阻断项 1）；
+  // loginGen——每次实际发起自增，回调携带发起时代次；身份切换后旧代次回调一律忽略
+  //   （Sol 复审高项 3：切换时旧身份请求仍在途会写回旧 token）
+  _loginInFlight: false,
+  loginGen: 0,
+
   onLoad() {
     this.setData({ simIdentity: wx.getStorageSync(config.storage.simIdentity) || '' });
   },
@@ -33,35 +41,45 @@ Page({
   },
 
   /** 取本次提交的 code：fake 面板选中 → dev:openid:<所选>；否则 wx.login 实时取新 code。 */
-  getCode(cb) {
+  getCode(cb, gen) {
     if (config.fakeIdentity && this.data.simIdentity) {
       cb('dev:openid:' + this.data.simIdentity);
       return;
     }
     wx.login({
       success: res => cb(res.code),
-      fail: () => this.setData({ state: 'failed', errorMessage: '微信登录失败，请重试' })
+      fail: () => {
+        if (gen !== this.loginGen) return;   // 身份已切换 → 旧代次结果忽略
+        this._loginInFlight = false;
+        // binding 一并复位（Sol 复审中项 5：绑定前重取 code 失败不残留 disabled）
+        this.setData({ state: 'failed', errorMessage: '微信登录失败，请重试', binding: false });
+      }
     });
   },
 
-  autoLogin() {
-    if (this.data.state === 'loading') {
-      return;   // 防重入（onShow 与 onLoad 顺序无关：loading 中不重复发起）
+  /** 自动登录。force=true（身份切换）时即使旧请求在途也立即以新代次发起。 */
+  autoLogin(force) {
+    if (!force && this._loginInFlight) {
+      return;   // 防重入（onShow 与 onLoad 顺序无关：请求在途不重复发起）
     }
-    this.setData({ state: 'loading', errorMessage: '' });
+    this._loginInFlight = true;
+    const gen = ++this.loginGen;
+    this.setData({ state: 'loading', errorMessage: '', binding: false });
     this.getCode(code => {
       request({
         url: '/api/auth/miniapp/session',
         method: 'POST',
         data: { code },
         needAuth: false,
-        success: data => this.onLoginSuccess(data),
-        fail: res => this.onSessionFail(res)
+        success: data => this.onLoginSuccess(data, gen),
+        fail: res => this.onSessionFail(res, gen)
       });
-    });
+    }, gen);
   },
 
-  onSessionFail(res) {
+  onSessionFail(res, gen) {
+    if (gen !== this.loginGen) return;   // 旧代次（已切换身份）→ 忽略
+    this._loginInFlight = false;
     if (res.statusCode === 403 && res.data && res.data.error === 'UNBOUND') {
       this.setData({ state: 'unbound', errorMessage: '' });
     } else if (res.statusCode === 401) {
@@ -71,7 +89,9 @@ Page({
     }
   },
 
-  onLoginSuccess(data) {
+  onLoginSuccess(data, gen) {
+    if (gen !== this.loginGen) return;   // 旧代次（已切换身份）→ 忽略，不写回旧 token
+    this._loginInFlight = false;
     wx.setStorageSync(config.storage.token, data.token);
     this.setData({
       state: 'bound',
@@ -91,15 +111,18 @@ Page({
       return;
     }
     this.setData({ binding: true, errorMessage: '' });
-    // 提交时重新取 code（页面加载时的 code 不复用——一次性、5 分钟有效，§6.4）
+    // 提交时重新取 code（页面加载时的 code 不复用——一次性、5 分钟有效，§6.4）；
+    // 绑定归属当前身份代次（连同 getCode 一并携带）：切换身份后旧绑定回调同样忽略
+    const gen = this.loginGen;
     this.getCode(code => {
       request({
         url: '/api/auth/miniapp/bind',
         method: 'POST',
         data: { code, phone },
         needAuth: false,
-        success: data => this.onLoginSuccess(data),
+        success: data => this.onLoginSuccess(data, gen),
         fail: res => {
+          if (gen !== this.loginGen) return;   // 身份已切换 → 旧绑定结果忽略
           this.setData({ binding: false });
           if (res.statusCode === 400 && res.data && res.data.error === 'bind_rejected') {
             // 分类拒绝统一提示（OPENID_CONFLICT/REPLACE/ADD 不区分，防探测 §5）
@@ -111,7 +134,7 @@ Page({
           }
         }
       });
-    });
+    }, gen);
   },
 
   retry() {
@@ -120,11 +143,13 @@ Page({
 
   onSelectIdentity(e) {
     const id = e.currentTarget.dataset.id;
-    // 切换身份必须清除既有本地会话（不得双身份并行持 token，§6.6 v3.1）
+    // 切换身份必须清除既有本地会话（不得双身份并行持 token，§6.6 v3.1）；
+    // force=true：即使旧身份请求仍在途也立即以新代次发起——旧代次回调会被丢弃，
+    // 不会把旧身份 token 写回（Sol 复审高项 3）
     wx.setStorageSync(config.storage.simIdentity, id);
     wx.removeStorageSync(config.storage.token);
     this.setData({ simIdentity: id });
-    this.autoLogin();
+    this.autoLogin(true);
   },
 
   goLoginConfirm() {

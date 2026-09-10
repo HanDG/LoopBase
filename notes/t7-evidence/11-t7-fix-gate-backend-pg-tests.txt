@@ -1,0 +1,5 @@
+=== T7 修复轮 gate: backend-pg-tests.sh ===
+--- 2026-09-10T21:08:38+08:00 ---
+[[1;34mINFO[m] [1;32mTests run: 83, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+backend-pg-tests: 通过——预期 6 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 83
