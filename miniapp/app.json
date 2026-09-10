@@ -1,0 +1,11 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login-confirm/login-confirm"
+  ],
+  "window": {
+    "navigationBarTitleText": "LoopBase",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black"
+  }
+}

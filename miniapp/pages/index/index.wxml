@@ -1,0 +1,53 @@
+<view class="page">
+  <!-- 模拟身份面板（仅 config.fakeIdentity === true 渲染；切换清除既有本地会话） -->
+  <view class="sim-panel" wx:if="{{fakeIdentity}}">
+    <view class="sim-title">模拟身份（fake 联调）</view>
+    <view class="sim-row">
+      <view
+        wx:for="{{simIdentities}}"
+        wx:key="*this"
+        class="sim-item {{simIdentity === item ? 'active' : ''}}"
+        data-id="{{item}}"
+        bindtap="onSelectIdentity">{{item}}</view>
+    </view>
+    <view class="sim-tip">当前：{{simIdentity || '未选择（真实微信授权）'}}；切换将清除本地会话</view>
+  </view>
+
+  <!-- 自动登录中 -->
+  <view class="card" wx:if="{{state === 'loading'}}">
+    <view class="loading">登录中…</view>
+  </view>
+
+  <!-- 绑定表单（UNBOUND：仅手机号声明，无验证码） -->
+  <view class="card" wx:elif="{{state === 'unbound'}}">
+    <view class="title">绑定微信</view>
+    <view class="hint">输入手机号完成绑定（手机号为声明字段，不验证持有权）</view>
+    <input class="input" type="number" maxlength="20" placeholder="手机号"
+           value="{{phone}}" bindinput="onPhoneInput" />
+    <button class="primary" disabled="{{binding}}" bindtap="submitBind">
+      {{binding ? '绑定中…' : '绑定并登录'}}
+    </button>
+    <view class="error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+  </view>
+
+  <!-- 登录/绑定失败（统一提示，防探测） -->
+  <view class="card" wx:elif="{{state === 'failed'}}">
+    <view class="error">{{errorMessage}}</view>
+    <button bindtap="retry">重试</button>
+  </view>
+
+  <!-- 已登录占位（T10 前的占位商户页） -->
+  <view class="card" wx:elif="{{state === 'bound'}}">
+    <view class="title">已登录</view>
+    <view class="hint">商户工作台建设中（T10 后进入）</view>
+    <view class="admin-badge" wx:if="{{kind === 'PLATFORM_ADMIN'}}">平台管理员</view>
+    <view class="merchants">
+      <view class="merchant" wx:for="{{merchants}}" wx:key="tenantId">
+        {{item.tenantName}} · {{item.roleType}}
+      </view>
+      <view class="empty" wx:if="{{merchants.length === 0}}">暂无可管理的商户，请联系平台开通</view>
+    </view>
+    <button class="primary" wx:if="{{kind === 'PLATFORM_ADMIN'}}" bindtap="goLoginConfirm">登录确认</button>
+    <button bindtap="logout">退出登录</button>
+  </view>
+</view>

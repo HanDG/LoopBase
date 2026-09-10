@@ -22,18 +22,22 @@ import java.util.Set;
  * 形态——如 PC 端管理员会话——均 403，D19）。
  *
  * <p>免会话白名单逐项枚举 method + path（D19），不用 {@code /api/auth/**} 通配——
- * 白名单通配会把需会话端点错误暴露为免会话入口。静态资源 GET 仅根路径（PC 页面与
- * JS/CSS 随 T6+ 落地时扩充穷举）。
+ * 白名单通配会把需会话端点错误暴露为免会话入口。静态资源 GET 逐项穷举
+ * （根路径 + login.html/app.js/style.css；T7 随 PC 登录页落地扩充，后续页面同路扩充）。
  */
 public class AuthTokenFilter implements Filter {
 
-    /** 免会话白名单（D19 穷举；单测断言无通配符）。 */
+    /** 免会话白名单（D19 穷举；单测断言无通配符）。静态资源 GET 逐项枚举——
+     * 根路径与 login.html/app.js/style.css（T7 随 PC 登录页落地扩充穷举；后续页面同路扩充）。 */
     public static final Set<String> SESSION_FREE_WHITELIST = Set.of(
             "POST /api/auth/miniapp/session",
             "POST /api/auth/miniapp/bind",
             "POST /api/auth/login/pc",
             "POST /api/admin/bootstrap",
-            "GET /");
+            "GET /",
+            "GET /login.html",
+            "GET /app.js",
+            "GET /style.css");
 
     /** 受限会话专属端点（登录确认 status/cancel/complete，端点本体 T6 落地）。 */
     public static final Set<String> RESTRICTED_ONLY_WHITELIST = Set.of(

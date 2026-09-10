@@ -1,0 +1,13 @@
+{
+  "description": "LoopBase 身份切片小程序（T7：登录/绑定 + 登录确认）",
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "touristappid",
+  "projectname": "loopbase-miniapp",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  }
+}

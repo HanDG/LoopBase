@@ -25,13 +25,16 @@ class AuthTokenFilterWhitelistTest {
             "POST /api/auth/login-confirmation/complete");
 
     @Test
-    void sessionFreeWhitelistIsExactlyFiveEntries() {
+    void sessionFreeWhitelistIsExactEnumeration() {
         assertEquals(Set.of(
                 "POST /api/auth/miniapp/session",
                 "POST /api/auth/miniapp/bind",
                 "POST /api/auth/login/pc",
                 "POST /api/admin/bootstrap",
-                "GET /"), AuthTokenFilter.SESSION_FREE_WHITELIST);
+                "GET /",
+                "GET /login.html",
+                "GET /app.js",
+                "GET /style.css"), AuthTokenFilter.SESSION_FREE_WHITELIST);
     }
 
     @Test

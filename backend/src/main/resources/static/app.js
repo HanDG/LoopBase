@@ -1,0 +1,195 @@
+/* LoopBase PC 前端（计划 T7 / D12）：同源 fetch 封装（Bearer 注入、token 存取）
+ * 与登录页控制器。401 统一清除 token；唯一例外 = 等待页轮询把 401 当「确认已失效」
+ * 信号（§8a v19.1 收口——新发起已在同事务撤销旧受限会话），不跳通用登录、不继续轮询。 */
+const TOKEN_KEY = 'loopbase_token';
+
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  const auth = options.needAuth !== false;
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (auth && token) {
+    headers.Authorization = 'Bearer ' + token;
+  }
+  const res = await fetch(path, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+  });
+  let body = null;
+  try { body = await res.json(); } catch (e) { /* 非 JSON 响应 */ }
+  if (auth && res.status === 401 && !options.keepTokenOn401) {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+  if (!res.ok) {
+    const err = new Error((body && body.message) || ('请求失败 (' + res.status + ')'));
+    err.status = res.status;
+    err.body = body;
+    throw err;
+  }
+  return body;
+}
+
+/* ---------------- 登录页控制器 ---------------- */
+
+const el = id => document.getElementById(id);
+const VIEWS = ['idle', 'waiting', 'failed', 'invalid', 'done'];
+const state = { attemptId: null, pollTimer: null, countdownTimer: null };
+
+function showView(name) {
+  for (const v of VIEWS) {
+    el('view-' + v).hidden = v !== name;
+  }
+}
+
+function stopTimers() {
+  if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+  if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = null; }
+}
+
+function resetFlow() {
+  stopTimers();
+  state.attemptId = null;
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+/* --- 发起（仅手机号声明；三查失败统一文案，防枚举） --- */
+el('btn-start').addEventListener('click', startLogin);
+el('phone').addEventListener('keydown', e => { if (e.key === 'Enter') startLogin(); });
+
+async function startLogin() {
+  const phone = el('phone').value.trim();
+  el('idle-error').hidden = true;
+  if (!/^\d{6,20}$/.test(phone)) {
+    el('idle-error').textContent = '请输入正确的手机号';
+    el('idle-error').hidden = false;
+    return;
+  }
+  try {
+    const data = await api('/api/auth/login/pc', { method: 'POST', body: { phone } });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    state.attemptId = data.attemptId;
+    el('code').textContent = data.confirmCode;
+    el('phone-tail').textContent = '管理员手机尾号 ' + data.phoneTail;
+    el('poll-status').textContent = '等待小程序确认…';
+    showView('waiting');
+    startCountdown(data.expiresAt);
+    pollOnce();
+    state.pollTimer = setInterval(pollOnce, 2500);   // 2–3s 轮询
+  } catch (e) {
+    if (e.status === 401) {
+      failWith((e.body && e.body.message) || '登录失败：请确认手机号正确且已完成小程序绑定');
+    } else if (e.status === 429) {
+      failWith('尝试过于频繁，请稍后再试');
+    } else {
+      failWith('网络或服务异常，请稍后重试');
+    }
+  }
+}
+
+function failWith(message) {
+  el('fail-message').textContent = message;
+  showView('failed');
+}
+
+el('btn-back-failed').addEventListener('click', () => showView('idle'));
+
+/* --- 轮询：PENDING 继续等待；CONFIRMED → complete；EXPIRED → 过期；VOIDED/CANCELLED → 失效；
+ *     轮询 401 → 被新发起替代（失效信号，不跳通用登录、不继续轮询） --- */
+async function pollOnce() {
+  if (!state.attemptId) return;
+  try {
+    const data = await api('/api/auth/login-confirmation/status?attemptId=' +
+      encodeURIComponent(state.attemptId));
+    switch (data.status) {
+      case 'CONFIRMED':
+        stopTimers();
+        await completeLogin();
+        return;
+      case 'EXPIRED':
+        invalidate('确认码已过期，请重新发起登录');
+        return;
+      case 'VOIDED':
+      case 'CANCELLED':
+        invalidate('该确认已失效，请重新发起登录');
+        return;
+      default: // PENDING → 继续等待
+    }
+  } catch (e) {
+    if (e.status === 401) {
+      invalidate('该确认已失效，请重新发起登录');
+    }
+    // 其余瞬时错误（网络等）→ 保持轮询，不中断
+  }
+}
+
+async function completeLogin() {
+  try {
+    const data = await api('/api/auth/login-confirmation/complete',
+      { method: 'POST', body: { attemptId: state.attemptId } });
+    localStorage.setItem(TOKEN_KEY, data.token);   // 换发全权会话（受限会话已撤销）
+    state.attemptId = null;
+    showView('done');
+    loadMe();
+  } catch (e) {
+    if (e.status === 401 || e.status === 400) {
+      invalidate('该确认已失效，请重新发起登录');
+    } else {
+      invalidate('网络或服务异常，请重新发起登录');
+    }
+  }
+}
+
+function invalidate(message) {
+  stopTimers();
+  resetFlow();
+  el('invalid-message').textContent = message;
+  showView('invalid');
+}
+
+/* --- 重新发起 / 取消 --- */
+function restart() {
+  resetFlow();
+  showView('idle');
+}
+el('btn-restart').addEventListener('click', restart);
+el('btn-back-invalid').addEventListener('click', restart);
+
+el('btn-cancel').addEventListener('click', async () => {
+  try {
+    await api('/api/auth/login-confirmation/cancel',
+      { method: 'POST', body: { attemptId: state.attemptId } });
+  } catch (e) { /* 取消失败也回表单（新发起会收口旧尝试） */ }
+  restart();
+});
+
+/* --- 倒计时（expiresAt ISO → 剩余 mm:ss；归零后由下一次轮询读 EXPIRED 终态） --- */
+function startCountdown(expiresAtIso) {
+  const deadline = new Date(expiresAtIso).getTime();
+  const render = () => {
+    const remain = Math.max(0, deadline - Date.now());
+    const mm = String(Math.floor(remain / 60000)).padStart(2, '0');
+    const ss = String(Math.floor((remain % 60000) / 1000)).padStart(2, '0');
+    el('countdown').textContent = remain > 0
+      ? '确认码有效期 ' + mm + ':' + ss
+      : '确认码已过期，等待服务端收口…';
+  };
+  render();
+  state.countdownTimer = setInterval(render, 1000);
+}
+
+/* --- 占位后台页（T10 前） --- */
+async function loadMe() {
+  try {
+    const me = await api('/api/me');
+    el('done-me').textContent = '当前会话：' + me.kind + (me.restricted ? '（受限）' : '') +
+      ' · 身份尾号 ' + me.phoneTail;
+  } catch (e) { /* 占位页不因 me 失败阻塞 */ }
+}
+
+el('btn-logout').addEventListener('click', async () => {
+  try { await api('/api/session/logout', { method: 'POST' }); } catch (e) { /* 本地仍清除 */ }
+  resetFlow();
+  showView('idle');
+});
+
+window.addEventListener('beforeunload', stopTimers);

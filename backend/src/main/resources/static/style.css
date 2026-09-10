@@ -1,0 +1,93 @@
+/* LoopBase PC 最小样式（T7：仅登录页；后续页面复用同一份） */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f4f5f7;
+  color: #1f2329;
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.hint {
+  color: #646a73;
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 15px;
+  border: 1px solid #d0d3d9;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  font-size: 15px;
+  border: none;
+  border-radius: 8px;
+  background: #1e6fff;
+  color: #fff;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button.secondary {
+  background: #fff;
+  color: #1f2329;
+  border: 1px solid #d0d3d9;
+}
+
+.code {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 12px;
+  text-align: center;
+  margin: 16px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown {
+  font-size: 14px;
+  text-align: center;
+  margin: 8px 0;
+}
+
+.status {
+  text-align: center;
+  color: #646a73;
+  font-size: 13px;
+}
+
+.error {
+  color: #d93026;
+  font-size: 13px;
+  margin: 10px 0;
+}
+
+.ok {
+  color: #0e8a3e;
+  font-size: 14px;
+  text-align: center;
+  margin: 8px 0;
+}

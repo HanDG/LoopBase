@@ -703,3 +703,54 @@ Sol 修复轮 GO 残留 F6（P3 非阻塞）经主开发者裁定立即微修闭
 - Terra 只读核对 Task 6、`5816f5e → 2c13aec → 2aeae1c` 与 Sol 证据，未重跑测试或数据库命令；CAS 门闩、grant 域锁、openid 冻结链、锁后手机号重验、V2 migration 与 API UPDATE 的过期判定证据均支持放行。
 - 纯 `SELECT FOR UPDATE` 持锁的 P3 残留仅 DB 层直接可造、API 路径不可达，非阻断；后续注释和用例说明维持该适用前提。
 - M1 Astra 认证路径复审仍待 T2–T7 均具备证据；M1 阶段放行与正式 GO 均未发生，未启动 T7。
+
+---
+
+## T7 M1 路径 A 页面层（2026-09-10，实现者，基线 `6431bf0`；T6 已 Terra 验收通过）
+
+只实现 M1 路径 A 页面层：空库 bootstrap → 小程序绑定 → PC 发起登录并显示确认码 → 小程序确认/拒绝 → PC 轮询完成并进入占位页。**不新增后端业务接口/DDL/短信/定时任务/租户员工功能/T8 内容**，全部复用 T5/T6 接口与错误语义。
+
+### 交付文件（本任务全部写入）
+
+- `miniapp/`（13 个文件，`node --check` 全部通过）：
+  - `project.config.json`（touristappid、urlCheck:false）、`app.json`（pages: index, login-confirm）、`app.js`（`App({})`）、`config.js`
+  - `utils/request.js`：wx.request 封装——Bearer 注入 `loopbase_token`；带 auth 请求收到 401 清除本地 token；非 2xx → fail(res)
+  - `pages/index/`：状态机 `loading|unbound|failed|bound`；**fakeIdentity=true 时**显示 sim-admin/sim-boss/sim-frontdesk 切换面板，`getCode` 返回 `'dev:openid:'+id`；**切换身份先清 token 再重新 autoLogin**；`false` 时不显示面板、不接管 `wx.login()`；NO_CHANGE → 占位商户页（merchants 列表或「暂无可管理的商户，请联系平台开通」）；UNBOUND → 仅手机号绑定表单；**绑定提交前重新获取 code**；admin badge + 登录确认按钮（kind==='PLATFORM_ADMIN'）
+  - `pages/login-confirm/`：`loadPending()` 拉取 pending（401 → reLaunch index）；`confirm()` 校验 `/^\d{6}$/`；`reject()` 无 code 调用；终态 confirmed/rejected/none 显示 1.5s 后刷新；空态「当前没有待确认的登录请求」+ 刷新
+- `backend/src/main/resources/static/`：`login.html`（5 视图 idle/waiting/failed/invalid/done）、`app.js`（fetch 封装 + 登录控制器）、`style.css`（最小样式）
+- `backend/.../shared/AuthTokenFilter.java` + `AuthTokenFilterWhitelistTest.java`：**免会话白名单 5 → 8 项**（+`GET /login.html`、`GET /app.js`、`GET /style.css`；按 T2 注释既有设计「PC 页面与 JS/CSS 随 T6+ 落地时扩充穷举」；测试改名 `sessionFreeWhitelistIsExactEnumeration` 断言 8 项穷举，无通配符）。计划内基础 wiring，非业务端点。
+
+### PC 页面行为（`app.js`）
+
+- 发起（仅手机号声明）：非 6–20 位数字本地校验；三查失败统一文案防枚举；429 → 「尝试过于频繁，请稍后再试」
+- 等待态：显示确认码 + 倒计时（expiresAt ISO → mm:ss，归零后由轮询读 EXPIRED）+ 手机尾号；每 **2.5s** 轮询 status
+- 轮询收口：CONFIRMED → `complete` 换发全权 token → 占位后台页（`/api/me` 显示「当前会话：PLATFORM_ADMIN · 身份尾号 8000」）；EXPIRED → 「确认码已过期，请重新发起登录」；VOIDED/CANCELLED → 「该确认已失效，请重新发起登录」；**轮询 401 → 被新发起替代（失效信号，不跳通用登录、不继续轮询）**，同文案
+- 重新发起/取消/退出按钮；`beforeunload` 停定时器；**401 统一清 token，唯一例外 = 等待页轮询 401 视为失效信号（`keepTokenOn401`）**
+
+### 实测记录（Playwright 真实浏览器驱动 localhost:8090，后端 PID 200347）
+
+主路径与全部错误路径均在浏览器实际点击/轮询验证：
+
+| # | 场景 | 结果 | 证据 |
+|---|------|------|------|
+| 主 | 发起 → 确认码 255609 + 倒计时 → curl 小程序 confirm → 页面自动 complete → 占位页「已确认，登录成功」「当前会话：PLATFORM_ADMIN · 身份尾号 8000」 | 通过 | [04-t7-pc-done.png](t7-evidence/04-t7-pc-done.png) |
+| (a) | 未注册手机号 → 统一防枚举文案 + 「返回」按钮回表单 | 通过 | 同会话 snapshot |
+| (b) | 小程序 reject → 轮询读到 VOIDED → 「该确认已失效，请重新发起登录」 | 通过 | [05-t7-pc-rejected-voided.png](t7-evidence/05-t7-pc-rejected-voided.png) |
+| (c) | 新发起替代旧尝试（curl 二次发起同手机号）→ 旧 PC 轮询 401（console 确认 `/login-confirmation/status` 401）→ 同失效文案 | 通过 | [06-t7-pc-superseded-401.png](t7-evidence/06-t7-pc-superseded-401.png) |
+| (d) | 3 次错误确认码（curl，各 400 confirm_rejected）→ VOIDED → 同失效文案（console 无新增 401，证明确为 status=VOIDED 而非 401 路径） | 通过 | [07-t7-pc-wrong-code-3x-voided.png](t7-evidence/07-t7-pc-wrong-code-3x-voided.png) |
+| 附 | 1 小时内第 6 次发起 → 429 → 「尝试过于频繁，请稍后再试」+「返回」按钮回表单（顺带验证 btn-back-failed 修复） | 通过 | [08-t7-pc-rate-limited-429.png](t7-evidence/08-t7-pc-rate-limited-429.png) |
+
+- 途中修复：error path (a) 实测发现 `btn-back-failed` 点击无反应（监听器遗漏，`grep addEventListener` 证实）→ Edit 补挂监听后重启后端复测通过。已在最终代码内（`app.js:94`）。
+- **未测项**：`btn-cancel` 完整流程——1 小时限流（per identity，5 次/时）在第 6 次发起时命中，无法在窗口内再发起新尝试。代码路径已审（`btn-cancel` → cancel 接口失败也 `restart()` 回表单；cancel 为 T6 后端接口的页面封装，非本任务验收强制项）。限流为按身份计数（DB 查询），未改 DB 数据规避。
+- 已知无害噪音：`/favicon.ico` 401（未列入免会话白名单——保持穷举纪律，故意不修）。
+- 门禁（WSL 实跑）：plain `mvn -f backend/pom.xml -ntp test` **BUILD SUCCESS 83 total = 23 run + 60 skipped**（与 T6 F6 后基线一致）→ [01-t7-plain-mvn-test.txt](t7-evidence/01-t7-plain-mvn-test.txt)；`./scripts/backend-pg-tests.sh` **EXIT=0 83/83 全绿**（6 个 IT 类全部实际执行）→ [02-t7-gate-backend-pg-tests.txt](t7-evidence/02-t7-gate-backend-pg-tests.txt)；后端实际启动运行日志 → [03-t7-backend-run.log](t7-evidence/03-t7-backend-run.log)。
+
+### 外部未执行项（微信开发者工具/真机，需用户实际操作，不声称联调完成）
+
+- 小程序两端页面（index/login-confirm）仅 `node --check` 语法验证；wx.login 真机换码、UNBOUND 绑定表单真实提交、fakeIdentity 面板切换、确认/拒绝按钮、终态展示均**未在微信开发者工具或真机实测**。
+- M1 路径 A 完整联调（真实小程序端 → 后端 → PC 端）**未完成**，需用户用微信开发者工具打开 `miniapp/` 实测后补齐。
+
+### 提交与交接
+
+- 提交范围：`miniapp/`、`backend/src/main/resources/static/`、AuthTokenFilter×2、`notes/implementation-progress.md` 本段、`notes/t7-evidence/`；未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`；不 push、不合并、不勾计划 checkbox、不刷新 dashboard、不启动 T8。
+- 停止写入，交回 Sol 复审。建议复审重点：白名单穷举 8 项与测试断言、`app.js` 轮询收口分支（401 不跳通用登录）、miniapp fakeIdentity 纪律（false 不接管 wx.login、切换清 token、绑定前重新取 code）。

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoopBase 登录</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>LoopBase 后台登录</h1>
+
+    <!-- 手机号发起 -->
+    <section id="view-idle">
+      <p class="hint">输入已绑定小程序的平台管理员手机号（手机号为声明字段，不验证持有权）</p>
+      <input id="phone" type="tel" inputmode="numeric" maxlength="20" placeholder="手机号" autocomplete="off">
+      <button id="btn-start">发起登录</button>
+      <p id="idle-error" class="error" hidden></p>
+    </section>
+
+    <!-- 受限态：确认码 + 倒计时 + 轮询 -->
+    <section id="view-waiting" hidden>
+      <p class="hint">请在微信小程序「登录确认」页输入以下确认码：</p>
+      <div id="code" class="code"></div>
+      <p id="countdown" class="countdown"></p>
+      <p id="poll-status" class="status">等待小程序确认…</p>
+      <p id="phone-tail" class="hint"></p>
+      <button id="btn-restart" class="secondary">重新发起</button>
+      <button id="btn-cancel" class="secondary">取消</button>
+    </section>
+
+    <!-- 统一失败（防枚举） -->
+    <section id="view-failed" hidden>
+      <p id="fail-message" class="error"></p>
+      <button id="btn-back-failed" class="secondary">返回</button>
+    </section>
+
+    <!-- 过期 / 作废 / 被替代（轮询 401）→ 重新发起 -->
+    <section id="view-invalid" hidden>
+      <p id="invalid-message" class="error">该确认已失效，请重新发起登录</p>
+      <button id="btn-back-invalid">重新发起登录</button>
+    </section>
+
+    <!-- 已确认 → complete 换发全权会话 → 占位后台（T10 前） -->
+    <section id="view-done" hidden>
+      <p class="ok">已确认，登录成功</p>
+      <p class="hint">租户管理页建设中（T10），当前为占位页。</p>
+      <p id="done-me" class="hint"></p>
+      <button id="btn-logout" class="secondary">退出登录</button>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
