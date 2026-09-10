@@ -445,3 +445,10 @@ T4 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - `d15be8f` 将 grant/revoke 的 advisory lock 与锁内操作人 active grant 重校验放在任何变更之前，闭合授权域 TOCTOU；空/畸形 JSON 与非法路径参数均返回 400，bootstrap 脚本 HTTP 失败保留响应体并以 exit 22 失败。
 - 独立验证：plain Maven 42 total（13 run、29 skipped）；PG 门禁 42/42，4 个具体 IT 均实际执行；AdminGrantIT 9/9 含两条新增回归。
 - 此结论仅放行 T4 修复复验；T4 仍待 Terra 最终验收，M1 未完成，不构成正式 GO，未启动 T5。
+
+### Terra 最终验收归档（2026-09-10）
+
+- 验收结论：**T4 通过**。详情见 [t4-terra-acceptance.md](t4-terra-acceptance.md)。
+- bootstrap 表空永久消费条件、SYSTEM_BOOTSTRAP 表示空间、grant-domain 锁内操作人重校验、最后一名与互停保护、动态 AdminGuard、平台审计与受影响租户清单均已验收。
+- WSL PG 门禁 42/42，0 failure/error/skipped；4 个具体 IT 均实际执行，AdminGrantIT 9/9。无效 body/路径参数返回 400，bootstrap 脚本可执行且 HTTP 失败保留响应体。
+- T4 已技术放行；M1 与后续任务仍未放行，不构成正式 GO，未启动 T5。
