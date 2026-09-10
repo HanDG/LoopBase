@@ -7,8 +7,8 @@ package com.loopbase.kernel.identity.service;
  */
 public class BindingRejectedException extends RuntimeException {
 
-    /** 拒绝类别（§5 D6；仅日志/测试用，不出 API）。 */
-    public enum Reason {OPENID_CONFLICT, REPLACE, ADD, MERGED_IDENTITY}
+    /** 拒绝类别（§5 D6；仅日志/测试用，不出 API）。RETRY_EXHAUSTED = 锁后重验重试用尽（持续并发交错）。 */
+    public enum Reason {OPENID_CONFLICT, REPLACE, ADD, MERGED_IDENTITY, RETRY_EXHAUSTED}
 
     /** 对外统一文案。 */
     public static final String PUBLIC_MESSAGE = "绑定未完成，请联系平台管理员";

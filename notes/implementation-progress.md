@@ -532,3 +532,20 @@ T5 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 已核对 `6a3ae0e` 为 T5 独立提交（19 个文件），含实现、IT、两态验证日志与本节记录；既有 `.gitignore`、specs 与计划文件未混入。
 - 已按提交证据勾选 T5 的四个计划步骤并在 WSL 刷新 dashboard。步骤完成仅表示证据齐全，T5 仍待独立 Sol 复审、Terra 最终验收及 M1 Astra 阶段审查，不构成放行或正式 GO。
 - T5 实现者已停止写入；按当前指令，新建独立“Sol审核官”任务审查 `6a3ae0e`、T5 契约与现有测试证据。
+
+### Sol 复审修复（2026-09-10）
+
+复审结论「未通过」：Spec P1 ×1 + Standards P2 ×1（HEAD 起点 `5b963ef`，含 PM 证据同步提交）。修复以复审给定的最小闭合点为准。
+
+- **[Spec P1] identity 行锁后复用锁前状态，越权签发**：`loginByCode` 锁前读的 active credential、`bindByCodeAndPhone` 锁前按手机号定位的 identity，等锁拿到后均未重验——复审以持锁事务实测两种交错：①凭证置 UNBOUND 提交后 session 仍 200（UNBOUND 凭证 + 新增会话并存）；②身份换号提交后旧号 bind 仍把 openid 与会话落到已换号的原身份。修复：
+  - `loginByCode`：锁后**重查凭证**（active 口径）——已解绑 → UnboundException；openid 改指他身份 → 同样按未绑定拒绝。锁前读仅用于取得锁目标，不作决策依据。
+  - `bindByCodeAndPhone`：锁后**重载 identity 行核验手机号归属**——不匹配（并发换号已提交，旧号已释放）则重试定位（下一轮旧号定位为空 → 新建身份，openid 落新身份，原身份零新凭证）；重试上限 3 次后按统一拒绝收口（新 Reason.RETRY_EXHAUSTED，仅日志用）。分类与写入抽为 `bindLockedIdentity`（锁后部分）。
+  - **根因附加修复——MyBatis 一级缓存**：回归 IT 首跑暴露重验形同虚设——同一事务内重验查询与锁前查询是同语句同参数，session 级一级缓存直接吐回锁前快照（根本不落库）。全局 `mybatis-plus.configuration.local-cache-scope: statement`（application.yml）——事务内重验的读每次落库。该修复是根因级（所有「锁后重验」读路径共用），非针对单点。
+- **[Standards P2] 真实微信网络故障泄漏 500**：`WeChatMiniappSessionExchange` 未包装 `RestClientException`（连接拒绝/超时/非成功 HTTP），绕过控制器 401 映射直达兜底 500。修复：适配器边界 `catch (RestClientException)` → `MiniappExchangeException`（cause 保留原始异常）。
+- **回归测试**（复审要求「补一个最小回归测试」，实补四件）：
+  - `WeChatMiniappSessionExchangeTest`（单测 2）：MockRestServiceServer 500 → 包装且 cause 为 RestClientException；无效代理 127.0.0.1:1（复审复现手法，即时连接拒绝）→ 同样包装，系统属性用后还原。
+  - `MiniappAuthControllerTest`（单测 2）：loginByCode / bindByCodeAndPhone 抛 MiniappExchangeException → 两端点均 401 login_failed（fake 模式 IT 触达不了的映射分支）。
+  - `MiniappAuthIT`（+2，合计 14）：`sessionRejectedWhenCredentialUnboundUnderIdentityLock`——原始 JDBC 事务持 identity 行锁将凭证置 UNBOUND（latch 握手保证持锁先于服务调用，停顿后提交），服务直调 loginByCode 断言 UnboundException + 该身份零会话；`bindLandsOnFreshIdentityWhenPhoneRenumberedUnderIdentityLock`——持锁事务将身份换号后提交，服务直调 bindByCodeAndPhone 断言 firstBind 落**新建**身份（result.identityId = 旧号新行 ≠ 原身份）、原身份保持新号且零新凭证、恰一笔会话落新身份。两用例的时序鲁棒：无论服务调用阻塞在行锁上还是晚于提交才开始，均收敛同一结论。
+- **两态验证**：plain → EXIT=0：66 total = 23 run + 43 skipped → [03](t5-evidence/03-t5-fix-plain-mvn.txt)；`./scripts/backend-pg-tests.sh` → EXIT=0：**66/66 全绿**，5 个 IT 类全部实际执行（MiniappAuthIT 14/14 含两个新回归用例，surefire 名单核对一致）→ [04](t5-evidence/04-t5-fix-gate-full.txt)。
+- **既有用例影响核对**：local-cache-scope=statement 全局生效后全部既有 60 用例（含 T3 建档归一、T4 授权域、T5 并发两用例）门控实测通过——一级缓存本是透明优化，关闭后无任何依赖缓存语义的路径；T3 的 insert 后重查（不同语句）不受影响。
+- 提交范围：仅复审修复（BindingService、BindingRejectedException、WeChatMiniappSessionExchange、application.yml、两个单测类、MiniappAuthIT 回归用例）、证据 03–04 与本节；既有 `.gitignore`、specs×2、`docs/superpowers/plans/` 未触碰、未混入；不 push、不合并；停止写入，交回 Sol 复验。

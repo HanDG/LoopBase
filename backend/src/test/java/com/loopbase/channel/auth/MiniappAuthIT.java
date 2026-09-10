@@ -1,6 +1,8 @@
 package com.loopbase.channel.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ch.qos.logback.classic.Level;
@@ -8,12 +10,17 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.loopbase.kernel.identity.AbstractPostgresIT;
+import com.loopbase.kernel.identity.service.BindingService;
+import com.loopbase.kernel.identity.service.UnboundException;
 import com.loopbase.platform.LoopBaseApplication;
+import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
@@ -52,7 +59,35 @@ class MiniappAuthIT extends AbstractPostgresIT {
     @Autowired
     private TestRestTemplate rest;
 
+    @Autowired
+    private BindingService bindingService;
+
     // ---------------------------------------------------------------- helpers
+
+    /** 持锁交错事务：独立 JDBC 事务内锁 identity 行 → 执行 updateSql → latch 通知 → 停顿后提交。 */
+    private record LockTxn(Thread thread, List<Throwable> failures) {
+    }
+
+    private LockTxn holdIdentityLockThen(long identityId, String updateSql, CountDownLatch locked) {
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread t = new Thread(() -> {
+            try (Connection conn = openConnection()) {
+                conn.setAutoCommit(false);
+                try (Statement st = conn.createStatement()) {
+                    st.executeQuery("SELECT status FROM identity WHERE id = " + identityId + " FOR UPDATE");
+                    st.executeUpdate(updateSql);
+                    locked.countDown();
+                    Thread.sleep(400);
+                }
+                conn.commit();
+            } catch (Throwable e) {
+                failures.add(e);
+                locked.countDown();
+            }
+        });
+        t.start();
+        return new LockTxn(t, failures);
+    }
 
     private ResponseEntity<Map<String, Object>> post(String path, Object body) {
         HttpHeaders headers = new HttpHeaders();
@@ -482,5 +517,79 @@ class MiniappAuthIT extends AbstractPostgresIT {
                 new HttpEntity<>("not-json", jsonHeaders),
                 new ParameterizedTypeReference<Map<String, Object>>() {
                 })), "畸形 JSON → 400 不落 500");
+    }
+
+    // -------------------------------------------- Sol 复审 P1 回归：锁后重验
+
+    /**
+     * 复审 P1 交错一：持锁事务将凭证置 UNBOUND 并提交，并发 session 请求锁前读到旧 ACTIVE——
+     * 修复前等锁拿到后仍用锁前状态签发（credential=UNBOUND 但新增 session）。
+     * 修复后锁内重验凭证（仍 active 且仍指向本身份），按未绑定拒绝、零会话。
+     * latch 保证持锁先于服务调用；两种时序（阻塞在锁上 / 提交后才读）均收敛同一结论。
+     */
+    @Test
+    void sessionRejectedWhenCredentialUnboundUnderIdentityLock() throws Exception {
+        exec("INSERT INTO identity (phone, status) VALUES ('13800009901', 'ACTIVE')",
+                "插入持锁目标身份");
+        long x = identityIdByPhone("13800009901");
+        exec("INSERT INTO wechat_credential (identity_id, application, openid, status) VALUES ("
+                + x + ", 'MINIAPP', 'o-under-unbind', 'ACTIVE')", "active 凭证（并发解绑素材）");
+
+        CountDownLatch locked = new CountDownLatch(1);
+        LockTxn txn = holdIdentityLockThen(x,
+                "UPDATE wechat_credential SET status = 'UNBOUND', unbound_at = now() "
+                        + "WHERE identity_id = " + x + " AND openid = 'o-under-unbind'",
+                locked);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        assertThrows(UnboundException.class,
+                () -> bindingService.loginByCode("dev:openid:o-under-unbind"),
+                "锁后凭证已 UNBOUND → 必须按未绑定拒绝（修复前：锁前 ACTIVE 仍签发）");
+        txn.thread().join(10_000);
+        assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
+
+        assertEquals(List.of("UNBOUND"), queryStrings(
+                "SELECT status FROM wechat_credential WHERE identity_id = " + x));
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM session WHERE identity_id = " + x),
+                "凭证已 UNBOUND 的身份零会话签发");
+    }
+
+    /**
+     * 复审 P1 交错二：持锁事务将身份换号（旧号释放）并提交，并发 bind 用旧号定位——
+     * 修复前 openid 与会话落到已换号的原身份。修复后锁内重载核验手机号归属，
+     * 过时则重试定位：旧号此刻自由 → 新建身份，openid 落新身份，原身份零新凭证。
+     */
+    @Test
+    void bindLandsOnFreshIdentityWhenPhoneRenumberedUnderIdentityLock() throws Exception {
+        exec("INSERT INTO identity (phone, status) VALUES ('13800009901', 'ACTIVE')",
+                "插入将被换号的身份（无凭证——FIRST_BIND 素材）");
+        long x = identityIdByPhone("13800009901");
+
+        CountDownLatch locked = new CountDownLatch(1);
+        LockTxn txn = holdIdentityLockThen(x,
+                "UPDATE identity SET phone = '13800009902' WHERE id = " + x, locked);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        BindingService.BindingResult result = bindingService.bindByCodeAndPhone(
+                "dev:openid:o-under-renumber", "13800009901");
+        txn.thread().join(10_000);
+        assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
+
+        assertTrue(result.firstBind(), "旧号已释放 → 新身份 FIRST_BIND");
+        long fresh = identityIdByPhone("13800009901");
+        assertNotEquals(x, fresh, "旧号此刻自由——绑定必须落新建身份");
+        assertEquals(fresh, result.identityId().longValue(), "签发会话的身份 = 新身份");
+        assertEquals(List.of(String.valueOf(fresh)), queryStrings(
+                "SELECT identity_id FROM wechat_credential WHERE openid = 'o-under-renumber'"),
+                "凭证落新身份（修复前落到已换号的原身份）");
+        assertEquals(List.of("13800009902"), queryStrings(
+                "SELECT phone FROM identity WHERE id = " + x), "原身份保持换号结果");
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM wechat_credential WHERE identity_id = " + x),
+                "原身份零新凭证");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM session WHERE identity_id = " + fresh),
+                "恰一笔会话，落新身份");
     }
 }

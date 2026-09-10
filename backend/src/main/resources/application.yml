@@ -8,6 +8,12 @@ spring:
   flyway:
     enabled: true
 
+mybatis-plus:
+  configuration:
+    # 同一事务内「锁后重验」的读必须每次落库：session 级一级缓存会把重验查询原样吐回
+    # （Sol 复审 P1 回归实测——锁后重查凭证命中缓存拿到锁前快照，重验形同虚设）
+    local-cache-scope: statement
+
 server:
   port: 8090
 

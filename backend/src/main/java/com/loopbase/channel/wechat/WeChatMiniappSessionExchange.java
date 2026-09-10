@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 /**
  * 真实微信 code2session 适配器（T5 仅代码落位，T16 才对真实微信验证）。
@@ -29,11 +30,18 @@ public class WeChatMiniappSessionExchange implements MiniappSessionExchange {
 
     @Override
     public Session exchange(String code) {
-        Code2SessionResponse response = restClient.get()
-                .uri("https://api.weixin.qq.com/sns/jscode2session?appid={appid}&secret={secret}"
-                        + "&js_code={code}&grant_type=authorization_code", appid, secret, code)
-                .retrieve()
-                .body(Code2SessionResponse.class);
+        Code2SessionResponse response;
+        try {
+            response = restClient.get()
+                    .uri("https://api.weixin.qq.com/sns/jscode2session?appid={appid}&secret={secret}"
+                            + "&js_code={code}&grant_type=authorization_code", appid, secret, code)
+                    .retrieve()
+                    .body(Code2SessionResponse.class);
+        } catch (RestClientException e) {
+            // 传输 / HTTP 失败（连接拒绝、超时、非成功状态码）统一包装——
+            // 控制器按 MiniappExchangeException 映射 401 login_failed，不泄漏成 500
+            throw new MiniappExchangeException("code2session 传输失败: " + e.getMessage(), e);
+        }
         if (response == null || response.errcode() != null && response.errcode() != 0) {
             int errcode = response == null || response.errcode() == null ? -1 : response.errcode();
             String errmsg = response == null || response.errmsg() == null ? "empty response" : response.errmsg();

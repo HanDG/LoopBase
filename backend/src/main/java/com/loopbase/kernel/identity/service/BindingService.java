@@ -49,6 +49,9 @@ public class BindingService {
 
     private static final Logger log = LoggerFactory.getLogger(BindingService.class);
 
+    /** 锁后手机号不匹配时的定位重试上限（超过即按统一拒绝收口——正常交错一轮即收敛）。 */
+    private static final int MAX_LOCATE_ATTEMPTS = 3;
+
     /** §5 D6 绑定分类：纯函数（MERGED 防御由单测构造输入断言——v1 手机号路径结构性满足）。 */
     enum BindingClass {
         FIRST_BIND, NO_CHANGE, OPENID_CONFLICT, REPLACE, ADD, MERGED_IDENTITY
@@ -110,29 +113,62 @@ public class BindingService {
     /**
      * 已绑定微信登录换会话（D2）：无凭证 → UnboundException（控制器 403 UNBOUND）。
      * NO_CHANGE 语义但无须分类——重登对凭证零变化；身份手机号上的 PENDING 邀请照常消费（D5②）。
+     * 锁后重验凭证前提：并发解绑在锁窗口内提交后，锁前读到的 ACTIVE 已过时——
+     * 重查确认仍 active 且仍指向本身份，否则按未绑定拒绝（不签发）。
      */
     @Transactional
     public BindingResult loginByCode(String code) {
         MiniappSessionExchange.Session session = exchange.exchange(code);
+        String openid = session.openid();
+        // 锁前定位：openid → 身份（仅为取得锁目标，状态不作决策依据）
         WechatCredential credential = credentialService
-                .findActiveByAppAndOpenid(WechatApplication.MINIAPP, session.openid())
+                .findActiveByAppAndOpenid(WechatApplication.MINIAPP, openid)
                 .orElseThrow(() -> new UnboundException("微信未绑定"));
         Identity identity = lockIdentityAndVerify(credential.getIdentityId());
+        WechatCredential current = credentialService
+                .findActiveByAppAndOpenid(WechatApplication.MINIAPP, openid)
+                .orElseThrow(() -> new UnboundException("微信已解绑（并发）"));
+        if (!current.getIdentityId().equals(identity.getId())) {
+            throw new UnboundException("openid 已改指他身份（并发）: " + openid);
+        }
         invitationService.consumePendingFor(identity.getId(), identity.getPhone());
-        return issueBindingResult(identity, session.openid(), false);
+        return issueBindingResult(identity, openid, false);
     }
 
     /**
      * 绑定 / 重绑入口（§6.4 伪代码逐句落位）。分类拒绝抛 BindingRejectedException，
      * 事务回滚保证凭证零变化、邀请零消费、会话零签发。
+     * 锁内重验全部决策前提：status、手机号归属（并发换号提交后旧号已释放 → 重试定位，
+     * 旧号此刻自由 → 新建身份，openid 不得落到已换号的原身份）、凭证形态（classify 查询均在锁后）。
      */
     @Transactional
     public BindingResult bindByCodeAndPhone(String code, String phone) {
         MiniappSessionExchange.Session session = exchange.exchange(code);
         String openid = session.openid();
-        Identity identity = identityService.locateOrCreateByPhone(phone);
-        // 身份行锁（v3.1）：锁内重验非 MERGED，防 T15 合并交错
-        String statusAfterLock = identityMapper.lockStatusById(identity.getId());
+        for (int attempt = 1; ; attempt++) {
+            Identity located = identityService.locateOrCreateByPhone(phone);
+            // 身份行锁（v3.1）：防 T15 合并 / T14 解绑换号交错
+            String statusAfterLock = identityMapper.lockStatusById(located.getId());
+            Identity identity = identityMapper.selectById(located.getId());
+            if (identity == null) {
+                throw new BindingRejectedException(BindingRejectedException.Reason.MERGED_IDENTITY,
+                        "身份行已消失（合并删行）: identityId=" + located.getId());
+            }
+            if (!phone.equals(identity.getPhone())) {
+                // 锁前定位过时：并发换号已提交——重试（下一轮旧号定位为空 → 新建身份）
+                if (attempt >= MAX_LOCATE_ATTEMPTS) {
+                    throw new BindingRejectedException(BindingRejectedException.Reason.RETRY_EXHAUSTED,
+                            "并发换号交错，定位重试用尽: phone=" + phone);
+                }
+                continue;
+            }
+            return bindLockedIdentity(identity, statusAfterLock, openid, session.unionid());
+        }
+    }
+
+    /** 锁内分类与写入（bindByCodeAndPhone 的锁后部分）：三凭证查询均在锁内。 */
+    private BindingResult bindLockedIdentity(Identity identity, String statusAfterLock,
+                                             String openid, String unionid) {
         BindingClass bindingClass = classify(new ClassificationInput(
                 statusAfterLock, identity.getId(), openid,
                 credentialService.findActiveByAppAndOpenid(WechatApplication.MINIAPP, openid).orElse(null),
@@ -157,7 +193,7 @@ public class BindingService {
                 credential.setIdentityId(identity.getId());
                 credential.setApplication(WechatApplication.MINIAPP);
                 credential.setOpenid(openid);
-                credential.setUnionid(session.unionid());
+                credential.setUnionid(unionid);
                 credential.setStatus(CredentialStatus.ACTIVE);
                 try {
                     credentialMapper.insert(credential);
