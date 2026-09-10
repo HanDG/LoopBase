@@ -689,3 +689,10 @@ Sol 修复轮 GO 残留 F6（P3 非阻塞）经主开发者裁定立即微修闭
 - **父提交失败对照**（T5 先例）：worktree 检出 `2c13aec` 原样服务代码、仅换入新版 LoginConfirmationIT → 门控属性直跑该类：**17 用例恰 1 失败**——正码断言 expected: <400> but was: <200>（父提交绑定参数跨过期误放行，与 Sol F6 实测 200 一致），其余 16 通过；修复树 17/17——钉死用例具判别力，非恒通过。worktree 验证后即移除，主工作树全程未动。
 - **两态验证**：plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：**83 total = 23 run + 60 skipped** → [05](t6-evidence/05-t6-f6-plain-mvn-test.txt)；`./scripts/backend-pg-tests.sh` → EXIT=0：**83/83 全绿**（6 个 IT 类全部实际执行；LoginConfirmationIT 17/17，新用例实跑 4.889s；首跑与取证复跑连续两次全绿）→ [06](t6-evidence/06-t6-f6-gate-backend-pg-tests.txt)；父提交对照 → [07](t6-evidence/07-t6-f6-parent-verify-fail.txt)。
 - 提交范围：仅 F6 微修（LoginConfirmationService 三谓词 + 注释、LoginConfirmationIT 钉死用例 + holdLockThen 重载）、证据 05–07、Sol 复审归档 [t6-sol-review.md](t6-sol-review.md) 与本记录；既有 `.gitignore`、specs×2、`docs/superpowers/plans/` 未触碰、未混入；不 push、不合并；停止写入，交回 Sol 定向复检（建议范围：三处 `.apply("expires_at > clock_timestamp()")` 的 EPQ 语义与 SQL 注入面、新用例钉死与判别力（父提交对照 07）、两态计数、commitDelayMillis 重载不改变既有用例语义）。
+
+### Sol F6 微修定向复核归档（2026-09-10）
+
+- 复核结论：**GO（仅 F6 微修轮）**。详情见 [t6-sol-f6-review.md](t6-sol-f6-review.md)。
+- `clock_timestamp()` 对应用层 UPDATE 的 EPQ 重评估路径有效；父提交对照、两态门禁与 17 个 LoginConfirmationIT 用例均支持该结论。
+- 残留 P3 如实记录：纯 `SELECT ... FOR UPDATE` 持锁者不产生新行版本，谓词仍锚定扫描时刻。该构造仅 DB 层可造、API 面不可达，非本轮阻断；注释与用例说明应在后续最小修订中限定适用前提。
+- T6 仍待 Terra 最终验收；M1 Astra 认证路径复审、M1 阶段放行与正式 GO 均未发生，未启动 T7。
