@@ -568,4 +568,10 @@ T5 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 复审结论：**复验通过，无 findings**。详情见 [t5-sol-review.md](t5-sol-review.md)。
 - `bc26226` 以 pg_locks 的 transactionid 等待探测替代固定睡眠，双同步点确定锁前读旧值、阻塞、对手提交及锁后重验新值的交错。父版本 `5b963ef` 对照下两条目标用例分别失败与报错，证明回归测试有效。
 - 独立验证：plain Maven 66 total（23 executed、43 skipped）；PG 门禁 66/66，0 failure/error/skipped，5 个具体 IT 均实际执行，MiniappAuthIT 14/14；测试数据已清理。
-- 此结论仅放行 T5 修复复验；最终验收仍待非实现作者 Astra，M1 阶段放行与正式 GO 均未发生，未启动 T6。
+- 此结论仅放行 T5 修复复验；最终验收交由非实现作者 Terra。M1 Astra 认证路径复审、M1 阶段放行与正式 GO 均未发生，未启动 T6。
+
+### Terra 最终验收归档（2026-09-10）
+
+- 验收结论：**通过，T5 Task acceptance 通过**。详情见 [t5-terra-acceptance.md](t5-terra-acceptance.md)。
+- Terra 仅只读核对 Task 5、实现链与 Sol 证据，未重复运行测试或数据库命令；确认锁后重验、statement 级缓存、双同步点交错及父提交失败对照与 T5 v1 边界一致。
+- M1 Astra 认证路径复审仍待 T2–T7 均具备证据；M1 阶段放行与正式 GO 均未发生，未启动 T6。
