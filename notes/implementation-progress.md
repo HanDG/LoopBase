@@ -562,3 +562,10 @@ T5 实现与两态验证完成，证据与进度记录在档；停止写入，�
   - 其余 12 用例通过；worktree 验证后即移除，主工作树全程未动。两用例 ~0.2s 即失败同时证明握手即时生效（被测事务确曾阻塞、探测即中，非 10s 超时兜底）。
 - **两态验证**（当前树，第二同步点落地后）：plain → EXIT=0：66 total = 23 run + 43 skipped → [06](t5-evidence/06-t5-sync2-plain-mvn.txt)；`./scripts/backend-pg-tests.sh` → EXIT=0：**66/66 全绿**，5 个 IT 类全部实际执行，MiniappAuthIT 14/14 含两回归用例 → [07](t5-evidence/07-t5-sync2-gate-full.txt)。父提交失败证据 → [05](t5-evidence/05-t5-parent-commit-verify-fail.txt)。
 - 提交范围：仅 MiniappAuthIT（holdIdentityLockThen 改造 + awaitTestTxnBlockedOnOurLock 新增 + session 用例 javadoc 同步）、证据 05–07 与本节；既有 `.gitignore`、specs×2、`docs/superpowers/plans/` 未触碰、未混入；不 push、不合并；停止写入，交回 Sol 复验。
+
+### Sol 独立复审归档（2026-09-10）
+
+- 复审结论：**复验通过，无 findings**。详情见 [t5-sol-review.md](t5-sol-review.md)。
+- `bc26226` 以 pg_locks 的 transactionid 等待探测替代固定睡眠，双同步点确定锁前读旧值、阻塞、对手提交及锁后重验新值的交错。父版本 `5b963ef` 对照下两条目标用例分别失败与报错，证明回归测试有效。
+- 独立验证：plain Maven 66 total（23 executed、43 skipped）；PG 门禁 66/66，0 failure/error/skipped，5 个具体 IT 均实际执行，MiniappAuthIT 14/14；测试数据已清理。
+- 此结论仅放行 T5 修复复验；最终验收仍待非实现作者 Astra，M1 阶段放行与正式 GO 均未发生，未启动 T6。
