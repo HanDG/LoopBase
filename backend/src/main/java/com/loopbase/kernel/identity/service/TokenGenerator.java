@@ -23,6 +23,11 @@ public class TokenGenerator {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
+    /** 生成 6 位数字确认码（§8a：等概率 0–999999，含前导零；明文仅发起响应返回一次）。 */
+    public String newConfirmCode() {
+        return String.format("%06d", random.nextInt(1_000_000));
+    }
+
     /** SHA-256 hex（64 字符，与 session.token_hash varchar(64) 对齐）。 */
     public String hash(String token) {
         try {

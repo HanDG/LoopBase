@@ -30,8 +30,9 @@ import org.springframework.http.ResponseEntity;
  * 白名单精确性（method+path，无通配）、四类会话校验、restricted 403、
  * TENANT 双版本匹配、renew 失效不可续、MERGED 即时失效。
  *
- * <p>断言语义：白名单路径放行但无 handler（端点本体 T5/T6 落地）→ 404（非 401）；
- * 登录确认六端点本体未落地，过滤器行为以 404（放行）/403（拒）区分。
+ * <p>断言语义：miniapp 两端点与 bootstrap、login/pc、登录确认六端点本体已随 T4–T6
+ * 落地——放行语义 = 非 401（到达 handler 后按各自请求体校验 400/200）；过滤器
+ * 拒绝语义不变（401/403）。登录确认流的业务行为由 LoginConfirmationIT（T6）承载。
  *
  * <p>跨包继承 {@link AbstractPostgresIT}（kernel.identity）复用 loopbase_test 门控与
  * 每用例清库；组合根经 {@code classes} 显式指定——过滤器所在 channel.shared 包
@@ -131,7 +132,8 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         // 白名单语义证明 = 非 401（过滤器放行）——与 bootstrap 行同款断言
         assertNotEquals(401, status(exchange(HttpMethod.POST, "/api/auth/miniapp/session", null)));
         assertNotEquals(401, status(exchange(HttpMethod.POST, "/api/auth/miniapp/bind", null)));
-        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/login/pc", null)));
+        // login/pc 本体已随 T6 落地：放行后到达 handler（空请求体 → 400）；白名单语义证明 = 非 401
+        assertNotEquals(401, status(exchange(HttpMethod.POST, "/api/auth/login/pc", null)));
         // bootstrap 端点本体已随 T4 落地：放行后到达 handler（本上下文未配置 bootstrap 手机号 → 409，
         // 亦证明 AdminGuard 对 bootstrap 的例外放行）；白名单语义证明 = 非 401（过滤器放行）
         assertNotEquals(401, status(exchange(HttpMethod.POST, "/api/admin/bootstrap", null)));
@@ -173,9 +175,10 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         assertEquals(tenant.tenantId(), ((Number) me.getBody().get("tenantId")).longValue());
         assertEquals("OWNER", me.getBody().get("roleType"));
 
-        // 第四类 = PLATFORM + restricted（管理员 PC 登录发起）：me 403，登录确认 status 放行（404 无 handler）
+        // 第四类 = PLATFORM + restricted（管理员 PC 登录发起）：me 403，登录确认 status 放行
+        // （T6 handler 落地：缺 attemptId 参数 → 400，仍证明过滤器放行）
         assertEquals(403, status(exchange(HttpMethod.GET, "/api/me", issuePlatform(memberId, true))));
-        assertEquals(404, status(exchange(
+        assertEquals(400, status(exchange(
                 HttpMethod.GET, "/api/auth/login-confirmation/status", issuePlatform(memberId, true))));
     }
 
@@ -186,20 +189,20 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         String restricted = issuePlatform(identityId, true);
         String full = issuePlatform(identityId, false);
 
-        // 受限会话：三端点放行（404 = 过滤器放行、handler 随 T6 落地）；其余一切 403
-        assertEquals(404, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/status", restricted)));
-        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/cancel", restricted)));
-        assertEquals(404, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/complete", restricted)));
+        // 受限会话：三端点放行（T6 handler 落地：缺参数/空体 → 400）；其余一切 403
+        assertEquals(400, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/status", restricted)));
+        assertEquals(400, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/cancel", restricted)));
+        assertEquals(400, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/complete", restricted)));
         assertEquals(403, status(exchange(HttpMethod.GET, "/api/me", restricted)));
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/session/renew", restricted)));
         assertEquals(403, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending", restricted)),
                 "pending/confirm/reject 属小程序全权会话（D19），受限会话 403");
 
-        // 全权会话：受限专属三端点 403；pending 放行（404 无 handler）
+        // 全权会话：受限专属三端点 403；pending 放行（T6 handler：无待确认 → 200 attemptId 空）
         assertEquals(403, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/status", full)));
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/cancel", full)));
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/complete", full)));
-        assertEquals(404, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending", full)));
+        assertEquals(200, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending", full)));
 
         // PC 端全权会话（PLATFORM_ADMIN + PC）：非小程序形态，pending/confirm/reject 一律 403（D19「其他形态拒绝」）
         String pcAdmin = freshAdminSession("009");
@@ -208,8 +211,8 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/confirm", pcAdmin)));
         assertEquals(403, status(exchange(HttpMethod.POST, "/api/auth/login-confirmation/reject", pcAdmin)));
 
-        // 小程序全权 TENANT 会话（select-tenant 换发形态）同为小程序全权：pending 放行
-        assertEquals(404, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending",
+        // 小程序全权 TENANT 会话（select-tenant 换发形态）同为小程序全权：pending 放行（200）
+        assertEquals(200, status(exchange(HttpMethod.GET, "/api/auth/login-confirmation/pending",
                 freshTenantSession("010").token())));
     }
 

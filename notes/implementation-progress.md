@@ -575,3 +575,74 @@ T5 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - 验收结论：**通过，T5 Task acceptance 通过**。详情见 [t5-terra-acceptance.md](t5-terra-acceptance.md)。
 - Terra 仅只读核对 Task 5、实现链与 Sol 证据，未重复运行测试或数据库命令；确认锁后重验、statement 级缓存、双同步点交错及父提交失败对照与 T5 v1 边界一致。
 - M1 Astra 认证路径复审仍待 T2–T7 均具备证据；M1 阶段放行与正式 GO 均未发生，未启动 T6。
+
+---
+
+## M1 / Task 6：登录确认与 PC 管理员登录（§8a v19 + 受限会话）（2026-09-10）
+
+按主开发者交接指令执行（唯一写入者）；计划依据：身份切片计划 Task 6、规格 §8/§8a（v19.1）/§10；HEAD 起点 `e2266da`（T5 Terra 验收归档后基线），既有脏改动（`.gitignore`、specs×2、`docs/superpowers/plans/`）全程未触碰。
+
+### 改动范围
+
+| 文件 | 内容 |
+|---|---|
+| `kernel/identity/domain/AdminAuditOpCode.java` | 追加 7 个 LOGIN_CONFIRM_* 审计码：INITIATED / CONFIRMED / REJECTED / EXPIRED / CANCELLED / VOIDED / COMPLETED |
+| `kernel/identity/service/TokenGenerator.java` | 增 `newConfirmCode()`：SecureRandom 等概率 0–999999 六位数字（含前导零） |
+| `kernel/identity/mapper/LoginConfirmationMapper.java` | 新建，纯 BaseMapper（状态迁移全部走条件 UPDATE 承载 CAS；V1 DDL 已含 login_confirmation 全列，零 DDL 改动） |
+| `kernel/identity/service/PcLoginRejectedException.java` | 三查统一拒绝（无参构造不携带原因——控制器三种失败回同一 401 文案） |
+| `kernel/identity/service/PcLoginRateLimitedException.java` | 发起限流命中（429） |
+| `kernel/identity/service/LoginConfirmationService.java` | 核心：`initiatePcLogin`（锁前 phone+ACTIVE 定位 → `lockStatusById` 行锁串行化 → 锁内重验三查 → 限流计数 → **同一事务**作废旧 PENDING+撤销旧受限会话 → 建确认事务（冻结期望凭证/随机 attemptId/码哈希/5 分钟）→ 签发受限会话 → 审计）；`pendingCard` / `confirm`（四项等值 + 码错 SQL 侧自增计数 + CAS 置 CONFIRMED）/ `reject`（本人当前 PENDING → VOIDED）/ `statusOf` / `cancel` / `complete`（仅 CONFIRMED 换发全权 + 撤销受限会话）；惰性过期 `expireIfDue`（查询路径收口，无后台任务） |
+| `channel/auth/AuthController.java` | 新建：POST /api/auth/login/pc {phone}——blank 400；统一拒绝 401（login_failed 固定文案）；限流 429；成功返回 token/attemptId/confirmCode（明文仅此一次）/phoneTail/expiresAt |
+| `channel/auth/LoginConfirmationController.java` | 新建：六端点 pending（GET）/confirm（POST {code}）/reject（POST）/status（GET ?attemptId=）/cancel（POST {attemptId}）/complete（POST {attemptId}）；会话身份从过滤器注入属性读取，端点不重复鉴权 |
+| `backend/src/test/.../LoginConfirmationIT.java` | 新建门控 IT 12 用例（下表） |
+| `backend/src/test/.../AuthTokenFilterIT.java` | 五处断言随六端点落地更新（404→落地行为；同 T4/T5 既有模式，白名单与过滤器零改动） |
+| `notes/t6-evidence/01–02` | 两态验证全量日志 |
+
+过滤器/白名单/DDL 零改动：T2 已前瞻落地三白名单（SESSION_FREE 含 login/pc；RESTRICTED_ONLY = status/cancel/complete；MINIAPP_FULL = pending/confirm/reject）与 restricted 403/401 裁决；V1 DDL 已含 login_confirmation 全部所需列与五态 CHECK。
+
+### 验收要求逐项证据（用户交接指令 / 计划 Task 6，LoginConfirmationIT 12 用例）
+
+| # | 要求 | 结果 | 证据 |
+|---|---|---|---|
+| ① | 发起仅手机号声明；三查（存在+ACTIVE+active grant+active 小程序凭证）失败统一 401 防枚举 | `unifiedRejectionPreventsEnumeration`：未注册/无 grant/无凭证/MERGED 四例**同状态码同文案同 error 码**；零确认行、零受限会话、零登录确认审计 | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ② | 受限会话 + 随机不可预测 attemptId/确认码 + 码哈希 + 5 分钟 + 明文仅发起响应一次 | `endToEndConfirmAndComplete`：attemptId 43 字符（256 位 Base64URL）；码六位数字；code_hash 64 hex ≠ 明文；DB 受限会话行（restricted=true/channel=PC/revoked=false）；响应含明文码而后续任何端点不再返回 | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ③ | 六端点及对应服务 | 全部 12 用例经真实 HTTP 栈覆盖 pending/confirm/reject/status/cancel/complete | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ④ | confirm 四项等值（目标 credential/identity/MINIAPP/PENDING）+ 码；并发仅一笔成功 | `confirmValidatesCredentialEquality`：他身份会话持正码/服务号凭证/已解绑/换绑新凭证 → 均 400 且**不计码错**（fail_count 恒 0、保持 PENDING）；`concurrentConfirmSingleWinner`：CyclicBarrier 两线程正码 → 恰一 200 一 400、恰一条 CONFIRMED 审计 | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ⑤ | 受限会话只能访问 status/cancel/complete，其余一律 403 | `restrictedSurfaceAndCrossChannel`：me/renew/logout/pending/confirm/reject → 403；三专属端点可达；过滤器裁决（T2 已落地）经真实栈复证 | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ⑥ | 新发起同一事务内作废旧 PENDING、撤销旧受限会话；旧会话后续轮询 401 | `newInitiationSupersedesOld`：旧行 VOIDED + 审计 reason=superseded；旧受限会话撤销 → 旧 token 一切端点 401；同身份恰一 PENDING；旧码对新尝试是错码（计失败不作废） | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ⑦ | reject 仅小程序全权会话操作本人当前 PENDING，置 VOIDED 并审计 | `miniappRejectVoidsAttempt`：本人 → 200 + VOIDED + REJECTED 审计；受限会话仍有效可轮询终态；complete/再拒绝/正码确认均不可用；受他会话 403 由过滤器承载（⑤） | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ⑧ | cancel / 过期 / 重放 / 三次错码 / 确认后 complete 状态边界 | `pcCancelIsIdempotentAndOwnerScoped`（CANCELLED+审计、幂等 false、他身份 attemptId → false）；`lazyExpiryOnRead`（status 读 EXPIRED+审计、confirm/complete 400、pending 无卡片）；`threeWrongCodesVoidAttempt`（fail_count 1→2→VOIDED+审计 reason=code_fail_limit、作废后正码 400）；`completeGuardsAndReplay`（未确认 400、确认后换发全权、重放 → 旧受限 token 401、恰一条 PC 全权会话） | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ⑨ | 端到端成功路径 | `endToEndConfirmAndComplete`：发起→卡片（attemptId/尾号）→确认→轮询 CONFIRMED→complete（PLATFORM_ADMIN/非受限，/api/me 200）→旧受限 401；全流程审计恰三笔（INITIATED/CONFIRMED/COMPLETED） | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ⑩ | 发起限流（§8a 5 次/小时） | `hourlyAttemptLimit`：窗口内 4 笔历史 → 第 5 次放行（边界）；第 6 次 429 rate_limited；**429 事务回滚**（不建行、不撤旧会话、不审计） | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ⑪ | 换端独立 | `restrictedSurfaceAndCrossChannel` 后半：受限窗口内小程序重登（NO_CHANGE）200 不受干扰 | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+| ⑫ | 无短信/后台任务/页面/新认证通道 | 未新增任何相关结构（实现零定时任务、零 SMS、零页面；惰性过期由查询路径承载）；ArchitectureWallTest 6/6 在套件内全绿 | [02](t6-evidence/02-t6-gate-backend-pg-tests.txt) |
+
+### 实际命令与结果（工作目录 WSL `/mnt/d/Project/LoopBase`）
+
+1. 只读核验：`git log`（HEAD = `e2266da`）、`git status`（既有脏改动在档未触碰）；AGENTS.md、协作规划、计划 Task 6、规格 §8/§8a/§10、T2–T5 既有代码（SessionService/AuthTokenFilter/CredentialService/PlatformAdminGrantService/AdminAuditService/Mapper/domain/V1 DDL/测试模式）均已读后复用。
+2. plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：**78 total = 23 run + 55 skipped（T5 基线 66=23 run+43 skipped 之上新增 LoginConfirmationIT 12 项门控跳过）** → [01](t6-evidence/01-t6-plain-mvn-test.txt)。
+3. `./scripts/backend-pg-tests.sh` → EXIT=0：**78/78 全绿（0 skipped），预期 6 个 IT 类全部实际执行**（IdentityMigration 9、IdentityCredentialService 4、AuthTokenFilter 7（断言更新）、MiniappAuth 14、LoginConfirmation **12**、AuthTokenFilterWhitelistTest 等单测照常；防漏跑门控通过）→ [02](t6-evidence/02-t6-gate-backend-pg-tests.txt)。
+4. 开发途中三轮测试侧断言修正（门控首跑暴露，**生产代码零改动**）：PG 布尔 `::text` 输出 `true`/`t` 而非 `1`（两处）；拒绝幂等核对查询 OFFSET 取错行（改为直接核对审计序列）。
+
+### 计划外决策与偏差记录
+
+- **① AuthTokenFilterIT 五处断言随端点落地更新**：原「404 = 无 handler」前提随六端点落地消失。改为落地行为断言（login/pc 空 body → 非 401；受限三端点缺参/空体 → 400；pending → 200）——同 T4（bootstrap）/T5（miniapp 两端点）既有模式；白名单本身与白名单单测零改动。
+- **② 码错计数 SQL 侧自增**：`setSql("fail_count = COALESCE(fail_count,0)+1")` 而非读-算-写——并发错码两事务在 UPDATE 行锁上串行，不丢更新；自增后重读行判满 3 再 CAS 作废。
+- **③ voidPending 不覆写 fail_count**：superseded（新发起替代）与 code_fail_limit（码错满三次）共用 CAS 作废路径；fail_count 语义只属于码错计数，作废原因由审计 params 区分。
+- **④ 限流口径**：近 1 小时该身份**全部**确认事务计数（含已作废/已过期——每笔发起都消耗一次尝试预算）；命中抛异常回滚整个发起事务（不建行、不撤旧会话、不审计），IT 显式断言回滚零副作用。计数在 identity 行锁内，并发发起不会双双过限。
+- **⑤ 旧 PC 轮询收口为 401（不承诺读到作废终态）**：新发起撤销旧受限会话后，旧 PC 一切请求 401（规格 §6.5「该确认已失效，请重新发起登录」由前端文案承载）。reject/cancel 则**不撤销**受限会话——发起方可轮询到 VOIDED/CANCELLED 终态再自行处理；受限会话生命周期绑定发起而非事务状态（5 分钟自然过期或下次发起时撤销）。
+- **⑥ status/cancel/complete 归属校验在服务层**：`byAttemptId` + `admin_identity_id == 会话身份`（过滤器只裁决会话形态，不认 attemptId 归属）；他身份受限会话操作他人 attemptId → false（cancel）/404（status）而非 403，IT ⑧ 覆盖。
+- **⑦ confirm 凭证不符不计码错**：四项等值失败（凭证形态不符）与码错区分——前者不消耗三次预算（fail_count 不动），只有真实的码尝试才计数；对外仍统一 400 不泄露区分（区分仅在审计/DB 层）。
+- **⑧ 发起三查在 identity 行锁内执行**：锁前 phone+ACTIVE 定位仅为取得锁目标（协议 v3.1；`uk_identity_phone_active` 保证非 MERGED 行 phone 唯一，selectOne 至多一行）；锁内重验 ACTIVE 后依次查 grant/凭证——「同身份至多一个待确认事务」由行锁串行化发起承载（DDL 不变量注释 v7 ⑮）。
+
+### 未执行项（按主开发者指令与计划排除）
+
+- T7 小程序确认页、PC HTML 等待页/登录页、租户功能：不做（本任务仅后端端点与服务）。
+- 短信 / 后台定时任务 / 新认证通道：不做（惰性过期由查询路径承载；ArchitectureWallTest 无 SMS 结构断言保持全绿）。
+- 真实微信联调（T16）：fake 交换器承载 IT（`dev:openid:` 形态）。
+- 未做 Sol 复审、Terra 验收、PM 同步、Astra 里程碑复审；未勾计划 checkbox、未刷新 dashboard、未启动 T7。
+- 未 push、未合并远端；既有脏改动（`.gitignore`、specs×2、`docs/superpowers/plans/`）未触碰、未混入提交。
+
+### 交接
+
+T6 实现与两态验证完成，证据与进度记录在档；停止写入，交回主开发者进入串行复审流程（Sol → Terra → PM 同步）。Sol 独立复审建议范围：LoginConfirmationService 全部状态迁移与事务边界（行锁串行化、同事务作废/撤销、CAS 各路径、惰性过期）、AuthController/LoginConfirmationController 错误面与防枚举、LoginConfirmationIT 12 用例对计划 Task 6 验收项的覆盖度、AuthTokenFilterIT 断言更新合理性。

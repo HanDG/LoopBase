@@ -1,11 +1,25 @@
 package com.loopbase.kernel.identity.domain;
 
-/** admin_audit.op_code 值域（T4 审计基座；后续任务按操作域扩展）。 */
+/** admin_audit.op_code 值域（T4 审计基座；T6 登录确认五态全量 + 换发）。 */
 public enum AdminAuditOpCode {
     /** 空库 bootstrap 首位管理员（§8 ② v5–v8 冻结项）。 */
     ADMIN_BOOTSTRAP,
     /** 授予平台管理员 grant（§4a 平台级操作）。 */
     ADMIN_GRANT,
     /** 停用平台管理员 grant（§4a 平台级操作）。 */
-    ADMIN_REVOKE
+    ADMIN_REVOKE,
+    /** 管理员 PC 登录发起（三查通过，创建受限会话 + 确认事务，§8a）。 */
+    LOGIN_CONFIRM_INITIATED,
+    /** 小程序确认登录事务（四项等值校验通过，§8a v10）。 */
+    LOGIN_CONFIRM_CONFIRMED,
+    /** 小程序拒绝本人当前待确认事务（拒绝即作废，§8a v19.1）。 */
+    LOGIN_CONFIRM_REJECTED,
+    /** 确认事务惰性过期（查询时收口，无后台任务，§8a）。 */
+    LOGIN_CONFIRM_EXPIRED,
+    /** PC 发起方主动取消本次尝试（§8a）。 */
+    LOGIN_CONFIRM_CANCELLED,
+    /** 确认事务作废（新发起替代 / 确认码错满三次，§8a）。 */
+    LOGIN_CONFIRM_VOIDED,
+    /** PC 换发全权 PLATFORM_ADMIN 会话（§8a 确认成功后的唯一放行出口）。 */
+    LOGIN_CONFIRM_COMPLETED
 }
