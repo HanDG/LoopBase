@@ -438,3 +438,10 @@ T4 实现与两态验证完成，证据与进度记录在档；停止写入，�
 - **两态验证**：plain `mvn -f backend/pom.xml -ntp test` → EXIT=0：42 total = 13 run + 29 skipped（AdminGrantIT 9 全跳过）→ [03](t4-evidence/03-t4-fix-plain-mvn.txt)；`./scripts/backend-pg-tests.sh` → EXIT=0：**42/42 全绿，预期 4 个 IT 类全部实际执行**（AdminGrantIT 9/9，surefire XML 用例名单含两个新用例核对一致）→ [04](t4-evidence/04-t4-fix-gate-full.txt)；脚本退出码验证 → [05](t4-evidence/05-t4-fix-script-fail-with-body.txt)。
 - **既有用例影响核对**：互停用例败笔断言 ∈ {401, 409} 不变——新增操作人重校验后败笔仍收口为 409（原为在位计数 409，现为操作人重校验 409，两形态均在断言集合内）；最后一名拒绝用例的 A 自停路径经操作人校验（仍 ACTIVE）后由计数检查拒绝，语义不变；其余 6 用例不涉操作人失效路径，门控实测全绿。
 - 提交范围：仅复审修复代码（服务、控制器、异常处理器、脚本）、AdminGrantIT 回归用例、证据 03–05 与本节；既有 `.gitignore`、specs×2、`docs/superpowers/plans/` 未触碰、未混入；不 push、不合并；停止写入，交回 Sol 复验。
+
+### Sol 独立复审归档（2026-09-10）
+
+- 复审结论：**复验通过**；Standards 0、Spec 0。详情见 [t4-sol-review.md](t4-sol-review.md)。
+- `d15be8f` 将 grant/revoke 的 advisory lock 与锁内操作人 active grant 重校验放在任何变更之前，闭合授权域 TOCTOU；空/畸形 JSON 与非法路径参数均返回 400，bootstrap 脚本 HTTP 失败保留响应体并以 exit 22 失败。
+- 独立验证：plain Maven 42 total（13 run、29 skipped）；PG 门禁 42/42，4 个具体 IT 均实际执行；AdminGrantIT 9/9 含两条新增回归。
+- 此结论仅放行 T4 修复复验；T4 仍待 Terra 最终验收，M1 未完成，不构成正式 GO，未启动 T5。
