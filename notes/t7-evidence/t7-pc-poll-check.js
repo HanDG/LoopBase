@@ -14,6 +14,9 @@
  *   Sol P1-B——跨标签 token 归属（独立 JS state、共享 localStorage）：旧标签 A 轮询
  *      迟到 401/VOIDED/CANCELLED 的失效收口只清自己的 attempt/timer/视图，不得删除
  *      B 标签已换入的新 token（T-J×3）；正向对照：本标签 token 未被替换时正常清除（T-K）。
+ *   Sol 累计 P1——旧 tab 越权请求守卫：B 换入新 token 后，旧 A 的下一轮 status /
+ *      complete / cancel 不得携带它发出（401 会让 api.js 合法清掉 B-token），守卫失守
+ *      → 零新请求、B-token 保留、A 只收口本标签 attempt/timer/失效视图（T-L/T-M/T-N）。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -80,7 +83,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
-  vm.runInContext('resetFlow(); state.attemptId = "TA1"; pollOnce();', sandbox);
+  vm.runInContext('resetFlow(); state.attemptId = "TA1"; localStorage.setItem("loopbase_token", "T"); ownedToken = "T"; pollOnce();', sandbox);
   await sleep(6000);                // 覆盖 4000ms 慢响应 + 2500ms 间隔窗口
   assert.strictEqual(maxInFlight, 1, 'T-A: 慢响应期间不得有并发 status 请求');
   assert.strictEqual(completeCount, 1, 'T-A: complete 必须恰执行一次');
@@ -92,7 +95,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   sandbox.fetch = () => Promise.resolve({
     ok: false, status: 403, json: async () => ({ error: 'forbidden', message: '需要有效会话' })
   });
-  vm.runInContext('resetFlow(); state.attemptId = "TB1"; pollOnce();', sandbox);
+  vm.runInContext('resetFlow(); state.attemptId = "TB1"; localStorage.setItem("loopbase_token", "T"); ownedToken = "T"; pollOnce();', sandbox);
   await sleep(200);
   const after403 = vm.runInContext(`({
     invalidShown: !document.getElementById('view-invalid').hidden,
@@ -118,7 +121,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
-  vm.runInContext('resetFlow(); state.attemptId = "TA"; localStorage.setItem("loopbase_token", "A-token"); pollOnce();', sandbox);
+  vm.runInContext('resetFlow(); state.attemptId = "TA"; localStorage.setItem("loopbase_token", "A-token"); ownedToken = "A-token"; pollOnce();', sandbox);
   await sleep(100);
   els.phone.value = '13800138000';
   vm.runInContext('startLogin()', sandbox);      // B 接管：store=B-token, attemptId=TB
@@ -146,7 +149,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
-  vm.runInContext('resetFlow(); state.attemptId = "TA"; localStorage.setItem("loopbase_token", "A-token"); pollOnce();', sandbox);
+  vm.runInContext('resetFlow(); state.attemptId = "TA"; localStorage.setItem("loopbase_token", "A-token"); ownedToken = "A-token"; pollOnce();', sandbox);
   await sleep(100);
   vm.runInContext('startLogin()', sandbox);
   await sleep(3400);
@@ -175,7 +178,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
-  vm.runInContext('resetFlow(); state.attemptId = "TA"; localStorage.setItem("loopbase_token", "A-token"); pollOnce();', sandbox);
+  vm.runInContext('resetFlow(); state.attemptId = "TA"; localStorage.setItem("loopbase_token", "A-token"); ownedToken = "A-token"; pollOnce();', sandbox);
   await sleep(1700);                             // TA CONFIRMED（1.5s）→ completeLogin('TA') 在途（4s）
   vm.runInContext('startLogin()', sandbox);      // B 接管
   await sleep(4500);                             // 共 6.2s：旧 complete 回包（5.5s）已到达
@@ -437,5 +440,143 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(afterK.invalid, true, 'T-K: 失效视图');
   console.log('T-K OK  本标签 token 未被替换 → VOIDED 收口正常清除（正向对照）');
 
-  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照；无残留定时器）');
+  /* --- T-L/T-M/T-N：跨标签越权请求守卫（Sol 累计 P1）——B 换入新 token 后，旧 A 的
+   *     下一轮 status / complete / cancel 不得携带 B-token 发出（401 会让 api.js 按
+   *     「本请求使用的 token」合法清掉它）；守卫失守 → 零新请求、B-token 保留、A 只收口
+   *     自己的 attempt/timer 并显示失效视图。与 T-J 互补：T-J 钉「请求在途时 B 换入」
+   *     （api.js 捕获 token 守卫负责），本轮钉「请求发出前 B 已换入」（归属守卫负责）。 --- */
+  const bLoginFetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'B-token', attemptId: 'TB', confirmCode: '222222', phoneTail: '8001', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('login-confirmation/status'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  const bTakeOver = async () => {
+    bSandbox.fetch = bLoginFetch;
+    bEls.phone.value = '13900139000';
+    vm.runInContext('startLogin()', bSandbox);   // B 标签完成新登录 → 共享 localStorage 写入 B-token
+    await sleep(100);                            // 等异步 startLogin 写入完成（回包续行在微任务）
+  };
+
+  /* --- T-L：A 首轮 PENDING 排下一轮后 B 换入——A 下一轮不得发第二个旧 status 请求 --- */
+  let aStatusCalls = 0;
+  delete store.loopbase_token;
+  vm.runInContext('resetFlow();', sandbox);
+  vm.runInContext('resetFlow();', bSandbox);
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-token', attemptId: 'TA', confirmCode: '111111', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('login-confirmation/status')) {
+      aStatusCalls++;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });   // 首轮 PENDING → 排定 2500ms 后下一轮
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  els.phone.value = '13800138000';
+  vm.runInContext('startLogin()', sandbox);      // A：获得 A-token / TA，首轮 PENDING，下一轮已排定
+  await sleep(100);
+  assert.strictEqual(aStatusCalls, 1, 'T-L: 首轮 status 已发出（前提）');
+  await bTakeOver();
+  assert.strictEqual(store.loopbase_token, 'B-token', 'T-L: B-token 已换入（前提成立）');
+  await sleep(3000);                             // A 的下一轮（2500ms）已触发
+  const afterL = vm.runInContext(`({
+    attemptId: state.attemptId,
+    invalid: !document.getElementById('view-invalid').hidden,
+    msg: document.getElementById('invalid-message').textContent,
+    pollTimer: state.pollTimer
+  })`, sandbox);
+  assert.strictEqual(aStatusCalls, 1, 'T-L: A 下一轮不得携带 B-token 发第二个旧 status 请求');
+  assert.strictEqual(afterL.attemptId, null, 'T-L: A 清自己的 attempt');
+  assert.strictEqual(afterL.pollTimer, null, 'T-L: A 停止轮询定时器');
+  assert.strictEqual(afterL.invalid, true, 'T-L: A 显示既有失效视图');
+  assert.ok(afterL.msg.includes('该确认已失效'), 'T-L: A 失效文案符合既有页面语义');
+  assert.strictEqual(store.loopbase_token, 'B-token', 'T-L: B-token 保留');
+  assert.strictEqual(vm.runInContext('state.attemptId', bSandbox), 'TB', 'T-L: B 流程不受影响');
+  vm.runInContext('stopTimers()', bSandbox);
+  console.log('T-L OK  B 换入后 A 下一轮 → 零新 status 请求、B-token 保留、A 失效收口');
+
+  /* --- T-M：A 已 CONFIRMED、B 在 complete 请求前换入——不得发 complete 请求 --- */
+  let mComplete = 0;
+  delete store.loopbase_token;
+  vm.runInContext('resetFlow();', sandbox);
+  vm.runInContext('resetFlow();', bSandbox);
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-token', attemptId: 'TA', confirmCode: '111111', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('login-confirmation/status'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({ status: 'CONFIRMED' }) }), 1500));   // CONFIRMED 在 B 换入之后到达
+    if (u.includes('login-confirmation/complete')) {
+      mComplete++;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-full-token', kind: 'PLATFORM_ADMIN', expiresAt: '2026-09-11T02:00:00Z' }) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  els.phone.value = '13800138000';
+  vm.runInContext('startLogin()', sandbox);      // A：A-token / TA，status 在途（1.5s → CONFIRMED）
+  await sleep(100);
+  await bTakeOver();
+  assert.strictEqual(store.loopbase_token, 'B-token', 'T-M: B-token 在 complete 前已换入（前提成立）');
+  await sleep(1700);                             // A 的 CONFIRMED 到达 → completeLogin 守卫
+  const afterM = vm.runInContext(`({
+    attemptId: state.attemptId,
+    invalid: !document.getElementById('view-invalid').hidden,
+    pollTimer: state.pollTimer
+  })`, sandbox);
+  assert.strictEqual(mComplete, 0, 'T-M: 不得发出 complete 请求（守卫先于 api()）');
+  assert.strictEqual(afterM.attemptId, null, 'T-M: A 清自己的 attempt');
+  assert.strictEqual(afterM.pollTimer, null, 'T-M: A 定时器已停');
+  assert.strictEqual(afterM.invalid, true, 'T-M: A 显示既有失效视图');
+  assert.strictEqual(store.loopbase_token, 'B-token', 'T-M: B-token 保留');
+  assert.strictEqual(sandbox.location.href, '', 'T-M: 不得跳转 tenants.html');
+  assert.strictEqual(vm.runInContext('state.attemptId', bSandbox), 'TB', 'T-M: B 流程不受影响');
+  vm.runInContext('stopTimers()', bSandbox);
+  console.log('T-M OK  CONFIRMED 后 B 换入 → 零 complete 请求、B-token 保留、A 失效收口、不跳转');
+
+  /* --- T-N：B 在旧 A 点击 cancel 前已换入——不得发 cancel 请求 --- */
+  let nCancel = 0;
+  delete store.loopbase_token;
+  vm.runInContext('resetFlow();', sandbox);
+  vm.runInContext('resetFlow();', bSandbox);
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-token', attemptId: 'TA', confirmCode: '111111', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('login-confirmation/status'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });
+    if (u.includes('login-confirmation/cancel')) {
+      nCancel++;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  els.phone.value = '13800138000';
+  vm.runInContext('startLogin()', sandbox);      // A：等待中（PENDING 轮询 + 倒计时）
+  await sleep(100);
+  await bTakeOver();
+  await sleep(100);
+  els['btn-cancel'].listeners.click();           // 旧 A 点击取消
+  await sleep(200);                              // 异步 handler 微任务排干
+  const afterN = vm.runInContext(`({
+    attemptId: state.attemptId,
+    invalid: !document.getElementById('view-invalid').hidden,
+    msg: document.getElementById('invalid-message').textContent,
+    pollTimer: state.pollTimer
+  })`, sandbox);
+  assert.strictEqual(nCancel, 0, 'T-N: 不得发出 cancel 请求（守卫先于 api()）');
+  assert.strictEqual(afterN.attemptId, null, 'T-N: A 清自己的 attempt');
+  assert.strictEqual(afterN.pollTimer, null, 'T-N: A 停止轮询/倒计时定时器');
+  assert.strictEqual(afterN.invalid, true, 'T-N: A 显示既有失效视图');
+  assert.ok(afterN.msg.includes('该确认已失效'), 'T-N: A 失效文案符合既有页面语义');
+  assert.strictEqual(store.loopbase_token, 'B-token', 'T-N: B-token 保留');
+  assert.strictEqual(vm.runInContext('state.attemptId', bSandbox), 'TB', 'T-N: B 流程不受影响');
+  vm.runInContext('stopTimers()', bSandbox);
+  console.log('T-N OK  B 换入后旧 A 点取消 → 零 cancel 请求、B-token 保留、A 失效收口');
+
+  assert.strictEqual(activeTimers.size, 0, 'T-L..T-N 后不得残留定时器（守卫收口纪律）');
+
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });

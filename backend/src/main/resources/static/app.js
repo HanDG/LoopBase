@@ -4,7 +4,10 @@
  * 轮询为串行自续（上次完成才排下次），杜绝并发 complete（Sol 复审高项 2）。
  * token 清理（Sol P1-B 跨标签）：本流程获得 token 后捕获 ownedToken，所有失效/重启/
  * 取消清理只删「捕获值仍等于当前 localStorage」的 token——旧标签页失效收口不得删除
- * 另一标签页已换入的新会话 token。 */
+ * 另一标签页已换入的新会话 token。
+ * 受限请求归属守卫（Sol 累计 P1）：旧流程发出受限请求前核对 ownsCurrentToken()——
+ * 不再拥有 token 时不得携带别标签的新 token 请求旧 attempt（api.js 会按「本请求
+ * 使用的 token」合法清掉它），只收口本标签页的 attempt/timer/视图。 */
 
 const el = id => document.getElementById(id);
 const VIEWS = ['idle', 'waiting', 'failed', 'invalid'];
@@ -21,6 +24,14 @@ function clearOwnedToken() {
     localStorage.removeItem(TOKEN_KEY);
   }
   ownedToken = null;
+}
+
+/* 归属检查（Sol 累计 P1）：仅当本流程捕获的 token 非空且仍严格等于当前 localStorage
+ * 值才拥有会话。false = 另一标签页已换入新 token（或 token 已被移除）——旧流程的
+ * status/complete/cancel 一律不得再发（否则 401 会让 api.js 合法清掉新 token）；
+ * startLogin 不查（用户在当前标签页主动新发起）。 */
+function ownsCurrentToken() {
+  return ownedToken !== null && localStorage.getItem(TOKEN_KEY) === ownedToken;
 }
 
 function resetFlow() {
@@ -95,6 +106,10 @@ el('btn-back-failed').addEventListener('click', () => showView('idle'));
 async function pollOnce() {
   const attemptId = state.attemptId;
   if (!attemptId) return;
+  if (!ownsCurrentToken()) {   // B 标签已换入新 token：下一轮不得携带它请求旧 attempt
+    invalidate('该确认已失效，请重新发起登录');
+    return;
+  }
   let terminal = false;
   try {
     const data = await api('/api/auth/login-confirmation/status?attemptId=' +
@@ -134,6 +149,10 @@ async function pollOnce() {
 }
 
 async function completeLogin(attemptId) {
+  if (!ownsCurrentToken()) {   // CONFIRMED 响应与 complete 之间换入新 token：不得携带发出
+    invalidate('该确认已失效，请重新发起登录');
+    return;
+  }
   let data;
   try {
     data = await api('/api/auth/login-confirmation/complete',
@@ -171,6 +190,10 @@ el('btn-back-invalid').addEventListener('click', restart);
 
 el('btn-cancel').addEventListener('click', async () => {
   const seq = ++flowSeq;
+  if (!ownsCurrentToken()) {   // B 标签已换入新 token：不得携带它取消旧 attempt
+    invalidate('该确认已失效，请重新发起登录');
+    return;
+  }
   try {
     await api('/api/auth/login-confirmation/cancel',
       { method: 'POST', body: { attemptId: state.attemptId } });
