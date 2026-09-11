@@ -160,15 +160,19 @@ Page({
   },
 
   logout() {
+    // 捕获发起时代次：退出在途时切换身份/重新登录（loginGen 自增）→ 旧退出回包
+    // 不清新身份 token、不触发重登（Sol 复审 P1：迟到 200/401 均不得清掉 B）
+    const gen = this.loginGen;
     request({
       url: '/api/session/logout',
       method: 'POST',
-      success: () => this.afterLogout(),
-      fail: () => this.afterLogout()
+      success: () => this.afterLogout(gen),
+      fail: () => this.afterLogout(gen)
     });
   },
 
-  afterLogout() {
+  afterLogout(gen) {
+    if (gen !== this.loginGen) return;   // 期间已切换身份/重新登录 → 旧退出回包丢弃
     wx.removeStorageSync(config.storage.token);
     this.autoLogin();
   }

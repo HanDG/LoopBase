@@ -25,10 +25,15 @@
   <view class="card" wx:elif="{{terminal === 'none'}}">
     <view class="hint">当前没有可拒绝的登录请求</view>
   </view>
+  <!-- 确认失败且事务已收口（错码超限作废等）→ 终态反馈，非通用空态 -->
+  <view class="card" wx:elif="{{terminal === 'failed'}}">
+    <view class="error">{{message || '确认失败，该登录请求已失效，请重新发起'}}</view>
+    <button bindtap="refresh">刷新</button>
+  </view>
 
   <!-- 空态（无待确认事务） -->
   <view class="card" wx:else>
     <view class="hint">当前没有待确认的登录请求</view>
-    <button bindtap="loadPending">刷新</button>
+    <button bindtap="refresh">刷新</button>
   </view>
 </view>

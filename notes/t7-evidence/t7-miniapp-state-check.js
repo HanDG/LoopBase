@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-/* T7 修复轮：miniapp index 状态机最小自检（node 直跑，mock wx/Page）。
+/* T7 修复轮：miniapp 状态机最小自检（node 直跑，mock wx/Page）。
  * 钉死 Sol/Terra 复审各项（微信开发者工具外的可运行检查）：
  *   1) 阻断——初态 loading 不得挡首次 onShow 的 autoLogin（修复后首次必发起）；
  *   3) 高——身份切换后旧代次回调不写回旧 token（切换清 token 后立即以新身份发起）；
  *   5) 中——绑定前重取 code 失败复位 binding（按钮不残留 disabled）；
  *   Terra P1——request.js 401 只清「本请求实际使用的 token」：旧身份请求迟到的
- *      401 不清已切换的新身份 token；当前 token 的 401 正常清除（S5）。
+ *      401 不清已切换的新身份 token；当前 token 的 401 正常清除（S5）；
+ *   Sol P1——logout 在途切换身份：旧退出回包（迟到 200/401）不清新身份 token、
+ *      不触发重登（S6，真实 logout 调用方，非仅封装层）；
+ *   Sol P2——confirm 400 复核后事务已收口 → 进入 failed 终态而非通用空态（S7）。
  * 用法：node notes/t7-evidence/t7-miniapp-state-check.js
  */
 const assert = require('assert');
@@ -29,10 +32,13 @@ const config = require('../../miniapp/config.js');
 const request = require('../../miniapp/utils/request.js');
 require('../../miniapp/pages/index/index.js');
 assert(pageDef, 'Page 定义未捕获');
+const indexDef = pageDef;
+require('../../miniapp/pages/login-confirm/login-confirm.js');
+const lcDef = pageDef;
 
-function makePage() {
-  const page = Object.assign({}, pageDef, {
-    data: JSON.parse(JSON.stringify(pageDef.data))
+function makePage(def) {
+  const page = Object.assign({}, def, {
+    data: JSON.parse(JSON.stringify(def.data))
   });
   page.setData = function (patch) { Object.assign(this.data, patch); };
   return page;
@@ -42,7 +48,7 @@ function makePage() {
 let loginCalls = 0, sessionCalls = 0;
 wx.login = opts => { loginCalls++; opts.success({ code: 'mock-code' }); };
 wx.request = opts => { if (opts.url.endsWith('/api/auth/miniapp/session')) sessionCalls++; };
-const p1 = makePage();
+const p1 = makePage(indexDef);
 p1.onLoad();
 p1.onShow();
 assert.strictEqual(loginCalls, 1, 'S1: 首次 onShow 应发起 1 次 wx.login');
@@ -54,7 +60,7 @@ const calls = [];
 wx.login = () => {};
 wx.request = opts => calls.push(opts);   // 捕获请求，不自动回包
 config.fakeIdentity = true;              // 打开 fake 面板（getCode 运行时读 config.fakeIdentity）
-const p2 = makePage();
+const p2 = makePage(indexDef);
 p2.data.fakeIdentity = true;             // 面板渲染标志
 const origGet = wx.getStorageSync;
 wx.getStorageSync = k => (k === 'loopbase_sim_identity' ? 'sim-admin' : store[k]);
@@ -77,7 +83,7 @@ config.fakeIdentity = false;             // 还原默认（false 不接管 wx.lo
 /* --- 场景 3：绑定前重取 code 失败复位 binding（finding 5） --- */
 wx.login = opts => opts.fail({ errMsg: 'login:fail' });
 wx.request = () => { throw new Error('不应发出请求'); };
-const p3 = makePage();
+const p3 = makePage(indexDef);
 p3.data.state = 'unbound';               // 到达绑定表单
 p3.data.phone = '13800138000';
 p3.submitBind();                         // binding=true → getCode → wx.login 失败
@@ -89,7 +95,7 @@ console.log('S3 OK  getCode 失败后 binding=false（按钮不再残留 disable
 const loginOpts = [], reqs = [];
 wx.login = opts => { loginOpts.push(opts); };
 wx.request = opts => { reqs.push(opts); };
-const p4 = makePage();
+const p4 = makePage(indexDef);
 p4.data.state = 'unbound';               // 到达绑定表单
 p4.data.phone = '13800138000';
 p4.submitBind();                         // gen=G：wx.login[0] 在途（绑定取码）
@@ -118,4 +124,57 @@ s5Reqs[0].success({ statusCode: 401, data: null });              // B 自身 401
 assert.strictEqual(store.loopbase_token, undefined, 'S5: 当前 token 的 401 正常清除');
 console.log('S5 OK  request.js 401 按捕获 token 守卫（旧 A 迟到不清 B；当前 401 正常清）');
 
-console.log('\n全部通过：T7 修复轮 miniapp 状态机五项自检 OK');
+/* --- 场景 6：logout 在途切换身份 → 旧退出回包不清新 token、不重登（Sol P1 反例） --- */
+const l6Reqs = [];
+let login6 = 0;
+wx.login = opts => { login6++; opts.success({ code: 'code-' + login6 }); };
+wx.request = opts => l6Reqs.push(opts);
+config.fakeIdentity = true;              // 切换后走 dev:openid 假身份，session 请求同步发出
+const p6 = makePage(indexDef);
+store.loopbase_token = 'A-token';
+p6.logout();                             // gen=G：A 身份退出请求在途（l6Reqs[0]）
+assert.strictEqual(l6Reqs.length, 1, 'S6: logout 应发出退出请求');
+p6.onSelectIdentity({ currentTarget: { dataset: { id: 'sim-boss' } } });   // 切换到 B → gen=G+1，session 请求 l6Reqs[1]
+assert.strictEqual(l6Reqs.length, 2, 'S6: 切换应即以新身份发起登录');
+assert.strictEqual(store.loopbase_token, undefined, 'S6: 切换瞬间已清 A token');
+l6Reqs[1].success({ statusCode: 200, data: { token: 'B-token', kind: 'admin' } });   // B 登录成功
+assert.strictEqual(store.loopbase_token, 'B-token', 'S6: 新身份 token 已写入');
+const login6AfterSwitch = login6;
+l6Reqs[0].success({ statusCode: 200, data: null });   // A 的退出迟到 200 → 必须被丢弃
+assert.strictEqual(store.loopbase_token, 'B-token', 'S6: 旧退出迟到 200 不得清除新身份 token');
+assert.strictEqual(login6, login6AfterSwitch, 'S6: 旧退出迟到 200 不得触发重登');
+store.loopbase_token = 'A-token';
+p6.logout();                             // gen=G+1：再次退出在途（l6Reqs[2]）
+p6.onSelectIdentity({ currentTarget: { dataset: { id: 'sim-admin' } } });   // 切到 C → gen=G+2（l6Reqs[3]）
+l6Reqs[3].success({ statusCode: 200, data: { token: 'C-token', kind: 'admin' } });
+assert.strictEqual(store.loopbase_token, 'C-token', 'S6: 二次切换新 token 已写入');
+l6Reqs[2].success({ statusCode: 401, data: null });   // A 的退出迟到 401 → 封装不清 C、回调被代次守卫丢弃
+assert.strictEqual(store.loopbase_token, 'C-token', 'S6: 旧退出迟到 401 不得清除新身份 token');
+assert.strictEqual(login6, login6AfterSwitch, 'S6: 旧退出迟到 401 不得触发重登');
+config.fakeIdentity = false;
+console.log('S6 OK  logout 在途切换：迟到 200/401 均不清新 token、不重登（真实 logout 调用方）');
+
+/* --- 场景 7：confirm 400 复核后事务已收口 → failed 终态且消息保留（Sol P2 反例） --- */
+const l7Reqs = [];
+wx.request = opts => l7Reqs.push(opts);
+const p7 = makePage(lcDef);
+p7.onShow();                             // 拉取待确认（l7Reqs[0]）
+l7Reqs[0].success({ statusCode: 200, data: {
+  attemptId: 'att-1', phoneTail: '8000',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+assert.strictEqual(p7.data.card && p7.data.card.attemptId, 'att-1', 'S7: 待确认卡片已渲染');
+assert.strictEqual(p7.data.terminal, '', 'S7: 卡片态 terminal 为空');
+p7.data.code = '111111';
+p7.confirm();                            // 提交确认码（l7Reqs[1]）
+assert.strictEqual(p7.data.confirming, true, 'S7: 确认请求在途 confirming=true');
+l7Reqs[1].success({ statusCode: 400, data: { message: '确认码错误次数过多，该请求已作废' } });
+assert.strictEqual(p7.data.confirming, false, 'S7: 400 后 confirming 复位');
+assert.strictEqual(p7.data.message, '确认码错误次数过多，该请求已作废', 'S7: 错误消息已展示');
+assert.strictEqual(l7Reqs.length, 3, 'S7: 400 后应自动复核待确认');
+l7Reqs[2].success({ statusCode: 200, data: {} });   // 复核：无待确认 → 事务已收口
+assert.strictEqual(p7.data.card, null, 'S7: 复核无待确认 → 卡片移除');
+assert.strictEqual(p7.data.terminal, 'failed', 'S7: 进入 failed 终态而非通用空态');
+assert.strictEqual(p7.data.message, '确认码错误次数过多，该请求已作废', 'S7: 终态消息保留（未被复核清空）');
+console.log('S7 OK  confirm 400 复核收口 → failed 终态卡片 + 消息保留');
+
+console.log('\n全部通过：T7 修复轮 miniapp 状态机七项自检 OK');

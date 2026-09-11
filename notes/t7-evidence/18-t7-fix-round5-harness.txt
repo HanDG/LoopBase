@@ -1,0 +1,29 @@
+=== node --check ===
+index.js OK
+login-confirm.js OK
+miniapp harness OK
+PC harness OK
+
+=== miniapp harness (S1..S7) ===
+S1 OK  首次 onShow 发起 autoLogin（loginCalls=1, sessionCalls=1）
+S2 OK  切换身份丢弃旧回调（存储最终 = token-for-sim-boss，非旧身份）
+S3 OK  getCode 失败后 binding=false（按钮不再残留 disabled）
+S4 OK  切换后旧取码成功不发 /bind（防服务端副作用）
+S5 OK  request.js 401 按捕获 token 守卫（旧 A 迟到不清 B；当前 401 正常清）
+S6 OK  logout 在途切换：迟到 200/401 均不清新 token、不重登（真实 logout 调用方）
+S7 OK  confirm 400 复核收口 → failed 终态卡片 + 消息保留
+
+全部通过：T7 修复轮 miniapp 状态机七项自检 OK
+
+=== PC harness (T-A..T-I) ===
+T-A OK  串行轮询：maxInFlight=1, completeCount=1（旧实现会 2 并发 2 complete）→ 跳转 tenants.html
+T-B OK  status 403 → 停止轮询 + 「登录确认已不可用」提示
+T-C OK  旧 status VOIDED 迟到 → 新流程（B-token/TB/等待视图）不受影响
+T-D OK  旧 status 401 迟到 → 新 token 保留、新流程继续
+T-E OK  旧 complete 迟到回包 → 新流程 token/attemptId/视图不变、不跳转
+T-F OK  旧发起迟到 500 → 新流程保持 waiting，不被覆盖为 failed
+T-G OK  迟到取消回包 → 新流程 token/attemptId/视图保持
+T-H OK  tenants 迟到退出 → 期间换入的新 token 保留、不跳转；同 token 退出正常清除
+T-I OK  tenants 迟到 /api/me 不覆盖新会话信息；当前会话（延迟回包）正常渲染
+
+全部通过：T7 修复轮 PC 九项自检 OK（无残留定时器）

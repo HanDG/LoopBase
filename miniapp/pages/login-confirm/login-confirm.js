@@ -25,9 +25,10 @@ Page({
     this.loadPending();
   },
 
-  /** 拉取待确认事务。keepMessage=true（confirm 失败后的复核）不清空错误提示。 */
-  loadPending(keepMessage) {
-    if (!keepMessage) this.setData({ message: '' });
+  /** 拉取待确认事务。recheck=true（confirm 失败后的复核）：不清空错误提示；
+   *  且若事务已收口（无待确认）→ 进入 failed 终态反馈而非通用空态（Sol 复审 P2）。 */
+  loadPending(recheck) {
+    if (!recheck) this.setData({ message: '' });
     request({
       url: '/api/auth/login-confirmation/pending',
       success: data => {
@@ -41,6 +42,8 @@ Page({
             },
             terminal: ''
           });
+        } else if (recheck) {
+          this.setData({ card: null, terminal: 'failed' });
         } else {
           this.setData({ card: null, terminal: '' });
         }
@@ -49,11 +52,17 @@ Page({
         if (res.statusCode === 401) {
           // 会话失效（token 已被 request 封装清除）→ 回登录页重新登录
           wx.reLaunch({ url: '/pages/index/index' });
+        } else if (recheck) {
+          // 复核失败：保留原错误提示，仍可手动刷新
         } else {
           this.setData({ message: '加载失败，请刷新重试' });
         }
       }
     });
+  },
+
+  refresh() {
+    this.loadPending();
   },
 
   onCodeInput(e) {

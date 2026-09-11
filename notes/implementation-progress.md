@@ -851,3 +851,18 @@ Terra 独立验收结论 NO-GO（现场主路径证据有效）：2 个 P1 + P2 
 - 六个 `node --check` 全过（api/app/tenants/request/login-confirm/index）
 
 **本轮未改后端 Java**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；`09-t7-fix-backend-run.log` 补录 2026-09-11 12:10 运行尾段（DevTools 主路径联调时追加）。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审与 Terra 验收。
+
+### T7 修复轮 5（Sol 复审 NO-GO → 二 finding 最小修复，2026-09-11）
+
+Sol 复审结论 NO-GO（Standards 通过、0 项阻断；PC T-A..T-I、小程序 S1..S5、六个语法检查独立复跑通过），Spec 二 finding：
+
+**P1 小程序 logout 回调无条件清 token（index.js）**：`logout()` 成功/失败回调直接清 token 并重登——A 身份退出请求在途时切换到 B，A 迟到的 200/401 回调仍会清掉 B 并触发重登（原 S5 只测 request 封装层，未覆盖真实 `logout` 调用方）。修复：发起时捕获 `loginGen` 代次，回包统一走 `afterLogout(gen)`——`gen !== this.loginGen`（期间已切换身份/重新登录）则丢弃，不清 token、不重登；代次一致才清 token + `autoLogin()`。与 getCode/bind/session 共用同一代次，无新状态。
+
+**P2 第三次错码后重拉到「无待确认」清掉终态消息（login-confirm.js）**：confirm 400 走 `loadPending(true)` 复核，原实现 recheck 分支到达 no-pending 时仍走空态分支并清 message——用户只见通用空态，看不到「确认已作废/失败」终态反馈。修复：`loadPending(recheck)` 语义收紧——`recheck=true` 不清空 message；复核到无待确认 → `card:null, terminal:'failed'`（终态卡片：`message || '确认失败，该登录请求已失效，请重新发起'` + 刷新按钮），非通用空态；wxml 新增 failed 终态卡（`wx:elif`，位于 none 之后、空态之前）。另修复 wxml bindtap 陷阱：`bindtap="loadPending"` 会把 event 对象当真值参数传入、误触发 recheck 路径 → 新增无参 `refresh()` 包装方法，三处刷新按钮统一 `bindtap="refresh"`。
+
+**回归断言（harness 扩展，node 直跑全过，输出见 [18-t7-fix-round5-harness.txt](t7-evidence/18-t7-fix-round5-harness.txt)）**：
+- [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js)：restructure——捕获 `indexDef` 后再 require login-confirm.js 捕获 `lcDef`，`makePage(def)` 参数化（S1..S4 改传 indexDef）；新增 **S6**（真实 `logout()` 调用方反例：在途切换 → 新身份 session 成功写 B/C-token → 旧退出迟到 200 与迟到 401 均不清新 token、`wx.login` 计数不变不重登）、**S7**（confirm 400 → 消息展示 → 自动复核请求发出 → 复核回「无待确认」→ `terminal==='failed'` 且消息保留）——**七项（S1..S7）全过**
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js)：无改动，**九项（T-A..T-I）复跑全过、无残留定时器**
+- 四个 `node --check` 全过（index/login-confirm/两 harness）
+
+**本轮未改后端 Java、未改 PC 静态页**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 4 个 miniapp 文件 + 2 个 notes 文件。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审（通过后方进入 Terra 验收）。
