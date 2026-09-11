@@ -10,7 +10,9 @@
  *      不触发重登（S6，真实 logout 调用方，非仅封装层）；
  *   Sol P2——confirm 400 复核后事务已收口 → 进入 failed 终态而非通用空态（S7）；
  *   Sol P1——错码复核 GET 在途时用户完成确认/拒绝（终态变化）→ 旧复核迟到回包
- *     不得覆盖终态、不得重新展示旧快照（S8，请求代次守卫）。
+ *     不得覆盖终态、不得重新展示旧快照（S8，请求代次守卫）；
+ *   Sol P1——confirm/reject 共用动作代次 + confirm 在途阻止 reject：乱序回包
+ *     不覆盖终态（S9）。
  * 用法：node notes/t7-evidence/t7-miniapp-state-check.js
  */
 const assert = require('assert');
@@ -240,4 +242,63 @@ assert.strictEqual(p8b.data.card, null, 'S8: 旧复核迟到不得重新展示�
 // 断言已全部完成，进程随定时器触发后自然退出。
 console.log('S8 OK  错码复核在途 → 确认/拒绝成功：旧复核迟到（空/旧快照）均不覆盖终态');
 
-console.log('\n全部通过：T7 修复轮 miniapp 状态机八项自检 OK');
+/* --- 场景 9：confirm/reject 动作代次——乱序回包不覆盖终态（Sol P1 反例） --- */
+const l9Reqs = [];
+wx.request = opts => l9Reqs.push(opts);
+
+/* 9a：confirm 在途时 reject 被阻止（方法守卫 + 按钮 disabled），请求不发出；
+ *  confirm 400 迟到（当前动作）→ 复核收口 → failed 终态（无 rejected 闪现/覆盖） */
+const p9 = makePage(lcDef);
+p9.onShow();                             // l9Reqs[0]
+l9Reqs[0].success({ statusCode: 200, data: {
+  attemptId: 'att-1', phoneTail: '8000',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+p9.data.code = '111111';
+p9.confirm();                            // l9Reqs[1]（confirming=true）
+assert.strictEqual(l9Reqs.length, 2, 'S9: confirm 请求已发出');
+p9.reject();                             // confirming 中 → 阻止
+assert.strictEqual(l9Reqs.length, 2, 'S9: confirm 在途时 reject 不发出请求');
+l9Reqs[1].success({ statusCode: 400, data: { message: '确认码错误' } });   // 当前动作 400 → 复核（l9Reqs[2]）
+assert.strictEqual(l9Reqs.length, 3, 'S9: 当前动作 confirm 400 正常触发复核');
+l9Reqs[2].success({ statusCode: 200, data: {} });
+assert.strictEqual(p9.data.terminal, 'failed', 'S9: 复核收口 → failed 终态');
+
+/* 9b：reject 先发（gen=G）→ confirm 后发（gen=G+1）→ confirm 成功先到 → confirmed；
+ *  reject no-op 迟到（旧代次）→ 丢弃，不得把 confirmed 改成 none */
+const s9bStart = l9Reqs.length;
+const p9b = makePage(lcDef);
+p9b.onShow();                            // l9Reqs[s9bStart]
+l9Reqs[s9bStart].success({ statusCode: 200, data: {
+  attemptId: 'att-2', phoneTail: '8001',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+p9b.reject();                            // l9Reqs[s9bStart+1]（gen=G）
+p9b.data.code = '222222';
+p9b.confirm();                           // l9Reqs[s9bStart+2]（gen=G+1，当前动作）
+l9Reqs[s9bStart + 2].success({ statusCode: 200, data: {} });   // confirm 成功先到
+assert.strictEqual(p9b.data.terminal, 'confirmed', 'S9: confirm 成功（当前动作）→ confirmed');
+l9Reqs[s9bStart + 1].success({ statusCode: 200, data: { rejected: false } });   // reject no-op 迟到
+assert.strictEqual(p9b.data.terminal, 'confirmed', 'S9: 迟到 reject no-op 不得把 confirmed 改成 none');
+assert.strictEqual(p9b.data.card, null, 'S9: 迟到 reject no-op 不写页面状态');
+
+/* 9c：reject 先发（gen=G）→ confirm 后发（gen=G+1）→ reject 成功先到（旧代次）→ 丢弃，
+ *  不显示 rejected；confirm 400 迟到（当前动作）→ 复核 → failed */
+const s9cStart = l9Reqs.length;
+const p9c = makePage(lcDef);
+p9c.onShow();                            // l9Reqs[s9cStart]
+l9Reqs[s9cStart].success({ statusCode: 200, data: {
+  attemptId: 'att-3', phoneTail: '8002',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+p9c.reject();                            // l9Reqs[s9cStart+1]（gen=G）
+p9c.data.code = '111111';
+p9c.confirm();                           // l9Reqs[s9cStart+2]（gen=G+1，当前动作）
+l9Reqs[s9cStart + 1].success({ statusCode: 200, data: { rejected: true } });   // reject 成功先到（旧代次）
+assert.strictEqual(p9c.data.terminal, '', 'S9: 非当前动作 reject 回包不写 rejected 终态');
+assert.strictEqual(p9c.data.card && p9c.data.card.attemptId, 'att-3', 'S9: 页面保持卡片态');
+l9Reqs[s9cStart + 2].success({ statusCode: 400, data: { message: '确认码错误' } });   // confirm 400 迟到（当前动作）
+assert.strictEqual(l9Reqs.length, s9cStart + 4, 'S9: 当前动作 confirm 400 正常触发复核');
+l9Reqs[s9cStart + 3].success({ statusCode: 200, data: {} });   // 复核：无待确认
+assert.strictEqual(p9c.data.terminal, 'failed', 'S9: 复核收口 → failed 终态');
+// 注：成功 confirm/reject 的 1500ms 回空态 setTimeout 同 S8，进程随定时器触发后退出。
+console.log('S9 OK  confirm/reject 动作代次：乱序回包不覆盖终态、confirm 在途阻止 reject');
+
+console.log('\n全部通过：T7 修复轮 miniapp 状态机九项自检 OK');

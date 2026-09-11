@@ -11,7 +11,7 @@
     <button class="primary" disabled="{{confirming}}" bindtap="confirm">
       {{confirming ? '确认中…' : '确认'}}
     </button>
-    <button bindtap="reject">拒绝</button>
+    <button disabled="{{confirming}}" bindtap="reject">拒绝</button>
     <view class="error" wx:if="{{message}}">{{message}}</view>
   </view>
 

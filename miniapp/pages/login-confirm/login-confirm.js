@@ -25,6 +25,10 @@ Page({
   // 确认/拒绝（终态变化）→ 旧复核回包不得覆盖终态或重新展示旧快照（Sol 复审 P1）
   _pendingGen: 0,
 
+  // 动作代次：confirm/reject 共用——新动作发起使旧动作回包失效（回包乱序不得
+  // 覆盖终态，Sol 复审 P1）；confirm 在途时 reject 被阻止（方法守卫 + 按钮 disabled）
+  _actionGen: 0,
+
   onShow() {
     this.loadPending();
   },
@@ -83,16 +87,19 @@ Page({
       return;
     }
     this.setData({ confirming: true, message: '' });
+    const gen = ++this._actionGen;   // 动作代次：新动作使旧 confirm/reject 回包失效（Sol 复审 P1）
     request({
       url: '/api/auth/login-confirmation/confirm',
       method: 'POST',
       data: { code },
       success: () => {
+        if (gen !== this._actionGen) return;   // 期间已有更新动作 → 旧回包不写任何状态
         this._pendingGen++;   // 终态变化：在途复核/拉取一律失效（Sol 复审 P1）
         this.setData({ confirming: false, card: null, code: '', terminal: 'confirmed' });
         setTimeout(() => this.loadPending(), 1500);   // 终态展示后回空态
       },
       fail: res => {
+        if (gen !== this._actionGen) return;   // 期间已有更新动作 → 旧回包不写任何状态
         this.setData({ confirming: false });
         if (res.statusCode === 401) {
           wx.reLaunch({ url: '/pages/index/index' });
@@ -109,15 +116,19 @@ Page({
   },
 
   reject() {
+    if (this.data.confirming) return;   // confirm 在途 → 阻止拒绝（按钮 disabled + 方法守卫，Sol 复审 P1）
+    const gen = ++this._actionGen;   // 动作代次：新动作使旧 confirm/reject 回包失效（Sol 复审 P1）
     request({
       url: '/api/auth/login-confirmation/reject',
       method: 'POST',
       success: data => {
+        if (gen !== this._actionGen) return;   // 期间已有更新动作 → 旧回包不写任何状态
         this._pendingGen++;   // 终态变化：在途复核/拉取一律失效（Sol 复审 P1）
         this.setData({ card: null, terminal: data.rejected ? 'rejected' : 'none' });
         setTimeout(() => this.loadPending(), 1500);
       },
       fail: res => {
+        if (gen !== this._actionGen) return;   // 期间已有更新动作 → 旧回包不写任何状态
         if (res.statusCode === 401) {
           wx.reLaunch({ url: '/pages/index/index' });
         } else {

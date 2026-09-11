@@ -881,3 +881,21 @@ Sol 复审结论 NO-GO（原两项 P1/P2 已确认修复，S1～S7 自检、差�
 - 四个 `node --check` 全过（index/login-confirm/两 harness）
 
 **本轮未改后端 Java、未改 PC 静态页**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 login-confirm.js + 2 个 notes 文件。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审（通过后方进入 Terra 验收）。
+
+### T7 修复轮 7（Sol 复审 NO-GO → confirm/reject 动作代次守卫，2026-09-11）
+
+Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、S1～S8 通过，未触碰既有脏改动），Spec 新 P1：
+
+**P1 confirm/reject 无互斥守卫，乱序回包覆盖终态（login-confirm.js）**：confirm 在途时 reject 按钮仍可点，两条请求回包乱序时——确认成功后，迟到的拒绝 no-op 回包（`rejected:false`）把 `confirmed` 改成 `none`；拒绝成功后，迟到的确认 400 触发复核、把 `rejected` 改成 `failed`。
+
+**修复**：
+- `_actionGen` 动作代次（confirm/reject 共用）：发起时 `++_actionGen` 捕获，success/fail 回调首行核对 `gen !== this._actionGen` 即丢弃——非当前动作的回包完全不写页面状态（含 confirm 400 分支不触发复核、401 分支不 reLaunch）
+- `reject()` 方法守卫 `if (this.data.confirming) return` + wxml reject 按钮 `disabled="{{confirming}}"`——confirm 在途时拒绝被阻止，杜绝「确认进行中仍可拒绝」的乱序源头
+- 与 round-6 的 `_pendingGen`（复核/拉取代次）正交共存：动作回包先过动作代次、终态变化时仍 `_pendingGen++` 使在途复核失效
+
+**回归断言（harness 扩展，node 直跑全过，输出见 [20-t7-fix-round7-harness.txt](t7-evidence/20-t7-fix-round7-harness.txt)）**：
+- [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js)：新增 **S9** 钉死乱序三形态——9a confirm 在途时 `reject()` 无请求发出（阻止），confirm 400（当前动作）正常触发复核 → failed；9b reject 先发 → confirm 后发（confirm 成功先到 → `confirmed`）→ 迟到 reject no-op 回包不得改成 `none`、不写页面状态；9c reject 先发 → confirm 后发（reject 成功先到，旧代次）→ 不写 `rejected` 终态、保持卡片态，confirm 400（当前动作）正常触发复核 → failed——**九项（S1..S9）全过**
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js)：无改动，**九项（T-A..T-I）复跑全过、无残留定时器**
+- 四个 `node --check` 全过（index/login-confirm/两 harness）
+
+**本轮未改后端 Java、未改 PC 静态页**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 login-confirm.js + login-confirm.wxml + 2 个 notes 文件。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审（通过后方进入 Terra 验收）。
