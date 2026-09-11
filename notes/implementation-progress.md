@@ -825,3 +825,10 @@ Sol 复审 `5c66b0b` 结论 NO-GO：P1 指出 `startSeq` 只守 success，三个
 **历史口径更正（P2-2）**：round-2「明文凭证不再存在于仓库历史」表述过满，更正为「当前可达分支历史无明文凭证」——旧 `f7ff30e` 对象仍存于本机 reflog（不被分支/普通 ref 引用）；彻底清除需另行授权 reflog 过期与对象清理，未执行。DB 只读复核 session 9/10/12/13/14 均 `revoked=true`。
 
 **本轮未改后端 Java**：门禁证据沿用 round-1（83 total / 83-83）；未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审。
+
+### Sol 本地修复复审归档（2026-09-11）
+
+- 复审结论：**本地修复复审通过，Standards 与 Spec 无新 finding**。详情见 [t7-sol-review.md](t7-sol-review.md)。
+- `04fa99c` 的 `flowSeq` 已贯穿 start/cancel/logout 全部异步出口；PC harness T-A 至 T-H、小程序 harness S1 至 S4 与四个 `node --check` 均通过，无残留定时器。
+- 当前可达分支历史中的 token/confirmCode 已脱敏，含密 PNG 已删除；旧 `f7ff30e` 仅保留于本机 reflog，未执行 reflog/object 清理。完整 PostgreSQL 门禁沿用修复轮 1 的 83/83 证据，本轮未重跑。
+- 微信开发者工具/真机路径 A 未执行，T7 保持外部未就绪；不安排 Terra 最终验收、不启动 T8，M1 与正式 GO 均未发生。
