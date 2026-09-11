@@ -7,7 +7,8 @@
  * 另一标签页已换入的新会话 token。
  * 受限请求归属守卫（Sol 累计 P1）：旧流程发出受限请求前核对 ownsCurrentToken()——
  * 不再拥有 token 时不得携带别标签的新 token 请求旧 attempt（api.js 会按「本请求
- * 使用的 token」合法清掉它），只收口本标签页的 attempt/timer/视图。 */
+ * 使用的 token」合法清掉它），只收口本标签页的 attempt/timer/视图；complete 成功
+ * 回包后同样核对——在途期间换入新 token 时不得覆盖它、不得跳转。 */
 
 const el = id => document.getElementById(id);
 const VIEWS = ['idle', 'waiting', 'failed', 'invalid'];
@@ -167,6 +168,10 @@ async function completeLogin(attemptId) {
     return;
   }
   if (state.attemptId !== attemptId) return;   // 新流程已接管：不覆盖新 token/状态
+  if (!ownsCurrentToken()) {   // complete 在途期间换入新 token：不得覆盖它、不得跳转
+    invalidate('该确认已失效，请重新发起登录');
+    return;
+  }
   localStorage.setItem(TOKEN_KEY, data.token);   // 换发全权会话（受限会话已撤销）
   ownedToken = data.token;   // 换发会话同样归属本流程（Sol P1-B）
   state.attemptId = null;

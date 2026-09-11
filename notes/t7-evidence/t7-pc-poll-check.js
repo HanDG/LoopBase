@@ -17,6 +17,8 @@
  *   Sol 累计 P1——旧 tab 越权请求守卫：B 换入新 token 后，旧 A 的下一轮 status /
  *      complete / cancel 不得携带它发出（401 会让 api.js 合法清掉 B-token），守卫失守
  *      → 零新请求、B-token 保留、A 只收口本标签 attempt/timer/失效视图（T-L/T-M/T-N）。
+ *   Sol 轮 11 P1——complete 在途换入：A 的 complete 成功回包到达时若 B 已换入新 token，
+ *      不得覆盖 B-token、不得跳转，只本标签失效收口（T-O）。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -576,7 +578,52 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   vm.runInContext('stopTimers()', bSandbox);
   console.log('T-N OK  B 换入后旧 A 点取消 → 零 cancel 请求、B-token 保留、A 失效收口');
 
-  assert.strictEqual(activeTimers.size, 0, 'T-L..T-N 后不得残留定时器（守卫收口纪律）');
+  /* --- T-O：complete 在途换入（Sol 轮 11 P1）——A 的 complete 已发出（用 A-token），
+   *     期间 B 换入 B-token，A 成功回包到达：不得把 B-token 覆盖成 A-full-token、
+   *     不得跳转，只本标签失效收口；B 流程不受影响。与 T-M 互补：T-M 钉「发 complete
+   *     前换入」（请求都不发），本轮钉「发出去之后换入」（回包不落地写）。 --- */
+  let oComplete = 0;
+  delete store.loopbase_token;
+  vm.runInContext('resetFlow();', sandbox);
+  vm.runInContext('resetFlow();', bSandbox);
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-token', attemptId: 'TA', confirmCode: '111111', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('login-confirmation/status'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'CONFIRMED' }) });   // 立即 CONFIRMED → complete 用 A-token 发出
+    if (u.includes('login-confirmation/complete')) {
+      oComplete++;
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200,
+        json: async () => ({ token: 'A-full-token', kind: 'PLATFORM_ADMIN', expiresAt: '2026-09-11T02:00:00Z' }) }), 1500));   // 在途期间 B 换入
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  els.phone.value = '13800138000';
+  vm.runInContext('startLogin()', sandbox);      // A：A-token / TA → CONFIRMED → complete 在途（1.5s）
+  await sleep(100);
+  assert.strictEqual(oComplete, 1, 'T-O: complete 已用 A-token 发出（前提）');
+  await bTakeOver();                             // 在途期间 B 标签换入 B-token
+  assert.strictEqual(store.loopbase_token, 'B-token', 'T-O: B-token 在 complete 回包前已换入（前提成立）');
+  await sleep(1700);                             // A 的 complete 成功回包到达
+  const afterO = vm.runInContext(`({
+    attemptId: state.attemptId,
+    invalid: !document.getElementById('view-invalid').hidden,
+    msg: document.getElementById('invalid-message').textContent,
+    pollTimer: state.pollTimer
+  })`, sandbox);
+  assert.strictEqual(oComplete, 1, 'T-O: complete 恰一次（无重试）');
+  assert.strictEqual(afterO.attemptId, null, 'T-O: A 清自己的 attempt');
+  assert.strictEqual(afterO.pollTimer, null, 'T-O: A 定时器已停');
+  assert.strictEqual(afterO.invalid, true, 'T-O: A 显示既有失效视图');
+  assert.ok(afterO.msg.includes('该确认已失效'), 'T-O: A 失效文案符合既有页面语义');
+  assert.strictEqual(store.loopbase_token, 'B-token', 'T-O: complete 成功回包不得覆盖 B-token');
+  assert.strictEqual(sandbox.location.href, '', 'T-O: 不得跳转 tenants.html');
+  assert.strictEqual(vm.runInContext('state.attemptId', bSandbox), 'TB', 'T-O: B 流程不受影响');
+  vm.runInContext('stopTimers()', bSandbox);
+  console.log('T-O OK  complete 在途换入 → 成功回包不覆盖 B-token、不跳转、A 失效收口');
 
-  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫；无残留定时器）');
+  assert.strictEqual(activeTimers.size, 0, 'T-L..T-O 后不得残留定时器（守卫收口纪律）');
+
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });
