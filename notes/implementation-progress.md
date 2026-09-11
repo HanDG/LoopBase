@@ -899,3 +899,21 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 - 四个 `node --check` 全过（index/login-confirm/两 harness）
 
 **本轮未改后端 Java、未改 PC 静态页**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 login-confirm.js + login-confirm.wxml + 2 个 notes 文件。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审（通过后方进入 Terra 验收）。
+
+### T7 修复轮 8（异步状态机一次收口，2026-09-11）
+
+按 Sol 第 7 轮 NO-GO 指示从逐 finding 打补丁转为一次收口：重写 `login-confirm.js`（四项契约合一），harness 从八项扩到十项，S9/S10 全面改写。代码+证据提交 `6e177d9`（本 progress 单独提交以避免 amend 哈希自引用）。
+
+**契约实现（login-confirm.js 全量重写）**：
+
+1. **confirm/reject 全局互斥（共享 `busy`）**：data.busy 为共享处理中状态——任一动作在途时，另一动作与同动作重复点击均不发第二个请求（WXML 两按钮 `disabled="{{busy}}"` + 两个 handler 内同步守卫 `if (this.data.busy) return` 双保险）；进入动作先置 busy，仅当前动作自己的 success/fail 回包可解除；confirm 按钮文案改中性「处理中…」（不再把拒绝处理中误写成确认中）。`confirming` 字段删除。
+2. **动作代次 `_actionGen`**：每次合法动作发起自增并捕获；过期动作回包直接 return——不写 data、不触发复核、不 reLaunch、不清当前动作的处理中状态。当前动作成功才写 confirmed/rejected 终态；失败才恢复可操作；400 确认失败仍按既有规则进入服务端事实复核（`loadPending(true)`）。
+3. **拉取/复核代次 `_pendingGen`**：保护初始拉取、刷新与复核；动作成功 `_pendingGen++` 使在途 pending/复核失效；旧 pending 的 success/fail/401 均不覆盖终态、不复活卡片、不跳转。
+4. **终态刷新 timer 与生命周期**：终态后 1.5s 回空态刷新保存 `_refreshTimer` 句柄（`_scheduleRefresh()`）；回调执行前确认 `_visible` 且 terminal 仍属本终态流程，否则不发 /pending、不 setData；`onHide`/`onUnload` 走 `_invalidate()`——取消 timer 并推进双代次使在途回包全部失效；`onShow` 复位 busy 并以服务端事实重新拉取，不复用离开前回包。未新增任何框架/库/配置，仅页面实例字段 + 原生 timer。
+
+**回归断言（harness 重写，node 直跑全过，输出见 [21-t7-fix-round8-harness.txt](t7-evidence/21-t7-fix-round8-harness.txt)）**：
+- [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js)：S1–S8 保留（S7 适配 `confirming`→`busy`；S8 即「旧复核在确认/拒绝成功后返回空或旧快照不覆盖终态、不复活卡片」）；**S9 重写为互斥组**（9a 连续两次 confirm 只发一条请求 + confirmed 稳定；9b confirm 在途时 reject 不发请求 + confirm 400 仍复核 → failed；9c reject 在途时 confirm 不发请求 + rejected 稳定；9d 人为迟到的旧动作回包零副作用——onHide 使代次过期后迟到回包不清 busy、不写 message、不触发复核、不 reLaunch）；**S10 新增生命周期组**（10a confirm 在途 → onHide → 迟到 200 不写终态/不清 busy/不 reLaunch，重新 onShow 复位 busy + 本轮拉取、离开前 pending 迟到回包不复活卡片、本轮结果被接受；10b 复核 GET 在途 → 正确确认成功 → 复核迟到 401 不 reLaunch、不覆盖终态，终态刷新 timer 已排定 → onHide 取消、onUnload 无残留）——**十项（S1..S10）全过**
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js)：无改动，**九项（T-A..T-I）复跑全过、无残留定时器**
+- `node --check` ×4 全过（index/login-confirm/两 harness）；`git diff --check` 本轮允许范围通过（全树命令被既有脏改动 `project.config.json` 的 CRLF 尾随空白拦截——DevTools 生成文件，禁止触碰，未处理）
+
+**本轮未改后端 Java、未改 PC 静态页、未改 index.js**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 login-confirm.js + login-confirm.wxml + 2 个 notes 文件。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 做「累计 T7 异步状态机」复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
