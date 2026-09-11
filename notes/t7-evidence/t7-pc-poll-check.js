@@ -23,6 +23,10 @@
  *      新会话，再点「退出登录」→ 不得携带新 token 注销（服务端会吊销别人会话）、不得
  *      清除它，只回登录页（T-P）；迟到退出/迟到 /api/me 回包守卫不变（T-H/T-I 重构为
  *      本页拥有点击 token 的形态）。
+ *   Terra 轮 13 P1——轮询代次：status 在途时用户点取消（cancel 回包延迟），旧 status
+ *      返回 CONFIRMED 不得触发 complete——pollOnce 发起时捕获 flowSeq，回包副作用前
+ *      核对代次+attemptId；completeLogin 发请求前与成功回包后同核对（T-Q）；
+ *      取消在途时 PENDING 也不得再排下一轮（串行轮询在代次失配时干净停转）。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -683,7 +687,58 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   vm.runInContext('stopTimers()', bSandbox);
   console.log('T-O OK  complete 在途换入 → 成功回包不覆盖 B-token、不跳转、A 失效收口');
 
-  assert.strictEqual(activeTimers.size, 0, 'T-L..T-O 后不得残留定时器（守卫收口纪律）');
+  /* --- T-Q：取消在途时旧 status CONFIRMED 不得触发 complete（Terra 轮 13 P1）——
+   *     A 处于等待态、status(A) 在途；用户点取消（cancel 回包 3s 延迟未返回）；status(A)
+   *     返回 CONFIRMED → 不得调 /complete、不得写入全权 token、不得跳转 tenants.html；
+   *     cancel 回包到达后旧流程正常收口回表单。判别力：旧基线（5801687）status 回包只核
+   *     attemptId（取消只增 flowSeq 不改 attemptId）→ completeLogin 被调 → complete 发出、
+   *     全权 token 写入、跳转——三条主断言全失败。 --- */
+  let qComplete = 0, qCancel = 0;
+  delete store.loopbase_token;
+  vm.runInContext('resetFlow();', sandbox);
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-token', attemptId: 'TA', confirmCode: '111111', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('login-confirmation/status'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({ status: 'CONFIRMED' }) }), 1500));   // status 在途期间用户点取消
+    if (u.includes('login-confirmation/cancel')) {
+      qCancel++;
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 3000));   // cancel 回包延迟（3s）未返回
+    }
+    if (u.includes('login-confirmation/complete')) {
+      qComplete++;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-full-token', kind: 'PLATFORM_ADMIN', expiresAt: '2026-09-11T02:00:00Z' }) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  els.phone.value = '13800138000';
+  vm.runInContext('startLogin()', sandbox);      // A：等待态，首轮 status 在途（1.5s → CONFIRMED）
+  await sleep(100);
+  assert.strictEqual(qCancel, 0, 'T-Q: 前提——点击前无 cancel 请求');
+  els['btn-cancel'].listeners.click();           // 用户点取消（cancel 3s 延迟在途）
+  await sleep(100);
+  assert.strictEqual(qCancel, 1, 'T-Q: cancel 请求已发出（前提）');
+  await sleep(1600);                             // status(A) 返回 CONFIRMED（t≈1.7s，cancel 3s 未返回）
+  assert.strictEqual(qComplete, 0, 'T-Q: 取消在途时旧 status CONFIRMED 不得调 /complete');
+  assert.strictEqual(store.loopbase_token, 'A-token', 'T-Q: 不得写入全权 token（本标签受限会话保持不变）');
+  assert.strictEqual(sandbox.location.href, '', 'T-Q: 不得跳转 tenants.html');
+  await sleep(1500);                             // cancel 回包（3s）到达 → restart 收口回表单
+  const afterQ = vm.runInContext(`({
+    attemptId: state.attemptId,
+    idle: !document.getElementById('view-idle').hidden,
+    invalid: !document.getElementById('view-invalid').hidden,
+    pollTimer: state.pollTimer
+  })`, sandbox);
+  assert.strictEqual(qComplete, 0, 'T-Q: 全程零 complete 请求');
+  assert.strictEqual(afterQ.attemptId, null, 'T-Q: cancel 回包后旧流程正常收口（attempt 清空）');
+  assert.strictEqual(afterQ.idle, true, 'T-Q: 收口后回到表单视图（用户点取消的诚实结果）');
+  assert.strictEqual(afterQ.invalid, false, 'T-Q: 不得切失效视图（用户主动取消，非失效）');
+  assert.strictEqual(afterQ.pollTimer, null, 'T-Q: 轮询定时器已停（不再排下一轮）');
+  assert.strictEqual(store.loopbase_token, undefined, 'T-Q: 本标签受限 token 随收口正常清除');
+  console.log('T-Q OK  取消在途 status CONFIRMED → 零 complete、无全权 token 写入、不跳转；cancel 回包后正常回表单');
 
-  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属；无残留定时器）');
+  assert.strictEqual(activeTimers.size, 0, 'T-L..T-Q 后不得残留定时器（守卫收口纪律）');
+
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });

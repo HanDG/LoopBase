@@ -8,7 +8,11 @@
  * 受限请求归属守卫（Sol 累计 P1）：旧流程发出受限请求前核对 ownsCurrentToken()——
  * 不再拥有 token 时不得携带别标签的新 token 请求旧 attempt（api.js 会按「本请求
  * 使用的 token」合法清掉它），只收口本标签页的 attempt/timer/视图；complete 成功
- * 回包后同样核对——在途期间换入新 token 时不得覆盖它、不得跳转。 */
+ * 回包后同样核对——在途期间换入新 token 时不得覆盖它、不得跳转。
+ * 轮询代次守卫（Terra 轮 13 P1）：pollOnce 发起时捕获本代 flowSeq，status 回包后
+ * 任何副作用前核对代次与 attemptId——用户已取消（cancel 在途）时，旧 status 回包
+ * CONFIRMED 不得触发 complete；completeLogin 发请求前与成功回包后同样核对代次——
+ * 取消后的旧 complete 请求/回包不得换发全权 token、不得跳转。 */
 
 const el = id => document.getElementById(id);
 const VIEWS = ['idle', 'waiting', 'failed', 'invalid'];
@@ -98,14 +102,17 @@ function failWith(message) {
 el('btn-back-failed').addEventListener('click', () => showView('idle'));
 
 /* --- 轮询：串行自续（上次完成才排下次，杜绝并发 complete）---
- *     代次纪律（Sol 复审 P1-1）：pollOnce 捕获 attemptId 即代次，每次 await 后、
- *     任何副作用前校验 state.attemptId 仍为捕获值——旧 status/complete 响应
- *     （VOIDED/EXPIRED/401/4xx/完整回包）一律不得影响新流程的 token、attemptId 与视图；
+ *     代次纪律（Sol 复审 P1-1 + Terra 轮 13）：pollOnce 捕获 attemptId 与 flowSeq
+ *     双代次，每次 await 后、任何副作用前校验两者仍为捕获值（cancel 只增 flowSeq
+ *     不改 attemptId，单核 attemptId 会漏掉取消在途的交错）——旧 status/complete
+ *     响应（VOIDED/EXPIRED/401/4xx/完整回包/取消在途时的 CONFIRMED）一律不得
+ *     影响新流程或取消后流程的 token、attemptId 与视图；
  *     PENDING 继续等待；CONFIRMED → complete(attemptId)；EXPIRED → 过期；
  *     VOIDED/CANCELLED → 失效；轮询 401 → 被新发起替代（失效信号，不跳通用登录）；
  *     其余 4xx（403/404 等）→ 非瞬时，停止轮询并提示；网络错误 / 5xx / 408 / 429 → 瞬时继续 */
 async function pollOnce() {
   const attemptId = state.attemptId;
+  const seq = flowSeq;   // 本轮询的流程代次（Terra 轮 13）：发起后用户取消/新发起 → 旧回包不得续行
   if (!attemptId) return;
   if (!ownsCurrentToken()) {   // B 标签已换入新 token：下一轮不得携带它请求旧 attempt
     invalidate('该确认已失效，请重新发起登录');
@@ -115,12 +122,13 @@ async function pollOnce() {
   try {
     const data = await api('/api/auth/login-confirmation/status?attemptId=' +
       encodeURIComponent(attemptId));
+    if (seq !== flowSeq) return;   // 期间用户已取消/重新发起（cancel 在途）：旧 status 回包丢弃（Terra 轮 13）
     if (state.attemptId !== attemptId) return;   // 旧 status 响应：新流程已接管 → 丢弃
     switch (data.status) {
       case 'CONFIRMED':
         terminal = true;
         stopTimers();
-        await completeLogin(attemptId);
+        await completeLogin(attemptId, seq);
         return;
       case 'EXPIRED':
         terminal = true;
@@ -134,6 +142,7 @@ async function pollOnce() {
       default: // PENDING → 继续等待
     }
   } catch (e) {
+    if (seq !== flowSeq) return;   // 期间用户已取消/重新发起：旧失败回包不打扰（Terra 轮 13）
     if (state.attemptId !== attemptId) return;   // 旧响应失败：不打扰新流程
     if (e.status === 401) {
       terminal = true;
@@ -144,12 +153,13 @@ async function pollOnce() {
     }
     // 其余（网络错误 / 5xx / 408 / 429）→ 瞬时，保持轮询，不中断
   }
-  if (!terminal && state.attemptId === attemptId) {
-    state.pollTimer = setTimeout(pollOnce, 2500);   // 2–3s 串行轮询
+  if (!terminal && seq === flowSeq && state.attemptId === attemptId) {
+    state.pollTimer = setTimeout(pollOnce, 2500);   // 2–3s 串行轮询（取消在途时不再排下一轮）
   }
 }
 
-async function completeLogin(attemptId) {
+async function completeLogin(attemptId, seq) {
+  if (seq !== flowSeq) return;   // 用户已取消/重新发起：旧 CONFIRMED 不得再发起 complete（Terra 轮 13）
   if (!ownsCurrentToken()) {   // CONFIRMED 响应与 complete 之间换入新 token：不得携带发出
     invalidate('该确认已失效，请重新发起登录');
     return;
@@ -159,6 +169,7 @@ async function completeLogin(attemptId) {
     data = await api('/api/auth/login-confirmation/complete',
       { method: 'POST', body: { attemptId } });
   } catch (e) {
+    if (seq !== flowSeq) return;   // 期间用户已取消/重新发起：旧 complete 失败不打扰（Terra 轮 13）
     if (state.attemptId !== attemptId) return;   // 新流程已接管：旧 complete 失败不打扰
     if (e.status >= 400 && e.status < 500) {
       invalidate('该确认已失效，请重新发起登录');
@@ -167,6 +178,7 @@ async function completeLogin(attemptId) {
     }
     return;
   }
+  if (seq !== flowSeq) return;   // complete 在途期间用户已取消/重新发起：不换发全权 token、不跳转（Terra 轮 13）
   if (state.attemptId !== attemptId) return;   // 新流程已接管：不覆盖新 token/状态
   if (!ownsCurrentToken()) {   // complete 在途期间换入新 token：不得覆盖它、不得跳转
     invalidate('该确认已失效，请重新发起登录');
