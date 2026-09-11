@@ -917,3 +917,18 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 - `node --check` ×4 全过（index/login-confirm/两 harness）；`git diff --check` 本轮允许范围通过（全树命令被既有脏改动 `project.config.json` 的 CRLF 尾随空白拦截——DevTools 生成文件，禁止触碰，未处理）
 
 **本轮未改后端 Java、未改 PC 静态页、未改 index.js**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 login-confirm.js + login-confirm.wxml + 2 个 notes 文件。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 做「累计 T7 异步状态机」复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
+
+### T7 修复轮 9（Sol P1-A/P1-B 一次修复，2026-09-11）
+
+按 Sol 复审两个累计 P1 一次修复（本次不改后端 Java，故不复跑后端门禁；PC 静态页本轮有改动）。代码+证据提交 `9aeea0d`（本 progress 单独提交以避免 amend 哈希自引用）。
+
+**P1-A（miniapp 绑定页 submitBind 可重入，index.js）**：WXML `disabled="{{binding}}"` 只管渲染态，handler 可重入；两次 bind 共享 `loginGen` 时迟到回包互相覆盖（成功被失败覆盖为 failed），且可能重复发起服务端 bind。修复 = `submitBind()` 顶部同步守卫 `if (this.data.binding) return;`——绑定处理中禁止二次发起，仅一条 `wx.login → /api/auth/miniapp/bind` 在途；复用既有 `loginGen` 代次守卫（身份切换后旧 bind 迟到 success/fail 零副作用）与 getCode 失败恢复 `binding=false`（可重试），未新增任何框架/字段。
+
+**P1-B（PC 登录页跨标签共享 localStorage 的 token 清理，app.js）**：旧 tab A 的 `invalidate() → resetFlow()` 无条件删共享 token，tab B 已换入新 token 时被 A 删除。修复 = 各流程获得 token 后捕获 `ownedToken`（startLogin/completeLogin 成功后），`clearOwnedToken()` 条件清理：仅当「本流程捕获值仍等于当前 localStorage 值」才删除（另一标签换入新 token → 不动；未获得过 token → 不动），始终复位捕获值；`resetFlow` 统一走 `clearOwnedToken()`，覆盖 invalidate/restart/cancel/失败收口全部清理入口。**实现期根因**：首次编辑遗留了旧的无条件 `resetFlow`（其后定义因函数提升覆盖新实现，`localStorage.removeItem` 成为唯一未守卫删除点），本轮删除该残留后修复生效——调试证据（两 realm 各捕获 token、A 失效收口时 `owned="A-token" cur="B-token"` 不删）确认机制。api.js 既有「捕获 token 401 守卫」已满足，未改动。
+
+**回归断言（harness 扩展，node 直跑全过，输出见 [22-t7-fix-round9-harness.txt](t7-evidence/22-t7-fix-round9-harness.txt)）**：
+- [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js)：新增 **S11 绑定互斥组**——11a 连续两次 `submitBind()` 仅一次取码/一条 bind（同步守卫防重入）；11b bind 成功后第二个旧 bind 迟到失败 → 仍 bound、token 不变、不进 failed；11c 身份切换后旧 bind 迟到 success/fail 零副作用（token/状态/流程不动）——**十项 + 三项（S1..S11）全过**
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js)：新增 **T-J 跨标签三收口**（两个独立 vm 上下文/共享 localStorage：A 持 A-token 轮询，B 新登录换入 B-token；A 迟到 401 / VOIDED / CANCELLED 收口 → A 显示失效视图但 **B-token 保留**）+ **T-K 正向对照**（本标签 token 未被替换 → VOIDED 收口正常清除自身 token）——**九项 + 四项（T-A..T-K）全过、无残留定时器**
+- `node --check` ×4 全过；`git diff --check 9f16ff8...HEAD` 累计范围 **exit 0**（09 日志 18-21 行尾随空白已清除，不再被既有脏改动拦截——本次为提交区间比较，与工作树无关）
+
+**本轮未改后端 Java、未改 api.js**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 app.js + index.js + 2 个 harness + 22 号证据 + 09 日志空白修复。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 做「累计 T7 异步状态机」累计复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
