@@ -15,6 +15,8 @@
  *     与另一动作均不发第二个请求，乱序/过期回包不写状态（S9）；
  *   收口契约 4——onHide/onUnload 取消终态刷新 timer 并使在途回包失效；重显只接受
  *     本轮拉取结果；旧 pending 401 不 reLaunch（S10）。
+ *   Sol P1-A——绑定页提交互斥：handler 同步守卫防重入，连续两次 submitBind 只发一条
+ *     wx.login/bind；被重登/身份切换取代的旧 bind 迟到 success/fail 零副作用（S11）。
  * 用法：node notes/t7-evidence/t7-miniapp-state-check.js
  */
 const assert = require('assert');
@@ -378,4 +380,86 @@ assert.strictEqual(p10b._refreshTimer, null, 'S10: onUnload 无残留定时器')
 // 注：S8/S9/S10 成功 confirm/reject 的 1500ms 回空态 setTimeout 同前，进程随定时器触发后退出。
 console.log('S10 OK  终态刷新 timer 与生命周期：onHide/onUnload 取消、旧回包不复活卡片/不跳转');
 
-console.log('\n全部通过：T7 修复轮 miniapp 状态机十项自检 OK');
+/* --- 场景 11：绑定页提交互斥（Sol P1-A）---
+ *   11a：连续两次 submitBind 只发一次取码/一条 bind（handler 同步守卫——WXML disabled
+ *       只管渲染态，可重入；两次 bind 共享 loginGen 时迟到回包互相覆盖）；
+ *   11b：bind 成功后第二个 bind 被重登取代 → 其迟到失败回包不得覆盖 bound、不得动 token；
+ *   11c：身份切换后旧 bind 迟到 success/fail 均零副作用。 */
+const l11Reqs = [], l11Logins = [];
+wx.login = opts => { l11Logins.push(opts); };
+wx.request = opts => l11Reqs.push(opts);
+config.fakeIdentity = false;
+
+/* 11a：连续两次 submitBind → 仅一次取码、一条 bind */
+const p11a = makePage(indexDef);
+p11a.data.state = 'unbound';
+p11a.data.phone = '13800138000';
+p11a.submitBind();                            // binding=true，wx.login 在途
+p11a.submitBind();                            // 同步守卫拦截（WXML disabled 之外的 handler 级防线）
+assert.strictEqual(l11Logins.length, 1, 'S11: 连续两次 submitBind 只取一次码');
+assert.strictEqual(l11Reqs.filter(r => r.url.endsWith('/api/auth/miniapp/bind')).length, 0,
+  'S11: 取码完成前不得发出 bind');
+l11Logins[0].success({ code: 'mock-code' });
+assert.strictEqual(l11Reqs.filter(r => r.url.endsWith('/api/auth/miniapp/bind')).length, 1,
+  'S11: 取码成功只发一条 bind 请求（无重复服务端绑定请求）');
+console.log('S11a OK  连续两次 submitBind → 一次取码/一条 bind（同步守卫防重入）');
+
+/* 11b：bind 成功后，第二个 bind 被重登取代 → 迟到失败回包不覆盖 bound（Sol P1-A 反例） */
+config.fakeIdentity = true;
+const l11bReqs = [];
+wx.request = opts => l11bReqs.push(opts);
+const p11b = makePage(indexDef);
+p11b.data.fakeIdentity = true;
+p11b.data.simIdentity = 'sim-admin';          // fake 取码同步（dev:openid:sim-admin）
+p11b.data.state = 'unbound';
+p11b.data.phone = '13800138000';
+p11b.submitBind();                            // bind-1（gen=G）在途
+assert.strictEqual(l11bReqs.filter(r => r.url.endsWith('/api/auth/miniapp/bind')).length, 1,
+  'S11: bind-1 已发出');
+l11bReqs[0].success({ statusCode: 200, data: { token: 'T1', kind: 'admin' } });   // bind-1 成功
+assert.strictEqual(p11b.data.state, 'bound', 'S11: bind-1 成功进入 bound');
+assert.strictEqual(store.loopbase_token, 'T1', 'S11: bind-1 token 已写入');
+p11b.onShow();                                // 重登（gen=G+1，session 在途）
+assert.strictEqual(l11bReqs.length, 2, 'S11: 重登发起 session');
+assert.ok(l11bReqs[1].url.endsWith('/api/auth/miniapp/session'), 'S11: 重登请求为 session');
+l11bReqs[1].success({ statusCode: 200, data: { token: 'T2', kind: 'admin' } });
+assert.strictEqual(store.loopbase_token, 'T2', 'S11: 重登换入 T2');
+assert.strictEqual(p11b.data.binding, false, 'S11: 重登复位 binding（第二个 bind 可发起）');
+p11b.submitBind();                            // 第二个 bind（gen=G+1）在途
+assert.strictEqual(l11bReqs.filter(r => r.url.endsWith('/api/auth/miniapp/bind')).length, 2,
+  'S11: 第二个 bind 已发出');
+p11b.onShow();                                // 再次重登（gen=G+2）→ 第二个 bind 变为旧
+l11bReqs[3].success({ statusCode: 200, data: { token: 'T3', kind: 'admin' } });
+assert.strictEqual(store.loopbase_token, 'T3', 'S11: 二次重登换入 T3');
+l11bReqs[2].fail({ statusCode: 400, data: { error: 'bind_rejected', message: '绑定未完成' } });   // 第二个旧 bind 迟到失败
+assert.strictEqual(p11b.data.state, 'bound', 'S11: 第二个旧 bind 失败回包不得覆盖为 failed');
+assert.strictEqual(store.loopbase_token, 'T3', 'S11: 第二个旧 bind 失败回包不得动 token');
+assert.strictEqual(p11b.data.binding, false, 'S11: 第二个旧 bind 失败回包不复位当前流程');
+console.log('S11b OK  bind 成功后第二个旧 bind 迟到失败 → 仍 bound、token 不变、不进 failed');
+
+/* 11c：身份切换后旧 bind 迟到 success/fail 均零副作用（Sol P1-A 反例） */
+const l11cReqs = [];
+wx.request = opts => l11cReqs.push(opts);
+const p11c = makePage(indexDef);
+p11c.data.fakeIdentity = true;
+p11c.data.simIdentity = 'sim-admin';
+p11c.data.state = 'unbound';
+p11c.data.phone = '13800138000';
+p11c.submitBind();                            // bind-1（gen=G）在途
+assert.strictEqual(l11cReqs.length, 1, 'S11: bind-1 在途');
+p11c.onSelectIdentity({ currentTarget: { dataset: { id: 'sim-boss' } } });   // 切换 → gen=G+1（fake 同步 session）
+assert.strictEqual(l11cReqs.length, 2, 'S11: 切换即以新身份发起登录');
+assert.strictEqual(store.loopbase_token, undefined, 'S11: 切换瞬间已清 token');
+l11cReqs[1].success({ statusCode: 200, data: { token: 'T2', kind: 'admin' } });
+assert.strictEqual(store.loopbase_token, 'T2', 'S11: 新身份 token 已写入');
+l11cReqs[0].success({ statusCode: 200, data: { token: 'T1', kind: 'admin' } });   // 旧 bind 迟到成功
+assert.strictEqual(store.loopbase_token, 'T2', 'S11: 旧 bind 迟到成功不得写回旧 token');
+assert.strictEqual(p11c.data.state, 'bound', 'S11: 旧 bind 迟到成功不改状态');
+l11cReqs[0].fail({ statusCode: 400, data: { error: 'bind_rejected' } });        // 旧 bind 迟到失败
+assert.strictEqual(p11c.data.state, 'bound', 'S11: 旧 bind 迟到失败不得覆盖为 failed');
+assert.strictEqual(store.loopbase_token, 'T2', 'S11: 旧 bind 迟到失败不得动 token');
+assert.strictEqual(p11c.data.binding, false, 'S11: 旧 bind 迟到失败不复位当前流程');
+config.fakeIdentity = false;
+console.log('S11c OK  身份切换后旧 bind 迟到 success/fail 零副作用（token/状态/流程不动）');
+
+console.log('\n全部通过：T7 修复轮 miniapp 状态机自检 OK（S1..S10 + S11 绑定互斥组）');

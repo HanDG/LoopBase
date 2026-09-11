@@ -1,13 +1,33 @@
 /* LoopBase PC 登录页控制器（计划 T7 / D12）。共享 fetch 封装与 token 存取见 api.js。
  * 401 由 api.js 统一按「本请求实际使用的 token」清除；等待页轮询把 401 当「确认已失效」
  * 信号（§8a v19.1 收口——新发起已在同事务撤销旧受限会话），不跳通用登录、不继续轮询。
- * 轮询为串行自续（上次完成才排下次），杜绝并发 complete（Sol 复审高项 2）。 */
+ * 轮询为串行自续（上次完成才排下次），杜绝并发 complete（Sol 复审高项 2）。
+ * token 清理（Sol P1-B 跨标签）：本流程获得 token 后捕获 ownedToken，所有失效/重启/
+ * 取消清理只删「捕获值仍等于当前 localStorage」的 token——旧标签页失效收口不得删除
+ * 另一标签页已换入的新会话 token。 */
 
 const el = id => document.getElementById(id);
 const VIEWS = ['idle', 'waiting', 'failed', 'invalid'];
 const state = { attemptId: null, pollTimer: null, countdownTimer: null };
 let flowSeq = 0;   // 流程代次：start/cancel 共用（退出在 tenants 页），每次用户动作自增；
                    // 每个 await 后、任何 UI 副作用前核对（迟到旧回包一律不覆盖/不清除新流程）
+let ownedToken = null;   // 本流程实际捕获的 token（Sol P1-B：跨标签共享 localStorage，
+                         // 清理只认「捕获值仍等于当前值」的自己）
+
+/** 条件清理（Sol P1-B）：仅当本流程捕获的 token 仍等于当前 localStorage 值才删除；
+ *  另一标签页已换入新 token → 不动；本流程未获得过 token → 不动。始终复位捕获值。 */
+function clearOwnedToken() {
+  if (ownedToken && localStorage.getItem(TOKEN_KEY) === ownedToken) {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+  ownedToken = null;
+}
+
+function resetFlow() {
+  stopTimers();
+  state.attemptId = null;
+  clearOwnedToken();
+}
 
 function showView(name) {
   for (const v of VIEWS) {
@@ -18,12 +38,6 @@ function showView(name) {
 function stopTimers() {
   if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
   if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = null; }
-}
-
-function resetFlow() {
-  stopTimers();
-  state.attemptId = null;
-  localStorage.removeItem(TOKEN_KEY);
 }
 
 /* --- 发起（仅手机号声明；三查失败统一文案，防枚举） --- */
@@ -44,6 +58,7 @@ async function startLogin() {
     if (seq !== flowSeq) return;   // 已被更新的动作取代 → 旧响应丢弃
     stopTimers();   // 新发起接管：清旧流程的轮询/倒计时定时器，避免双轮询链
     localStorage.setItem(TOKEN_KEY, data.token);
+    ownedToken = data.token;   // 本流程拥有该受限会话（Sol P1-B：只清自己的）
     state.attemptId = data.attemptId;
     el('code').textContent = data.confirmCode;
     el('phone-tail').textContent = '管理员手机尾号 ' + data.phoneTail;
@@ -134,6 +149,7 @@ async function completeLogin(attemptId) {
   }
   if (state.attemptId !== attemptId) return;   // 新流程已接管：不覆盖新 token/状态
   localStorage.setItem(TOKEN_KEY, data.token);   // 换发全权会话（受限会话已撤销）
+  ownedToken = data.token;   // 换发会话同样归属本流程（Sol P1-B）
   state.attemptId = null;
   location.href = 'tenants.html';   // 确认成功 → 租户占位页（T11 前；Terra P3 跳转，不再停留同页成功视图）
 }

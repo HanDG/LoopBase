@@ -11,6 +11,9 @@
  *      均不得覆盖/清除期间建立的新流程；
  *   Terra P1——tenants 占位页会话守卫×2：迟到退出不清换入的新 token（T-H）、
  *      迟到 /api/me 成功响应不覆盖新会话信息（T-I）。
+ *   Sol P1-B——跨标签 token 归属（独立 JS state、共享 localStorage）：旧标签 A 轮询
+ *      迟到 401/VOIDED/CANCELLED 的失效收口只清自己的 attempt/timer/视图，不得删除
+ *      B 标签已换入的新 token（T-J×3）；正向对照：本标签 token 未被替换时正常清除（T-K）。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -338,5 +341,101 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-I: 当前会话 /api/me（延迟回包）正常渲染');
   console.log('T-I OK  tenants 迟到 /api/me 不覆盖新会话信息；当前会话（延迟回包）正常渲染');
 
-  console.log('\n全部通过：T7 修复轮 PC 九项自检 OK（无残留定时器）');
+  /* --- T-J：跨标签——旧标签 A 的失效收口不得删除 B 标签的新 token（Sol P1-B 反例×3） --- */
+  // B 标签：独立 JS state（独立 vm 上下文 + app.js 副本），与 A 共享同一 localStorage store
+  const bEls = {};
+  const bSandbox = {
+    document: { getElementById: id => (bEls[id] || (bEls[id] = {
+      hidden: true, textContent: '', value: '',
+      listeners: {},
+      addEventListener(type, fn) { this.listeners[type] = fn; }
+    })) },
+    localStorage: {
+      getItem: k => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: k => { delete store[k]; }
+    },
+    window: { addEventListener() {} },
+    location: { href: '' },
+    fetch: null,
+    setTimeout, clearTimeout, setInterval, clearInterval,   // 原始定时器（B 尾部 stopTimers 收口）
+    Date, console, encodeURIComponent, Math, Promise, JSON
+  };
+  vm.createContext(bSandbox);
+  vm.runInContext(apiSrc, bSandbox);
+  vm.runInContext(appSrc, bSandbox);
+
+  /* 公共装配：A 发起并轮询（status 延迟终态），B 新登录换入 B-token */
+  async function runTabJ(terminalSetup, label) {
+    delete store.loopbase_token;
+    vm.runInContext('resetFlow();', sandbox);               // A 清场
+    vm.runInContext('resetFlow();', bSandbox);              // B 清场
+    sandbox.fetch = (url) => {
+      const u = String(url);
+      if (u.includes('/api/auth/login/pc'))
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-token', attemptId: 'TA', confirmCode: '111111', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+      if (u.includes('login-confirmation/status'))
+        return new Promise(res => setTimeout(() => res(terminalSetup), 3000));   // A 轮询迟到终态
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    };
+    bSandbox.fetch = (url) => {
+      const u = String(url);
+      if (u.includes('/api/auth/login/pc'))
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'B-token', attemptId: 'TB', confirmCode: '222222', phoneTail: '8001', expiresAt: '2026-09-11T01:00:00Z' }) });
+      if (u.includes('login-confirmation/status'))
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    };
+    els.phone.value = '13800138000';
+    vm.runInContext('startLogin()', sandbox);               // A：获得并持有 A-token，开始轮询
+    bEls.phone.value = '13900139000';
+    vm.runInContext('startLogin()', bSandbox);              // B：新登录写入 B-token（共享 localStorage）
+    await sleep(100);
+    assert.strictEqual(store.loopbase_token, 'B-token', 'T-J: B 新登录已写入 B-token（前提成立）');
+    await sleep(3300);                                      // A 的迟到终态（3s）已到达
+    const afterJ = vm.runInContext(`({
+      attemptId: state.attemptId,
+      invalid: !document.getElementById('view-invalid').hidden,
+      msg: document.getElementById('invalid-message').textContent,
+      pollTimer: state.pollTimer
+    })`, sandbox);
+    assert.strictEqual(afterJ.attemptId, null, 'T-J: A 失效收口清自己的 attempt');
+    assert.strictEqual(afterJ.invalid, true, 'T-J: A 显示失效视图');
+    assert.ok(afterJ.msg.includes('该确认已失效'), 'T-J: A 失效文案符合既有页面语义');
+    assert.strictEqual(afterJ.pollTimer, null, 'T-J: A 停止轮询');
+    assert.strictEqual(store.loopbase_token, 'B-token', 'T-J: A 失效收口不得删除 B-token（Sol P1-B）');
+    assert.strictEqual(vm.runInContext('state.attemptId', bSandbox), 'TB', 'T-J: B 流程不受影响');
+    vm.runInContext('stopTimers()', bSandbox);
+    console.log(label + ' OK  A 迟到 ' + label + ' 收口 → B-token 保留、A 显示失效视图');
+  }
+  await runTabJ({ ok: false, status: 401, json: async () => ({ error: 'unauthorized' }) }, '401');
+  await runTabJ({ ok: true, status: 200, json: async () => ({ status: 'VOIDED' }) }, 'VOIDED');
+  await runTabJ({ ok: true, status: 200, json: async () => ({ status: 'CANCELLED' }) }, 'CANCELLED');
+
+  /* --- T-K：正向对照——本标签 token 未被替换时，失效收口仍正常清除它（Sol P1-B） --- */
+  delete store.loopbase_token;
+  vm.runInContext('resetFlow();', sandbox);
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'D-token', attemptId: 'TD', confirmCode: '333333', phoneTail: '8002', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('login-confirmation/status'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({ status: 'VOIDED' }) }), 1500));
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  els.phone.value = '13800138000';
+  vm.runInContext('startLogin()', sandbox);                 // D：获得并持有 D-token
+  await sleep(100);
+  assert.strictEqual(store.loopbase_token, 'D-token', 'T-K: 本标签 token 已写入');
+  await sleep(1700);                                        // VOIDED（1.5s）→ 失效收口
+  assert.strictEqual(store.loopbase_token, undefined, 'T-K: 本标签 token 未被替换 → clearOwnedToken 正常清除');
+  const afterK = vm.runInContext(`({
+    attemptId: state.attemptId,
+    invalid: !document.getElementById('view-invalid').hidden
+  })`, sandbox);
+  assert.strictEqual(afterK.attemptId, null, 'T-K: 流程复位');
+  assert.strictEqual(afterK.invalid, true, 'T-K: 失效视图');
+  console.log('T-K OK  本标签 token 未被替换 → VOIDED 收口正常清除（正向对照）');
+
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -108,6 +108,9 @@ Page({
   },
 
   submitBind() {
+    if (this.data.binding) return;   // 同步守卫（Sol P1-A）：绑定处理中禁止二次发起——WXML
+                                     // disabled 只管渲染态，handler 可重入；两次 bind 共享
+                                     // loginGen 时迟到回包互相覆盖（成功被失败覆盖为 failed）
     const phone = this.data.phone.trim();
     if (!PHONE_RE.test(phone)) {
       this.setData({ errorMessage: '请输入正确的手机号' });
