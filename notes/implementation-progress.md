@@ -832,3 +832,22 @@ Sol 复审 `5c66b0b` 结论 NO-GO：P1 指出 `startSeq` 只守 success，三个
 - `04fa99c` 的 `flowSeq` 已贯穿 start/cancel/logout 全部异步出口；PC harness T-A 至 T-H、小程序 harness S1 至 S4 与四个 `node --check` 均通过，无残留定时器。
 - 当前可达分支历史中的 token/confirmCode 已脱敏，含密 PNG 已删除；旧 `f7ff30e` 仅保留于本机 reflog，未执行 reflog/object 清理。完整 PostgreSQL 门禁沿用修复轮 1 的 83/83 证据，本轮未重跑。
 - 微信开发者工具/真机路径 A 未执行，T7 保持外部未就绪；不安排 Terra 最终验收、不启动 T8，M1 与正式 GO 均未发生。
+
+### T7 修复轮 4（Terra 验收 NO-GO → 三发现最小修复，2026-09-11）
+
+Terra 独立验收结论 NO-GO（现场主路径证据有效）：2 个 P1 + P2 + P3，按指示「给两个迟到回包加'仅当前 token/流程仍一致才写状态'的守卫，补两条 harness 反例，再处理终态与占位页跳转」实施：
+
+**P1-1 旧请求 401 清新 token（request.js / api.js）**：小程序 request.js 原无条件 `removeStorageSync`——旧身份 A 的迟到 401 会清掉已切换的 B token（违反 Spec P1 fake 身份切换后的会话隔离）。修复：请求时捕获实际使用的 token，401 仅当 `wx.getStorageSync(存储) === 捕获 token` 才清除。PC 侧共享 fetch 封装自 app.js 抽出为 `static/api.js`（login/tenants 两页共用，捕获 token 守卫居其中）。
+
+**P1-2 PC 迟到 /api/me 覆盖新会话（tenants.js）**：`loadMe()` 迁至新占位页 `tenants.html`/`tenants.js`（completeLogin 成功跳转该页），每个 await 后核对「当前存储仍为发起时捕获 token」才写会话信息；401 且当前已无 token（api 已按守卫清除）→ 回登录页；退出同理——期间被换成另一有效 token 则不清不跳。app.js 删除 done 视图/loadMe/logout（dead code）。
+
+**P2 小程序确认失败终态（login-confirm.js）**：后端 confirm 失败统一 400 无法区分错码/终态 → confirm 400 保留错误提示并 `loadPending(true)`（keepMessage 参数）重拉待确认，以服务端事实定终态：事务已收口（第三次错码 VOIDED）→ pending 为空 → 稳定进入空态卡「当前没有待确认的登录请求」；仍有 pending → 卡片保留可继续重试。
+
+**P3 确认成功跳转 tenants.html（app.js）**：completeLogin 成功不再停留同页 done 视图，`location.href = 'tenants.html'`（T11 前占位页，自带 /api/me 会话展示 + 退出按钮）。
+
+**回归断言（harness 扩展，node 直跑全过，输出见 [17-t7-fix-round4-harness.txt](t7-evidence/17-t7-fix-round4-harness.txt)）**：
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js)：T-A 增断言 complete 成功跳转 tenants.html；T-E 增断言旧 complete 不跳转；T-H 改为 tenants 页场景（迟到退出不清换入 token，附同 token 退出正向对照）；新增 T-I（迟到 /api/me 成功回包不覆盖新会话信息，附延迟回包正向对照）——**九项（T-A..T-I）全过、无残留定时器**
+- [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js)：新增 S5（request.js 401 守卫：旧 A 迟到 401 不清 B；当前 token 401 正常清除）——**五项（S1..S5）全过**
+- 六个 `node --check` 全过（api/app/tenants/request/login-confirm/index）
+
+**本轮未改后端 Java**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；`09-t7-fix-backend-run.log` 补录 2026-09-11 12:10 运行尾段（DevTools 主路径联调时追加）。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审与 Terra 验收。

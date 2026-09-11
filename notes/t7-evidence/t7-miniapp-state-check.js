@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /* T7 修复轮：miniapp index 状态机最小自检（node 直跑，mock wx/Page）。
- * 钉死 Sol 复审三项（微信开发者工具外的可运行检查）：
+ * 钉死 Sol/Terra 复审各项（微信开发者工具外的可运行检查）：
  *   1) 阻断——初态 loading 不得挡首次 onShow 的 autoLogin（修复后首次必发起）；
  *   3) 高——身份切换后旧代次回调不写回旧 token（切换清 token 后立即以新身份发起）；
- *   5) 中——绑定前重取 code 失败复位 binding（按钮不残留 disabled）。
+ *   5) 中——绑定前重取 code 失败复位 binding（按钮不残留 disabled）；
+ *   Terra P1——request.js 401 只清「本请求实际使用的 token」：旧身份请求迟到的
+ *      401 不清已切换的新身份 token；当前 token 的 401 正常清除（S5）。
  * 用法：node notes/t7-evidence/t7-miniapp-state-check.js
  */
 const assert = require('assert');
@@ -16,13 +18,15 @@ global.wx = {
   setStorageSync: (k, v) => { store[k] = v; },
   removeStorageSync: k => { delete store[k]; },
   navigateTo: () => {},
-  reLaunch: () => {}
+  reLaunch: () => {},
+  showToast: () => {}
 };
 
 let pageDef = null;
 global.Page = def => { pageDef = def; };
 
 const config = require('../../miniapp/config.js');
+const request = require('../../miniapp/utils/request.js');
 require('../../miniapp/pages/index/index.js');
 assert(pageDef, 'Page 定义未捕获');
 
@@ -100,4 +104,18 @@ assert.strictEqual(reqs.filter(r => r.url.endsWith('/api/auth/miniapp/session'))
   'S4: 新代次正常发起登录');
 console.log('S4 OK  切换后旧取码成功不发 /bind（防服务端副作用）');
 
-console.log('\n全部通过：T7 修复轮 miniapp 状态机四项自检 OK');
+/* --- 场景 5：request.js 401 只清本请求实际使用的 token（Terra P1-1 反例） --- */
+const s5Reqs = [];
+wx.request = opts => s5Reqs.push(opts);
+store.loopbase_token = 'A-token';
+request({ url: '/api/a', success: () => {}, fail: () => {} });   // 旧身份 A 的请求在途
+store.loopbase_token = 'B-token';                                // 身份已切换到 B
+s5Reqs[0].success({ statusCode: 401, data: null });              // A 的迟到 401
+assert.strictEqual(store.loopbase_token, 'B-token', 'S5: 旧请求迟到 401 不得清除新身份 token');
+s5Reqs.length = 0;
+request({ url: '/api/b', success: () => {}, fail: () => {} });   // 当前 B 的请求
+s5Reqs[0].success({ statusCode: 401, data: null });              // B 自身 401 → 正常清除
+assert.strictEqual(store.loopbase_token, undefined, 'S5: 当前 token 的 401 正常清除');
+console.log('S5 OK  request.js 401 按捕获 token 守卫（旧 A 迟到不清 B；当前 401 正常清）');
+
+console.log('\n全部通过：T7 修复轮 miniapp 状态机五项自检 OK');

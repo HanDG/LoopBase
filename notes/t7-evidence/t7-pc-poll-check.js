@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /* T7 修复轮：PC 轮询逻辑最小自检（node + vm，mock fetch/localStorage/DOM）。
- * 钉死 Sol 复审各项（浏览器外的可运行检查）：
+ * 钉死 Sol/Terra 复审各项（浏览器外的可运行检查）：
  *   2) 高——串行自续轮询：慢响应期间不得有第二个 status 请求在途，complete 恰一次
  *      （旧实现 setInterval + 立即轮询在响应 >2.5s 时会并发 complete）；
  *   4) 中——非瞬时 4xx（403 多标签页）→ 停止轮询、显示「登录确认已不可用」，
  *      不永久等待；
- *   P1-1——跨代次反例×3：旧 status 迟到 VOIDED / 401 / 旧 complete 迟到回包，
- *      均不得影响新流程的 token、attemptId 与视图；
- *   P1-2——flowSeq 贯穿 start/cancel/logout：旧发起迟到失败、迟到取消、
- *      迟到退出回包，均不得覆盖/清除期间建立的新流程。
+ *   Sol P1-1——跨代次反例×3：旧 status 迟到 VOIDED / 401 / 旧 complete 迟到回包，
+ *      均不得影响新流程的 token、attemptId 与视图；complete 成功应跳转 tenants.html；
+ *   Sol P1-2——flowSeq 贯穿 start/cancel/logout：旧发起迟到失败、迟到取消，
+ *      均不得覆盖/清除期间建立的新流程；
+ *   Terra P1——tenants 占位页会话守卫×2：迟到退出不清换入的新 token（T-H）、
+ *      迟到 /api/me 成功响应不覆盖新会话信息（T-I）。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -16,8 +18,12 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
+const apiSrc = fs.readFileSync(
+  path.join(__dirname, '../../backend/src/main/resources/static/api.js'), 'utf8');
 const appSrc = fs.readFileSync(
   path.join(__dirname, '../../backend/src/main/resources/static/app.js'), 'utf8');
+const tenantsSrc = fs.readFileSync(
+  path.join(__dirname, '../../backend/src/main/resources/static/tenants.js'), 'utf8');
 
 const els = {};
 const store = {};
@@ -37,6 +43,7 @@ const sandbox = {
     removeItem: k => { delete store[k]; }
   },
   window: { addEventListener() {} },
+  location: { href: '' },
   fetch: null,
   setTimeout: (fn, ms) => { const id = rawSetTimeout(() => { activeTimers.delete(id); fn(); }, ms); activeTimers.add(id); return id; },
   clearTimeout: id => { if (activeTimers.delete(id)) rawClearTimeout(id); },
@@ -45,12 +52,13 @@ const sandbox = {
   Date, console, encodeURIComponent, Math, Promise, JSON
 };
 vm.createContext(sandbox);
+vm.runInContext(apiSrc, sandbox);
 vm.runInContext(appSrc, sandbox);
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  /* --- T-A：串行轮询，慢响应下无并发 status、complete 恰一次（finding 2） --- */
+  /* --- T-A：串行轮询，慢响应下无并发 status、complete 恰一次（finding 2）+ 跳转占位页（Terra P3） --- */
   let statusInFlight = 0, maxInFlight = 0, completeCount = 0;
   sandbox.fetch = (url) => {
     const u = String(url);
@@ -67,17 +75,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       return Promise.resolve({ ok: true, status: 200,
         json: async () => ({ token: 'T', kind: 'PLATFORM_ADMIN', expiresAt: '2026-09-11T00:00:00Z' }) });
     }
-    if (u.includes('/api/me')) {
-      return Promise.resolve({ ok: true, status: 200,
-        json: async () => ({ kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }) });
-    }
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
   vm.runInContext('resetFlow(); state.attemptId = "TA1"; pollOnce();', sandbox);
   await sleep(6000);                // 覆盖 4000ms 慢响应 + 2500ms 间隔窗口
   assert.strictEqual(maxInFlight, 1, 'T-A: 慢响应期间不得有并发 status 请求');
   assert.strictEqual(completeCount, 1, 'T-A: complete 必须恰执行一次');
-  console.log('T-A OK  串行轮询：maxInFlight=1, completeCount=1（旧实现会 2 并发 2 complete）');
+  assert.strictEqual(sandbox.location.href, 'tenants.html', 'T-A: complete 成功应跳转 tenants.html（Terra P3）');
+  sandbox.location.href = '';
+  console.log('T-A OK  串行轮询：maxInFlight=1, completeCount=1（旧实现会 2 并发 2 complete）→ 跳转 tenants.html');
 
   /* --- T-B：status 403 → 停止轮询并提示「登录确认已不可用」（finding 4） --- */
   sandbox.fetch = () => Promise.resolve({
@@ -152,7 +158,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   vm.runInContext('stopTimers()', sandbox);
   console.log('T-D OK  旧 status 401 迟到 → 新 token 保留、新流程继续');
 
-  /* --- T-E：旧 complete 迟到回包不得覆盖新流程（Sol P1-1 反例 3） --- */
+  /* --- T-E：旧 complete 迟到回包不得覆盖新流程 / 不得跳转（Sol P1-1 反例 3） --- */
   sandbox.fetch = (url) => {
     const u = String(url);
     if (u.includes('/api/auth/login/pc'))
@@ -164,8 +170,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({ status: 'CONFIRMED' }) }), 1500));
       return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });
     }
-    if (u.includes('/api/me'))
-      return Promise.resolve({ ok: true, status: 200, json: async () => ({ kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }) });
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
   vm.runInContext('resetFlow(); state.attemptId = "TA"; localStorage.setItem("loopbase_token", "A-token"); pollOnce();', sandbox);
@@ -180,8 +184,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(afterE.token, 'B-token', 'T-E: 旧 complete 不得覆盖新 token');
   assert.strictEqual(afterE.attemptId, 'TB', 'T-E: 旧 complete 不得改写新 attemptId');
   assert.strictEqual(afterE.done, false, 'T-E: 不得切到完成视图');
+  assert.strictEqual(sandbox.location.href, '', 'T-E: 旧 complete 不得跳转 tenants.html');
   vm.runInContext('stopTimers()', sandbox);
-  console.log('T-E OK  旧 complete 迟到回包 → 新流程 token/attemptId/视图不变');
+  console.log('T-E OK  旧 complete 迟到回包 → 新流程 token/attemptId/视图不变、不跳转');
 
   /* --- T-F：旧发起迟到失败不得遮蔽新流程（flowSeq 守卫 catch 分支） --- */
   let pcCalls = 0;
@@ -251,36 +256,87 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   vm.runInContext('stopTimers()', sandbox);
   console.log('T-G OK  迟到取消回包 → 新流程 token/attemptId/视图保持');
 
-  /* --- T-H：迟到退出不得清空期间建立的新流程 --- */
-  sandbox.fetch = (url) => {
-    const u = String(url);
-    if (u.includes('/api/auth/login/pc'))
-      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'C-token', attemptId: 'TC', confirmCode: '111222', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
-    if (u.includes('/api/session/logout'))
-      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 3000));
-    if (u.includes('login-confirmation/status'))
-      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });
-    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
-  };
-  vm.runInContext('resetFlow(); state.attemptId = "TB"; localStorage.setItem("loopbase_token", "B-token"); showView("done");', sandbox);
-  els['btn-logout'].listeners.click();           // 退出在途（3s）
-  await sleep(100);
-  vm.runInContext('startLogin()', sandbox);      // 期间建立新流程 C（TC）
-  await sleep(3400);                             // 旧退出回包（3s）已到达
-  const afterH = vm.runInContext(`({
-    attemptId: state.attemptId,
-    token: localStorage.getItem('loopbase_token'),
-    waiting: !document.getElementById('view-waiting').hidden,
-    idle: !document.getElementById('view-idle').hidden
-  })`, sandbox);
-  assert.strictEqual(afterH.attemptId, 'TC', 'T-H: 迟到退出不得清空新 attemptId');
-  assert.strictEqual(afterH.token, 'C-token', 'T-H: 迟到退出不得清空新 token');
-  assert.strictEqual(afterH.waiting, true, 'T-H: 新流程等待视图保持');
-  assert.strictEqual(afterH.idle, false, 'T-H: 不得被旧退出带回表单');
-  vm.runInContext('stopTimers()', sandbox);
-  console.log('T-H OK  迟到退出回包 → 期间建立的新流程保持');
-
   assert.strictEqual(activeTimers.size, 0, '全部场景后不得残留定时器（串行轮询纪律）');
 
-  console.log('\n全部通过：T7 修复轮 PC 轮询八项自检 OK（无残留定时器）');
+  /* --- T-H/T-I：tenants 占位页（api.js + tenants.js 沙箱）会话守卫（Terra P1） --- */
+  const tEls = {}, tStore = {};
+  const tSandbox = {
+    document: { getElementById: id => (tEls[id] || (tEls[id] = {
+      hidden: true, textContent: '', value: '',
+      listeners: {},
+      addEventListener(type, fn) { this.listeners[type] = fn; }
+    })) },
+    localStorage: {
+      getItem: k => (k in tStore ? tStore[k] : null),
+      setItem: (k, v) => { tStore[k] = String(v); },
+      removeItem: k => { delete tStore[k]; }
+    },
+    location: { href: '' },
+    fetch: null,
+    setTimeout, clearTimeout, Date, console, encodeURIComponent, Math, Promise, JSON
+  };
+  vm.createContext(tSandbox);
+  tStore.loopbase_token = 'seed-token';            // 占位页载入即 loadMe()：预置会话避免误跳登录
+  tSandbox.fetch = () => Promise.resolve({ ok: true, status: 200,
+    json: async () => ({ kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }) });
+  vm.runInContext(apiSrc, tSandbox);
+  vm.runInContext(tenantsSrc, tSandbox);
+  await sleep(100);   // 等载入时 loadMe() 的异步渲染完成（vm 上下文微任务排干；真实浏览器无此约束）
+  assert.strictEqual(tSandbox.location.href, '', 'T-H: 载入时带会话不得跳回登录页');
+  assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-H: 载入即渲染当前会话信息');
+
+  /* --- T-H：tenants 迟到退出不得清除期间换入的新 token（Terra P1-1 会话隔离） --- */
+  tSandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/session/logout'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 3000));
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  vm.runInContext('localStorage.setItem("loopbase_token", "A-token");', tSandbox);
+  tEls['btn-logout'].listeners.click();            // A 退出在途（3s）
+  tStore.loopbase_token = 'B-token';               // 期间另一标签页换入新会话 B
+  await sleep(3400);                               // 旧退出回包（3s）已到达
+  assert.strictEqual(tStore.loopbase_token, 'B-token', 'T-H: 迟到退出不得清除换入的新 token');
+  assert.strictEqual(tSandbox.location.href, '', 'T-H: 不得因旧退出跳回登录页');
+  // 正向对照：同 token 退出（无换入）→ 正常清除并回登录页（证明退出异步续行确实运行，守卫断言非空）
+  tSandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/session/logout'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 500));
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  vm.runInContext('localStorage.setItem("loopbase_token", "D-token");', tSandbox);
+  tEls['btn-logout'].listeners.click();
+  await sleep(1000);
+  assert.strictEqual(tStore.loopbase_token, undefined, 'T-H: 同 token 退出正常清除 token');
+  assert.strictEqual(tSandbox.location.href, 'login.html', 'T-H: 同 token 退出正常跳回登录页');
+  console.log('T-H OK  tenants 迟到退出 → 期间换入的新 token 保留、不跳转；同 token 退出正常清除');
+
+  /* --- T-I：tenants 迟到 /api/me 成功响应不得覆盖新会话信息（Terra P1-2 反例） --- */
+  tSandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/me'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200,
+        json: async () => ({ kind: 'PLATFORM', restricted: true, phoneTail: '1111' }) }), 3000));
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  const beforeMe = tEls['me'].textContent;         // 载入渲染的会话信息（基线）
+  vm.runInContext('localStorage.setItem("loopbase_token", "A-token"); loadMe();', tSandbox);  // A 的 /api/me 在途
+  tStore.loopbase_token = 'B-token';               // 期间换入新会话 B
+  await sleep(3400);                               // 旧 A 的 /api/me 成功回包已到达
+  assert.strictEqual(tEls['me'].textContent, beforeMe, 'T-I: 迟到 /api/me 不得把页面信息覆盖回旧会话');
+  // 正向对照：当前 token 的 /api/me（延迟回包）到点正常渲染（证明 /api/me 异步续行确实运行）
+  tSandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/me'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200,
+        json: async () => ({ kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }) }), 1000));
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  vm.runInContext('localStorage.setItem("loopbase_token", "C-token"); loadMe();', tSandbox);
+  await sleep(1500);
+  assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-I: 当前会话 /api/me（延迟回包）正常渲染');
+  console.log('T-I OK  tenants 迟到 /api/me 不覆盖新会话信息；当前会话（延迟回包）正常渲染');
+
+  console.log('\n全部通过：T7 修复轮 PC 九项自检 OK（无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });

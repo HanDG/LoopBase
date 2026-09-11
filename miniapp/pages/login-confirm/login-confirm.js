@@ -25,8 +25,9 @@ Page({
     this.loadPending();
   },
 
-  loadPending() {
-    this.setData({ message: '' });
+  /** 拉取待确认事务。keepMessage=true（confirm 失败后的复核）不清空错误提示。 */
+  loadPending(keepMessage) {
+    if (!keepMessage) this.setData({ message: '' });
     request({
       url: '/api/auth/login-confirmation/pending',
       success: data => {
@@ -79,7 +80,10 @@ Page({
         if (res.statusCode === 401) {
           wx.reLaunch({ url: '/pages/index/index' });
         } else if (res.statusCode === 400 && res.data && res.data.message) {
+          // 服务端统一 400（错码 / 已达上限 / 事务已收口，无法从错误码区分）→ 保留错误提示并
+          // 复核待确认：若事务已 VOIDED，pending 为空 → 稳定进入空态终态反馈（Terra P2）
           this.setData({ message: res.data.message });
+          this.loadPending(true);
         } else {
           this.setData({ message: '网络或服务异常，请重试' });
         }

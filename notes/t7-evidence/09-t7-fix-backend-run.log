@@ -31,3 +31,6 @@
 2026-09-10T21:06:58.455+08:00  INFO 212331 --- [loopbase] [nio-8090-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-09-10T21:06:58.456+08:00  INFO 212331 --- [loopbase] [nio-8090-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
 2026-09-10T21:06:58.457+08:00  INFO 212331 --- [loopbase] [nio-8090-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-09-11T12:10:46.523+08:00  WARN 212331 --- [loopbase] [nio-8090-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900009000 openid=dev-openid-default
+2026-09-11T12:27:30.961+08:00  INFO 212331 --- [loopbase] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-09-11T12:27:30.976+08:00  INFO 212331 --- [loopbase] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

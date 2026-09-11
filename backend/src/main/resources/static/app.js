@@ -1,44 +1,12 @@
-/* LoopBase PC 前端（计划 T7 / D12）：同源 fetch 封装（Bearer 注入、token 存取）
- * 与登录页控制器。401 统一清除 token；唯一例外 = 等待页轮询把 401 当「确认已失效」
+/* LoopBase PC 登录页控制器（计划 T7 / D12）。共享 fetch 封装与 token 存取见 api.js。
+ * 401 由 api.js 统一按「本请求实际使用的 token」清除；等待页轮询把 401 当「确认已失效」
  * 信号（§8a v19.1 收口——新发起已在同事务撤销旧受限会话），不跳通用登录、不继续轮询。
  * 轮询为串行自续（上次完成才排下次），杜绝并发 complete（Sol 复审高项 2）。 */
-const TOKEN_KEY = 'loopbase_token';
-
-async function api(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json' };
-  const auth = options.needAuth !== false;
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (auth && token) {
-    headers.Authorization = 'Bearer ' + token;
-  }
-  const res = await fetch(path, {
-    method: options.method || 'GET',
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined
-  });
-  let body = null;
-  try { body = await res.json(); } catch (e) { /* 非 JSON 响应 */ }
-  if (auth && res.status === 401) {
-    // 只清本请求实际使用的 token：旧请求（已被新登录替代）迟到的 401 不得清掉新 token
-    if (localStorage.getItem(TOKEN_KEY) === token) {
-      localStorage.removeItem(TOKEN_KEY);
-    }
-  }
-  if (!res.ok) {
-    const err = new Error((body && body.message) || ('请求失败 (' + res.status + ')'));
-    err.status = res.status;
-    err.body = body;
-    throw err;
-  }
-  return body;
-}
-
-/* ---------------- 登录页控制器 ---------------- */
 
 const el = id => document.getElementById(id);
-const VIEWS = ['idle', 'waiting', 'failed', 'invalid', 'done'];
+const VIEWS = ['idle', 'waiting', 'failed', 'invalid'];
 const state = { attemptId: null, pollTimer: null, countdownTimer: null };
-let flowSeq = 0;   // 流程代次：start/cancel/logout 共用，每次用户动作自增；
+let flowSeq = 0;   // 流程代次：start/cancel 共用（退出在 tenants 页），每次用户动作自增；
                    // 每个 await 后、任何 UI 副作用前核对（迟到旧回包一律不覆盖/不清除新流程）
 
 function showView(name) {
@@ -167,8 +135,7 @@ async function completeLogin(attemptId) {
   if (state.attemptId !== attemptId) return;   // 新流程已接管：不覆盖新 token/状态
   localStorage.setItem(TOKEN_KEY, data.token);   // 换发全权会话（受限会话已撤销）
   state.attemptId = null;
-  showView('done');
-  loadMe();
+  location.href = 'tenants.html';   // 确认成功 → 租户占位页（T11 前；Terra P3 跳转，不再停留同页成功视图）
 }
 
 function invalidate(message) {
@@ -192,7 +159,7 @@ el('btn-cancel').addEventListener('click', async () => {
     await api('/api/auth/login-confirmation/cancel',
       { method: 'POST', body: { attemptId: state.attemptId } });
   } catch (e) { /* 取消失败也回表单（新发起会收口旧尝试） */ }
-  if (seq !== flowSeq) return;   // 期间已有更新动作（新发起/退出）→ 旧取消不清新流程
+  if (seq !== flowSeq) return;   // 期间已有更新动作（新发起）→ 旧取消不清新流程
   restart();
 });
 
@@ -210,22 +177,5 @@ function startCountdown(expiresAtIso) {
   render();
   state.countdownTimer = setInterval(render, 1000);
 }
-
-/* --- 占位后台页（T10 前） --- */
-async function loadMe() {
-  try {
-    const me = await api('/api/me');
-    el('done-me').textContent = '当前会话：' + me.kind + (me.restricted ? '（受限）' : '') +
-      ' · 身份尾号 ' + me.phoneTail;
-  } catch (e) { /* 占位页不因 me 失败阻塞 */ }
-}
-
-el('btn-logout').addEventListener('click', async () => {
-  const seq = ++flowSeq;
-  try { await api('/api/session/logout', { method: 'POST' }); } catch (e) { /* 本地仍清除 */ }
-  if (seq !== flowSeq) return;   // 期间已建立新流程 → 旧退出回包不清除（Sol 复审 P1）
-  resetFlow();
-  showView('idle');
-});
 
 window.addEventListener('beforeunload', stopTimers);
