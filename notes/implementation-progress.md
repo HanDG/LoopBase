@@ -932,3 +932,21 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 - `node --check` ×4 全过；`git diff --check 9f16ff8...HEAD` 累计范围 **exit 0**（09 日志 18-21 行尾随空白已清除，不再被既有脏改动拦截——本次为提交区间比较，与工作树无关）
 
 **本轮未改后端 Java、未改 api.js**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 app.js + index.js + 2 个 harness + 22 号证据 + 09 日志空白修复。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 做「累计 T7 异步状态机」累计复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
+
+### T7 修复轮 10（Sol 累计 P1：旧 tab 越权请求守卫，2026-09-11）
+
+**Finding（Sol 累计复审剩余 P1）**：旧 PC 标签 A 的流程在 B 标签写入新 token 后，下一轮仍会经 `api()` 从共享 localStorage 取到 B-token 并携带它请求旧 attempt；服务端按 B-token 判 401 时，api.js 按「本请求实际使用的 token」合法清掉 B-token。Round-9 的 `clearOwnedToken()` 只守住了清理侧，未守住请求发出侧。
+
+**修复（仅 app.js，api.js 零改动——问题在旧流程不应携带新 token 发请求）**，代码+证据提交 `ff13435`（本 progress 单独提交以避免哈希自引用）：
+
+- `ownsCurrentToken()`：仅当本流程捕获的 `ownedToken` 非空且仍严格等于当前 `localStorage.getItem(TOKEN_KEY)` 才 true。
+- 三个「旧流程将发出受限请求」的入口前置检查（调 `api()` 前）：`pollOnce()` 首行（`!attemptId` 检查后，覆盖每轮自续）、`completeLogin()` 首行（覆盖 CONFIRMED 响应与 complete 之间的换入窗口）、cancel 点击 handler（`++flowSeq` 后）。失守卫：不调 `api()`、不清 localStorage、复用 `invalidate('该确认已失效，请重新发起登录')` 收口本标签 attempt/timer + 既有失效视图（invalidate 内部仍只走 `clearOwnedToken()` 条件清理）。
+- `startLogin()` 不设守卫（用户在当前标签页主动新发起；成功响应照旧更新 `ownedToken`）；保留 Round-9 全部既有机制，未引入任何通用跨标签框架。
+
+**回归断言（harness 扩展，node 直跑全过、双跑稳定，输出见 [23-t7-fix-round10-harness.txt](t7-evidence/23-t7-fix-round10-harness.txt)）**：
+
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js) 新增 **T-L/T-M/T-N 跨标签越权请求守卫**（沿用 T-J 双 vm 上下文/共享 localStorage 模式，B 标签真实 startLogin 换入 B-token）：T-L——A 首轮 status PENDING 排定下一轮后 B 换入，A 下一轮触发 → 零新 status 请求、B-token 保留、A 清自己 attempt/timer/显示失效视图；T-M——A 已收 CONFIRMED、B 在 complete 请求发出前换入 → 零 complete 请求、不删 B-token、不跳转；T-N——B 在旧 A 点击 cancel 前已换入 → 零 cancel 请求、B-token 保留。三场景均断言 B 流程不受影响（TB 保持）。与 T-J 互补：T-J 钉「请求在途时 B 换入」（api.js 捕获 token 守卫负责），本轮钉「请求发出前 B 已换入」（归属守卫负责）。
+- **T-A..T-E 直设内部状态的 setup 补 `ownedToken`**（T-A/T-B 同时补 store token）：真实流程必经 startLogin 捕获 ownedToken，直设须同步补齐，否则首轮即被守卫拦截、原有场景失义——不是行为变更，是 setup 与真实流程状态对齐。
+- 16 项全过（T-A..T-I + T-J×3 + T-K + T-L/T-M/T-N）、无残留定时器（含新增尾部 `activeTimers` 断言）；`node --check` ×2（app.js / PC harness）；`git diff --check 9f16ff8...HEAD` **exit 0**。
+
+**本轮未改后端 Java、未改 api.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 app.js + PC harness + 23 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做「累计 T7 异步状态机」累计复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
