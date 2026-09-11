@@ -11,13 +11,16 @@
  *   Sol P2——confirm 400 复核后事务已收口 → 进入 failed 终态而非通用空态（S7）；
  *   Sol P1——错码复核 GET 在途时用户完成确认/拒绝（终态变化）→ 旧复核迟到回包
  *     不得覆盖终态、不得重新展示旧快照（S8，请求代次守卫）；
- *   Sol P1——confirm/reject 共用动作代次 + confirm 在途阻止 reject：乱序回包
- *     不覆盖终态（S9）。
+ *   收口契约 1/2——confirm/reject 全局互斥（共享 busy）+ 动作代次：同动作重复点击
+ *     与另一动作均不发第二个请求，乱序/过期回包不写状态（S9）；
+ *   收口契约 4——onHide/onUnload 取消终态刷新 timer 并使在途回包失效；重显只接受
+ *     本轮拉取结果；旧 pending 401 不 reLaunch（S10）。
  * 用法：node notes/t7-evidence/t7-miniapp-state-check.js
  */
 const assert = require('assert');
 
 const store = {};
+let reLaunchCalls = 0;
 global.wx = {
   login: () => { throw new Error('mock wx.login 需按场景替换'); },
   request: () => { throw new Error('mock wx.request 需按场景替换'); },
@@ -25,7 +28,7 @@ global.wx = {
   setStorageSync: (k, v) => { store[k] = v; },
   removeStorageSync: k => { delete store[k]; },
   navigateTo: () => {},
-  reLaunch: () => {},
+  reLaunch: () => { reLaunchCalls++; },
   showToast: () => {}
 };
 
@@ -170,9 +173,9 @@ assert.strictEqual(p7.data.card && p7.data.card.attemptId, 'att-1', 'S7: 待确�
 assert.strictEqual(p7.data.terminal, '', 'S7: 卡片态 terminal 为空');
 p7.data.code = '111111';
 p7.confirm();                            // 提交确认码（l7Reqs[1]）
-assert.strictEqual(p7.data.confirming, true, 'S7: 确认请求在途 confirming=true');
+assert.strictEqual(p7.data.busy, true, 'S7: 确认请求在途 busy=true');
 l7Reqs[1].success({ statusCode: 400, data: { message: '确认码错误次数过多，该请求已作废' } });
-assert.strictEqual(p7.data.confirming, false, 'S7: 400 后 confirming 复位');
+assert.strictEqual(p7.data.busy, false, 'S7: 400 后 busy 复位');
 assert.strictEqual(p7.data.message, '确认码错误次数过多，该请求已作废', 'S7: 错误消息已展示');
 assert.strictEqual(l7Reqs.length, 3, 'S7: 400 后应自动复核待确认');
 l7Reqs[2].success({ statusCode: 200, data: {} });   // 复核：无待确认 → 事务已收口
@@ -242,63 +245,137 @@ assert.strictEqual(p8b.data.card, null, 'S8: 旧复核迟到不得重新展示�
 // 断言已全部完成，进程随定时器触发后自然退出。
 console.log('S8 OK  错码复核在途 → 确认/拒绝成功：旧复核迟到（空/旧快照）均不覆盖终态');
 
-/* --- 场景 9：confirm/reject 动作代次——乱序回包不覆盖终态（Sol P1 反例） --- */
+/* --- 场景 9：confirm/reject 全局互斥——共享 busy + 动作代次（契约 1/2） --- */
 const l9Reqs = [];
 wx.request = opts => l9Reqs.push(opts);
 
-/* 9a：confirm 在途时 reject 被阻止（方法守卫 + 按钮 disabled），请求不发出；
- *  confirm 400 迟到（当前动作）→ 复核收口 → failed 终态（无 rejected 闪现/覆盖） */
+/* 9a：连续两次 confirm → 只发一条请求；成功后稳定 confirmed */
 const p9 = makePage(lcDef);
 p9.onShow();                             // l9Reqs[0]
 l9Reqs[0].success({ statusCode: 200, data: {
   attemptId: 'att-1', phoneTail: '8000',
   createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+assert.strictEqual(p9.data.card && p9.data.card.attemptId, 'att-1', 'S9: 待确认卡片已渲染');
 p9.data.code = '111111';
-p9.confirm();                            // l9Reqs[1]（confirming=true）
-assert.strictEqual(l9Reqs.length, 2, 'S9: confirm 请求已发出');
-p9.reject();                             // confirming 中 → 阻止
-assert.strictEqual(l9Reqs.length, 2, 'S9: confirm 在途时 reject 不发出请求');
-l9Reqs[1].success({ statusCode: 400, data: { message: '确认码错误' } });   // 当前动作 400 → 复核（l9Reqs[2]）
-assert.strictEqual(l9Reqs.length, 3, 'S9: 当前动作 confirm 400 正常触发复核');
-l9Reqs[2].success({ statusCode: 200, data: {} });
-assert.strictEqual(p9.data.terminal, 'failed', 'S9: 复核收口 → failed 终态');
+p9.confirm();                            // l9Reqs[1]（busy=true）
+assert.strictEqual(p9.data.busy, true, 'S9: confirm 在途 busy=true');
+p9.confirm();                            // 重复点击 → 共享处理中守卫
+assert.strictEqual(l9Reqs.length, 2, 'S9: 连续两次 confirm 只发一条请求');
+l9Reqs[1].success({ statusCode: 200, data: {} });
+assert.strictEqual(p9.data.terminal, 'confirmed', 'S9: confirm 成功 → confirmed 终态');
+assert.strictEqual(p9.data.busy, false, 'S9: 当前动作回包解除 busy');
+assert.strictEqual(p9.data.card, null, 'S9: 终态移除卡片');
+assert.strictEqual(p9.data.code, '', 'S9: 确认码已清空');
 
-/* 9b：reject 先发（gen=G）→ confirm 后发（gen=G+1）→ confirm 成功先到 → confirmed；
- *  reject no-op 迟到（旧代次）→ 丢弃，不得把 confirmed 改成 none */
+/* 9b：confirm 在途时 reject → 不发请求；confirm 400（当前动作）仍复核 → failed */
 const s9bStart = l9Reqs.length;
 const p9b = makePage(lcDef);
 p9b.onShow();                            // l9Reqs[s9bStart]
 l9Reqs[s9bStart].success({ statusCode: 200, data: {
   attemptId: 'att-2', phoneTail: '8001',
   createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
-p9b.reject();                            // l9Reqs[s9bStart+1]（gen=G）
-p9b.data.code = '222222';
-p9b.confirm();                           // l9Reqs[s9bStart+2]（gen=G+1，当前动作）
-l9Reqs[s9bStart + 2].success({ statusCode: 200, data: {} });   // confirm 成功先到
-assert.strictEqual(p9b.data.terminal, 'confirmed', 'S9: confirm 成功（当前动作）→ confirmed');
-l9Reqs[s9bStart + 1].success({ statusCode: 200, data: { rejected: false } });   // reject no-op 迟到
-assert.strictEqual(p9b.data.terminal, 'confirmed', 'S9: 迟到 reject no-op 不得把 confirmed 改成 none');
-assert.strictEqual(p9b.data.card, null, 'S9: 迟到 reject no-op 不写页面状态');
+p9b.data.code = '111111';
+p9b.confirm();                           // l9Reqs[s9bStart+1]（busy=true）
+p9b.reject();                            // confirm 在途 → 共享处理中阻止
+assert.strictEqual(l9Reqs.length, s9bStart + 2, 'S9: confirm 在途时 reject 不发请求');
+l9Reqs[s9bStart + 1].success({ statusCode: 400, data: { message: '确认码错误次数过多，该请求已作废' } });
+assert.strictEqual(p9b.data.busy, false, 'S9: 当前动作 400 恢复可操作');
+assert.strictEqual(p9b.data.message, '确认码错误次数过多，该请求已作废', 'S9: 错误消息已展示');
+assert.strictEqual(l9Reqs.length, s9bStart + 3, 'S9: confirm 400 触发服务端事实复核');
+l9Reqs[s9bStart + 2].success({ statusCode: 200, data: {} });   // 复核：无待确认
+assert.strictEqual(p9b.data.terminal, 'failed', 'S9: 复核收口 → failed 终态');
 
-/* 9c：reject 先发（gen=G）→ confirm 后发（gen=G+1）→ reject 成功先到（旧代次）→ 丢弃，
- *  不显示 rejected；confirm 400 迟到（当前动作）→ 复核 → failed */
+/* 9c：reject 在途时 confirm → 不发请求；reject 成功稳定 rejected */
 const s9cStart = l9Reqs.length;
 const p9c = makePage(lcDef);
 p9c.onShow();                            // l9Reqs[s9cStart]
 l9Reqs[s9cStart].success({ statusCode: 200, data: {
   attemptId: 'att-3', phoneTail: '8002',
   createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
-p9c.reject();                            // l9Reqs[s9cStart+1]（gen=G）
-p9c.data.code = '111111';
-p9c.confirm();                           // l9Reqs[s9cStart+2]（gen=G+1，当前动作）
-l9Reqs[s9cStart + 1].success({ statusCode: 200, data: { rejected: true } });   // reject 成功先到（旧代次）
-assert.strictEqual(p9c.data.terminal, '', 'S9: 非当前动作 reject 回包不写 rejected 终态');
-assert.strictEqual(p9c.data.card && p9c.data.card.attemptId, 'att-3', 'S9: 页面保持卡片态');
-l9Reqs[s9cStart + 2].success({ statusCode: 400, data: { message: '确认码错误' } });   // confirm 400 迟到（当前动作）
-assert.strictEqual(l9Reqs.length, s9cStart + 4, 'S9: 当前动作 confirm 400 正常触发复核');
-l9Reqs[s9cStart + 3].success({ statusCode: 200, data: {} });   // 复核：无待确认
-assert.strictEqual(p9c.data.terminal, 'failed', 'S9: 复核收口 → failed 终态');
-// 注：成功 confirm/reject 的 1500ms 回空态 setTimeout 同 S8，进程随定时器触发后退出。
-console.log('S9 OK  confirm/reject 动作代次：乱序回包不覆盖终态、confirm 在途阻止 reject');
+p9c.reject();                            // l9Reqs[s9cStart+1]（busy=true）
+assert.strictEqual(p9c.data.busy, true, 'S9: reject 在途 busy=true');
+p9c.data.code = '222222';
+p9c.confirm();                           // reject 在途 → 共享处理中阻止
+assert.strictEqual(l9Reqs.length, s9cStart + 2, 'S9: reject 在途时 confirm 不发请求');
+l9Reqs[s9cStart + 1].success({ statusCode: 200, data: { rejected: true } });
+assert.strictEqual(p9c.data.terminal, 'rejected', 'S9: reject 成功 → rejected 终态');
+assert.strictEqual(p9c.data.busy, false, 'S9: 当前动作回包解除 busy');
+assert.strictEqual(p9c.data.card, null, 'S9: 终态移除卡片');
 
-console.log('\n全部通过：T7 修复轮 miniapp 状态机九项自检 OK');
+/* 9d：人为迟到的旧动作回包（代次已过期）→ 不写页面、不触发复核、不 reLaunch（契约 2）
+ *  构造：onHide 使动作代次失效后，在途 confirm 回包才到达 */
+const s9dStart = l9Reqs.length;
+const p9d = makePage(lcDef);
+p9d.onShow();                            // l9Reqs[s9dStart]
+l9Reqs[s9dStart].success({ statusCode: 200, data: {
+  attemptId: 'att-4', phoneTail: '8003',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+p9d.data.code = '111111';
+p9d.confirm();                           // l9Reqs[s9dStart+1]（gen=G，busy=true）
+p9d.onHide();                            // 代次失效（gen=G+1）
+const reLaunchBefore9 = reLaunchCalls;
+l9Reqs[s9dStart + 1].success({ statusCode: 400, data: { message: '确认码错误' } });   // 过期动作回包
+assert.strictEqual(p9d.data.busy, true, 'S9: 过期动作回包不清除处理中');
+assert.strictEqual(p9d.data.message, '', 'S9: 过期动作回包不写 message、不触发复核');
+assert.strictEqual(l9Reqs.length, s9dStart + 2, 'S9: 过期动作回包不触发复核请求');
+assert.strictEqual(reLaunchCalls, reLaunchBefore9, 'S9: 过期动作回包不 reLaunch');
+console.log('S9 OK  confirm/reject 全局互斥（busy）：重复/交叉点击不发第二请求；过期回包零副作用');
+
+/* --- 场景 10：终态刷新定时器与页面生命周期（契约 4） --- */
+const l10Reqs = [];
+wx.request = opts => l10Reqs.push(opts);
+
+/* 10a：confirm 在途 → onHide → 迟到 200 回包：不写终态、不清 busy、不 reLaunch；
+ *  重新 onShow：busy 复位 + 本轮拉取；离开前 pending 迟到回包不复活卡片 */
+const p10a = makePage(lcDef);
+p10a.onShow();                           // l10Reqs[0]（本轮 pending 在途）
+p10a.data.code = '111111';
+p10a.confirm();                          // l10Reqs[1]（busy=true）
+p10a.onHide();                           // 隐藏：双代次失效 + 定时器取消
+const reLaunchBefore10 = reLaunchCalls;
+l10Reqs[1].success({ statusCode: 200, data: {} });   // 迟到的成功回包（过期代次）
+assert.strictEqual(p10a.data.terminal, '', 'S10: 过期动作回包不写终态');
+assert.strictEqual(p10a.data.busy, true, 'S10: 过期动作回包不清除处理中');
+assert.strictEqual(l10Reqs.length, 2, 'S10: 过期回包不发新请求');
+assert.strictEqual(reLaunchCalls, reLaunchBefore10, 'S10: 过期回包不 reLaunch');
+p10a.onShow();                           // 重新可见：复位 busy + 本轮拉取（l10Reqs[2]）
+assert.strictEqual(p10a.data.busy, false, 'S10: 重新 onShow 复位处理中');
+assert.strictEqual(l10Reqs.length, 3, 'S10: 重新 onShow 发起本轮拉取');
+l10Reqs[0].success({ statusCode: 200, data: {
+  attemptId: 'old-att', phoneTail: '8000',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });   // 离开前 pending 迟到回包
+assert.strictEqual(p10a.data.card, null, 'S10: 离开前的 pending 迟到回包不复活卡片');
+l10Reqs[2].success({ statusCode: 200, data: {
+  attemptId: 'att-1', phoneTail: '8000',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });   // 本轮拉取结果
+assert.strictEqual(p10a.data.card && p10a.data.card.attemptId, 'att-1', 'S10: 本轮拉取结果被接受');
+
+/* 10b：复核 GET 在途 → 正确确认成功 → 复核迟到 401 不 reLaunch（契约 3 旧 pending 401 不跳转）；
+ *  终态刷新 timer 已排定 → onHide 取消、onUnload 无残留 */
+const s10bStart = l10Reqs.length;
+const p10b = makePage(lcDef);
+p10b.onShow();                           // l10Reqs[s10bStart]
+l10Reqs[s10bStart].success({ statusCode: 200, data: {
+  attemptId: 'att-2', phoneTail: '8001',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+p10b.data.code = '111111';
+p10b.confirm();                          // l10Reqs[s10bStart+1] 错码
+l10Reqs[s10bStart + 1].success({ statusCode: 400, data: { message: '确认码错误' } });   // 复核在途（l10Reqs[s10bStart+2]）
+assert.strictEqual(l10Reqs.length, s10bStart + 3, 'S10: 400 后复核在途');
+p10b.data.code = '222222';
+p10b.confirm();                          // busy 已解除 → 允许；l10Reqs[s10bStart+3]
+l10Reqs[s10bStart + 3].success({ statusCode: 200, data: {} });   // 正确确认成功
+assert.strictEqual(p10b.data.terminal, 'confirmed', 'S10: 正确确认 → confirmed 终态');
+assert.strictEqual(p10b._refreshTimer !== null, true, 'S10: 终态刷新定时器已排定');
+const reLaunchBefore10b = reLaunchCalls;
+l10Reqs[s10bStart + 2].success({ statusCode: 401, data: null });   // 复核迟到 401（动作成功已使其失效）
+assert.strictEqual(reLaunchCalls, reLaunchBefore10b, 'S10: 旧复核 401 不 reLaunch');
+assert.strictEqual(p10b.data.terminal, 'confirmed', 'S10: 旧复核 401 不覆盖终态');
+p10b.onHide();                           // 隐藏：取消已排定刷新
+assert.strictEqual(p10b._refreshTimer, null, 'S10: onHide 取消终态刷新定时器（已排定刷新不发请求）');
+p10b.onUnload();                         // 卸载：同样无残留
+assert.strictEqual(p10b._refreshTimer, null, 'S10: onUnload 无残留定时器');
+// 注：S8/S9/S10 成功 confirm/reject 的 1500ms 回空态 setTimeout 同前，进程随定时器触发后退出。
+console.log('S10 OK  终态刷新 timer 与生命周期：onHide/onUnload 取消、旧回包不复活卡片/不跳转');
+
+console.log('\n全部通过：T7 修复轮 miniapp 状态机十项自检 OK');
