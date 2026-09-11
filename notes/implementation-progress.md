@@ -866,3 +866,18 @@ Sol 复审结论 NO-GO（Standards 通过、0 项阻断；PC T-A..T-I、小程�
 - 四个 `node --check` 全过（index/login-confirm/两 harness）
 
 **本轮未改后端 Java、未改 PC 静态页**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 4 个 miniapp 文件 + 2 个 notes 文件。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审（通过后方进入 Terra 验收）。
+
+### T7 修复轮 6（Sol 复审 NO-GO → 复核请求代次守卫，2026-09-11）
+
+Sol 复审结论 NO-GO（原两项 P1/P2 已确认修复，S1～S7 自检、差异检查与脚本语法检查通过），Spec 新 P1：
+
+**P1 复核 GET 无代次守卫（login-confirm.js）**：错码触发 400 后 `loadPending(true)` 发起的复核 GET 在途时，用户输入正确码确认成功（或拒绝成功），旧复核迟到回包仍会写状态——无待确认 → 把「已确认」覆盖为 `failed`；带 attemptId → 用旧快照重新展示待确认卡。
+
+**修复**：与 index.js `loginGen` 同模式加请求代次 `_pendingGen`（实例属性，不入 data）——每次 `loadPending()` 发起 `const gen = ++this._pendingGen`，success/fail 回调首行核对 `gen !== this._pendingGen` 即丢弃；`confirm()` 成功与 `reject()` 成功（终态变化点）均 `this._pendingGen++` 使在途复核/拉取一律失效。401 reLaunch 分支同受守卫（终态变化后旧回包不跳页）。
+
+**回归断言（harness 扩展，node 直跑全过，输出见 [19-t7-fix-round6-harness.txt](t7-evidence/19-t7-fix-round6-harness.txt)）**：
+- [t7-miniapp-state-check.js](t7-evidence/t7-miniapp-state-check.js)：新增 **S8** 钉死交错回包——错码 400 → 复核 GET 在途 → 正确确认成功（`terminal='confirmed'`）→ 旧复核迟到空回包不得覆盖为 failed、带旧快照（attemptId）回包不得重新展示卡片；变体：复核在途时拒绝成功 → 旧复核迟到不得覆盖 rejected 终态——**八项（S1..S8）全过**
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js)：无改动，**九项（T-A..T-I）复跑全过、无残留定时器**
+- 四个 `node --check` 全过（index/login-confirm/两 harness）
+
+**本轮未改后端 Java、未改 PC 静态页**：门禁证据沿用 round-1（plain mvn 83 total / pg-tests 83/83，见 10/11）；本次提交仅 login-confirm.js + 2 个 notes 文件。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。DevTools/真机联调仍待用户实际操作。停止写入，交回 Sol 复审（通过后方进入 Terra 验收）。

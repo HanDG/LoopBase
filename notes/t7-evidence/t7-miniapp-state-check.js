@@ -8,7 +8,9 @@
  *      401 不清已切换的新身份 token；当前 token 的 401 正常清除（S5）；
  *   Sol P1——logout 在途切换身份：旧退出回包（迟到 200/401）不清新身份 token、
  *      不触发重登（S6，真实 logout 调用方，非仅封装层）；
- *   Sol P2——confirm 400 复核后事务已收口 → 进入 failed 终态而非通用空态（S7）。
+ *   Sol P2——confirm 400 复核后事务已收口 → 进入 failed 终态而非通用空态（S7）；
+ *   Sol P1——错码复核 GET 在途时用户完成确认/拒绝（终态变化）→ 旧复核迟到回包
+ *     不得覆盖终态、不得重新展示旧快照（S8，请求代次守卫）。
  * 用法：node notes/t7-evidence/t7-miniapp-state-check.js
  */
 const assert = require('assert');
@@ -177,4 +179,65 @@ assert.strictEqual(p7.data.terminal, 'failed', 'S7: 进入 failed 终态而非�
 assert.strictEqual(p7.data.message, '确认码错误次数过多，该请求已作废', 'S7: 终态消息保留（未被复核清空）');
 console.log('S7 OK  confirm 400 复核收口 → failed 终态卡片 + 消息保留');
 
-console.log('\n全部通过：T7 修复轮 miniapp 状态机七项自检 OK');
+/* --- 场景 8：错码复核 GET 在途 → 用户完成确认/拒绝 → 旧复核迟到不得覆盖终态（Sol P1 反例） --- */
+const l8Reqs = [];
+wx.request = opts => l8Reqs.push(opts);
+const p8 = makePage(lcDef);
+p8.onShow();                             // 拉取待确认（l8Reqs[0]）
+l8Reqs[0].success({ statusCode: 200, data: {
+  attemptId: 'att-1', phoneTail: '8000',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+assert.strictEqual(p8.data.card && p8.data.card.attemptId, 'att-1', 'S8: 待确认卡片已渲染');
+p8.data.code = '111111';
+p8.confirm();                            // 错码提交（l8Reqs[1]）
+l8Reqs[1].success({ statusCode: 400, data: { message: '确认码错误' } });   // 400 → 复核 GET 在途（l8Reqs[2]）
+assert.strictEqual(l8Reqs.length, 3, 'S8: 错码 400 后发起复核');
+p8.data.code = '222222';
+p8.confirm();                            // 用户输入正确码再确认（l8Reqs[3]）→ 成功
+l8Reqs[3].success({ statusCode: 200, data: {} });
+assert.strictEqual(p8.data.terminal, 'confirmed', 'S8: 正确确认成功进入 confirmed 终态');
+assert.strictEqual(p8.data.card, null, 'S8: 终态卡片移除');
+l8Reqs[2].success({ statusCode: 200, data: {} });   // 旧复核迟到：无待确认（若无守卫 → 覆盖为 failed）
+assert.strictEqual(p8.data.terminal, 'confirmed', 'S8: 旧复核迟到不得把已确认覆盖为 failed');
+assert.strictEqual(p8.data.card, null, 'S8: 旧复核迟到不得重新展示卡片');
+
+/* 变体 A：旧复核迟到带回旧快照（attemptId）→ 不得重新展示待确认卡覆盖终态 */
+const s8aStart = l8Reqs.length;
+const p8a = makePage(lcDef);
+p8a.onShow();                            // l8Reqs[s8aStart]
+l8Reqs[s8aStart].success({ statusCode: 200, data: {
+  attemptId: 'att-2', phoneTail: '8001',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+p8a.data.code = '111111';
+p8a.confirm();                           // l8Reqs[s8aStart+1]
+l8Reqs[s8aStart + 1].success({ statusCode: 400, data: { message: '确认码错误' } });
+p8a.data.code = '222222';
+p8a.confirm();                           // l8Reqs[s8aStart+3] 成功
+l8Reqs[s8aStart + 3].success({ statusCode: 200, data: {} });
+l8Reqs[s8aStart + 2].success({ statusCode: 200, data: {
+  attemptId: 'att-2', phoneTail: '8001',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });   // 旧复核迟到带旧快照
+assert.strictEqual(p8a.data.terminal, 'confirmed', 'S8: 旧复核带旧快照迟到不得覆盖 confirmed 终态');
+assert.strictEqual(p8a.data.card, null, 'S8: 旧复核带旧快照迟到不得重新展示卡片');
+
+/* 变体 B：复核在途时用户改为拒绝成功 → 旧复核迟到不得覆盖 rejected 终态 */
+const s8bStart = l8Reqs.length;
+const p8b = makePage(lcDef);
+p8b.onShow();                            // l8Reqs[s8bStart]
+l8Reqs[s8bStart].success({ statusCode: 200, data: {
+  attemptId: 'att-3', phoneTail: '8002',
+  createdAt: '2026-09-11T10:00:00', expiresAt: '2026-09-11T10:05:00' } });
+p8b.data.code = '111111';
+p8b.confirm();                           // l8Reqs[s8bStart+1]
+l8Reqs[s8bStart + 1].success({ statusCode: 400, data: { message: '确认码错误' } });
+p8b.reject();                            // l8Reqs[s8bStart+3] 拒绝成功
+l8Reqs[s8bStart + 3].success({ statusCode: 200, data: { rejected: true } });
+assert.strictEqual(p8b.data.terminal, 'rejected', 'S8: 拒绝成功进入 rejected 终态');
+l8Reqs[s8bStart + 2].success({ statusCode: 200, data: {} });   // 旧复核迟到
+assert.strictEqual(p8b.data.terminal, 'rejected', 'S8: 旧复核迟到不得覆盖 rejected 终态');
+assert.strictEqual(p8b.data.card, null, 'S8: 旧复核迟到不得重新展示卡片');
+// 注：上述成功 confirm/reject 各挂了 1500ms 回空态的 setTimeout（真实页面行为），
+// 断言已全部完成，进程随定时器触发后自然退出。
+console.log('S8 OK  错码复核在途 → 确认/拒绝成功：旧复核迟到（空/旧快照）均不覆盖终态');
+
+console.log('\n全部通过：T7 修复轮 miniapp 状态机八项自检 OK');

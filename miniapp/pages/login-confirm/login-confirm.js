@@ -21,6 +21,10 @@ Page({
     terminal: ''   // '' | confirmed | rejected | none
   },
 
+  // 拉取/复核代次：每次发起自增，回调只认捕获值——错码复核 GET 在途时用户完成
+  // 确认/拒绝（终态变化）→ 旧复核回包不得覆盖终态或重新展示旧快照（Sol 复审 P1）
+  _pendingGen: 0,
+
   onShow() {
     this.loadPending();
   },
@@ -29,9 +33,11 @@ Page({
    *  且若事务已收口（无待确认）→ 进入 failed 终态反馈而非通用空态（Sol 复审 P2）。 */
   loadPending(recheck) {
     if (!recheck) this.setData({ message: '' });
+    const gen = ++this._pendingGen;
     request({
       url: '/api/auth/login-confirmation/pending',
       success: data => {
+        if (gen !== this._pendingGen) return;   // 期间已确认/拒绝/新拉取 → 旧回包丢弃
         if (data.attemptId) {
           this.setData({
             card: {
@@ -49,6 +55,7 @@ Page({
         }
       },
       fail: res => {
+        if (gen !== this._pendingGen) return;   // 期间已确认/拒绝/新拉取 → 旧回包丢弃
         if (res.statusCode === 401) {
           // 会话失效（token 已被 request 封装清除）→ 回登录页重新登录
           wx.reLaunch({ url: '/pages/index/index' });
@@ -81,6 +88,7 @@ Page({
       method: 'POST',
       data: { code },
       success: () => {
+        this._pendingGen++;   // 终态变化：在途复核/拉取一律失效（Sol 复审 P1）
         this.setData({ confirming: false, card: null, code: '', terminal: 'confirmed' });
         setTimeout(() => this.loadPending(), 1500);   // 终态展示后回空态
       },
@@ -105,6 +113,7 @@ Page({
       url: '/api/auth/login-confirmation/reject',
       method: 'POST',
       success: data => {
+        this._pendingGen++;   // 终态变化：在途复核/拉取一律失效（Sol 复审 P1）
         this.setData({ card: null, terminal: data.rejected ? 'rejected' : 'none' });
         setTimeout(() => this.loadPending(), 1500);
       },
