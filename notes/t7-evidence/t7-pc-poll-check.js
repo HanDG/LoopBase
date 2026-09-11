@@ -19,6 +19,10 @@
  *      → 零新请求、B-token 保留、A 只收口本标签 attempt/timer/失效视图（T-L/T-M/T-N）。
  *   Sol 轮 11 P1——complete 在途换入：A 的 complete 成功回包到达时若 B 已换入新 token，
  *      不得覆盖 B-token、不得跳转，只本标签失效收口（T-O）。
+ *   Sol 轮 12 P1（自查发现）——tenants 退出归属：本页载入后共享 token 被其他标签页换入
+ *      新会话，再点「退出登录」→ 不得携带新 token 注销（服务端会吊销别人会话）、不得
+ *      清除它，只回登录页（T-P）；迟到退出/迟到 /api/me 回包守卫不变（T-H/T-I 重构为
+ *      本页拥有点击 token 的形态）。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -293,31 +297,64 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(tSandbox.location.href, '', 'T-H: 载入时带会话不得跳回登录页');
   assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-H: 载入即渲染当前会话信息');
 
-  /* --- T-H：tenants 迟到退出不得清除期间换入的新 token（Terra P1-1 会话隔离） --- */
-  tSandbox.fetch = (url) => {
+  /* --- T-H：tenants 迟到退出不得清除期间换入的新 token（Terra P1-1 会话隔离） ---
+   * 轮 12 重构：退出守卫新增「点击时归属核对」后，测迟到回包侧须让本页拥有点击时的
+   * token——原写法（载入 seed 后 setItem A）在新守卫下请求根本不会发出，迟到回包
+   * 侧失义。改为独立页面上下文载入 A-token（pageToken=A），退出在途期间换入 B。 */
+  const makeTenantsPage = (initialToken, fetchMock) => {
+    const pEls = {}, pStore = {};
+    const pSandbox = {
+      document: { getElementById: id => (pEls[id] || (pEls[id] = {
+        hidden: true, textContent: '', value: '',
+        listeners: {},
+        addEventListener(type, fn) { this.listeners[type] = fn; }
+      })) },
+      localStorage: {
+        getItem: k => (k in pStore ? pStore[k] : null),
+        setItem: (k, v) => { pStore[k] = String(v); },
+        removeItem: k => { delete pStore[k]; }
+      },
+      location: { href: '' },
+      fetch: fetchMock,
+      setTimeout, clearTimeout, Date, console, encodeURIComponent, Math, Promise, JSON
+    };
+    vm.createContext(pSandbox);
+    pStore.loopbase_token = initialToken;
+    vm.runInContext(apiSrc, pSandbox);
+    vm.runInContext(tenantsSrc, pSandbox);
+    return { pSandbox, pEls, pStore };
+  };
+
+  let hLogouts = 0;
+  const hPage = makeTenantsPage('A-token', (url) => {
     const u = String(url);
-    if (u.includes('/api/session/logout'))
+    if (u.includes('/api/session/logout')) {
+      hLogouts++;
       return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 3000));
+    }
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
-  };
-  vm.runInContext('localStorage.setItem("loopbase_token", "A-token");', tSandbox);
-  tEls['btn-logout'].listeners.click();            // A 退出在途（3s）
-  tStore.loopbase_token = 'B-token';               // 期间另一标签页换入新会话 B
+  });
+  hPage.pEls['btn-logout'].listeners.click();      // A 退出在途（3s）——点击时本页拥有 A-token
+  hPage.pStore.loopbase_token = 'B-token';         // 期间另一标签页换入新会话 B
   await sleep(3400);                               // 旧退出回包（3s）已到达
-  assert.strictEqual(tStore.loopbase_token, 'B-token', 'T-H: 迟到退出不得清除换入的新 token');
-  assert.strictEqual(tSandbox.location.href, '', 'T-H: 不得因旧退出跳回登录页');
-  // 正向对照：同 token 退出（无换入）→ 正常清除并回登录页（证明退出异步续行确实运行，守卫断言非空）
-  tSandbox.fetch = (url) => {
+  assert.strictEqual(hLogouts, 1, 'T-H: 退出请求确已发出（点击时归属成立，守卫断言非空）');
+  assert.strictEqual(hPage.pStore.loopbase_token, 'B-token', 'T-H: 迟到退出不得清除换入的新 token');
+  assert.strictEqual(hPage.pSandbox.location.href, '', 'T-H: 不得因旧退出跳回登录页');
+  // 正向对照：同 token 退出（无换入）→ 正常清除并回登录页（证明退出异步续行确实运行）
+  let h2Logouts = 0;
+  const h2Page = makeTenantsPage('D-token', (url) => {
     const u = String(url);
-    if (u.includes('/api/session/logout'))
+    if (u.includes('/api/session/logout')) {
+      h2Logouts++;
       return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 500));
+    }
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
-  };
-  vm.runInContext('localStorage.setItem("loopbase_token", "D-token");', tSandbox);
-  tEls['btn-logout'].listeners.click();
+  });
+  h2Page.pEls['btn-logout'].listeners.click();
   await sleep(1000);
-  assert.strictEqual(tStore.loopbase_token, undefined, 'T-H: 同 token 退出正常清除 token');
-  assert.strictEqual(tSandbox.location.href, 'login.html', 'T-H: 同 token 退出正常跳回登录页');
+  assert.strictEqual(h2Logouts, 1, 'T-H: 正向退出请求已发出');
+  assert.strictEqual(h2Page.pStore.loopbase_token, undefined, 'T-H: 同 token 退出正常清除 token');
+  assert.strictEqual(h2Page.pSandbox.location.href, 'login.html', 'T-H: 同 token 退出正常跳回登录页');
   console.log('T-H OK  tenants 迟到退出 → 期间换入的新 token 保留、不跳转；同 token 退出正常清除');
 
   /* --- T-I：tenants 迟到 /api/me 成功响应不得覆盖新会话信息（Terra P1-2 反例） --- */
@@ -345,6 +382,29 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(1500);
   assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-I: 当前会话 /api/me（延迟回包）正常渲染');
   console.log('T-I OK  tenants 迟到 /api/me 不覆盖新会话信息；当前会话（延迟回包）正常渲染');
+
+  /* --- T-P：tenants 退出归属守卫（Sol 轮 12 P1，自查发现）——本页载入后共享 token
+   *     被其他标签页换入新会话，再点「退出登录」：不得携带新 token 注销（服务端会
+   *     吊销别人会话）、不得清除它，只回登录页。与 T-H 互补：T-H 钉「发出后换入」
+   *     （迟到回包守卫），本轮钉「换入后才点」（点击时归属守卫）。 --- */
+  let pLogouts = 0;
+  const pPage = makeTenantsPage('A-full-token', (url) => {
+    const u = String(url);
+    if (u.includes('/api/session/logout')) {
+      pLogouts++;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    }
+    return Promise.resolve({ ok: true, status: 200,
+      json: async () => ({ kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }) });
+  });
+  await sleep(100);                                 // 等载入 loadMe() 排干
+  pPage.pStore.loopbase_token = 'B-token';          // 期间另一标签页完成新登录换入 B-token
+  pPage.pEls['btn-logout'].listeners.click();       // 旧 A 页面点「退出登录」
+  await sleep(200);                                 // 异步 handler 微任务排干
+  assert.strictEqual(pLogouts, 0, 'T-P: 不得携带 B-token 发出 logout（会吊销 B 的服务端会话）');
+  assert.strictEqual(pPage.pStore.loopbase_token, 'B-token', 'T-P: B-token 保留（不清共享 token）');
+  assert.strictEqual(pPage.pSandbox.location.href, 'login.html', 'T-P: 本页只回登录页');
+  console.log('T-P OK  换入后点退出 → 零 logout 请求、B-token 保留、只回登录页');
 
   /* --- T-J：跨标签——旧标签 A 的失效收口不得删除 B 标签的新 token（Sol P1-B 反例×3） --- */
   // B 标签：独立 JS state（独立 vm 上下文 + app.js 副本），与 A 共享同一 localStorage store
@@ -625,5 +685,5 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   assert.strictEqual(activeTimers.size, 0, 'T-L..T-O 后不得残留定时器（守卫收口纪律）');
 
-  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入；无残留定时器）');
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });
