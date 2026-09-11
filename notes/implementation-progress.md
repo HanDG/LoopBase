@@ -986,3 +986,32 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 - 19 项全过、无残留定时器；`node --check` ×2（tenants.js / PC harness）；`git diff --check 9f16ff8...HEAD` **exit 0**。
 
 **本轮未改后端 Java、未改 api.js、未改 app.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 tenants.js + PC harness + 25 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做累计复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
+
+### T7 修复轮 13（Terra 最终验收 P1：轮询代次守卫，2026-09-12）
+
+**Finding（Terra 最终验收 NO-GO，唯一 P1）**：`pollOnce()` 发出 status 请求后只核对 `attemptId`。用户点取消时 cancel handler 虽递增 `flowSeq`，但不改 `attemptId`、也不清流程（收口要等 cancel 回包后 `restart()`）——交错：A 等待态、status(A) 在途 → 用户点取消（cancel 回包延迟）→ status(A) 返回 `CONFIRMED` → attemptId 核对通过 → 旧流程调 `completeLogin()` 并换发全权 token、跳转 tenants.html。取消请求尚未返回时登录已发生。`completeLogin()` 也未核对该轮询所属的 `flowSeq`。
+
+**修复（仅 app.js，复用既有 flowSeq/attemptId 守卫，零新增接口/依赖/配置/DDL/页面）**，代码+证据提交 `3f79ede`（本 progress 单独提交以避免哈希自引用）：
+
+- `pollOnce()` 发起时捕获 `const seq = flowSeq`（与 attemptId 并列为双代次）；status 回包后任何副作用前核对 `seq === flowSeq`（新增，先于 attemptId 核对）∧ `state.attemptId === attemptId`——取消在途的旧 status 回包（CONFIRMED/EXPIRED/VOIDED/CANCELLED/401/4xx）一律丢弃；catch 分支同序核对；尾部 PENDING 重排也核 `seq === flowSeq`（取消在途时不再排下一轮）。
+- `completeLogin(attemptId, seq)`（唯一调用方是 pollOnce CONFIRMED 分支，签名加参）：发请求前核对 `seq === flowSeq`（旧 CONFIRMED 不得再发起 complete）；complete 失败回包与成功回包后同样核对——取消后的旧 complete 回包不换发全权 token、不跳转、不打扰（丢弃，非失效视图）。既有 token 归属守卫（轮 10/11）与 attemptId 接管核对全部原样保留、未放宽。
+
+**回归断言（harness 扩展，node 直跑全过、双跑稳定，输出见 [26-t7-fix-round13-harness.txt](t7-evidence/26-t7-fix-round13-harness.txt)）**：
+
+- 新增 **T-Q 取消在途旧 CONFIRMED**：A 等待态、status 在途（1.5s）→ 点取消（cancel 回包 3s 延迟在途）→ status 返回 CONFIRMED → 断言 `/complete` 调用数 0、无全权 token 写入（受限会话保持）、无 `tenants.html` 跳转；cancel 回包到达后正常收口回表单（attempt 清空、idle 视图、token 条件清除、轮询定时器停）。**判别力为实测**：把 harness 指向旧基线（`5801687` 的 app.js）直跑——T-A..T-P 18 项全过、T-Q 第一条断言即失败（`complete 1 !== 0`，exit 1），即 Terra 复现交错；修复后全过。
+- 20 项全过（T-A..T-I + T-J×3 + T-K + T-L/T-M/T-N + T-O + T-P + T-Q）、无残留定时器；小程序 harness S1..S11 双跑全过（本轮无小程序改动，行为保持验证）；`node --check` ×2（app.js / PC harness）；`git diff --check 9f16ff8...HEAD` **exit 0**。
+
+**同类面扫描（危险类：用户动作后旧流程的存活副作用——按枚举契约只修列出点≠危险类闭合的纪律，全点清单供复审裁断）**：用户动作 = 取消点击（`++flowSeq` 先于归属守卫，任何路径必增代次）/ 新发起（既有 startLogin seq 守卫）。逐点：
+
+- 旧 status 在途回包 CONFIRMED → complete：本轮修复（T-Q 钉死）；
+- 旧 status 在途回包 EXPIRED/VOIDED/CANCELLED → invalidate：同受轮询 seq 守卫拦截（先于 switch 分支）——取消在途时旧终态回包不再闪失效视图，由 cancel 回包统一收口回表单；
+- 旧 status 在途回包 401/4xx → invalidate：catch 分支同受 seq 守卫拦截；
+- 旧 status 在途回包 PENDING → 重排下一轮：尾部 seq 核对，取消在途时不再排；
+- 旧 complete 在途回包（成功/失败）：completeLogin 双侧 seq 核对，不写 token、不跳转、不打扰——本轮修复覆盖用户指令「避免取消后的旧 complete 请求或回包换发/覆盖 token」；
+- 旧 complete 请求本体（点击前已在途）：客户端无法撤回已发请求，服务端确认事务原子状态机收口（CANCELLED 终态后 complete 拒绝 4xx，回包被双侧守卫丢弃）；
+- 点击后才排定的旧 pollTimer 在 cancel 在途回包窗口内触发：该轮 pollOnce 以点击后代次发起（seq 为当前值，守卫不拦、也不应拦——attempt 仍存活、token 仍是自己的，status 为只读请求）；若回包 CONFIRMED 则照常 complete（服务端已终态、miniapp 确实在先，登录是服务端权威结果）；若回包 CANCELLED/401 则 invalidate 后被 cancel 回包的 restart 覆盖回表单——**申报豁免**：属服务端权威的并发动作竞速，无跨标签 token 损害，语义自洽，未加「点击即 stopTimers」超契约改动，请复审裁断；
+- 倒计时 timer 在 cancel 在途窗口内继续渲染：纯展示、cancel 回包 restart 即停，无害；
+- 用户点「重新发起/失效返回」（restart，不增代次不清 attemptId 前的）期间旧 complete 回包：attemptId 接管核对（既有）+ 归属守卫（轮 11）双拦，已闭合；
+- tenants 页/小程序：不共享本页 flowSeq（独立文档/独立实例），小程序旧身份回包全量代次守卫已在档（S1..S11），无需改动。
+
+**本轮未改后端 Java、未改 api.js、未改 tenants.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 app.js + PC harness + 26 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做累计只读复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
