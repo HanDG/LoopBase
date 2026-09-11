@@ -963,3 +963,26 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 - 17 项全过（T-A..T-I + T-J×3 + T-K + T-L/T-M/T-N + T-O）、无残留定时器；`node --check` ×2；`git diff --check 9f16ff8...HEAD` **exit 0**。
 
 **本轮未改后端 Java、未改 api.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 app.js + PC harness + 24 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做累计复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
+
+### T7 修复轮 12（自查发现：tenants 退出归属守卫，2026-09-11）
+
+**背景**：轮 11 交付后主开发者问「还有同类问题吗」——按新立纪律（枚举式契约只修列出点≠危险类闭合；T6 F6 与 T7 轮 11 两轮同病）对「旧流程对共享 token 的一切读/写/删」做全点扫描，**在送 Sol 复审前**发现 1 个同类真残留，主开发者裁定方案 A（立即修）。
+
+**同类面扫描结果（全点清单，供复审裁断）**：
+
+- 登录页 app.js：三入口发出侧（轮 10 归属守卫）/ complete 落地侧（轮 11 归属守卫）/ 失效清理（轮 9 条件清理）——已闭合；
+- `startLogin` 成功回包写 token——**申报豁免**：用户在当前标签主动新发起，写 token 是该流程契约本身；双标签并发发起属用户意图冲突，最后写者胜是浏览器登录标准语义（Sol 轮 10/11 均未列）；
+- `startLogin` 请求携带当前 B-token——**无害已证**：`POST /api/auth/login/pc` 在 `SESSION_FREE_WHITELIST`（`AuthTokenFilter.java:35`），过滤器直通不校验 → 该请求不可能 401 → api.js 的 401 清除不可能触发；
+- tenants 页 loadMe / logout 迟到回包（Terra P1-1/P1-2，T-H/T-I）——已闭合；loadMe 发出侧只读无害（GET /api/me 无服务端变更，200 路径不删 token，展示的就是当前共享会话）；
+- **tenants logout 点击发出侧——同类真残留（本轮修复）**：A 标签 complete 后停在 tenants.html（持 A-full-token），B 标签登录换入 B-token 后 A 点「退出登录」→ 捕获的是 B-token → 携带它注销（**服务端吊销 B 的会话**）→ 既有回包守卫核对 current===captured（都是 B-token）通过 → removeItem 删 B-token + 跳登录——与轮 10 P1 同构：守了迟到回包侧、没守点击时归属；
+- 小程序侧无此类（单实例无跨标签共享，旧身份回包已全量代次守卫，S1–S11 在档）。
+
+**修复（仅 tenants.js）**，代码+证据提交 `5801687`（本 progress 单独提交以避免哈希自引用）：载入时捕获 `pageToken`（本页进入时的会话，退出归属锚）；退出点击时共享 token 已被其他标签页换入新会话（或本页不曾有会话）→ 不发 logout 请求、不清共享 token，只回登录页；仍拥有 → 既有迟到回包守卫路径不变（捕获 token 锚定 pageToken）。
+
+**回归断言（harness 扩展，node 直跑全过、双跑稳定，输出见 [25-t7-fix-round12-harness.txt](t7-evidence/25-t7-fix-round12-harness.txt)）**：
+
+- 新增 **T-P 退出归属**（`makeTenantsPage` 独立页面上下文，载入 A-full-token）：换入 B-token 后点退出 → **零 logout 请求**（不吊销 B 的服务端会话）、B-token 保留、只回登录页。与 T-H 互补：T-H 钉「发出后换入」（迟到回包守卫），T-P 钉「换入后才点」（点击时归属守卫）。
+- **T-H 重构（语义保真）**：新增点击时归属守卫后，原写法（载入 seed-token 后 setItem A 再点击）请求根本不会发出、迟到回包侧失义——重构为独立页面上下文载入 A-token（pageToken=A），并加 `hLogouts===1` 断言证明请求确已发出（守卫断言非空）；正向对照（同 token 退出正常清除+跳转）同步重构为独立页面。
+- 19 项全过、无残留定时器；`node --check` ×2（tenants.js / PC harness）；`git diff --check 9f16ff8...HEAD` **exit 0**。
+
+**本轮未改后端 Java、未改 api.js、未改 app.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 tenants.js + PC harness + 25 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做累计复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
