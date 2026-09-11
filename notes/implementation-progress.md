@@ -950,3 +950,16 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 - 16 项全过（T-A..T-I + T-J×3 + T-K + T-L/T-M/T-N）、无残留定时器（含新增尾部 `activeTimers` 断言）；`node --check` ×2（app.js / PC harness）；`git diff --check 9f16ff8...HEAD` **exit 0**。
 
 **本轮未改后端 Java、未改 api.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 app.js + PC harness + 23 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做「累计 T7 异步状态机」累计复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
+
+### T7 修复轮 11（Sol 累计复审 P1：complete 成功回包后的归属核对，2026-09-11）
+
+**Finding（Sol 累计复审 NO-GO，唯一 P1）**：`completeLogin()` 只在发请求前检查 `ownsCurrentToken()`，成功回包后未复查——交错：A 用 A-token 发出 complete → B 标签换入 B-token → A 成功回包到达（attemptId 未变）→ 无条件把 B-token 覆盖成 A-full-token 并跳转。Round-10 的 T-M 只覆盖「发 complete 前换入」，未覆盖「complete 在途期间换入」。Standards 通过 0 finding（小程序 S1–S11、累计 diff/语法检查均过；Sol 独立执行窗口实际输出至 T-G，其余采用提交内证据）。
+
+**修复（仅 app.js，一处守卫）**，代码+证据提交 `73d868c`（本 progress 单独提交以避免哈希自引用）：complete 成功回包后、写 token/跳转前复查 `ownsCurrentToken()`——在途期间换入新 token → 只本标签 `invalidate()`（不写 token、不跳转；attemptId 同标签接管检查仍在前）。顺带核过其余回包路径无同类写点：status 回包只读（CONFIRMED 转发 completeLogin 受双守卫、PENDING 重排后下轮守卫、终态走条件清理）；cancel 成功只 `restart()`；startLogin 是用户主动新发起不在守卫面。
+
+**回归断言（harness 扩展，node 直跑全过、双跑稳定，输出见 [24-t7-fix-round11-harness.txt](t7-evidence/24-t7-fix-round11-harness.txt)）**：
+
+- [t7-pc-poll-check.js](t7-evidence/t7-pc-poll-check.js) 新增 **T-O complete 在途换入**（双 vm 上下文/共享 localStorage，B 标签真实 startLogin）：A 用 A-token 发出 complete（1.5s 延迟）→ 在途期间 B 换入 B-token → 成功回包到达 → B-token 保留（不覆盖成 A-full-token）、不跳转 tenants.html、A 清自己 attempt/timer/显示失效视图、complete 恰一次、B 流程不受影响。与 T-M 互补：T-M 钉「发出前换入」（请求都不发），T-O 钉「发出后换入」（回包不落地写）——T-O 在父提交（`ff13435`）上会以 B-token 被覆盖 + 跳转双断言失败，具判别力。
+- 17 项全过（T-A..T-I + T-J×3 + T-K + T-L/T-M/T-N + T-O）、无残留定时器；`node --check` ×2；`git diff --check 9f16ff8...HEAD` **exit 0**。
+
+**本轮未改后端 Java、未改 api.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 app.js + PC harness + 24 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做累计复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
