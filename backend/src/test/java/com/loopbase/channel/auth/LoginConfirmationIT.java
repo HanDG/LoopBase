@@ -1,6 +1,7 @@
 package com.loopbase.channel.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.loopbase.kernel.identity.AbstractPostgresIT;
 import com.loopbase.kernel.identity.domain.SessionChannel;
 import com.loopbase.kernel.identity.domain.SessionKind;
+import com.loopbase.kernel.identity.service.LoginConfirmationService;
 import com.loopbase.kernel.identity.service.SessionService;
 import com.loopbase.platform.LoopBaseApplication;
 import java.sql.Connection;
@@ -39,7 +41,9 @@ import org.springframework.http.ResponseEntity;
  * 码错三次作废、并发确认唯一成功（pg_locks 两等待者钉死交错）、新发起替代旧尝试
  * （旧会话 401 收口）、小程序拒绝置 VOIDED、PC 取消幂等与归属、惰性过期、
  * complete 前置/重放边界、受限会话权限面与跨端独立、complete 持久绑定发起会话
- * （M1 修复 Astra P1：新尝试会话不得完成旧 CONFIRMED 尝试，NULL 绑定拒绝）。
+ * （M1 修复 Astra P1：新尝试会话不得完成旧 CONFIRMED 尝试，NULL 绑定拒绝）、
+ * status/cancel 同一绑定核对（M1 修复轮 2 Sol P1：在途旧会话不得读/取消新尝试，
+ * 旧会话查自己旧尝试仍返回 VOIDED）。
  *
  * <p>Sol 复审回归（真实事务交错）：并发换发 CAS 门闩恰一笔（P1）、撤权并发换发锁内
  * 重验拒绝且不消费尝试（P1）、换绑后旧凭证签发会话不可确认新凭证事务（Spec P1）、
@@ -66,6 +70,9 @@ class LoginConfirmationIT extends AbstractPostgresIT {
 
     @Autowired
     private SessionService sessionService;
+
+    @Autowired
+    private LoginConfirmationService loginConfirmationService;
 
     // ---------------------------------------------------------------- helpers
 
@@ -780,6 +787,53 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         assertEquals(List.of("1"), queryStrings("SELECT count(*) FROM session WHERE identity_id = "
                 + admin.identityId() + " AND kind = 'PLATFORM_ADMIN' AND channel = 'PC' "
                 + "AND revoked = false"), "恰一条 PC 全权会话（C 的合法完成）");
+    }
+
+    /**
+     * M1 修复轮 2（Sol P1）：status/cancel 在途竞态——旧受限会话的请求在过滤器验证
+     * （validate 快照读）后才执行，此时新尝试 B 已签出（绑定 SB）。身份级归属恒真，
+     * 须由会话-尝试绑定核对拒绝。服务层直调以 A 的 session id 模拟「已通过过滤器、
+     * 执行晚于 B 提交」的在途请求（过滤器注入 service 的正是该 id；HTTP 层慢速
+     * body 交错不可测，服务层时序等价）。合法路径保持：A 会话查自己发起的旧尝试
+     * 仍返回 VOIDED（PC 客户端收口依赖）；B 会话经 HTTP 轮询/取消 B 正常。
+     */
+    @Test
+    void statusAndCancelRejectInFlightStaleSession() throws Exception {
+        AdminReady admin = adminReady("13900011502", "o-m1-race");
+        Map<String, Object> first = initiateOk(admin.phone());
+        String attemptA = (String) first.get("attemptId");
+        // A 认证时刻（过滤器 validate 通过）其受限会话为活行 SA
+        String sessionA = queryStrings("SELECT id FROM session WHERE identity_id = "
+                + admin.identityId() + " AND restricted AND NOT revoked AND channel = 'PC'").get(0);
+
+        // 竞态后帧：发起 B——SA 被撤销、A 尝试作废（superseded）、B 绑定新会话 SB
+        Map<String, Object> second = initiateOk(admin.phone());
+        String attemptB = (String) second.get("attemptId");
+        String tokenB = (String) second.get("token");
+        assertEquals(List.of("VOIDED"), confirmationField(attemptA, "status"),
+                "A 尝试被新发起作废（superseded）");
+
+        // 在途 A 请求此刻执行（服务层直调，身份级归属恒真）：读/取消 B 须拒绝
+        assertTrue(loginConfirmationService.statusOf(admin.identityId(),
+                        Long.parseLong(sessionA), attemptB).isEmpty(),
+                "A 会话的在途 status 不得读新尝试 B");
+        assertFalse(loginConfirmationService.cancel(admin.identityId(),
+                        Long.parseLong(sessionA), attemptB),
+                "A 会话的在途 cancel 不得取消新尝试 B");
+        assertEquals(List.of("PENDING"), confirmationField(attemptB, "status"),
+                "B 不被在途 A 请求破坏（仍 PENDING）");
+
+        // 合法路径保持：A 会话查自己发起的旧尝试 → VOIDED（T-C 收口语义的服务端对应）
+        assertEquals("VOIDED", loginConfirmationService.statusOf(admin.identityId(),
+                Long.parseLong(sessionA), attemptA).orElseThrow().status(),
+                "旧会话查自己发起的旧尝试仍放行（返回作废态）");
+
+        // 正向对照（HTTP）：B 会话轮询/取消自己绑定的 B 正常
+        assertEquals("PENDING", pollStatus(attemptB, tokenB).getBody().get("status"));
+        assertEquals(200, status(post("/api/auth/login-confirmation/cancel",
+                Map.of("attemptId", attemptB), tokenB)));
+        assertEquals(List.of("CANCELLED"), confirmationField(attemptB, "status"),
+                "B 会话取消自己绑定的 B 正常");
     }
 
     // --------------------------------------------------- 受限权限面与跨端独立

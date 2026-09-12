@@ -1,0 +1,73 @@
+=== M1 修复轮 2（Sol 固定范围复审 P1：status/cancel 在途竞态——绑定核对），基线 71ba802 ===
+
+=== 修复内容 ===
+Sol P1：complete 已绑定发起会话，但 statusOf/cancel 仍只按身份授权。旧受限会话 A 的请求
+在过滤器验证（validate 无锁快照读）通过后、新尝试 B 签出后才执行（HTTP 头先到 body 后发即可
+构造），身份级归属恒真而 B 恰为 PENDING → A 的在途请求可读 B 状态 / 取消 B。撤销只能拦住
+B 提交后的新请求，拦不住已通过过滤器的在途请求（TOCTOU）。
+修复（Sol 指定最小修复）：
+  LoginConfirmationService.statusOf/cancel 增加 restrictedSessionId 参数，
+  核对 == confirmation.getRestrictedSessionId()（不匹配/NULL 均拒绝，fail-closed）；
+  LoginConfirmationController.status/cancel 从过滤器注入属性取 ATTR_SESSION_ID 传入
+  （complete 同款模式——绑定核对在事务执行时刻读 DB，不信任过滤器验证时刻的快照结论）。
+  新增 IT：statusAndCancelRejectInFlightStaleSession。
+
+=== Java 门禁（WSL 专用测试环境 loopbase_test:55432，未重置开发联调数据） ===
+mvn -f backend/pom.xml -ntp clean test：
+  Tests run: 85, Failures: 0, Errors: 0, Skipped: 62（62 为 PG 门控 IT 类，正常跳过）— BUILD SUCCESS
+  （84 → 85：新增 statusAndCancelRejectInFlightStaleSession 1 项）
+./scripts/backend-pg-tests.sh：
+  BUILD SUCCESS；「预期 6 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 85」
+  首跑（修复后）与判别实测恢复后再跑均全绿（两轮）
+
+=== 判别力实测（语义基线对照） ===
+方法：把工作树的 LoginConfirmationService.java 用 Edit 工具临时回退为基线授权语义
+（statusOf/cancel 保留三参签名、去掉绑定核对——签名属修复产物，授权语义逐字基线：
+仅 identityId 归属核对），单跑新 IT：
+  mvn -ntp test -Dloopbase.postgres.enabled=true \
+    -Dtest='LoginConfirmationIT#statusAndCancelRejectInFlightStaleSession'
+结果（Tests run: 1, Failures: 1 — BUILD FAILURE）：
+org.opentest4j.AssertionFailedError: A 会话的在途 status 不得读新尝试 B ==> expected: <true> but was: <false>
+  ——基线语义下 statusOf(A 的 session id, attemptId_B) 返回了 B 的 PENDING 状态（非 empty），
+  即 Sol 指出的在途竞态原样复现（A 会话通过过滤器验证后执行、读/取消新尝试 B）。
+  第二断言（cancel 不得取消 B）在基线语义下同样必失败（B 恰 PENDING、身份匹配 → CAS 成功），
+  因首断言先失败未及执行。
+恢复修复版（绑定核对）后同一用例全绿（Tests run: 1, Failures: 0），全套件门禁见上。
+
+=== IT 用例语义（statusAndCancelRejectInFlightStaleSession，服务层直调 = 在途请求时序等价） ===
+authenticate A（发起 A，SA 为活行）→ create B（SA 撤销、A 尝试 VOIDED、B 绑定 SB）→
+execute A（以 SA 的 session id 直调 service = 过滤器注入该 id 的在途请求此刻执行）：
+  statusOf(X, SA, attemptB) → empty（A 会话不得读新尝试 B）
+  cancel(X, SA, attemptB)  → false 且 B 仍 PENDING（A 会话不得取消新尝试 B）
+合法路径保持：
+  statusOf(X, SA, attemptA) → VOIDED（旧会话查自己发起的旧尝试仍放行——PC 客户端
+    T-C 收口语义的服务端对应物，修复不得破坏）
+  HTTP 正向对照：tokenB 轮询 B → PENDING；tokenB 取消 B → CANCELLED
+
+=== 既有用例兼容性核对（修复不破坏现有语义） ===
+pcCancelIsIdempotentAndOwnerScoped：本人 token 取消本人 attempt（绑定匹配）；他身份受限会话
+  取消 → 身份核对先于绑定核对短路 → false（不变）。
+lazyExpiryOnRead：本人 token 轮询本人 attempt（绑定匹配）→ EXPIRED 惰性收口（不变）。
+AuthTokenFilterIT 210-212：受限会话缺 attemptId → controller 必填校验 400 在 service 之前（不变）。
+completeRequiresOriginatingRestrictedSession：complete 端点未动。
+
+=== 客户端 harness（本轮纯服务端改动，行为保持验证） ===
+PC harness（22 项 T-A..T-S）：全部通过，「T7 修复轮 PC 自检 OK（…… + T-S 发起免鉴权；
+无残留定时器）」，exit 0。
+小程序 harness（S1..S11）：全部通过，「T7 修复轮 miniapp 状态机自检 OK（S1..S10 + S11 绑定
+互斥组）」，exit 0。
+（PC/小程序前端零改动——status/cancel 的绑定核对对合法客户端不可见：app.js 的轮询/取消
+始终用发起响应的 token 操作同响应的 attemptId，绑定恒匹配。）
+
+=== git diff --check ===
+git diff --check -- backend/ notes/（本次修复涉及的未提交改动）exit 0
+（工作树整体 diff --check 会命中既有脏文件 miniapp/project.config.json 的 CRLF 尾随空白——
+非本次改动、不触碰、不提交）
+
+=== 豁免撤回声明 ===
+M1 修复轮 1 申报的「statusOf/cancel 不加绑定核对」豁免被 Sol P1 推翻，撤回。根因复盘
+（记录于 implementation-progress.md）：豁免论证只枚举了「新会话操作旧尝试」方向（无危害），
+漏了「旧会话在途操作新尝试」方向（B 恰 PENDING，cancel 可取消）；且以 DB 静态不变量
+（至多一个活受限会话）论证授权，未考虑过滤器验证与 service 执行之间的时序窗口
+（TOCTOU）。本修复将 complete 的执行时刻绑定核对推广至全部三个受限端点，
+受限会话权限面收口为「仅可操作本会话发起的尝试」。

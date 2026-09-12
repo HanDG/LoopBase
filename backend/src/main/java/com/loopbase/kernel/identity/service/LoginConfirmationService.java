@@ -312,11 +312,19 @@ public class LoginConfirmationService {
         return true;
     }
 
-    /** PC 状态轮询（受限会话）：attemptId 须归属本会话身份；PENDING 过期在此惰性收口。 */
+    /** PC 状态轮询（受限会话）：attemptId 须归属本会话身份且由本会话发起（绑定核对，
+     * M1 修复轮 2 Sol P1）；PENDING 过期在此惰性收口。 */
     @Transactional
-    public Optional<AttemptStatus> statusOf(Long sessionIdentityId, String attemptId) {
+    public Optional<AttemptStatus> statusOf(Long sessionIdentityId, Long restrictedSessionId,
+            String attemptId) {
         LoginConfirmation confirmation = byAttemptId(attemptId);
-        if (confirmation == null || !confirmation.getAdminIdentityId().equals(sessionIdentityId)) {
+        if (confirmation == null
+                || !confirmation.getAdminIdentityId().equals(sessionIdentityId)
+                // M1 修复轮 2（Sol P1）：与 complete 同一绑定核对，闭合在途竞态——
+                // 旧会话 A 的请求通过过滤器验证后、新尝试 B 签出后才执行，身份级
+                // 归属恒真但 B 绑定 SB ≠ SA → 拒绝；核对在事务执行时刻读 DB，
+                // 不信任过滤器验证时刻的快照结论。存量行绑定 NULL 同样拒绝
+                || !restrictedSessionId.equals(confirmation.getRestrictedSessionId())) {
             return Optional.empty();
         }
         confirmation = expireIfDue(confirmation);
@@ -324,11 +332,16 @@ public class LoginConfirmationService {
                 confirmation.getExpiresAt()));
     }
 
-    /** PC 发起方取消（受限会话）：本人 PENDING 置 CANCELLED；幂等（终态/不存在 → false）。 */
+    /** PC 发起方取消（受限会话）：本人 PENDING 置 CANCELLED；幂等（终态/不存在/非本
+     * 会话发起 → false，绑定核对同 statusOf，M1 修复轮 2 Sol P1）。 */
     @Transactional
-    public boolean cancel(Long sessionIdentityId, String attemptId) {
+    public boolean cancel(Long sessionIdentityId, Long restrictedSessionId, String attemptId) {
         LoginConfirmation confirmation = byAttemptId(attemptId);
-        if (confirmation == null || !confirmation.getAdminIdentityId().equals(sessionIdentityId)) {
+        if (confirmation == null
+                || !confirmation.getAdminIdentityId().equals(sessionIdentityId)
+                // M1 修复轮 2（Sol P1）：在途竞态——A 会话的迟到 cancel 不得取消
+                // 并发新尝试 B（B 恰 PENDING，身份级核对拦不住）
+                || !restrictedSessionId.equals(confirmation.getRestrictedSessionId())) {
             return false;
         }
         int updated = confirmationMapper.update(null, Wrappers.<LoginConfirmation>lambdaUpdate()

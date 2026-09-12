@@ -18,7 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 登录确认六端点（计划 T6 / 规格 §8a v19.1）。会话形态由 {@link AuthTokenFilter}
  * 三白名单裁决：pending/confirm/reject 仅小程序全权会话；status/cancel/complete
- * 仅受限会话。会话身份从过滤器注入的请求属性读取，端点不重复鉴权。
+ * 仅受限会话。会话身份/会话 id 从过滤器注入的请求属性读取；status/cancel/complete
+ * 除身份归属外均核对会话为该尝试的绑定发起方（M1 修复轮 2 Sol P1：在途竞态闭合）。
  */
 @RestController
 public class LoginConfirmationController {
@@ -84,7 +85,8 @@ public class LoginConfirmationController {
             return ResponseEntity.badRequest().body(new ApiError("bad_request", "attemptId 必填"));
         }
         Long identityId = (Long) request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
-        return loginConfirmationService.statusOf(identityId, attemptId)
+        Long sessionId = (Long) request.getAttribute(AuthTokenFilter.ATTR_SESSION_ID);
+        return loginConfirmationService.statusOf(identityId, sessionId, attemptId)
                 .<ResponseEntity<?>>map(status -> ResponseEntity.ok(Map.of(
                         "status", status.status(), "expiresAt", status.expiresAt())))
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -98,7 +100,8 @@ public class LoginConfirmationController {
             return ResponseEntity.badRequest().body(new ApiError("bad_request", "attemptId 必填"));
         }
         Long identityId = (Long) request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
-        boolean cancelled = loginConfirmationService.cancel(identityId, body.attemptId());
+        Long sessionId = (Long) request.getAttribute(AuthTokenFilter.ATTR_SESSION_ID);
+        boolean cancelled = loginConfirmationService.cancel(identityId, sessionId, body.attemptId());
         return ResponseEntity.ok(Map.of("cancelled", cancelled));
     }
 
