@@ -43,20 +43,20 @@ class IdentityMigrationIT extends AbstractPostgresIT {
     void migrationReplaysOnEmptyDatabase() throws SQLException {
         FLYWAY.clean();
         var first = FLYWAY.migrate();
-        assertEquals(2, first.migrationsExecuted, "clean 后首轮应执行 V1 + V2");
-        assertEquals(List.of("1", "2"), queryStrings(
+        assertEquals(3, first.migrationsExecuted, "clean 后首轮应执行 V1 + V2 + V3");
+        assertEquals(List.of("1", "2", "3"), queryStrings(
                 "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank"),
-                "schema history 应恰有两条版本迁移 V1 + V2");
+                "schema history 应恰有三条版本迁移 V1 + V2 + V3");
 
         var rerun = FLYWAY.migrate();
         assertEquals(0, rerun.migrationsExecuted, "已迁移库再次 migrate 应为 no-op（幂等）");
-        assertEquals(List.of("2"), queryStrings(
+        assertEquals(List.of("3"), queryStrings(
                 "SELECT count(*) FROM flyway_schema_history WHERE version IS NOT NULL"),
                 "幂等重跑不得新增 schema history 行");
 
         FLYWAY.clean();
         var replay = FLYWAY.migrate();
-        assertEquals(2, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1 + V2");
+        assertEquals(3, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1 + V2 + V3");
     }
 
     // ---- 验收：9 表与全部指定索引/check 存在 ----
@@ -94,6 +94,14 @@ class IdentityMigrationIT extends AbstractPostgresIT {
                 "SELECT column_name FROM information_schema.columns "
                         + "WHERE table_schema = 'public' AND table_name = 'session' AND column_name = 'openid'"),
                 "session.openid 列应存在（V2）");
+
+        // V3（M1 修复 Astra P1）：login_confirmation.restricted_session_id 可空列——
+        // 确认尝试与发起受限会话的持久绑定载体
+        assertEquals(List.of("restricted_session_id"), queryStrings(
+                "SELECT column_name FROM information_schema.columns "
+                        + "WHERE table_schema = 'public' AND table_name = 'login_confirmation' "
+                        + "AND column_name = 'restricted_session_id'"),
+                "login_confirmation.restricted_session_id 列应存在（V3）");
     }
 
     // ---- 验收：两类凭证明文冲突直接违反部分唯一索引被库拒绝 ----

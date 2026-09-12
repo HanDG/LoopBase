@@ -30,6 +30,10 @@
  *   Sol 轮 14 P1——取消点击即停已排定轮询：上一轮 PENDING 已排 timer → 点击取消
  *      （cancel 回包延迟）→ timer 到点不得发起新 status——否则该轮以点击后代次
  *      发起、守卫全过，CONFIRMED 仍可换发全权 token 并跳转（T-R）。
+ *   Astra M1 P2——发起免鉴权：共享存储已有其他标签页的全权 token 时，本标签以未注册
+ *      手机号发起登录（login/pc 三查失败 401 统一文案）→ 请求不得携带 Authorization
+ *      头（needAuth:false）、401 不得清除既有 token、只显示统一失败文案（T-S）——
+ *      旧实现携带 token 发出且 api.js 按「本请求使用的 token」合法清除它。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -789,7 +793,45 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(store.loopbase_token, undefined, 'T-R: 本标签受限 token 随收口正常清除');
   console.log('T-R OK  取消点击即停已排定轮询 → timer 到点零 status/零 complete、无 token 写入、不跳转；cancel 回包后回表单');
 
-  assert.strictEqual(activeTimers.size, 0, 'T-L..T-R 后不得残留定时器（守卫收口纪律）');
+  /* --- T-S：发起免鉴权（Astra M1 P2）——共享存储预置其他标签页的全权 token
+   *     （B 已完成登录）；本标签以未注册手机号发起登录 → login/pc 三查失败 401
+   *     （统一文案）→ 请求不得携带 Authorization 头、不得清除 B 的全权 token、
+   *     只显示统一失败文案。判别力：旧实现（f994ad5 的 app.js 未设 needAuth）携带
+   *     B-token 发出，且 api.js 按「本请求实际使用的 token」把 401 解释为失效并
+   *     清除它 → 头断言与 token 保留断言均失败。 --- */
+  let sAuth = 'SENTINEL';
+  vm.runInContext('resetFlow();', sandbox);
+  delete store.loopbase_token;
+  store.loopbase_token = 'B-full-token';   // 其他标签页已换入的全权会话（共享 localStorage）
+  sandbox.fetch = (url, opts) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc')) {
+      sAuth = (opts && opts.headers && opts.headers.Authorization) || null;
+      return Promise.resolve({ ok: false, status: 401, json: async () => (
+        { error: 'unauthorized', message: '登录失败：请确认手机号正确且已完成小程序绑定' }) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  els.phone.value = '13900000000';         // 未注册手机号 → 三查失败 401（防枚举统一文案）
+  vm.runInContext('startLogin()', sandbox);
+  await sleep(200);
+  assert.strictEqual(sAuth, null, 'T-S: 发起请求不得携带 Authorization 头（needAuth:false，不携带他标签 token）');
+  assert.strictEqual(store.loopbase_token, 'B-full-token', 'T-S: 业务 401 不得清除其他标签页的全权 token');
+  const afterS = vm.runInContext(`({
+    failed: !document.getElementById('view-failed').hidden,
+    msg: document.getElementById('fail-message').textContent,
+    attemptId: state.attemptId,
+    pollTimer: state.pollTimer
+  })`, sandbox);
+  assert.strictEqual(afterS.failed, true, 'T-S: 显示失败视图');
+  assert.strictEqual(afterS.msg, '登录失败：请确认手机号正确且已完成小程序绑定', 'T-S: 统一拒绝文案（不得泄露具体失败原因）');
+  assert.strictEqual(afterS.attemptId, null, 'T-S: 未建立 attempt（发起即失败）');
+  assert.strictEqual(afterS.pollTimer, null, 'T-S: 无轮询定时器（发起即失败）');
+  assert.strictEqual(sandbox.location.href, '', 'T-S: 不跳转');
+  delete store.loopbase_token;
+  console.log('T-S OK  发起免鉴权：零 Authorization 头、他标签全权 token 保留、只显示统一失败文案');
 
-  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询；无残留定时器）');
+  assert.strictEqual(activeTimers.size, 0, 'T-L..T-S 后不得残留定时器（守卫收口纪律）');
+
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询 + T-S 发起免鉴权；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });

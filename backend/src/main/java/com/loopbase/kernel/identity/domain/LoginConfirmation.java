@@ -22,6 +22,9 @@ public class LoginConfirmation {
 
     private OffsetDateTime expiresAt;
 
+    /** 发起事务内同签的受限会话行（M1 修复 P1：complete 只接受该绑定会话；存量 NULL = 未绑定，不匹配即拒）。 */
+    private Long restrictedSessionId;
+
     private Integer failCount;
 
     private LoginConfirmationStatus status;
@@ -76,6 +79,14 @@ public class LoginConfirmation {
 
     public void setExpiresAt(OffsetDateTime expiresAt) {
         this.expiresAt = expiresAt;
+    }
+
+    public Long getRestrictedSessionId() {
+        return restrictedSessionId;
+    }
+
+    public void setRestrictedSessionId(Long restrictedSessionId) {
+        this.restrictedSessionId = restrictedSessionId;
     }
 
     public Integer getFailCount() {

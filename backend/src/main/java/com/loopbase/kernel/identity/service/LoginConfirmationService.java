@@ -161,6 +161,11 @@ public class LoginConfirmationService {
                 .set(Session::getRevoked, true)
                 .set(Session::getRevokedAt, OffsetDateTime.now()));
 
+        // 受限平台会话（v19 唯一产生场景；权限面 = 仅 status/cancel/complete，过滤器承载）
+        SessionService.IssuedSession restricted = sessionService.issue(new SessionService.IssueSpec(
+                located.getId(), SessionKind.PLATFORM, true, null, null, null, null,
+                SessionChannel.PC, null));
+
         // 新确认事务：随机不可预测 attemptId + 码哈希 + 5 分钟有效
         String attemptId = tokenGenerator.newToken();
         String confirmCode = tokenGenerator.newConfirmCode();
@@ -168,16 +173,14 @@ public class LoginConfirmationService {
         confirmation.setAdminIdentityId(located.getId());
         confirmation.setExpectedWechatCredentialId(credential.getId());
         confirmation.setPcAttemptId(attemptId);
+        // M1 修复（Astra P1）：确认尝试与发起它的受限会话同事务持久绑定——complete
+        // 只接受该绑定会话（V3 列）；不得以客户端 attemptId 或内存状态代替持久绑定
+        confirmation.setRestrictedSessionId(restricted.sessionId());
         confirmation.setCodeHash(tokenGenerator.hash(confirmCode));
         confirmation.setExpiresAt(OffsetDateTime.now().plus(CODE_TTL));
         confirmation.setFailCount(0);
         confirmation.setStatus(LoginConfirmationStatus.PENDING);
         confirmationMapper.insert(confirmation);
-
-        // 受限平台会话（v19 唯一产生场景；权限面 = 仅 status/cancel/complete，过滤器承载）
-        SessionService.IssuedSession restricted = sessionService.issue(new SessionService.IssueSpec(
-                located.getId(), SessionKind.PLATFORM, true, null, null, null, null,
-                SessionChannel.PC, null));
 
         audit(AdminAuditOpCode.LOGIN_CONFIRM_INITIATED, located.getId(),
                 "attemptId=" + attemptId + " phone=" + phone);
@@ -341,9 +344,10 @@ public class LoginConfirmationService {
     }
 
     /**
-     * PC 换发全权会话（受限会话）：仅 CONFIRMED 事务放行——签发 PLATFORM_ADMIN 全权
+     * PC 换发全权会话（受限会话）：仅 CONFIRMED 事务放行——且仅该事务发起时同签绑定的
+     * 受限会话（restricted_session_id，M1 修复 P1）可换发——签发 PLATFORM_ADMIN 全权
      * 会话（PC 通道）并撤销本受限会话（重放即 401）。empty = 不存在/不归属/未确认/
-     * 授权已失效/并发败者。
+     * 会话非绑定发起方/授权已失效/并发败者。
      *
      * <p>单次原子消费（Sol 复审 P1 修复）：先入 grant 域串行化临界区（与授予/停用
      * 互斥）锁内重验 active grant——撤权并发窗口内不签发管理员会话；再以受限会话行
@@ -356,7 +360,10 @@ public class LoginConfirmationService {
         LoginConfirmation confirmation = byAttemptId(attemptId);
         if (confirmation == null
                 || !confirmation.getAdminIdentityId().equals(sessionIdentityId)
-                || confirmation.getStatus() != LoginConfirmationStatus.CONFIRMED) {
+                || confirmation.getStatus() != LoginConfirmationStatus.CONFIRMED
+                // M1 修复（Astra P1）：仅发起事务绑定的受限会话可换发——新尝试 B 的会话
+                // 不得完成旧 CONFIRMED 尝试 A；存量行绑定 NULL 同样拒绝（fail-closed）
+                || !restrictedSessionId.equals(confirmation.getRestrictedSessionId())) {
             return Optional.empty();
         }
         // grant 域锁（与授予/停用互斥）+ 锁内重验 active grant：本事务持锁期间

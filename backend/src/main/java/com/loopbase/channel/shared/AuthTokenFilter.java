@@ -23,12 +23,15 @@ import java.util.Set;
  *
  * <p>免会话白名单逐项枚举 method + path（D19），不用 {@code /api/auth/**} 通配——
  * 白名单通配会把需会话端点错误暴露为免会话入口。静态资源 GET 逐项穷举
- * （根路径 + login.html/app.js/style.css；T7 随 PC 登录页落地扩充，后续页面同路扩充）。
+ * （根路径 + login.html/app.js/api.js/style.css/tenants.html/tenants.js；
+ * T7/M1 修复随 PC 页落地扩充，后续页面同路扩充）。
  */
 public class AuthTokenFilter implements Filter {
 
     /** 免会话白名单（D19 穷举；单测断言无通配符）。静态资源 GET 逐项枚举——
-     * 根路径与 login.html/app.js/style.css（T7 随 PC 登录页落地扩充穷举；后续页面同路扩充）。 */
+     * 根路径与 login.html/app.js/api.js/style.css/tenants.html/tenants.js
+     * （T7 随 PC 页落地；M1 修复 Astra P1 补齐 api.js/tenants.html/tenants.js——
+     * 登录页引用的共享封装与换发成功后的落地页须可匿名加载）。 */
     public static final Set<String> SESSION_FREE_WHITELIST = Set.of(
             "POST /api/auth/miniapp/session",
             "POST /api/auth/miniapp/bind",
@@ -37,7 +40,10 @@ public class AuthTokenFilter implements Filter {
             "GET /",
             "GET /login.html",
             "GET /app.js",
-            "GET /style.css");
+            "GET /api.js",
+            "GET /style.css",
+            "GET /tenants.html",
+            "GET /tenants.js");
 
     /** 受限会话专属端点（登录确认 status/cancel/complete，端点本体 T6 落地）。 */
     public static final Set<String> RESTRICTED_ONLY_WHITELIST = Set.of(

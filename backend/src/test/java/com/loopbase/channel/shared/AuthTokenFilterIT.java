@@ -139,6 +139,23 @@ class AuthTokenFilterIT extends AbstractPostgresIT {
         assertNotEquals(401, status(exchange(HttpMethod.POST, "/api/admin/bootstrap", null)));
         assertEquals(404, status(exchange(HttpMethod.GET, "/", null)));
 
+        // 静态资源匿名可载（M1 修复 Astra P1）：login.html 引用的共享封装（api.js）、
+        // 换发成功后跳转的落地页（tenants.html/tenants.js）与既有资源——真实 HTTP 栈
+        // 过过滤器后由静态资源处理器解析（响应体 = HTML/JS 文本，String 读取）
+        for (String asset : List.of("/login.html", "/api.js", "/tenants.html", "/tenants.js",
+                "/app.js", "/style.css")) {
+            ResponseEntity<String> assetRes = rest.getForEntity(asset, String.class);
+            assertEquals(200, assetRes.getStatusCode().value(), "静态资源匿名可载: " + asset);
+            assertTrue(assetRes.getBody() != null && !assetRes.getBody().isBlank(),
+                    "真实文件内容（非空壳）: " + asset);
+        }
+
+        // 未列资源仍受保护（过滤器先拒，非 404）；method 变体非白名单形态（精确到 method+path）
+        assertEquals(401, status(exchange(HttpMethod.GET, "/unlisted.js", null)),
+                "未列静态资源 → 401");
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api.js", null)),
+                "POST 静态资源非白名单形态 → 401");
+
         // method 变体不在白名单（白名单精确到 method+path，无通配）
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/auth/login/pc", null)),
                 "GET login/pc 必须 401（白名单仅 POST）");

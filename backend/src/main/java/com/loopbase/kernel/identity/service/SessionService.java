@@ -52,8 +52,9 @@ public class SessionService {
             String openid) {
     }
 
-    /** 签发结果：明文 token 仅此一次返回（服务端只存哈希，§6.3）。 */
-    public record IssuedSession(String token, OffsetDateTime expiresAt) {
+    /** 签发结果：明文 token 仅此一次返回（服务端只存哈希，§6.3）；
+     * sessionId = 会话行 id（M1 修复 P1：调用方须把签发行持久绑定到业务事务时使用）。 */
+    public record IssuedSession(String token, OffsetDateTime expiresAt, Long sessionId) {
     }
 
     /** 校验通过后的会话上下文（过滤器注入请求属性 / 端点读取）。 */
@@ -108,7 +109,7 @@ public class SessionService {
         row.setExpiresAt(expiresAt);
         row.setRevoked(false);
         sessionMapper.insert(row);
-        return new IssuedSession(token, expiresAt);
+        return new IssuedSession(token, expiresAt, row.getId());
     }
 
     /** 按 Bearer 明文 token 校验（token_hash 唯一索引定位）；无效一律 empty（不区分原因，防探测）。 */

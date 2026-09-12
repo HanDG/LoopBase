@@ -15,7 +15,10 @@
  * 取消后的旧 complete 请求/回包不得换发全权 token、不得跳转。
  * 取消点击即停轮询（Sol 轮 14 P1）：cancel 点击在 ++flowSeq 后立即 stopTimers()——
  * 已排定的下一轮 status 到点不得以点击后代次发起（其 CONFIRMED 回包可换发全权
- * token）；与 startLogin 接管时同纪律——用户动作即收口旧流程的 timer。 */
+ * token）；与 startLogin 接管时同纪律——用户动作即收口旧流程的 timer。
+ * 发起免鉴权（M1 修复 Astra P2）：startLogin 对 login/pc 设 needAuth:false——
+ * 不携带也不因 401 清除其他标签页的现有 token（三查失败的 401 是业务拒绝，
+ * 非 token 失效；api.js 的 401 清除语义只应用于携带 token 的请求）。 */
 
 const el = id => document.getElementById(id);
 const VIEWS = ['idle', 'waiting', 'failed', 'invalid'];
@@ -73,7 +76,10 @@ async function startLogin() {
   }
   const seq = ++flowSeq;   // 校验通过后才递增（无效输入不得作废在途动作）
   try {
-    const data = await api('/api/auth/login/pc', { method: 'POST', body: { phone } });
+    // 免鉴权请求（M1 修复 Astra P2）：login/pc 三查失败返回 401（防枚举统一文案）——
+    // 不设 needAuth:false 时会携带其他标签页的现有 token 发出，且 api.js 按
+    // 「本请求实际使用的 token」把 401 解释为 token 失效并清除它（合法但误伤跨标签）
+    const data = await api('/api/auth/login/pc', { method: 'POST', body: { phone }, needAuth: false });
     if (seq !== flowSeq) return;   // 已被更新的动作取代 → 旧响应丢弃
     stopTimers();   // 新发起接管：清旧流程的轮询/倒计时定时器，避免双轮询链
     localStorage.setItem(TOKEN_KEY, data.token);

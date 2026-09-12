@@ -38,7 +38,8 @@ import org.springframework.http.ResponseEntity;
  * 限流 429 与回滚、四项等值（他身份凭证/服务号/已解绑/换绑均不放行且不计码错）、
  * 码错三次作废、并发确认唯一成功（pg_locks 两等待者钉死交错）、新发起替代旧尝试
  * （旧会话 401 收口）、小程序拒绝置 VOIDED、PC 取消幂等与归属、惰性过期、
- * complete 前置/重放边界、受限会话权限面与跨端独立。
+ * complete 前置/重放边界、受限会话权限面与跨端独立、complete 持久绑定发起会话
+ * （M1 修复 Astra P1：新尝试会话不得完成旧 CONFIRMED 尝试，NULL 绑定拒绝）。
  *
  * <p>Sol 复审回归（真实事务交错）：并发换发 CAS 门闩恰一笔（P1）、撤权并发换发锁内
  * 重验拒绝且不消费尝试（P1）、换绑后旧凭证签发会话不可确认新凭证事务（Spec P1）、
@@ -715,6 +716,70 @@ class LoginConfirmationIT extends AbstractPostgresIT {
                         + admin.identityId() + " AND kind = 'PLATFORM_ADMIN' AND channel = 'PC' "
                         + "AND revoked = false"),
                 "恰一条 PC 全权会话（不因重放重复签发）");
+    }
+
+    // ------------------------------------------------- M1 修复（Astra P1）：持久绑定
+
+    /**
+     * 确认尝试与发起它的受限会话持久绑定：A 确认后发起 B——B 的受限会话完成 attemptId_A
+     * 必须 400 且不签发全权会话（绑定不匹配）；A 自己的会话已在 B 发起时撤销（401）；
+     * 绑定列 NULL（存量行形态）同样拒绝（fail-closed）；正向对照：C 会话完成自己绑定的
+     * C 尝试 200。绑定以 DB 行核验（非 attemptId/内存推导）。
+     */
+    @Test
+    void completeRequiresOriginatingRestrictedSession() throws Exception {
+        AdminReady admin = adminReady("13900011501", "o-m1-bind");
+        Map<String, Object> first = initiateOk(admin.phone());
+        String attemptA = (String) first.get("attemptId");
+        String tokenA = (String) first.get("token");
+        assertEquals(200, status(confirm((String) first.get("confirmCode"), admin.miniappToken())));
+        assertEquals("CONFIRMED", pollStatus(attemptA, tokenA).getBody().get("status"));
+
+        // 发起 B：A 保持 CONFIRMED（发起只作废 PENDING），A 的受限会话被撤销，B 获新会话
+        Map<String, Object> second = initiateOk(admin.phone());
+        String attemptB = (String) second.get("attemptId");
+        String tokenB = (String) second.get("token");
+        assertEquals(List.of("CONFIRMED"), confirmationField(attemptA, "status"),
+                "新发起不作废已确认尝试（语义保持）——须由绑定拒绝跨会话换发");
+
+        // 核心反例（Astra P1）：B 的新受限会话完成已确认的旧尝试 A → 400，不签发全权会话
+        assertEquals(400, status(post("/api/auth/login-confirmation/complete",
+                Map.of("attemptId", attemptA), tokenB)), "跨会话完成旧 CONFIRMED 尝试须拒绝");
+        assertEquals(List.of("0"), queryStrings("SELECT count(*) FROM session WHERE identity_id = "
+                + admin.identityId() + " AND kind = 'PLATFORM_ADMIN' AND channel = 'PC' "
+                + "AND revoked = false"), "拒绝即不签发任何全权会话");
+
+        // 绑定落库核验：A↔SA（已撤销行）、B↔SB（活行），SA ≠ SB——持久绑定，非内存状态
+        String sessionA = queryStrings("SELECT id FROM session WHERE identity_id = "
+                + admin.identityId() + " AND restricted AND revoked AND channel = 'PC'").get(0);
+        String sessionB = queryStrings("SELECT id FROM session WHERE identity_id = "
+                + admin.identityId() + " AND restricted AND NOT revoked AND channel = 'PC'").get(0);
+        assertNotEquals(sessionA, sessionB, "A/B 各自受限会话行");
+        assertEquals(List.of(sessionA), confirmationField(attemptA, "restricted_session_id::text"),
+                "尝试 A 绑定其发起会话 SA");
+        assertEquals(List.of(sessionB), confirmationField(attemptB, "restricted_session_id::text"),
+                "尝试 B 绑定其发起会话 SB");
+
+        // A 自己的会话已随 B 发起撤销 → 过滤器 401（非 400）
+        assertEquals(401, status(post("/api/auth/login-confirmation/complete",
+                Map.of("attemptId", attemptA), tokenA)), "旧会话已被新发起撤销");
+
+        // fail-closed：绑定 NULL（存量行形态）同样拒绝——不得以缺失绑定放行
+        exec("UPDATE login_confirmation SET restricted_session_id = NULL "
+                + "WHERE pc_attempt_id = '" + attemptB + "'", "模拟存量未绑定行");
+        assertEquals(400, status(post("/api/auth/login-confirmation/complete",
+                Map.of("attemptId", attemptB), tokenB)), "绑定缺失（NULL）须拒绝");
+
+        // 正向对照：C 会话确认并完成自己绑定的 C 尝试 → 200 全权（恰一条，不因反例重复签发）
+        Map<String, Object> third = initiateOk(admin.phone());
+        String attemptC = (String) third.get("attemptId");
+        assertEquals(200, status(confirm((String) third.get("confirmCode"), admin.miniappToken())));
+        Map<String, Object> completed = post("/api/auth/login-confirmation/complete",
+                Map.of("attemptId", attemptC), (String) third.get("token")).getBody();
+        assertEquals("PLATFORM_ADMIN", completed.get("kind"));
+        assertEquals(List.of("1"), queryStrings("SELECT count(*) FROM session WHERE identity_id = "
+                + admin.identityId() + " AND kind = 'PLATFORM_ADMIN' AND channel = 'PC' "
+                + "AND revoked = false"), "恰一条 PC 全权会话（C 的合法完成）");
     }
 
     // --------------------------------------------------- 受限权限面与跨端独立
