@@ -1069,3 +1069,25 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 **轮 10 豁免②更正（Astra P2 推翻，如实修订）**：轮 10 节申报豁免「startLogin 携带 token 无害——login/pc 在免会话白名单直通，不可能 401」——论证只覆盖了过滤器层，漏了 AuthController 层三查失败（未注册手机号/非 ACTIVE 身份/无 active grant 或小程序凭证）同样返回 401（防枚举统一文案）；api.js 对携带 token 的请求按「本请求实际使用的 token」执行 401 清除——他标签的全权 token 因此被合法删除。本轮 P2（needAuth:false）闭合。教训与轮 13 豁免被否决同源：豁免论证必须追完整服务端响应路径，不得止于某一层。
 
 **本轮未改 api.js、未改 tenants.js、未改小程序文件、未改规格/计划文档**；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 backend Java/迁移/测试 + app.js + PC harness + 28 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做 M1 修复轮固定范围只读复审（范围 = 提交 `71ba802` + 本记录的豁免申报裁断）；不宣布 T7、M1、M5 或正式 GO。
+
+### M1 修复轮 2（Sol 固定范围复审 P1：status/cancel 在途竞态——豁免被推翻，2026-09-12）
+
+**Finding（Sol M1 修复轮复审 NO-GO）**：P1——`complete` 已正确绑定发起受限会话，但 `statusOf`/`cancel` 仍只按身份授权。竞态构造：旧受限会话 A 的请求在过滤器验证通过后（`validate` 为无锁 selectOne 快照读，`SessionService.java:117-118`）、新尝试 B 签出后才执行——HTTP 头先到 body 后发即可构造该窗口（cancel 的 attemptId 在 body，`@RequestBody` 在 controller 参数解析时才读；status 的 attemptId 在 query，需提前获知 B 的 attemptId）；执行时身份级归属恒真（同身份）而 B 恰为 PENDING → A 的在途请求可读 B 状态、取消 B（定向 DoS，配合按身份计数的发起限流可耗尽配额并循环取消受害者的每次新尝试）。会话撤销只能拦住 B 提交后的**新请求**，拦不住**已通过过滤器的在途请求**（TOCTOU）。
+
+**豁免撤回与根因复盘**：M1 修复轮 1 申报的「statusOf/cancel 不加绑定核对」豁免被本 P1 推翻，撤回。复盘两处论证缺陷：①方向盲区——攻击面是 2×2（哪个会话 × 操作哪个 attemptId），我只枚举了「新会话操作旧尝试」（旧尝试已 VOIDED → CAS 无效果，无危害），漏了「旧会话在途操作新尝试」（B 恰 PENDING，cancel 可取消）；「新操作旧」的无危害结论被误推广为「跨会话操作无危害」。②时序盲区——以 DB 静态不变量（任一时刻至多一个活受限会话）论证授权，但过滤器验证（请求入口快照）与 service 执行（事务内）之间存在时间窗口，静态不变量每帧成立不妨碍「验证时合法、执行时越权」的请求；这正是客户端「在途回包」竞态（T-C..T-S 系列所测）的服务端镜像。与轮 10 豁免②被推翻同源的元错误：论证的证据空间比危害空间小一圈（轮 10 漏层——过滤器→controller；本轮漏维度——静态归属→时序窗口、攻击方向对称性）。执行教训修订：豁免判断除「先找代码内同类先例、追完整响应路径」外，须补「枚举攻击方向的对称格」与「把时序窗口当独立维度」（客户端在途竞态清单可作服务端竞态面的镜像检查表）。
+
+**修复**（代码+证据提交 `f9979fc`；本 progress 单独提交以避免哈希自引用；Sol 指定最小修复）：
+
+- `LoginConfirmationService.statusOf/cancel` 增加 `restrictedSessionId` 参数，守卫加第四条件 `!restrictedSessionId.equals(confirmation.getRestrictedSessionId())`（不匹配/NULL 均拒绝，fail-closed）——与 complete 同一执行时刻绑定核对（事务内读 DB，不信任过滤器验证时刻的快照结论）。受限会话权限面就此收口为「仅可操作本会话发起的尝试」（三端点一致授权模型）。
+- `LoginConfirmationController.status/cancel` 从过滤器注入属性取 `ATTR_SESSION_ID` 传入（complete 同款）；类 javadoc 同步。
+- 新增 IT `statusAndCancelRejectInFlightStaleSession`（LoginConfirmationIT）：authenticate A（发起 A，SA 为活行）→ create B（SA 撤销、A 尝试 VOIDED、B 绑定 SB）→ **execute A（服务层直调以 SA 的 session id 执行 = 「已通过过滤器、执行晚于 B 提交」的在途请求时序等价；HTTP 层慢速 body 交错不可测）**：`statusOf(X, SA, attemptB)` → empty、`cancel(X, SA, attemptB)` → false 且 B 仍 PENDING；合法路径保持——`statusOf(X, SA, attemptA)` → VOIDED（旧会话查自己发起的旧尝试仍放行，PC 客户端 T-C 收口语义的服务端对应物，修复不得破坏）；HTTP 正向对照——tokenB 轮询 B → PENDING、tokenB 取消 B → CANCELLED。
+
+**回归断言（输出见 [29-m1-fix2-sol-inflight-race.txt](t7-evidence/29-m1-fix2-sol-inflight-race.txt)）**：
+
+- **判别力实测**：工作树把 LoginConfirmationService.java 用 Edit 临时回退为基线授权语义（保留三参签名——签名属修复产物、授权语义逐字基线：仅 identityId 归属核对；本修复与上轮不同，签名本身在改动面内，语义保真是判别标准）单跑新 IT——`A 会话的在途 status 不得读新尝试 B ==> expected: <true> but was: <false>`（Tests run: 1, Failures: 1，statusOf(SA, attemptB) 返回了 B 的 PENDING 状态，Sol 竞态原样复现；cancel 断言因首断言先失败未及执行，基线语义下同样必失败——B 恰 PENDING、身份匹配 → CAS 成功）；恢复修复后同一用例全绿。
+- 既有用例兼容性核对（无回归）：pcCancelIsIdempotentAndOwnerScoped（本人绑定匹配；他身份取消 → 身份核对先于绑定核对短路 → false 不变）；lazyExpiryOnRead（本人绑定匹配 → EXPIRED 惰性收口不变）；AuthTokenFilterIT 受限会话缺 attemptId → controller 必填 400 在 service 之前（不变）；complete 端点未动。
+- 全量门禁（WSL 专用测试环境 loopbase_test:55432，未重置开发联调数据）：`mvn -f backend/pom.xml -ntp clean test` 85/0/0（62 为 PG 门控 IT 正常跳过；84 → 85 = 新增 1 用例）；`./scripts/backend-pg-tests.sh` 全绿两轮（预期 6 个 IT 类全部实际执行，合并 Tests run = 85）。PC harness 22 项全过（本轮纯服务端改动、前端零改动，行为保持验证——合法客户端的轮询/取消始终以发起响应的 token 操作同响应 attemptId，绑定恒匹配，核对对其不可见）；小程序 harness S1..S11 全过；`git diff --check -- backend/ notes/` exit 0（工作树整体 check 仍命中既有脏文件 miniapp/project.config.json 的 CRLF——非本次改动，不触碰不提交）。
+
+**同类面扫描（修订后重扫）**：受限会话三端点（status/cancel/complete）授权模型统一为「身份归属 + 会话-尝试绑定」双核对，全部执行时刻判据——过滤器时序窗口不再承载任何授权结论；renew/logout/me 的 ATTR_SESSION_ID 亦为过滤器注入（非客户端可控）且受限会话访问三者 403（过滤器 102 行）；pending/confirm/reject 为小程序全权会话端点（openid/identityId 注入），不涉受限会话绑定面。无其他「调用方可控标识 + 身份级核对即放行」残留点。
+
+**本轮未改前端（app.js/api.js/tenants.js/小程序零改动）、未改规格/计划文档**；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 backend service/controller/IT + 29 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做 M1 修复轮 2 固定范围只读复审（范围 = 提交 `f9979fc`）；不宣布 T7、M1、M5 或正式 GO。
