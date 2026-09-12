@@ -2,12 +2,14 @@ package com.loopbase.channel.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.loopbase.kernel.identity.AbstractPostgresIT;
 import com.loopbase.kernel.identity.domain.RoleType;
 import com.loopbase.kernel.identity.domain.SessionChannel;
 import com.loopbase.kernel.identity.domain.SessionKind;
+import com.loopbase.kernel.identity.service.SessionRotationException;
 import com.loopbase.kernel.identity.service.SessionService;
 import com.loopbase.platform.LoopBaseApplication;
 import java.sql.SQLException;
@@ -128,6 +130,26 @@ class TenantSessionIT extends AbstractPostgresIT {
         return sessionService.issue(new SessionService.IssueSpec(identityId, SessionKind.TENANT,
                 false, tenantId, roleType, 0L, 0L, SessionChannel.MINIAPP,
                 "dev:openid:o-" + identityId)).token();
+    }
+
+    /** 平台会话直签携带会话 id（过期轮换直调用——HTTP 助手只见 token，直调需 sessionId）。 */
+    private SessionService.IssuedSession issuePlatformSession(long identityId) {
+        return sessionService.issue(new SessionService.IssueSpec(identityId, SessionKind.PLATFORM,
+                false, null, null, null, null, SessionChannel.MINIAPP, "dev:openid:o-" + identityId));
+    }
+
+    /** 租户会话直签携带会话 id（同 issueTenantToken 口径，不丢 sessionId）。 */
+    private SessionService.IssuedSession issueTenantSession(long identityId, long tenantId,
+            RoleType roleType) {
+        return sessionService.issue(new SessionService.IssueSpec(identityId, SessionKind.TENANT,
+                false, tenantId, roleType, 0L, 0L, SessionChannel.MINIAPP,
+                "dev:openid:o-" + identityId));
+    }
+
+    /** 会话行过期（构造「过滤器校验时刻有效、轮换执行时刻已过期」的源会话形态）。 */
+    private void expireSession(long sessionId) throws SQLException {
+        exec("UPDATE session SET expires_at = clock_timestamp() - interval '1 hour' WHERE id = "
+                + sessionId);
     }
 
     private int countRows(String sql) throws SQLException {
@@ -476,5 +498,52 @@ class TenantSessionIT extends AbstractPostgresIT {
         return exchange(HttpMethod.POST, "/api/tenant/staff/invite", token, body,
                 new ParameterizedTypeReference<Map<String, Object>>() {
                 });
+    }
+
+    // ------------------------------------------------------- 过期轮换（Sol P1）
+
+    /**
+     * Sol P1 修复回归：过期平台会话不可 select-tenant——过滤器校验与轮换 CAS 之间的
+     * 过期窗口由撤销 CAS 谓词（expires_at > clock_timestamp()，执行时刻锚，F6 同款）
+     * 原子收口，0 行即拒绝且零副作用（不签新会话、不撤销旧会话）。服务层直调 =
+     * 「已通过过滤器、执行晚于过期」的时序等价（HTTP 层无确定性注入点）。
+     */
+    @Test
+    void expiredPlatformSessionCannotSelectTenant() throws Exception {
+        long identityId = insertIdentity(OWNER_PHONE);
+        long tenantId = insertTenant("A院");
+        insertRole(identityId, tenantId, RoleType.OWNER);
+        SessionService.IssuedSession platform = issuePlatformSession(identityId);
+        expireSession(platform.sessionId());
+        int sessionsBefore = countRows("SELECT count(*) FROM session");
+
+        assertThrows(SessionRotationException.class,
+                () -> sessionService.selectTenant(platform.sessionId(), tenantId),
+                "过期平台会话不得换发 TENANT 会话");
+
+        assertEquals(sessionsBefore, countRows("SELECT count(*) FROM session"), "零新会话");
+        assertEquals(List.of("false"), queryStrings(
+                "SELECT revoked::text FROM session WHERE id = " + platform.sessionId()),
+                "旧会话行不得被撤销（撤销 CAS 命中 0 行）");
+    }
+
+    /** Sol P1 修复回归（对称）：过期租户会话不可 back-to-platform——同一撤销 CAS 门。 */
+    @Test
+    void expiredTenantSessionCannotBackToPlatform() throws Exception {
+        long identityId = insertIdentity(OWNER_PHONE);
+        long tenantId = insertTenant("A院");
+        insertRole(identityId, tenantId, RoleType.OWNER);
+        SessionService.IssuedSession tenant = issueTenantSession(identityId, tenantId, RoleType.OWNER);
+        expireSession(tenant.sessionId());
+        int sessionsBefore = countRows("SELECT count(*) FROM session");
+
+        assertThrows(SessionRotationException.class,
+                () -> sessionService.backToPlatform(tenant.sessionId()),
+                "过期租户会话不得返回平台会话");
+
+        assertEquals(sessionsBefore, countRows("SELECT count(*) FROM session"), "零新会话");
+        assertEquals(List.of("false"), queryStrings(
+                "SELECT revoked::text FROM session WHERE id = " + tenant.sessionId()),
+                "旧会话行不得被撤销");
     }
 }

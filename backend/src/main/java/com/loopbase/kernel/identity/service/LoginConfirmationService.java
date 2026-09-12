@@ -364,8 +364,11 @@ public class LoginConfirmationService {
      *
      * <p>单次原子消费（Sol 复审 P1 修复）：先入 grant 域串行化临界区（与授予/停用
      * 互斥）锁内重验 active grant——撤权并发窗口内不签发管理员会话；再以受限会话行
-     * CAS（revoked false→true）为换发门闩：胜者（影响 1 行）才签发全权会话，
-     * 同一受限 token 并发换发恰一笔成功，败者与重放均 empty。
+     * CAS（revoked false→true ∧ expires_at > clock_timestamp()）为换发门闩：胜者
+     * （影响 1 行）才签发全权会话，同一受限 token 并发换发恰一笔成功，败者与重放
+     * 均 empty。过期谓词与 T9 轮换撤销 CAS 同锚（执行时刻逐次求值，排队跨过期
+     * EPQ 重评估拒收——过滤器校验后恰过期的受限会话不得换发全权会话，Sol P1
+     * 同类面）。
      */
     @Transactional
     public Optional<CompletedSession> complete(Long sessionIdentityId, Long restrictedSessionId,
@@ -385,11 +388,14 @@ public class LoginConfirmationService {
         if (!grantService.hasActiveGrant(sessionIdentityId)) {
             return Optional.empty();
         }
-        // 单次原子消费门闩：受限会话行 CAS（revoked false→true）——胜者换发并撤销
-        // （本条 UPDATE 即撤销，不再另调 revoke）；并发/重放均 0 行 → empty
+        // 单次原子消费门闩：受限会话行 CAS（revoked false→true ∧ 执行时刻未过期）——
+        // 胜者换发并撤销（本条 UPDATE 即撤销，不再另调 revoke）；并发/重放均 0 行 →
+        // empty。过期谓词锚 = clock_timestamp()（F6 实证的排队跨过期 EPQ 重评估；与
+        // T9 轮换撤销 CAS 同形——过滤器校验后恰过期的受限会话不得换发全权会话）
         int won = sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
                 .eq(Session::getId, restrictedSessionId)
                 .eq(Session::getRevoked, false)
+                .apply("expires_at > clock_timestamp()")
                 .set(Session::getRevoked, true)
                 .set(Session::getRevokedAt, OffsetDateTime.now()));
         if (won == 0) {

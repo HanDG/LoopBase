@@ -1,0 +1,94 @@
+# T9 Sol P1 修复轮证据 · 03 过期源会话轮换 CAS 原子收口（判别力红→绿 + 两态 110）
+
+## Sol P1 原文（T9 独立复审结论，其它项 0 问题）
+
+  过期源会话可被轮换成新的有效会话：requireRotatable() 与撤销 CAS 都没有原子要求
+  expires_at > now()。请求若在过滤器校验后恰好过期，仍可通过 select-tenant 或
+  back-to-platform 换发新 token。应将过期条件加入轮换 CAS（影响 0 行即回滚），
+  不能仅做前置时间检查。
+
+## 同类面展开（用户纪律：点修不等于危险类闭合）
+
+换发/签发路径全枚举后，同型「过期源会话 → 新有效会话」窗口共 3 处，一次性修复：
+
+1. selectTenant 撤销 CAS（Sol 点修）
+2. backToPlatform 撤销 CAS——同一 revokeForRotation 实体，随 1 一并闭合（对称）
+3. LoginConfirmationService.complete 换发门闩 CAS——受限会话 expired 但 confirmation
+   仍 CONFIRMED 时，过期受限会话同样可换发 PLATFORM_ADMIN 全权会话（与 R 12h TTL
+   相对、确认行 5 分钟 TTL 的先例无关——「过滤器后恰过期」窗口同构）。T6 文件，
+   一行谓词 + 注释，随本轮一并修复并在交接申报（不在 Sol 点修清单内，请复审裁断）。
+
+排除项（非同类，如实报告）：
+- SessionService.renew 的 casExtend（T2 在库）：WHERE 含 s.expires_at > now()（事务开始
+  锚而非执行时刻锚）。**低严重度观察**——renew 不跨会话边界（同会话同 kind 延展，
+  持 token 者本就合法；「请求合法进入、排队跨越自然过期」的效果与合法在途续期等价，
+  无权限强化）。单语句事务下窗口仅为行锁等待。未改动（T2 生产代码、Sol 未点修、
+  修复无判别力用例——F6 形态在 confirm/reject/换发三 CAS 已以 clock_timestamp 收口）；
+  请 Sol 裁断是否排入后续硬化。
+- SessionService.revoke（登出）：撤销过期会话是降级操作（幂等、无害），无需过期谓词。
+- statusOf/cancel/confirm/reject：操作 confirmation 行而非「源会话换新会话」；
+  confirm/reject 过期谓词已为 clock_timestamp（F6 在库）；cancel 只作用于本人尝试
+  （缩权非提权）；无同型。
+- 绑定/登录端点：无源会话形态（每次新签发），N/A。
+
+## 判别力实测（修复前红）
+
+命令：mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=TenantSessionIT,LoginConfirmationIT
+（修复前代码，3 个新用例先落位）——Tests run: 32, Failures: 3, Errors: 0：
+
+  LoginConfirmationIT.expiredRestrictedSessionCannotComplete
+    ==> expected: <true> but was: <false>   （complete 返回了全权会话——同类洞复现）
+  TenantSessionIT.expiredPlatformSessionCannotSelectTenant
+    ==> Expected SessionRotationException to be thrown, but nothing was thrown.（轮换成功——Sol P1 复现）
+  TenantSessionIT.expiredTenantSessionCannotBackToPlatform
+    ==> 同上（对称路径复现）
+
+其余 29 个既有用例全绿（测试增补零回归）。
+
+## 修复（两文件，最小改动）
+
+- SessionService.revokeForRotation：CAS WHERE 加
+  `.apply("expires_at > clock_timestamp()")`（revoked=false ∧ 执行时刻未过期）；
+  0 行消息改为「会话已过期或已被并发换发或撤销」。javadoc 载明：过期判定锚 =
+  SQL 侧 clock_timestamp() 执行时刻逐次求值——READ COMMITTED 下被行锁阻塞的 UPDATE
+  经 EPQ 重评估 WHERE，绑定参数冻结于语句发出时刻会误放行排队跨过期的语句
+  （F6 实证，与 confirm CONFIRMED CAS 同形）。selectTenant/backToPlatform javadoc 同步。
+- LoginConfirmationService.complete 门闩 CAS：同谓词同锚（`.apply("expires_at >
+  clock_timestamp()")`），javadoc 与行内注释同步（同形于 T9 撤销 CAS，同类面）。
+
+不加前置时间检查（Sol 明示「不能仅做前置」；CAS 原子谓词即唯一权威，前置再判
+只会引入与 CAS 不一致的第二锚点且无安全增益）。
+
+## 修复后
+
+- 两 IT 类单跑（clean——主源码签名内谓词变更防增量误报）：32/0/0
+  （TenantSessionIT 12 = 10 + 2 新用例；LoginConfirmationIT 20 = 19 + 1 新用例）。
+- plain 全量：mvn -ntp clean test EXIT=0，Tests run: 110, Failures: 0, Errors: 0,
+  Skipped: 87（= 23 run + 87 skipped；107 → 110 = +3 新用例）。
+- 门控全量：WSL 根 scripts/backend-pg-tests.sh EXIT=0，Tests run: 110, Failures: 0,
+  Errors: 0, Skipped: 0；预期集成测试类 9 个全部实际执行（防漏跑门控通过），
+  2026-09-13T07:54（1:04 min）。
+
+门控逐类（与证据 02 对照，仅两类变化）：
+
+| 类 | 02（107） | 03（110） |
+|---|---|---|
+| TenantSessionIT | 10 | **12**（+过期 select / +过期 back） |
+| LoginConfirmationIT | 19 | **20**（+过期受限会话 complete） |
+| 其余 12 类 | 78 | 78（逐类一致） |
+| 合计 | 107 | 110 |
+
+新用例断言面（首红后绿全部经上面判别力实测）：
+- 过期平台会话 select-tenant：SessionRotationException；session 行零新增；源会话
+  revoked::text = false（CAS 0 行不得误撤销）。
+- 过期租户会话 back-to-platform：同三门。
+- 过期受限会话 complete：empty；零 PLATFORM_ADMIN/PC 全权会话；受限会话行
+  revoked=false；confirmation 仍 CONFIRMED（0 行 CAS 不得吞换发资格）。
+
+## 边界与申报
+
+- 未改 DDL/规格/计划/前端/whitelist；未动 T2 renew（观察申报见上）；未触碰既有脏文件。
+- 排队跨过期（EPQ）物理挂起变体未新增：执行边界判据 = CAS 谓词本体（已直测，修复前
+  红证明旧谓词放行、修复后绿证明新谓词 0 行），错误锚（绑定参数/now()）已由 F6
+  expiryAnchorIsExecutionTimeNotStatementStart 在库实测证伪——本修复与其同锚同形。
+- complete 同类面修复属本轮展开产物（Sol 点修清单外），请 Sol 复审裁断。

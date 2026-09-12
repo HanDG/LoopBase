@@ -1086,4 +1086,39 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         assertEquals(List.of("LOGIN_CONFIRM_INITIATED", "LOGIN_CONFIRM_EXPIRED"), confirmAudits(),
                 "零确认/拒绝审计");
     }
+
+    // ------------------------------------ T9 Sol P1 同类面：过期受限会话不可换发
+
+    /**
+     * T9 Sol P1 同类面修复回归（complete 换发门闩与轮换撤销 CAS 同锚）：受限会话
+     * 过期后不得 complete 换发全权会话——confirmation 行虽 CONFIRMED，门闩 CAS
+     * 谓词须以执行时刻要求该受限会话未过期（expires_at > clock_timestamp()），
+     * 0 行 → empty，且零副作用（不签全权会话、不误撤销受限会话行、不消费尝试）。
+     * 服务层直调 = 「已通过过滤器、执行晚于过期」的时序等价。
+     */
+    @Test
+    void expiredRestrictedSessionCannotComplete() throws Exception {
+        AdminReady admin = adminReady("13900011601", "o-t9-exp");
+        Map<String, Object> initiation = initiateOk(admin.phone());
+        String attemptId = (String) initiation.get("attemptId");
+        assertEquals(200, status(confirm((String) initiation.get("confirmCode"),
+                admin.miniappToken())));
+        String restrictedSessionId = queryStrings("SELECT id FROM session WHERE identity_id = "
+                + admin.identityId() + " AND restricted AND NOT revoked AND channel = 'PC'").get(0);
+
+        exec("UPDATE session SET expires_at = clock_timestamp() - interval '1 hour' WHERE id = "
+                + restrictedSessionId, "受限会话在过滤器校验后过期");
+
+        assertTrue(loginConfirmationService.complete(admin.identityId(),
+                Long.parseLong(restrictedSessionId), attemptId).isEmpty(),
+                "过期受限会话不得换发全权会话");
+        assertEquals(List.of("0"), queryStrings("SELECT count(*) FROM session WHERE identity_id = "
+                + admin.identityId() + " AND kind = 'PLATFORM_ADMIN' AND channel = 'PC' "
+                + "AND revoked = false"), "零全权会话签发");
+        assertEquals(List.of("false"), queryStrings(
+                "SELECT revoked::text FROM session WHERE id = " + restrictedSessionId),
+                "门闩 CAS 命中 0 行：受限会话行不得被误撤销");
+        assertEquals(List.of("CONFIRMED"), confirmationField(attemptId, "status"),
+                "确认行未被消费");
+    }
 }

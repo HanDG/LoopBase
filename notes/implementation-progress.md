@@ -1160,7 +1160,7 @@ T9（邀请消费收口、商户会话/切换、邀请端点）、T10（页面�
 
 ## Task 9：邀请消费收口与商户会话/切换（2026-09-13，实现与两态验证完成 → 待 Sol 独立复审）
 
-- **状态**：实现、两态验证、证据归档完成；按任务书停笔交 Sol 独立复审。本地任务结论待 Sol 复审裁定，本记录仅登记事实。
+- **状态**：实现与两态验证完成 → Sol 独立复审 1 个 P1（过期源会话可经轮换换发新会话）→ 最小修复 + 同类面展开 + 判别力红→绿 + 两态复跑 110 全绿 → 按任务书停笔再交 Sol 独立复审。T9、M2、GO 均未放行。
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §4 邀请生命周期（消费）、§10 平台级会话边界/邀请生命周期断言/商户切换断言、§10 T256 行（平台级会话边界）、D2/D5/D18、v3.1（初始会话一律平台级、back 动态 PLATFORM/PLATFORM_ADMIN）；计划 v3.1 Task 9。
 - **起始提交**：`fe71f5d`（T8 本地验收归档）。任务书允许范围仅 T9：邀请消费与角色物化收口、商户列表与 select-tenant/back-to-platform、OWNER 租户会话邀请端点、最小可判别 PG IT。
 
@@ -1182,12 +1182,23 @@ T9（邀请消费收口、商户会话/切换、邀请端点）、T10（页面�
 - **邀请消费正反例**：FIRST_BIND 同事务物化 FRONTDESK active 行 + 邀请 CONSUMED（consumed_by = 认领身份）+ 初始会话一律 PLATFORM + 单商户经同一 select-tenant 进入（v3.1 ①，不与多商户两路）→ InvIT 1；NO_CHANGE 登录消费物化、重复登录幂等（两条邀请均 CONSUMED、角色行仍 1）→ InvIT 2；DISABLED 永不复活（旧停用行原样保留、重新授权 = 新 active 行并存）→ InvIT 3。
 - **诚实申报（既有交付覆盖、未重复）**：幂等跳过（active 同角色行）与 OWNER/FRONTDESK 冲突 ROLE_CONFLICT 留痕绑定继续 → MiniappAuthIT 邀请三态用例（T5，本轮 14/14 全绿复跑）；重复邀请唯一索引并发钉死 → AdminTenantIT 用例 8（T8，9/9 全绿复跑）。
 
-### 两态验证（证据见 [01-t9-plain-107.txt](t9-evidence/01-t9-plain-107.txt)、[02-t9-pg-gated-107.txt](t9-evidence/02-t9-pg-gated-107.txt)）
+### 两态验证（首轮证据见 [01-t9-plain-107.txt](t9-evidence/01-t9-plain-107.txt)、[02-t9-pg-gated-107.txt](t9-evidence/02-t9-pg-gated-107.txt)；修复轮见 [03-t9-p1-expiry-rotation-fix.txt](t9-evidence/03-t9-p1-expiry-rotation-fix.txt)，最终计数 110）
 
-- plain：`mvn -ntp clean test` EXIT=0，BUILD SUCCESS（37.032 s，2026-09-13T07:07），107 = 23 run + 84 skipped（9 个 PG 门控 IT 类正常跳过；clean 因主源码签名/构造器变更，在档陷阱）。
-- 门控：`scripts/backend-pg-tests.sh` EXIT=0，107/0/0，预期 IT 类 9 个全部实际执行（防漏跑门控通过；auto-derive 按编译产物枚举——7 → 9 无脚本改动，1:09 min，2026-09-13T07:09）。
+- 首轮 plain：`mvn -ntp clean test` EXIT=0，BUILD SUCCESS（37.032 s，2026-09-13T07:07），107 = 23 run + 84 skipped（9 个 PG 门控 IT 类正常跳过；clean 因主源码签名/构造器变更，在档陷阱）。
+- 首轮门控：`scripts/backend-pg-tests.sh` EXIT=0，107/0/0，预期 IT 类 9 个全部实际执行（防漏跑门控通过；auto-derive 按编译产物枚举——7 → 9 无脚本改动，1:09 min，2026-09-13T07:09）。
 - 对 T8 基线：94 → 107（+13 = 两个 T9 新门控 IT 类；既有 12 类逐类一致）。
 - 递增跑路径：主代码一次落位（clean test-compile）后两新 IT 类单类首跑全绿（10/10、3/3）再全量；开发期自修两处测试构造缺陷（TsIT 用例 5 断言序——停用租户后其 TENANT 会话先 401 于过滤器，测不到端点 403 语义；TsIT 用例 10 缺 FRONTDESK active 角色行——前台会话同样被过滤器先 401），修复后全绿（证据 02 在档）。
+- 修复轮（见下）：plain 110 = 23 run + 87 skipped；门控 110/0/0（2026-09-13T07:52/07:54）。
+
+### Sol 复审 P1 修复轮（2026-09-13）
+
+- **Finding**：过期源会话可被轮换成新的有效会话——`requireRotatable()` 与撤销 CAS 均无原子过期要求；请求在过滤器校验后恰好过期仍可经 select-tenant / back-to-platform 换发新 token（纯 TOCTOU 窗口，静态不变量每帧成立不妨碍「验证时合法、执行时越权」——M1 修复轮 2 同源教训）。
+- **修复（最小改动，两文件）**：`SessionService.revokeForRotation` 撤销 CAS WHERE 加 `expires_at > clock_timestamp()`（revoked=false ∧ 执行时刻未过期，0 行即拒——「会话已过期或已被并发换发或撤销」）；过期判定锚 = SQL 侧 clock_timestamp()（执行时刻逐次求值）——READ COMMITTED 下被行锁阻塞的 UPDATE 经 EPQ 重评估 WHERE，Java 侧绑定参数冻结于语句发出时刻会误放行排队跨过期的语句（F6 实证，与 confirm CONFIRMED CAS 同形同锚）。不加前置时间检查（Sol 明示「不能仅做前置」；CAS 即唯一权威锚，前置再判只引入不一致的第二锚点）。javadoc 同步。
+- **同类面展开（按「危险类闭合」纪律，非点修）**：换发/签发路径全枚举后同型窗口 3 处——selectTenant、backToPlatform（同实体一并闭合）与 **`LoginConfirmationService.complete` 换发门闩 CAS（T6 文件）**：受限会话恰过期但 confirmation 仍 CONFIRMED 时同样可换发 PLATFORM_ADMIN 全权会话。一行谓词 + 注释随本轮修复，并在证据 03/交接显式申报（Sol 点修清单外，请复审裁断）。
+- **判别力实测（修复前红）**：3 个新用例先落位、未修复代码单跑两 IT 类——Tests run: 32, Failures: 3（`expiredPlatformSessionCannotSelectTenant` / `expiredTenantSessionCannotBackToPlatform` 均「nothing was thrown」= P1 复现；`expiredRestrictedSessionCannotComplete`「expected true but was false」= complete 同类洞复现），其余 29 个既有用例全绿（增补零回归）。
+- **修复后**：两 IT 类 32/0/0（TsIT 12、LogIT 20）；plain `mvn -ntp clean test` 110 = 23 run + 87 skipped；门控 `scripts/backend-pg-tests.sh` 110/0/0、预期 9 个 IT 类全部实际执行（证据 03，逐类与 02 对照仅两类变化）。
+- **新用例断言面**：过期源会话引 SessionRotationException + 零新会话 + 源会话 revoked=false（0 行 CAS 不得误撤销）；complete 变体补 empty + 零全权会话 + 受限会话行不动 + confirmation 仍 CONFIRMED。服务层直调 = 「已通过过滤器、执行晚于过期」时序等价（HTTP 层无确定性注入点）。
+- **排除项申报（非同类，Sol 裁断）**：`renew` 的 casExtend（T2 在库）过期谓词为 now()（事务开始锚）——不跨会话边界（同 token 合法延展、无权限强化），单语句事务窗口仅为行锁等待，**未改动**，排入后续硬化候选；`revoke` 撤销过期会话为降级操作无害；confirm/reject 谓词已 clock_timestamp（F6）；statusOf/cancel 只作用本人 confirmation 行（缩权非提权）；绑定/登录无源会话形态。排队跨过期（EPQ）物理挂起变体未新增——执行边界判据（CAS 谓词本体）已直测，错误锚已由 F6 同锚用例在库证伪。
 
 ### 未执行项（如实保留）
 
@@ -1195,4 +1206,6 @@ T10（页面）、T11（撤权/转让/停用及其角色失效串行协议——
 
 ### 交接
 
-本次提交仅 T9 明确归属文件：3 改（SessionService/RoleService/SessionController）+ 4 新（SessionRotationException/TenantRoleController/TenantSessionIT/InvitationConsumptionIT）+ 证据两份 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。按任务书停止写入，交 Sol 独立复审（范围 = 本次提交 + 本记录）；不宣布 T9 acceptance、M2、M5 或正式 GO。
+- 首轮提交 `0fd2c5e`：T9 明确归属文件——3 改（SessionService/RoleService/SessionController）+ 4 新（SessionRotationException/TenantRoleController/TenantSessionIT/InvitationConsumptionIT）+ 证据 01/02 + 本记录。
+- 修复轮提交（Sol P1）：SessionService/LoginConfirmationService 两文件（CAS 过期谓词）+ TenantSessionIT/LoginConfirmationIT 两文件（3 新用例）+ 证据 03 + 本记录。complete 同类面修复为展开产物（Sol 点修清单外），已在证据 03 与「Sol 复审 P1 修复轮」小节显式申报，请复审裁断。
+- 未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。按任务书停止写入，再交 Sol 独立复审（范围 = 修复轮提交）；不宣布 T9 acceptance、M2、M5 或正式 GO。

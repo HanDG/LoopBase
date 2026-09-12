@@ -198,7 +198,9 @@ public class SessionService {
      * 事务内重验身份 ACTIVE、目标租户存在且 ACTIVE、身份在该租户持有 active 商户角色，
      * 以当前角色/租户版本冻结进 TENANT 会话（下一请求校验即版本等值，§6.2），
      * CAS 撤销当前平台会话后签发——撤旧签新同事务，撤销记录落在旧会话行
-     * （revoked = true + revokedAt；§10 商户切换断言组）。通道与 openid 继承来源会话
+     * （revoked = true + revokedAt；§10 商户切换断言组）。撤销 CAS 谓词 = 未撤销 ∧
+     * 执行时刻未过期（clock_timestamp，见 {@link #revokeForRotation}）——过滤器校验
+     * 后恰过期的源会话 0 行即拒（Sol P1 原子收口）。通道与 openid 继承来源会话
      * （管理员兼商户角色经 MINIAPP/PC 同路进入，openid 冻结纪律不变）。
      *
      * <p>不与 grant 域锁交互：本方法不读写 grant；并发角色停用/租户停用的版本递增
@@ -229,7 +231,8 @@ public class SessionService {
      * ACTIVE，CAS 撤销当前租户会话后按 grant 动态判定换发目标（v3.1）——
      * 无 active grant → PLATFORM；有 → PLATFORM_ADMIN（管理员兼商户角色从本人商户
      * 返回后重获管理员会话，grant 不因进入商户失效）。撤旧签新同事务，撤销记录落在
-     * 旧会话行。换发目标不在 grant 域锁内判定：并发停用 grant 交错时，新会话最多
+     * 旧会话行；撤销 CAS 谓词 = 未撤销 ∧ 执行时刻未过期（与 selectTenant 同门，Sol P1
+     * 原子收口）。换发目标不在 grant 域锁内判定：并发停用 grant 交错时，新会话最多
      * 携带此刻已失效的授权、下一请求 401（会话校验同为 grant 权威源，§6.2/T8 分层真相）。
      */
     @Transactional
@@ -274,15 +277,23 @@ public class SessionService {
         return session;
     }
 
-    /** 轮换撤销（CAS）：影响 0 行 = 已被并发换发/撤销——拒绝，防一会话双换发（T6 complete 同型门闩）。 */
+    /**
+     * 轮换撤销（CAS）：WHERE = 未撤销 ∧ 执行时刻未过期——影响 0 行即拒绝，防一会话
+     * 双换发（T6 complete 同型门闩）与过期源会话换发（Sol P1：「过滤器校验后恰过期
+     * 」的窗口由本谓词原子收口，不能仅靠请求入口时点快照）。过期判定锚 = SQL 侧
+     * clock_timestamp()（执行时刻逐次求值）：READ COMMITTED 下被行锁阻塞的 UPDATE
+     * 在锁释放后经 EPQ 对最新行版本重评估 WHERE，Java 侧绑定参数冻结于语句发出
+     * 时刻会误放行排队跨过期的语句（F6 实证，同 confirm CONFIRMED CAS 形态）。
+     */
     private void revokeForRotation(Long sessionId) {
         int revoked = sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
                 .eq(Session::getId, sessionId)
                 .eq(Session::getRevoked, false)
+                .apply("expires_at > clock_timestamp()")
                 .set(Session::getRevoked, true)
                 .set(Session::getRevokedAt, OffsetDateTime.now()));
         if (revoked == 0) {
-            throw new SessionRotationException("会话已被并发换发或撤销");
+            throw new SessionRotationException("会话已过期或已被并发换发或撤销");
         }
     }
 
