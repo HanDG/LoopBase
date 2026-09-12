@@ -1042,3 +1042,30 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 - 小程序：终态刷新 timer 生命周期（onHide/onUnload 取消、旧回包不复活）S10 已钉死——已闭合。
 
 **本轮未改后端 Java、未改 api.js、未改 tenants.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 app.js + PC harness + 27 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做累计只读复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
+
+### M1 修复轮（Astra 里程碑 NO-GO 三项：P1 持久绑定 / P1 静态资源白名单 / P2 发起免鉴权，2026-09-12）
+
+**Finding（Astra M1 里程碑复审 NO-GO）**：①P1——确认尝试与发起它的受限 session 无持久绑定：`complete(sessionIdentityId, restrictedSessionId, attemptId)` 只核对 `confirmation.adminIdentityId == sessionIdentityId`（身份级）；login_confirmation 无承载字段 → 同身份新尝试 B 的受限会话可完成旧已 CONFIRMED 尝试 A（CAS 在 B 的会话行上胜出并签发全权会话），且 CONFIRMED 尝试不随新发起作废（只作废 PENDING）→ 旧尝试可被逐个新会话重复换发。②P1——静态资源免会话白名单缺 `GET /api.js`、`GET /tenants.html`、`GET /tenants.js`（login.html 引用 api.js；complete 成功即跳转 tenants.html/tenants.js——匿名不可载，登录流被自身过滤器截断）。③P2——PC 新发起携带现有 token：startLogin 未设 needAuth → api.js 注入共享存储中他标签的全权 token；AuthController 三查失败返回 401（统一文案）→ api.js 按「本请求实际使用的 token」合法清除该 token（轮 10 豁免②被推翻——当时只论证了过滤器层白名单直通，漏了 controller 层业务 401）。
+
+**修复**（代码+证据提交 `71ba802`；本 progress 单独提交以避免哈希自引用）：
+
+- **P1-1 持久绑定**：新增 `V3__login_confirmation_restricted_session.sql`——`ALTER TABLE login_confirmation ADD COLUMN restricted_session_id bigint REFERENCES session (id);`（可空：存量行 NULL = 未绑定，服务层按不匹配拒绝 fail-closed；不回填、不 NOT NULL——绑定是修复后新签尝试的语义）；`LoginConfirmation` 域加字段；`SessionService.IssuedSession` 增第三组件 `sessionId`（MyBatis-Plus IdType.AUTO insert 回填行 id；唯一构造点在 issue()，既有调用方只用 .token()/.expiresAt() 不受影响）；`initiatePcLogin` 调序——先签受限会话、再 insert confirmation，同事务把 `restricted.sessionId()` 写入绑定列（不新增 UPDATE、不动事务边界，作废 PENDING/撤销旧受限会话逻辑原样）；`complete()` 前置守卫增第四条件 `!restrictedSessionId.equals(confirmation.getRestrictedSessionId())`。语义保持：确认码、凭证等值、原子消费（grant 域锁 + 会话行 CAS 门闩原样保留，绑定核对在其前）、旧 PENDING 被新发起作废（原样）；CONFIRMED 尝试换发后仍停留 CONFIRMED 态但不可重放（绑定会话已撤销 + 任何其他会话绑定不匹配）——未新增 COMPLETED 终态、未改状态机。
+- **P1-2 白名单**：`SESSION_FREE_WHITELIST` 逐项加 `GET /api.js`、`GET /tenants.html`、`GET /tenants.js`（method+path 精确枚举，无通配符——noWildcardInAnyWhitelist 单测同守）；`AuthTokenFilterWhitelistTest.sessionFreeWhitelistIsExactEnumeration` 同步；`AuthTokenFilterIT.whitelistExactMatchAndMethodVariants` 增真实 HTTP 栈断言——六静态资源（含既有三项）匿名 GET 200 + 非空正文（String 读取：HTML/JS 响应无 Map 消息转换器）、`GET /unlisted.js` 401（未列资源仍受保护，过滤器先拒非 404）、`POST /api.js` 401（method 精确性）。
+- **P2 发起免鉴权**：app.js `startLogin` 的 login/pc 调用加 `needAuth: false`（api.js 既有支持：false 时既不注入 Bearer 也不做 401 清除）；api.js 零改动。
+
+**回归断言（输出见 [28-m1-fix-astra-harness.txt](t7-evidence/28-m1-fix-astra-harness.txt)）**：
+
+- 新增 IT `completeRequiresOriginatingRestrictedSession`（LoginConfirmationIT）：A 确认 → 发起 B（A 停留 CONFIRMED、A 会话被撤销）→ **B 的 token 完成 attemptId_A → 400 且不签发任何全权会话**（Astra 命名场景，断言先行）→ 绑定落库核验（A↔已撤销会话行、B↔活会话行，SQL 行级核验非内存推导）→ A 自己的 token 完成 A → 401（会话已随 B 发起撤销，过滤器收口）→ 绑定置 NULL（存量行形态）→ 400（fail-closed）→ 正向对照 C 确认并完成 → 200 且恰一条 PC 全权会话。**判别力实测**：工作树把 LoginConfirmationService.java 临时回退为基线（f994ad5）内容（git diff 该文件为空验证逐字节一致）单跑本用例——`跨会话完成旧 CONFIRMED 尝试须拒绝 ==> expected: <400> but was: <200>`（Tests run: 1, Failures: 1，B 会话 CAS 胜出换发全权会话，即 Astra 复现）；恢复修复版后该用例随全套件全绿。
+- 新增 PC harness **T-S 发起免鉴权**：共享存储预置 B 全权 token → A 以未注册手机号发起 → 断言 login/pc 请求零 Authorization 头、B token 保留、A 只显示统一失败文案、无 attempt/无轮询 timer。**判别力实测**：harness 指向 f994ad5 的 app.js（api.js/tenants.js 用当前版本）直跑——T-A..T-R 21 项全过（既有守卫无回归），T-S 首断言失败（实际 `'Bearer B-full-token'` / 期望 null，exit 1）；修复后 22 项全过。
+- 全量门禁（WSL 专用测试环境 loopbase_test:55432，未重置开发联调数据）：`mvn -f backend/pom.xml -ntp clean test` 84/0/0（61 为 PG 门控 IT 正常跳过；clean 因主源码签名变更 IssuedSession——增量编译陷阱在档）；`./scripts/backend-pg-tests.sh` 全绿（预期 6 个 IT 类全部实际执行，合并 Tests run = 84）。首轮门控暴露两处既有测试需随修复同步更新（更新后全绿）：IdentityMigrationIT 迁移重放计数 V1+V2 → V1+V2+V3 并补 restricted_session_id 列存在断言；AuthTokenFilterIT 静态资源断言 Map → String 读取。PC harness 22 项双跑全过（T-A..T-R 原样保留无回归）；小程序 harness S1..S11 双跑全过（无小程序改动，行为保持验证）；`node --check`×4；`git diff --check 9f16ff8...HEAD` exit 0（工作树整体 check 命中既有脏文件 miniapp/project.config.json 的 CRLF 尾随空白——非本次改动，不触碰不提交；本次涉及路径 scoped check exit 0）。
+
+**同类面扫描（枚举契约纪律：列出的点修对≠危险类闭合，全点归类上报请复审裁断）**：
+
+- 危险类「confirmation 端点信任调用方受限会话」（P1-1 同类面）：complete = 契约点已修；**statusOf/cancel 申报豁免（未加绑定核对）**——理由：受限会话在产品代码的唯一签发点即 initiatePcLogin（BindingService 两处签发均 restricted=false），且发起在同一事务先撤销该身份全部未撤销受限会话 ⇒ 任一时刻至多一个活受限会话、且必为最新尝试的签发会话；status 只读（身份级核对后读本人尝试状态）；cancel 的写经 CAS 限定 PENDING（唯一 PENDING 即当前活会话绑定的最新尝试）；跨尝试操作不产生新能力（旧尝试非 PENDING → false，status 只回本人数据）。加核对需 controller 增传 ATTR_SESSION_ID + 两处服务签名改动，属防御纵深而非漏洞闭合——请复审裁断。
+- 危险类「静态资源匿名可达面」（P1-2 同类面）：static 目录恰 6 文件，白名单已全部覆盖（login.html/app.js/api.js/style.css/tenants.html/tenants.js）+ `GET /`（404，无 index.html）；新增页面须逐项加白名单（过滤器注释已载明扩充路径）；未列资源/method 变体 401 有 IT 断言。闭合。
+- 危险类「业务失败 401 误触发 token 清除」（P2 同类面）：startLogin = 契约点已修（needAuth:false）；PC 页其余请求（status/cancel/complete/退出//api/me）的 401 本就是会话失效信号——清除语义正确，不属本危险类；小程序 request.js 自有「捕获 token」401 守卫（S5 在档）且不与 PC 共享 localStorage。闭合。
+- IssuedSession 签名变更影响面：唯一构造点 issue() 已更新；全部调用方（BindingService、LoginConfirmationService×2）仅用 .token()/.expiresAt()，clean 编译 + 全套件通过验证。
+
+**轮 10 豁免②更正（Astra P2 推翻，如实修订）**：轮 10 节申报豁免「startLogin 携带 token 无害——login/pc 在免会话白名单直通，不可能 401」——论证只覆盖了过滤器层，漏了 AuthController 层三查失败（未注册手机号/非 ACTIVE 身份/无 active grant 或小程序凭证）同样返回 401（防枚举统一文案）；api.js 对携带 token 的请求按「本请求实际使用的 token」执行 401 清除——他标签的全权 token 因此被合法删除。本轮 P2（needAuth:false）闭合。教训与轮 13 豁免被否决同源：豁免论证必须追完整服务端响应路径，不得止于某一层。
+
+**本轮未改 api.js、未改 tenants.js、未改小程序文件、未改规格/计划文档**；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 backend Java/迁移/测试 + app.js + PC harness + 28 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做 M1 修复轮固定范围只读复审（范围 = 提交 `71ba802` + 本记录的豁免申报裁断）；不宣布 T7、M1、M5 或正式 GO。
