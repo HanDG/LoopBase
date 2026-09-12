@@ -12,7 +12,10 @@
  * 轮询代次守卫（Terra 轮 13 P1）：pollOnce 发起时捕获本代 flowSeq，status 回包后
  * 任何副作用前核对代次与 attemptId——用户已取消（cancel 在途）时，旧 status 回包
  * CONFIRMED 不得触发 complete；completeLogin 发请求前与成功回包后同样核对代次——
- * 取消后的旧 complete 请求/回包不得换发全权 token、不得跳转。 */
+ * 取消后的旧 complete 请求/回包不得换发全权 token、不得跳转。
+ * 取消点击即停轮询（Sol 轮 14 P1）：cancel 点击在 ++flowSeq 后立即 stopTimers()——
+ * 已排定的下一轮 status 到点不得以点击后代次发起（其 CONFIRMED 回包可换发全权
+ * token）；与 startLogin 接管时同纪律——用户动作即收口旧流程的 timer。 */
 
 const el = id => document.getElementById(id);
 const VIEWS = ['idle', 'waiting', 'failed', 'invalid'];
@@ -207,6 +210,8 @@ el('btn-back-invalid').addEventListener('click', restart);
 
 el('btn-cancel').addEventListener('click', async () => {
   const seq = ++flowSeq;
+  stopTimers();   // 点击即收口（Sol 轮 14 P1）：已排定的下一轮 status 立即停——否则它会以
+                  // 点击后代次发起并通过全部守卫，CONFIRMED 可换发全权 token（与 startLogin 同纪律）
   if (!ownsCurrentToken()) {   // B 标签已换入新 token：不得携带它取消旧 attempt
     invalidate('该确认已失效，请重新发起登录');
     return;

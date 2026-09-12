@@ -27,6 +27,9 @@
  *      返回 CONFIRMED 不得触发 complete——pollOnce 发起时捕获 flowSeq，回包副作用前
  *      核对代次+attemptId；completeLogin 发请求前与成功回包后同核对（T-Q）；
  *      取消在途时 PENDING 也不得再排下一轮（串行轮询在代次失配时干净停转）。
+ *   Sol 轮 14 P1——取消点击即停已排定轮询：上一轮 PENDING 已排 timer → 点击取消
+ *      （cancel 回包延迟）→ timer 到点不得发起新 status——否则该轮以点击后代次
+ *      发起、守卫全过，CONFIRMED 仍可换发全权 token 并跳转（T-R）。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -738,7 +741,55 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(store.loopbase_token, undefined, 'T-Q: 本标签受限 token 随收口正常清除');
   console.log('T-Q OK  取消在途 status CONFIRMED → 零 complete、无全权 token 写入、不跳转；cancel 回包后正常回表单');
 
-  assert.strictEqual(activeTimers.size, 0, 'T-L..T-Q 后不得残留定时器（守卫收口纪律）');
+  /* --- T-R：取消点击即停已排定轮询（Sol 轮 14 P1）——上一轮 PENDING 已排定下一轮
+   *     timer（2500ms）→ 点击取消（cancel 回包 3s 延迟）→ timer 到点不得发第二个
+   *     status 请求：旧实现（3f79ede）该轮以点击后代次发起（守卫不拦）、读到
+   *     CONFIRMED 即 complete → 全权 token 写入 + 跳转；修复 = cancel 点击在 ++flowSeq
+   *     后立即 stopTimers()。cancel 回包到达后正常收口回表单。 --- */
+  let rStatus = 0, rComplete = 0;
+  delete store.loopbase_token;
+  vm.runInContext('resetFlow();', sandbox);
+  sandbox.fetch = (url) => {
+    const u = String(url);
+    if (u.includes('/api/auth/login/pc'))
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-token', attemptId: 'TA', confirmCode: '111111', phoneTail: '8000', expiresAt: '2026-09-11T01:00:00Z' }) });
+    if (u.includes('login-confirmation/status')) {
+      rStatus++;
+      if (rStatus === 1)
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'PENDING' }) });   // 首轮 PENDING → 排定 2500ms 下一轮
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ status: 'CONFIRMED' }) });   // 取消后 timer 若触发 → CONFIRMED（危险诱因）
+    }
+    if (u.includes('login-confirmation/cancel'))
+      return new Promise(res => setTimeout(() => res({ ok: true, status: 200, json: async () => ({}) }), 3000));   // cancel 回包延迟（3s）未返回
+    if (u.includes('login-confirmation/complete')) {
+      rComplete++;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'A-full-token', kind: 'PLATFORM_ADMIN', expiresAt: '2026-09-11T02:00:00Z' }) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  els.phone.value = '13800138000';
+  vm.runInContext('startLogin()', sandbox);      // A：首轮 status PENDING，下一轮 timer 已排定（2500ms）
+  await sleep(100);
+  assert.strictEqual(rStatus, 1, 'T-R: 首轮 status 已发出且 PENDING（前提）');
+  els['btn-cancel'].listeners.click();           // 用户点取消——已排定 timer 须立即停
+  await sleep(2700);                             // 已排定的下一轮到点（~2.6s）已过、cancel 回包（~3.1s）未返
+  assert.strictEqual(rStatus, 1, 'T-R: 取消后已排定 timer 到点不得发第二个 status 请求');
+  assert.strictEqual(rComplete, 0, 'T-R: 零 complete 请求');
+  assert.strictEqual(store.loopbase_token, 'A-token', 'T-R: 不得写入全权 token（本标签受限会话保持）');
+  assert.strictEqual(sandbox.location.href, '', 'T-R: 不得跳转 tenants.html');
+  await sleep(700);                              // cancel 回包到达 → restart 收口回表单
+  const afterR = vm.runInContext(`({
+    attemptId: state.attemptId,
+    idle: !document.getElementById('view-idle').hidden,
+    pollTimer: state.pollTimer
+  })`, sandbox);
+  assert.strictEqual(afterR.attemptId, null, 'T-R: cancel 回包后流程正常收口（attempt 清空）');
+  assert.strictEqual(afterR.idle, true, 'T-R: 收口后回到表单视图');
+  assert.strictEqual(afterR.pollTimer, null, 'T-R: 轮询定时器已停');
+  assert.strictEqual(store.loopbase_token, undefined, 'T-R: 本标签受限 token 随收口正常清除');
+  console.log('T-R OK  取消点击即停已排定轮询 → timer 到点零 status/零 complete、无 token 写入、不跳转；cancel 回包后回表单');
 
-  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete；无残留定时器）');
+  assert.strictEqual(activeTimers.size, 0, 'T-L..T-R 后不得残留定时器（守卫收口纪律）');
+
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });
