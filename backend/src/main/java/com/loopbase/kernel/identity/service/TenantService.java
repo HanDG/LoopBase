@@ -1,0 +1,73 @@
+package com.loopbase.kernel.identity.service;
+
+import com.loopbase.kernel.identity.domain.AdminAuditOpCode;
+import com.loopbase.kernel.identity.domain.AuditScope;
+import com.loopbase.kernel.identity.domain.Identity;
+import com.loopbase.kernel.identity.domain.RoleType;
+import com.loopbase.kernel.identity.domain.Tenant;
+import com.loopbase.kernel.identity.domain.TenantStatus;
+import com.loopbase.kernel.identity.mapper.TenantMapper;
+import java.util.Comparator;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 租户服务（计划 T8 / §4.1 开通 v1 唯一路径）：
+ * 开租户 = 定位或创建老板身份（无凭证 = 可认领状态，§3a）+ 建 ACTIVE tenant（version 0）+
+ * OWNER active 角色行直接物化（D17——老板角色唯一来源 = 管理员显式授予，永不经邀请）+
+ * 审计（TENANT_CREATE，target_tenant_id），四写一事务。
+ *
+ * <p>「开租户」不执行启用语义（§10）：新租户直接 ACTIVE 建立，不触发任何
+ * 旧会话/旧角色复活路径；businessType 现阶段仅作标注（业态包属后续步骤）。
+ * 租户名不设唯一（小微场景重名合法）。
+ */
+@Service
+public class TenantService {
+
+    /** 租户列表视图（GET /api/admin/tenants：名称/业态/状态/版本）。 */
+    public record TenantView(Long id, String name, String businessType, TenantStatus status,
+                             Long version) {
+    }
+
+    private final TenantMapper tenantMapper;
+    private final IdentityService identityService;
+    private final RoleService roleService;
+    private final AdminAuditService auditService;
+
+    public TenantService(TenantMapper tenantMapper, IdentityService identityService,
+                         RoleService roleService, AdminAuditService auditService) {
+        this.tenantMapper = tenantMapper;
+        this.identityService = identityService;
+        this.roleService = roleService;
+        this.auditService = auditService;
+    }
+
+    /** 开租户（四写一事务）：返回新租户 id。 */
+    @Transactional
+    public Long openTenant(String name, String businessType, String ownerPhone,
+                           Long operatorIdentityId) {
+        Identity owner = identityService.locateOrCreateByPhone(ownerPhone);
+        Tenant tenant = new Tenant();
+        tenant.setName(name);
+        tenant.setBusinessType(businessType);
+        tenant.setStatus(TenantStatus.ACTIVE);
+        tenant.setVersion(0L);
+        tenantMapper.insert(tenant);
+        roleService.materializeActive(owner.getId(), tenant.getId(), RoleType.OWNER);
+        auditService.recordTenantTarget(AuditScope.TENANT,
+                AdminAuditOpCode.TENANT_CREATE,
+                operatorIdentityId, tenant.getId(), owner.getId(),
+                "name=" + name + ",businessType=" + businessType + ",ownerPhone=" + ownerPhone);
+        return tenant.getId();
+    }
+
+    /** 全部租户列表（id 升序）。 */
+    public List<TenantView> list() {
+        return tenantMapper.selectList(null).stream()
+                .sorted(Comparator.comparing(Tenant::getId))
+                .map(t -> new TenantView(t.getId(), t.getName(), t.getBusinessType(),
+                        t.getStatus(), t.getVersion()))
+                .toList();
+    }
+}

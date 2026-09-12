@@ -1,0 +1,59 @@
+# T8 两态验证证据 · 02 PG 门控态（防漏跑门控，全量执行）
+
+命令（WSL LoopBase backend）：
+
+    scripts/backend-pg-tests.sh
+    EXIT=0（门控预检 loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通 → mvn test 门控属性全量 → 逐类核对）
+
+门控输出要点：
+
+    backend-pg-tests: 排除抽象基类/接口（不进入预期集合）: com.loopbase.kernel.identity.AbstractPostgresIT
+    backend-pg-tests: 预期集成测试类 7 个（逐类核对 surefire 报告）
+    backend-pg-tests: 通过——预期 7 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 93
+
+合计：Tests run: 93, Failures: 0, Errors: 0, Skipped: 0（BUILD SUCCESS，Total time 01:07 min，2026-09-12T18:56）。
+
+逐类（全部 skipped=0 failures=0 errors=0）：
+
+| 类 | tests |
+|---|---|
+| ArchitectureWallTest | 6 |
+| AdminGrantIT | 9 |
+| AdminTenantIT（本轮新增） | 8 |
+| LoginConfirmationIT | 19 |
+| MiniappAuthControllerTest | 2 |
+| MiniappAuthIT | 14 |
+| AuthTokenFilterIT | 7 |
+| AuthTokenFilterWhitelistTest | 7 |
+| WeChatMiniappSessionExchangeTest | 2 |
+| IdentityCredentialServiceIT | 4 |
+| IdentityMigrationIT | 9 |
+| BindingServiceClassifyTest | 6 |
+| 合计 | 93 |
+
+与基线对照：预期 IT 类 6 → 7（+AdminTenantIT），合并 Tests run 85 → 93（+8）。
+AdminTenantIT 本轮用例（8，全绿；声明顺序 == 文件顺序）：
+  1. openTenantCreatesTenantOwnerRoleAuditAndNothingElse —— 201 {tenantId}；tenant ACTIVE/version 0；
+     老板身份行 ACTIVE 且 wechat_credential 0 行（无凭证可认领，§3a）；role 恰一条 OWNER|ACTIVE（D17 直接物化）；
+     invitation 0 行（老板角色永不经邀请）；审计 ADMIN_BOOTSTRAP 1 + TENANT_CREATE 恰 1 且完整
+     （TENANT scope / IDENTITY 操作人 / target_tenant_id / target_identity_id / affected_tenant_ids /
+     params_summary 三项入参）；GET 列表 200 一条 {name,businessType,status,version}；
+  2. nonAdminSessionIsForbidden —— 普通 PLATFORM 会话 POST/GET /api/admin/tenants 均 403；tenant 0 行（零副作用）；
+  3. openTenantRejectsMissingTargetFields —— 缺 ownerPhone / 缺 name / 缺 businessType / 空 body 均 400；
+     tenant 0 行、身份零副作用；
+  4. sameOwnerPhoneSecondTenantKeepsBothOwnerRoles —— 同老板手机号两次开租户 →
+     identity 仍 1 行（locateOrCreate 复用）、两租户各一条 OWNER|ACTIVE（uk 含 tenant_id 不冲突）、
+     两 tenant 均 ACTIVE；
+  5. noPathParameterTenantEndpoint —— GET /api/admin/tenants/1 → 404（无暗隐单租户查询端点，
+     §4a 管理查询须显式 target；T8 两端点均无路径参数形态，「无显式 target → 拒绝」在端点面
+     = 用例 3 的请求体 target 字段缺失拒绝 + 本用例的结构断言）；
+  6. frontdeskInvitationByOwnerMaterializesPendingRow —— 老板（服务直调）生成 → 恰一条
+     PENDING|FRONTDESK|invalidate_reason 空|created_by=老板，字段逐列断言；
+  7. nonOwnerCannotGenerateInvitation —— 无角色身份、本租户 FRONTDESK active 身份两变体 →
+     InvitationOperationException「仅本租户老板可生成邀请」；invitation 0 行（零残留）；
+  8. duplicatePendingInvitationRejectedByUniqueIndex —— 串行重复 → 拒绝且提示含「已有待消费邀请」、
+     行数不变；并发钉死：库内无该手机号 PENDING 行时双线程同 (租户, 手机号) 生成恰一成功、
+     另一笔唯一索引收口翻译拒绝、恰一条落账（uk_invitation_tenant_phone_pending 承载）。
+
+递增跑路径：先单类迭代（首轮 3 处失败即修：审计断言未过滤 bootstrap 行 /
+并发用例改全新手机号初始态 / 403 GET 响应体列表反序列化改 String），修正后 8/8 全绿再全量。

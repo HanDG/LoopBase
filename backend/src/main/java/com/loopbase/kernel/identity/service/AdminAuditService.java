@@ -37,4 +37,23 @@ public class AdminAuditService {
         row.setParamsSummary(paramsSummary);
         auditMapper.insert(row);
     }
+
+    /**
+     * 记一条租户级操作审计（§4a：一律显式 target tenant——targetTenantId 必填）。
+     * 操作人恒为自然身份（IDENTITY）；受影响租户清单 = 目标租户自身。
+     */
+    public void recordTenantTarget(AuditScope scope, AdminAuditOpCode opCode,
+                                   Long operatorIdentityId, Long targetTenantId,
+                                   Long targetIdentityId, String paramsSummary) {
+        AdminAudit row = new AdminAudit();
+        row.setScope(scope);
+        row.setOpCode(opCode.name());
+        row.setOperatorKind(AdminOperatorKind.IDENTITY);
+        row.setOperatorIdentityId(operatorIdentityId);
+        row.setTargetTenantId(targetTenantId);
+        row.setTargetIdentityId(targetIdentityId);
+        row.setAffectedTenantIds(targetTenantId == null ? new Long[0] : new Long[] {targetTenantId});
+        row.setParamsSummary(paramsSummary);
+        auditMapper.insert(row);
+    }
 }

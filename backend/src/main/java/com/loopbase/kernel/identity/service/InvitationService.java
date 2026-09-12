@@ -11,10 +11,11 @@ import com.loopbase.kernel.identity.mapper.InvitationMapper;
 import com.loopbase.kernel.identity.mapper.RoleMapper;
 import java.time.OffsetDateTime;
 import java.util.List;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 /**
- * 商户邀请消费服务（计划 T5 / 规格 §4 邀请生命周期——仅消费部分；发放端点在 T8）。
+ * 商户邀请服务（计划 T5 消费 + T8 生成 / 规格 §4 邀请生命周期）。
  *
  * <p>消费语义（单次原子、不可重放）：仅 PENDING 行可被消费；(租户, 手机号, FRONTDESK)
  * PENDING 部分唯一索引保证定位至多一行。三态：
@@ -36,6 +37,38 @@ public class InvitationService {
     public InvitationService(InvitationMapper invitationMapper, RoleMapper roleMapper) {
         this.invitationMapper = invitationMapper;
         this.roleMapper = roleMapper;
+    }
+
+    /**
+     * 生成前台邀请（§4 生命周期·生成；端点随 T9 挂租户会话，本切片以服务直调 IT 验收）：
+     * 仅本租户老板（OWNER ∧ active，调用方上下文校验——查本租户行，跨租户声称一并拒绝）、
+     * 本人租户、role_type 仅 FRONTDESK；(租户, 手机号) 已有 PENDING → 唯一索引拒绝
+     * （uk_invitation_tenant_phone_pending 承载，提示「已有待消费邀请」）。
+     */
+    public void generateFrontdesk(Long tenantId, String phone, Long creatorIdentityId) {
+        if (phone == null || phone.isBlank()) {
+            throw new InvitationOperationException("phone 必填");
+        }
+        Role ownerRole = roleMapper.selectOne(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getIdentityId, creatorIdentityId)
+                .eq(Role::getTenantId, tenantId)
+                .eq(Role::getRoleType, RoleType.OWNER)
+                .eq(Role::getStatus, RoleStatus.ACTIVE));
+        if (ownerRole == null) {
+            throw new InvitationOperationException("仅本租户老板可生成邀请");
+        }
+        Invitation invitation = new Invitation();
+        invitation.setTenantId(tenantId);
+        invitation.setPhone(phone);
+        invitation.setRoleType(RoleType.FRONTDESK);
+        invitation.setStatus(InvitationStatus.PENDING);
+        invitation.setCreatedByIdentityId(creatorIdentityId);
+        try {
+            invitationMapper.insert(invitation);
+        } catch (DuplicateKeyException e) {
+            // uk_invitation_tenant_phone_pending：该 (租户, 手机号) 已有待消费邀请（并发同态收口）
+            throw new InvitationOperationException("已有待消费邀请（该手机号在本租户已有待消费邀请）");
+        }
     }
 
     /**

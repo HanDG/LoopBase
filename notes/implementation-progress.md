@@ -1091,3 +1091,40 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 **同类面扫描（修订后重扫）**：受限会话三端点（status/cancel/complete）授权模型统一为「身份归属 + 会话-尝试绑定」双核对，全部执行时刻判据——过滤器时序窗口不再承载任何授权结论；renew/logout/me 的 ATTR_SESSION_ID 亦为过滤器注入（非客户端可控）且受限会话访问三者 403（过滤器 102 行）；pending/confirm/reject 为小程序全权会话端点（openid/identityId 注入），不涉受限会话绑定面。无其他「调用方可控标识 + 身份级核对即放行」残留点。
 
 **本轮未改前端（app.js/api.js/tenants.js/小程序零改动）、未改规格/计划文档**；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 backend service/controller/IT + 29 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做 M1 修复轮 2 固定范围只读复审（范围 = 提交 `f9979fc`）；不宣布 T7、M1、M5 或正式 GO。
+
+---
+
+## Task 8：租户开通（OWNER 直接物化）与邀请生成服务（2026-09-12，实施中——待复审）
+
+- **状态**：实现与两态验证完成，待 Sol 独立复审；不构成 T8 acceptance、M2 或正式 GO。
+- **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §4.1–4.2（开通 v1 唯一路径）、§4 邀请生命周期（生成）、§3a（预授予可认领边界）、§4a（租户级操作显式 target tenant + 审计）、D17（老板角色唯一来源 = 管理员直接物化，永不经邀请）；计划 v3.1 Task 8。
+- **起始提交**：`f9979fc`（M1 修复轮 2 代码提交；工作树含既往交付方证据与脏文件按纪律未触碰）。
+
+### 实现
+
+- **TenantService（新建）**：`openTenant(name, businessType, ownerPhone, operatorIdentityId)` 四写一事务——`identityService.locateOrCreateByPhone`（既有 v16 定位口径，同事务并入；同号并发由 uk_identity_phone_active 承载）→ tenant（ACTIVE、version 0；租户名不设唯一、businessType 仅标注）→ `RoleService.materializeActive(OWNER)`（新租户必经插入）→ 审计（`TENANT_CREATE`，scope=TENANT，target_tenant_id=tenant.id，target_identity_id=老板身份，affected_tenant_ids={tenant.id}，params_summary 记三入参）。「开租户」不执行启用语义——直接 ACTIVE 建立，不触碰任何会话/角色复活路径。`list()` 返回 TenantView(id/name/businessType/status/version) 供 GET 列表。
+- **RoleService（新建，计划 T8「物化接口」）**：`materializeActive(identityId, tenantId, roleType)`——已有 active 同角色行 → 幂等跳过 false；否则插入新 active 行（版本默认 0）。语义与 §4 消费物化同口径（永不复活 DISABLED 行）；T9 消费收口与 activeMerchantRoles 同文件扩展。
+- **InvitationService.generateFrontdesk(tenantId, phone, creatorIdentityId)（本文件新增方法）**：调用方上下文校验 = 查本租户 OWNER∧active 行（跨租户声称一并拒绝，消息「仅本租户老板可生成邀请」）→ 插入 FRONTDESK PENDING 行（role_type 值域由 DDL CHECK 收紧至仅 FRONTDESK；created_by 落账）；`(租户, 手机号)` PENDING 已存在 → 唯一索引（uk_invitation_tenant_phone_pending）承载拒绝，DuplicateKeyException 翻译 `InvitationOperationException`「已有待消费邀请」（并发同态收口）。不先查后插——索引冲突即最终裁决。
+- **InvitationOperationException（新建）**：商户邀请操作拒绝领域异常（内核不耦合 HTTP；端点随 T9 挂租户会话时翻译）。
+- **AdminTenantController（新建，channel/admin）**：`POST /api/admin/tenants {name, businessType, ownerPhone}` → 201 {tenantId}；三字段任一空 → 400（「name、businessType、ownerPhone 均必填」）；`GET /api/admin/tenants` → 列表。形态/授权门由既有 AdminGuard 承载（仅 PLATFORM_ADMIN 会话且 active grant 动态成立），无新增过滤器/白名单改动。
+- **AdminAuditService.recordTenantTarget（新增重载，原 record 签名与既有调用方不动）**：租户级操作审计——targetTenantId 必填、操作人恒 IDENTITY、受影响清单 = 目标租户自身。
+- **AdminAuditOpCode + TENANT_CREATE（枚举新增，值域随 §4a 任务清单扩展）**。
+- **未改动**：LoginConfirmationService、PlatformAdminGrantService、AuthTokenFilter/AdminGuard/WebConfig、migrations（tenant/role/invitation DDL 与全部唯一索引 V1 既有）、BindingService、前端。
+
+### 验收映射（AdminTenantIT，8 用例，全绿；证据 02 逐用例列断言行）
+
+开通后老板手机号有身份行、无凭证（可认领，§3a）+ OWNER active 已在位 + invitation 零行 + 审计完整（TENANT_CREATE 恰 1、bootstrap 恰 1）→ 用例 1；非管理员（PLATFORM 会话）POST/GET → 403 且零副作用 → 用例 2；无显式 target 拒绝 → 用例 3（请求体 target 字段缺失四形态 400 零副作用）+ 用例 5（无路径参数单租户端点结构断言 404）——T8 两端点均无路径参数形态，其余 target 语义界面属 T11 端点；重复开通同老板手机号至另一租户 → 身份仍 1 行、两个租户各一条 OWNER active → 用例 4；邀请生成正例（服务直调）→ 用例 6；非 OWNER 上下文（无角色 / FRONTDESK 两变体）拒绝零残留 → 用例 7；(租户, 手机号) PENDING 重复——串行拒绝 + 并发双生成恰一成功（唯一索引承载钉死）→ 用例 8。
+
+### 两态验证（证据见 [01-t8-plain-93.txt](t8-evidence/01-t8-plain-93.txt)、[02-t8-pg-gated-93.txt](t8-evidence/02-t8-pg-gated-93.txt)）
+
+- plain：`mvn -ntp clean test` EXIT=0，93 = 23 run + 70 skipped（skip 全部为 PG 门控 IT 正常跳过；M1 修复轮 2 基线 85=23+62，+8 = 本任务新类；其余每类计数与基线逐类一致——LoginConfirmationIT 19 为交付方基线，本轮未触碰）。
+- 门控：`scripts/backend-pg-tests.sh` EXIT=0，93/0/0，预期 IT 类 6 → 7 全部实际执行（防漏跑门控通过；AdminTenantIT 8/8，LoginConfirmationIT 19/19 无回归）。
+- clean 双保险：主源码有签名/枚举变更，plain 态以 clean 编译防增量误报（在档陷阱）。
+
+### 未执行项（如实保留）
+
+T9（邀请消费收口、商户会话/切换、邀请端点）、T10（页面）、T11（撤权/转让/停用）、真实微信联调、DevTools/真机、推送、DDL 扩展、dashboard/计划 checkbox 更新——均为后续任务边界，未触碰；loopbase_test 由 IT 基类用例间自清（clean→migrate→TRUNCATE），本任务未重置开发联调库。
+
+### 交接
+
+本次提交仅本任务 7 个 Java 主文件（3 改 4 新）+ 1 个 IT + 2 份证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。停止写入，交回 Sol 对 T8 做独立只读复审；不宣布 T8 acceptance、M2 或正式 GO。

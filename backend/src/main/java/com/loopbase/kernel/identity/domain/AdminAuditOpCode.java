@@ -1,6 +1,6 @@
 package com.loopbase.kernel.identity.domain;
 
-/** admin_audit.op_code 值域（T4 审计基座；T6 登录确认五态全量 + 换发）。 */
+/** admin_audit.op_code 值域（T4 审计基座；T6 登录确认五态全量 + 换发；T8 开租户）。 */
 public enum AdminAuditOpCode {
     /** 空库 bootstrap 首位管理员（§8 ② v5–v8 冻结项）。 */
     ADMIN_BOOTSTRAP,
@@ -21,5 +21,7 @@ public enum AdminAuditOpCode {
     /** 确认事务作废（新发起替代 / 确认码错满三次，§8a）。 */
     LOGIN_CONFIRM_VOIDED,
     /** PC 换发全权 PLATFORM_ADMIN 会话（§8a 确认成功后的唯一放行出口）。 */
-    LOGIN_CONFIRM_COMPLETED
+    LOGIN_CONFIRM_COMPLETED,
+    /** 平台管理员开租户（§4.1 v1 唯一路径；租户级操作，target tenant 审计，T8）。 */
+    TENANT_CREATE
 }

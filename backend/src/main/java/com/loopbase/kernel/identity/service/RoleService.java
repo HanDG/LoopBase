@@ -1,0 +1,48 @@
+package com.loopbase.kernel.identity.service;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.loopbase.kernel.identity.domain.Role;
+import com.loopbase.kernel.identity.domain.RoleStatus;
+import com.loopbase.kernel.identity.domain.RoleType;
+import com.loopbase.kernel.identity.mapper.RoleMapper;
+import org.springframework.stereotype.Service;
+
+/**
+ * 商户角色物化接口（计划 T8 落位；T9 消费收口与 activeMerchantRoles 同文件扩展）。
+ *
+ * <p>物化语义（§4 消费物化同口径）：仅当该身份在该租户无 active 同角色行时插入新 active
+ * 行——幂等跳过既有 active；永不重新激活已停用（DISABLED）角色行（重新授权 = 新行，
+ * 不是旧行复活）。同一 (身份, 租户, 角色类型) 的 active 唯一性由 uk_role_identity_tenant_role_active
+ * 部分唯一索引承载。
+ */
+@Service
+public class RoleService {
+
+    private final RoleMapper roleMapper;
+
+    public RoleService(RoleMapper roleMapper) {
+        this.roleMapper = roleMapper;
+    }
+
+    /**
+     * 物化一条 active 商户角色行：已有 active 同角色行 → 幂等跳过返回 false；
+     * 否则插入新行返回 true。
+     */
+    public boolean materializeActive(Long identityId, Long tenantId, RoleType roleType) {
+        Long existing = roleMapper.selectCount(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getIdentityId, identityId)
+                .eq(Role::getTenantId, tenantId)
+                .eq(Role::getRoleType, roleType)
+                .eq(Role::getStatus, RoleStatus.ACTIVE));
+        if (existing != null && existing > 0) {
+            return false;
+        }
+        Role role = new Role();
+        role.setIdentityId(identityId);
+        role.setTenantId(tenantId);
+        role.setRoleType(roleType);
+        role.setStatus(RoleStatus.ACTIVE);
+        roleMapper.insert(role);
+        return true;
+    }
+}
