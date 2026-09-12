@@ -1,0 +1,92 @@
+# T9 两态验证证据 · 02 PG 门控态（防漏跑门控，全量执行）
+
+命令（WSL LoopBase 根）：
+
+    scripts/backend-pg-tests.sh
+    EXIT=0（门控预检 loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通 → mvn test 门控属性全量 → 逐类核对）
+
+门控输出要点：
+
+    backend-pg-tests: 排除抽象基类/接口（不进入预期集合）: com.loopbase.kernel.identity.AbstractPostgresIT
+    backend-pg-tests: 预期集成测试类 9 个（逐类核对 surefire 报告）
+    backend-pg-tests: 通过——预期 9 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 107
+
+合计：Tests run: 107, Failures: 0, Errors: 0, Skipped: 0（BUILD SUCCESS，Total time 1:09 min，2026-09-13T07:09）。
+
+逐类（全部 skipped=0 failures=0 errors=0）：
+
+| 类 | tests |
+|---|---|
+| ArchitectureWallTest | 6 |
+| AdminGrantIT | 9 |
+| AdminTenantIT | 9 |
+| LoginConfirmationIT | 19 |
+| MiniappAuthControllerTest | 2 |
+| MiniappAuthIT | 14 |
+| AuthTokenFilterIT | 7 |
+| AuthTokenFilterWhitelistTest | 7 |
+| WeChatMiniappSessionExchangeTest | 2 |
+| IdentityCredentialServiceIT | 4 |
+| IdentityMigrationIT | 9 |
+| BindingServiceClassifyTest | 6 |
+| **TenantSessionIT（T9 新增）** | 10 |
+| **InvitationConsumptionIT（T9 新增）** | 3 |
+| 合计 | 107 |
+
+与 T8 修复轮对照：合并 Tests run 94 → 107（+13 = 两个 T9 新门控 IT 类；既有 12 类逐类一致）。
+门控 IT 类 7 → 9（自动按编译产物推导，无脚本改动）。
+
+T9 新增用例清单（声明顺序 == 文件顺序）：
+
+TenantSessionIT（10，全绿）：
+  1. myTenantsListsOnlyActiveRolesOnActiveTenants —— 数据面 3 角色行（含停用角色、停用租户上
+     的 active 角色）→ 我的商户仅返回 A院|OWNER 一条（active 角色 × active 租户双过滤，
+     §10「不含 DISABLED 租户/停用角色」）；
+  2. platformSessionBoundaryOnlyMyTenants —— PLATFORM 会话：me/tenants 200、staff/invite 403、
+     back-to-platform 403、invitation 0 行（平台普通会话仅我的商户列表，§10 平台级会话边界）；
+  3. myTenantsRequiresPlatformSession —— TENANT 会话 403（端点专属平台会话）、无会话 401；
+  4. selectTenantSwapsPlatformSessionForTenantSessionSingleRotation —— 200 换发 kind=TENANT
+     （me: TENANT/tenantId/roleType=OWNER）；旧平台 token 401；session 2 行、revoked+
+     revoked_at 恰 1；wechat_credential 0 行（切换不重新绑定）；
+  5. selectTenantRejectionsHaveZeroSideEffects —— 无角色 403 / TENANT 来源会话 403（先于
+     停用，避免过滤器先 401 测不到端点语义）/ 目标租户已停用 403（角色仍在 active——
+     判据落租户状态）/ 未知租户 403 / 缺 tenantId 400；session 2 行零撤销零新增、invitation 0
+     （拒绝全零副作用）；
+  6. backToPlatformRestoresPlatformKindWithoutGrant —— 无 grant → PLATFORM（v3.1）；旧 TENANT
+     token 401；撤销记录 1；
+  7. adminWithMerchantRoleFullLoopGrantNeverExpires —— PLATFORM_ADMIN 见本人商户（me/tenants
+     含本租户）→ select-tenant 进本人商户（grant 行不变）→ back-to-platform 重获
+     PLATFORM_ADMIN（v3.1 ② 全程 grant 不失效）；2 段轮换撤销记录；
+  8. switchLoopBetweenTwoTenantsRevokesEachPreviousSession —— A(OWNER)→back→B(FRONTDESK)
+     全程同一身份不重新绑定；A 会话在进入 B 前已撤销（旧 token 401 且进入 B 后仍 401）；
+     中间平台会话在进入 B 时撤销；session 4 行、revoked+revoked_at 恰 3（平台级→租户级→
+     平台级→租户级轮换全落撤销记录）、wechat_credential 0（凭证零触碰）；
+  9. ownerTenantSessionInvitesFrontdesk —— OWNER TENANT 会话 200 {ok:true}；恰一条
+     PENDING|FRONTDESK、created_by = 会话身份；
+  10. staffInviteRejections —— 前台 FRONTDESK 会话 403、PLATFORM 403、PLATFORM_ADMIN 403
+      （管理员平台会话只能封闭清单）、缺 phone 400、跨租户参数（A 会话 + B tenantId）403
+      且零残留、与租户上下文一致的 tenantId 放行、重复 (租户, 手机号) 唯一索引翻译 400
+      （消息含「已有待消费邀请」）且 PENDING 恰 1。
+
+InvitationConsumptionIT（3，全绿）：
+  1. firstBindConsumesPendingInvitationMaterializingFrontdeskRole —— FIRST_BIND 同事务物化
+     FRONTDESK active 行 + 邀请 CONSUMED（consumed_by = 认领身份）；初始会话一律 PLATFORM
+     （v3.1 ①——物化角色也不直签 TENANT）、merchants 含租户；单商户经同一 select-tenant
+     进入（200 + kind=TENANT，不与多商户两路）；
+  2. noChangeLoginConsumesPendingInvitationOnce —— 已有凭证身份被邀请后下一次登录
+     （NO_CHANGE）消费物化；再次被邀请再登录 → 两条邀请均 CONSUMED、角色行仍 1
+     （幂等：不新增、不重激活）；
+  3. disabledRoleNeverRevivedConsumptionMaterializesNewRow —— 停用行 id/status 原样保留
+     （永不复活）；消费 = 重新授权——旧 DISABLED 与新 ACTIVE 并存（§4「重新授权 = 新
+     active 行非复活」）。
+
+T9 验收中由既有交付覆盖、未重复的项（诚实申报）：
+  - 幂等跳过（active 同角色行）与 OWNER/FRONTDESK 冲突 ROLE_CONFLICT 留痕绑定继续：
+    MiniappAuthIT 邀请三态用例（T5 交付，本轮 14/14 全绿复跑）；
+  - 重复邀请唯一索引并发送钉死（CyclicBarrier）：AdminTenantIT 用例 8（T8 交付，9/9 全绿复跑）。
+
+递增跑路径：主代码一次落位（clean test-compile EXIT=0）+ 两个新 IT 类单类首跑全绿
+（TenantSessionIT 10/10、InvitationConsumptionIT 3/3）后再全量；用例 5 首版把
+「TENANT 会话 select-tenant」断言放在停用目标租户之后——停用后该会话在过滤器即 401，
+测不到端点 403 语义——调序并注释后全绿。用例 10 首版缺 FRONTDESK active 角色行
+（前台会话同样会先被过滤器 401）——补素材行后全绿。

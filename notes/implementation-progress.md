@@ -1155,3 +1155,44 @@ T9（邀请消费收口、商户会话/切换、邀请端点）、T10（页面�
 ### 交接
 
 首轮提交 40ab110（7 个 Java 主文件 3 改 4 新 + IT + 证据 -93 两份）。修复轮提交 d177765（4 个 Java 文件：TenantService/AdminTenantController/AdminTenantIT 修改 + PlatformAdminGrantService 可见性公开化）+ 证据 -94 两份。复审结论归档 = 本小节的 docs 提交。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。复审随口收尾归档，交回流程裁定；不宣布 T8 acceptance、M2 或正式 GO。
+
+---
+
+## Task 9：邀请消费收口与商户会话/切换（2026-09-13，实现与两态验证完成 → 待 Sol 独立复审）
+
+- **状态**：实现、两态验证、证据归档完成；按任务书停笔交 Sol 独立复审。本地任务结论待 Sol 复审裁定，本记录仅登记事实。
+- **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §4 邀请生命周期（消费）、§10 平台级会话边界/邀请生命周期断言/商户切换断言、§10 T256 行（平台级会话边界）、D2/D5/D18、v3.1（初始会话一律平台级、back 动态 PLATFORM/PLATFORM_ADMIN）；计划 v3.1 Task 9。
+- **起始提交**：`fe71f5d`（T8 本地验收归档）。任务书允许范围仅 T9：邀请消费与角色物化收口、商户列表与 select-tenant/back-to-platform、OWNER 租户会话邀请端点、最小可判别 PG IT。
+
+### 实现
+
+- **SessionService（T9 轮换段，D2/D18 对称）**：`selectTenant(currentSessionId, targetTenantId)` 事务内重验身份 ACTIVE → 目标租户存在且 ACTIVE → 身份在该租户持有 active 商户角色（`activeMerchantRoleFor`：OWNER 优先、否则任意 active 行）→ 以当前角色/租户版本冻结进 TENANT 会话 → CAS 撤销当前平台会话后签发（撤旧签新同事务，撤销记录 = 旧会话行 revoked=true + revokedAt）；`backToPlatform(currentSessionId)` 仅 TENANT 来源 → CAS 撤销后按 grant 动态判换发目标（无 active grant → PLATFORM；有 → PLATFORM_ADMIN——管理员兼商户角色进出商户 grant 行不变、back 后重获 PLATFORM_ADMIN，v3.1 ②）。`requireRotatable` 承载来源形态判定（select 仅平台级非受限、back 仅 TENANT，消息区分）；`revokeForRotation` CAS 影响 0 行即拒（防一会话双换发，T6 complete 同型门闩）；通道/openid 继承来源会话（openid 冻结纪律不变）。`hasActiveGrant` 与 validateRow 的 PLATFORM_ADMIN 分支共用同一 grant 权威判定（谓词零变化）。**不与 grant 域锁交互**：并发停用交错时新会话最多携带旧授权、下一请求 401（会话校验同为 grant 权威源，fail-closed，javadoc 载明）。
+- **SessionRotationException（新建）**：轮换领域异常（内核不耦合 HTTP——通道层翻译 403）。
+- **RoleService**：构造函数加 TenantMapper；新增 `MerchantEntry(tenantId, name, roleType)` record 与 `activeMerchantRoles(identityId)`（active 角色 orderByAsc tenantId、逐条过滤 tenant ACTIVE——§10「仅 active 角色和 active tenant 可见」双过滤）。
+- **SessionController（channel/auth）**：加 RoleService 依赖；`GET /api/me/tenants`（仅 PLATFORM/PLATFORM_ADMIN → 403 否则；无会话 401 由既有过滤器承载）；`POST /api/session/select-tenant {tenantId}`（缺 tenantId → 400；服务异常 → 403）与 `POST /api/session/back-to-platform`（服务异常 → 403）；响应与既有登录端点同形（token/expiresAt/kind）。
+- **TenantRoleController（新建，channel/tenant）**：`POST /api/tenant/staff/invite {tenantId?, phone}`——kind≠TENANT → 403「仅租户会话可调用」；会话携带 roleType≠OWNER → 403「仅本租户老板可邀请员工」（前台拒绝）；请求体 tenantId 不匹配会话 tenantId → 403 跨租户参数拒绝（与租户上下文一致的 tenantId 放行）；phone 空 → 400；`InvitationOperationException` → 400（唯一索引「已有待消费邀请」翻译）；生成面复用 T8 `InvitationService.generateFrontdesk`（created_by = 会话身份）。
+- **T9-② 消费收口判定：T5 已在位、T9 主代码零改动**——loginByCode / FIRST_BIND / NO_CHANGE 三处绑定事务内 `consumePendingFor` 钩子（D5）与 `consumeOne` 三态（①物化 CONSUMED ②幂等 CONSUMED ③ROLE_CONFLICT INVALIDATED 绑定继续）已完整落位；DISABLED 不复活 = 重新授权新行（T5 语义）。T9 以 IT 补缺口：NO_CHANGE 首次消费正例、DISABLED 永不复活显式断言。
+- **未改动**：AuthTokenFilter/白名单零变更（新端点全部在既有会话白名单覆盖内）、WebConfig、migrations（无 DDL 扩展）、BindingService 钩子、前端/小程序、规格与计划文档。
+
+### 验收映射（TenantSessionIT 10 用例 + InvitationConsumptionIT 3 用例，全绿；证据 02 逐用例列断言行）
+
+- **商户列表/平台边界**：myTenants 仅 active 角色 × active 租户（停用角色、停用租户均不可见）→ TsIT 1；PLATFORM 会话 myTenants 200 而 staff/invite、back 均 403（§10 平台级会话边界）→ TsIT 2；TENANT 会话 403 / 无会话 401（端点专属平台会话）→ TsIT 3。
+- **三条换发路径均撤旧签新同事务且撤销记录落账**：select-tenant 单次轮换（2 会话、revoked+at 恰 1、旧 token 401、凭证零触碰）→ TsIT 4；back 无 grant → PLATFORM（v3.1）→ TsIT 5-6；管理员兼商户角色全程（进本人商户 grant 行不变 → back 重获 PLATFORM_ADMIN）→ TsIT 7；A→返回→B 四会话三撤销、旧 token 全线 401 → TsIT 8。零副作用门：select 拒绝全系（无角色/来源 TENANT/目标停用/未知租户/缺参）会话与邀请零变化 → TsIT 5。
+- **OWNER 租户会话邀请端点**：OWNER 会话 200 + 恰一条 PENDING|FRONTDESK、created_by 落账 → TsIT 9；前台 403、PLATFORM/PLATFORM_ADMIN 403（管理员平台会话封闭清单）、缺 phone 400、跨租户参数 403 零残留、重复 (租户, 手机号) 400「已有待消费邀请」且 PENDING 恰 1 → TsIT 10。
+- **邀请消费正反例**：FIRST_BIND 同事务物化 FRONTDESK active 行 + 邀请 CONSUMED（consumed_by = 认领身份）+ 初始会话一律 PLATFORM + 单商户经同一 select-tenant 进入（v3.1 ①，不与多商户两路）→ InvIT 1；NO_CHANGE 登录消费物化、重复登录幂等（两条邀请均 CONSUMED、角色行仍 1）→ InvIT 2；DISABLED 永不复活（旧停用行原样保留、重新授权 = 新 active 行并存）→ InvIT 3。
+- **诚实申报（既有交付覆盖、未重复）**：幂等跳过（active 同角色行）与 OWNER/FRONTDESK 冲突 ROLE_CONFLICT 留痕绑定继续 → MiniappAuthIT 邀请三态用例（T5，本轮 14/14 全绿复跑）；重复邀请唯一索引并发钉死 → AdminTenantIT 用例 8（T8，9/9 全绿复跑）。
+
+### 两态验证（证据见 [01-t9-plain-107.txt](t9-evidence/01-t9-plain-107.txt)、[02-t9-pg-gated-107.txt](t9-evidence/02-t9-pg-gated-107.txt)）
+
+- plain：`mvn -ntp clean test` EXIT=0，BUILD SUCCESS（37.032 s，2026-09-13T07:07），107 = 23 run + 84 skipped（9 个 PG 门控 IT 类正常跳过；clean 因主源码签名/构造器变更，在档陷阱）。
+- 门控：`scripts/backend-pg-tests.sh` EXIT=0，107/0/0，预期 IT 类 9 个全部实际执行（防漏跑门控通过；auto-derive 按编译产物枚举——7 → 9 无脚本改动，1:09 min，2026-09-13T07:09）。
+- 对 T8 基线：94 → 107（+13 = 两个 T9 新门控 IT 类；既有 12 类逐类一致）。
+- 递增跑路径：主代码一次落位（clean test-compile）后两新 IT 类单类首跑全绿（10/10、3/3）再全量；开发期自修两处测试构造缺陷（TsIT 用例 5 断言序——停用租户后其 TENANT 会话先 401 于过滤器，测不到端点 403 语义；TsIT 用例 10 缺 FRONTDESK active 角色行——前台会话同样被过滤器先 401），修复后全绿（证据 02 在档）。
+
+### 未执行项（如实保留）
+
+T10（页面）、T11（撤权/转让/停用及其角色失效串行协议——T8 已预登记）、真实微信联调、DevTools/真机、推送、DDL 扩展、dashboard/计划 checkbox 更新——均为任务书排除项或后续任务边界，未触碰；loopbase_test 由 IT 基类用例间自清，未重置开发联调库。
+
+### 交接
+
+本次提交仅 T9 明确归属文件：3 改（SessionService/RoleService/SessionController）+ 4 新（SessionRotationException/TenantRoleController/TenantSessionIT/InvitationConsumptionIT）+ 证据两份 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。按任务书停止写入，交 Sol 独立复审（范围 = 本次提交 + 本记录）；不宣布 T9 acceptance、M2、M5 或正式 GO。

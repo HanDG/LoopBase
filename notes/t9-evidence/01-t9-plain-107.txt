@@ -1,0 +1,26 @@
+# T9 两态验证证据 · 01 plain 态（免 PG 门控属性，clean）
+
+命令（WSL LoopBase backend）：
+
+    mvn -ntp clean test      # 无 -Dloopbase.postgres.enabled——PG 门控 IT 全部正常跳过
+    EXIT=0，BUILD SUCCESS（Total time 37.032 s，2026-09-13T07:07）
+
+合计：Tests run: 107, Failures: 0, Errors: 0, Skipped: 84。
+23 run = 非门控单测全跑（同 T8 基线逐类一致）；84 skipped = 9 个 PG 门控 IT 类全部正常
+跳过（clean 预防增量编译误报——主源码有签名/构造器变更）：
+
+| 类 | tests | skipped |
+|---|---|---|
+| AdminGrantIT | 9 | 9 |
+| AdminTenantIT | 9 | 9 |
+| LoginConfirmationIT | 19 | 19 |
+| MiniappAuthIT | 14 | 14 |
+| AuthTokenFilterIT | 7 | 7 |
+| IdentityCredentialServiceIT | 4 | 4 |
+| IdentityMigrationIT | 9 | 9 |
+| **TenantSessionIT（T9 新增）** | 10 | 10 |
+| **InvitationConsumptionIT（T9 新增）** | 3 | 3 |
+| 门控小计 | 84 | 84 |
+
+与 T8 基线对照：94 = 23 run + 71 skipped → 107 = 23 + 84（+13 = T9 两个新门控 IT 类全程跳过，
+其余每类计数与 T8 逐类一致）。

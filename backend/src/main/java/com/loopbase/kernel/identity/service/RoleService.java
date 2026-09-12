@@ -4,7 +4,12 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.loopbase.kernel.identity.domain.Role;
 import com.loopbase.kernel.identity.domain.RoleStatus;
 import com.loopbase.kernel.identity.domain.RoleType;
+import com.loopbase.kernel.identity.domain.Tenant;
+import com.loopbase.kernel.identity.domain.TenantStatus;
 import com.loopbase.kernel.identity.mapper.RoleMapper;
+import com.loopbase.kernel.identity.mapper.TenantMapper;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
@@ -18,10 +23,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class RoleService {
 
-    private final RoleMapper roleMapper;
+    /** 我的商户条目（T9 /api/me/tenants 响应；仅 active 角色 × active 租户，§10 平台级会话边界）。 */
+    public record MerchantEntry(Long tenantId, String name, RoleType roleType) {
+    }
 
-    public RoleService(RoleMapper roleMapper) {
+    private final RoleMapper roleMapper;
+    private final TenantMapper tenantMapper;
+
+    public RoleService(RoleMapper roleMapper, TenantMapper tenantMapper) {
         this.roleMapper = roleMapper;
+        this.tenantMapper = tenantMapper;
     }
 
     /**
@@ -44,5 +55,24 @@ public class RoleService {
         role.setStatus(RoleStatus.ACTIVE);
         roleMapper.insert(role);
         return true;
+    }
+
+    /**
+     * 我的商户列表（T9 平台会话）：身份全部 active 商户角色 × 租户仍 ACTIVE（停用角色、
+     * 停用租户均不可见，§10「我的商户不含 DISABLED 租户/停用角色」），按租户 id 升序。
+     */
+    public List<MerchantEntry> activeMerchantRoles(Long identityId) {
+        List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getIdentityId, identityId)
+                .eq(Role::getStatus, RoleStatus.ACTIVE)
+                .orderByAsc(Role::getTenantId));
+        List<MerchantEntry> entries = new ArrayList<>(roles.size());
+        for (Role role : roles) {
+            Tenant tenant = tenantMapper.selectById(role.getTenantId());
+            if (tenant != null && tenant.getStatus() == TenantStatus.ACTIVE) {
+                entries.add(new MerchantEntry(tenant.getId(), tenant.getName(), role.getRoleType()));
+            }
+        }
+        return entries;
     }
 }

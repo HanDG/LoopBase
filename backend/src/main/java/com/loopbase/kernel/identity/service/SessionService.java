@@ -20,13 +20,15 @@ import com.loopbase.kernel.identity.mapper.SessionMapper;
 import com.loopbase.kernel.identity.mapper.TenantMapper;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 会话服务（计划 T2/§6.2/§6.3）：四类会话的签发、校验、续期、撤销。
+ * 会话服务（计划 T2/§6.2/§6.3 + T9 轮换）：四类会话的签发、校验、续期、撤销与换发
+ * （D2 select-tenant / D18 back-to-platform）。
  *
  * <p>校验序（§6.2 表，每次请求）：撤销标记 → 过期 → 身份状态（MERGED 全拒）→ kind 对应校验
  * （PLATFORM_ADMIN 需 active grant 动态成立；TENANT 需 role active + 角色版本号相等 +
@@ -158,10 +160,7 @@ public class SessionService {
                 // 受限会话的有效性与普通平台会话相同；端点面约束由过滤器承载（§6.2）
             }
             case PLATFORM_ADMIN -> {
-                Long grants = grantMapper.selectCount(Wrappers.<PlatformAdminGrant>lambdaQuery()
-                        .eq(PlatformAdminGrant::getGranteeIdentityId, s.getIdentityId())
-                        .eq(PlatformAdminGrant::getStatus, GrantStatus.ACTIVE));
-                if (grants == null || grants == 0) {
+                if (!hasActiveGrant(s.getIdentityId())) {
                     return Optional.empty();
                 }
             }
@@ -189,5 +188,123 @@ public class SessionService {
 
     private static long missingAsZero(Long value) {
         return value == null ? 0L : value;
+    }
+
+    // ---------------------------------------------------------------- T9 轮换（D2/D18）
+
+    /**
+     * 换发租户会话（计划 T9 / D2 TENANT 唯一入口）：来源会话必须为平台级（PLATFORM 或
+     * PLATFORM_ADMIN，非受限；受限会话已被过滤器挡在端点之外，此处为服务层防御），
+     * 事务内重验身份 ACTIVE、目标租户存在且 ACTIVE、身份在该租户持有 active 商户角色，
+     * 以当前角色/租户版本冻结进 TENANT 会话（下一请求校验即版本等值，§6.2），
+     * CAS 撤销当前平台会话后签发——撤旧签新同事务，撤销记录落在旧会话行
+     * （revoked = true + revokedAt；§10 商户切换断言组）。通道与 openid 继承来源会话
+     * （管理员兼商户角色经 MINIAPP/PC 同路进入，openid 冻结纪律不变）。
+     *
+     * <p>不与 grant 域锁交互：本方法不读写 grant；并发角色停用/租户停用的版本递增
+     * 与签发交错时，新会话最多携带旧版本、下一请求即 401（fail-closed，同 §6.2
+     * 「下一次请求即失效」纪律）。
+     */
+    @Transactional
+    public IssuedSession selectTenant(Long currentSessionId, Long targetTenantId) {
+        if (targetTenantId == null) {
+            throw new SessionRotationException("缺少目标租户");
+        }
+        Session current = requireRotatable(currentSessionId, false);
+        requireActiveIdentity(current.getIdentityId());
+        Role role = activeMerchantRoleFor(current.getIdentityId(), targetTenantId)
+                .orElseThrow(() -> new SessionRotationException("无该租户的活跃角色"));
+        Tenant tenant = tenantMapper.selectById(targetTenantId);
+        if (tenant == null || tenant.getStatus() != TenantStatus.ACTIVE) {
+            throw new SessionRotationException("目标租户不存在或已停用");
+        }
+        revokeForRotation(currentSessionId);
+        return issue(new IssueSpec(current.getIdentityId(), SessionKind.TENANT, false,
+                targetTenantId, role.getRoleType(), role.getVersion(), tenant.getVersion(),
+                current.getChannel(), current.getOpenid()));
+    }
+
+    /**
+     * 返回平台会话（计划 T9 / D18 对称轮换）：来源会话必须为 TENANT，事务内重验身份
+     * ACTIVE，CAS 撤销当前租户会话后按 grant 动态判定换发目标（v3.1）——
+     * 无 active grant → PLATFORM；有 → PLATFORM_ADMIN（管理员兼商户角色从本人商户
+     * 返回后重获管理员会话，grant 不因进入商户失效）。撤旧签新同事务，撤销记录落在
+     * 旧会话行。换发目标不在 grant 域锁内判定：并发停用 grant 交错时，新会话最多
+     * 携带此刻已失效的授权、下一请求 401（会话校验同为 grant 权威源，§6.2/T8 分层真相）。
+     */
+    @Transactional
+    public IssuedSession backToPlatform(Long currentSessionId) {
+        Session current = requireRotatable(currentSessionId, true);
+        requireActiveIdentity(current.getIdentityId());
+        revokeForRotation(currentSessionId);
+        SessionKind kind = hasActiveGrant(current.getIdentityId())
+                ? SessionKind.PLATFORM_ADMIN : SessionKind.PLATFORM;
+        return issue(new IssueSpec(current.getIdentityId(), kind, false, null, null, null, null,
+                current.getChannel(), current.getOpenid()));
+    }
+
+    /** PLATFORM_ADMIN 会话校验（§6.2）与 back-to-platform 换发目标判定共用的 grant 权威判定。 */
+    private boolean hasActiveGrant(Long identityId) {
+        Long grants = grantMapper.selectCount(Wrappers.<PlatformAdminGrant>lambdaQuery()
+                .eq(PlatformAdminGrant::getGranteeIdentityId, identityId)
+                .eq(PlatformAdminGrant::getStatus, GrantStatus.ACTIVE));
+        return grants != null && grants > 0;
+    }
+
+    /**
+     * 轮换前提：会话行存在、未撤销、形态符合。selectTenant 接受平台级非受限会话，
+     * backToPlatform 仅接受 TENANT 会话（both 参数语义化错误消息）。
+     */
+    private Session requireRotatable(Long sessionId, boolean expectTenant) {
+        if (sessionId == null) {
+            throw new SessionRotationException("缺少会话");
+        }
+        Session session = sessionMapper.selectById(sessionId);
+        if (session == null || Boolean.TRUE.equals(session.getRevoked())) {
+            throw new SessionRotationException("会话已失效");
+        }
+        if (expectTenant) {
+            if (session.getKind() != SessionKind.TENANT) {
+                throw new SessionRotationException("仅租户会话可返回平台");
+            }
+        } else if (session.getKind() == SessionKind.TENANT
+                || Boolean.TRUE.equals(session.getRestricted())) {
+            throw new SessionRotationException("仅平台会话可切换商户");
+        }
+        return session;
+    }
+
+    /** 轮换撤销（CAS）：影响 0 行 = 已被并发换发/撤销——拒绝，防一会话双换发（T6 complete 同型门闩）。 */
+    private void revokeForRotation(Long sessionId) {
+        int revoked = sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
+                .eq(Session::getId, sessionId)
+                .eq(Session::getRevoked, false)
+                .set(Session::getRevoked, true)
+                .set(Session::getRevokedAt, OffsetDateTime.now()));
+        if (revoked == 0) {
+            throw new SessionRotationException("会话已被并发换发或撤销");
+        }
+    }
+
+    /** 换发事务内重验身份 ACTIVE（validateRow 的请求时刻判断与写入点之间 TOCTOU 收口，fail-closed）。 */
+    private void requireActiveIdentity(Long identityId) {
+        Identity identity = identityMapper.selectById(identityId);
+        if (identity == null || identity.getStatus() != IdentityStatus.ACTIVE) {
+            throw new SessionRotationException("身份状态不可签发会话");
+        }
+    }
+
+    /**
+     * 目标租户上的活跃商户角色。v1 一人一商户角色为建模常态（§2 规则 4 角色分工），
+     * 同租户双角色数据面不排除——防御性 OWNER 优先、否则取任意 active 行。
+     */
+    private Optional<Role> activeMerchantRoleFor(Long identityId, Long tenantId) {
+        List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getIdentityId, identityId)
+                .eq(Role::getTenantId, tenantId)
+                .eq(Role::getStatus, RoleStatus.ACTIVE));
+        Optional<Role> owner = roles.stream()
+                .filter(role -> role.getRoleType() == RoleType.OWNER).findFirst();
+        return owner.isPresent() ? owner : roles.stream().findFirst();
     }
 }
