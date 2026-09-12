@@ -1015,3 +1015,30 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 - tenants 页/小程序：不共享本页 flowSeq（独立文档/独立实例），小程序旧身份回包全量代次守卫已在档（S1..S11），无需改动。
 
 **本轮未改后端 Java、未改 api.js、未改 tenants.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 app.js + PC harness + 26 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做累计只读复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
+
+### T7 修复轮 14（Sol 复审 P1：取消点击即停已排定轮询，2026-09-12）
+
+**Finding（Sol 轮 14 复审 NO-GO，新增 P1；原 Terra 轮 13 发现已确认修复）**：取消只递增 `flowSeq`，没有立刻停止已排定的 `pollTimer`。上一轮 PENDING 已排 timer → 点击取消（cancel 回包延迟）→ timer 到点触发 `pollOnce()`——该轮以点击后代次发起（代次/归属守卫均不拦），读到 `CONFIRMED` 仍可调 `/complete` 换发全权 token 并跳转。该交错不受 T-Q 覆盖，违反取消操作应收口旧流程的要求。此即轮 13 同类面扫描申报豁免第 2 项，Sol 裁定豁免不成立——主开发者裁定后本轮闭合。
+
+**修复（仅 app.js 一处，最小改动）**，代码+证据提交 `e7c519e`（本 progress 单独提交以避免哈希自引用）：cancel 点击 handler 在 `++flowSeq` 后立即 `stopTimers()`——已排定的下一轮 status 与倒计时立即停。与 `startLogin` 新发起接管时的 `stopTimers()` 同纪律（用户动作即收口旧流程的 timer），不新增状态机（Sol 提示的 `cancelling` 状态方案更重，不需要）。既有代次/归属守卫全部原样保留。
+
+**回归断言（harness 扩展，node 直跑全过、双跑稳定，输出见 [27-t7-fix-round14-harness.txt](t7-evidence/27-t7-fix-round14-harness.txt)）**：
+
+- 新增 **T-R 取消点击即停已排定轮询**：A 首轮 status PENDING、下一轮 timer 已排定（2500ms）→ 点取消（cancel 回包 3s 延迟在途）→ timer 到点 → 断言**零第二个 status 请求**、零 complete、无全权 token 写入（受限会话保持）、无 `tenants.html` 跳转；cancel 回包到达后正常收口回表单（attempt 清空、idle 视图、token 条件清除、定时器停）。**判别力为实测**：harness 指向轮 13 基线（`3f79ede` 的 app.js）直跑——T-A..T-Q 19 项全过（**轮 13 修复无回归**），T-R 第一条断言即失败（`rStatus 2 !== 1`，exit 1）——timer 到点照发第二个 status 并读到 CONFIRMED，即 Sol 复现交错；修复后 21 项全过。
+- 21 项全过、无残留定时器；小程序 harness S1..S11 双跑全过（本轮无小程序改动，行为保持验证）；`node --check` ×2（app.js / PC harness）；`git diff --check 9f16ff8...HEAD` **exit 0**。
+
+**轮 13 记录更正（Sol 复审指出，如实修订）**：①轮 13 节申报豁免第 2 项（「点击后才排定的旧 pollTimer 在 cancel 在途窗口内触发——属服务端权威的并发动作竞速」）经 Sol 裁定为 P1，豁免理由不成立：取消语义 = 点击即收口旧流程，timer 属于被取消的流程；正确处置是本轮的点击即停 timer，且代码已有先例（startLogin 接管时即停）——对称性维度（同类用户动作对旧流程 timer 的处置一致）当时未核到。②「零 complete / 零签发」措辞边界：客户端断言只覆盖「不调 `/complete`、不落 token、不跳转」；已发出的 `/complete` 无法由浏览器撤回，服务端是否签发会话客户端不可保证——后续记录不得以「零签发」描述客户端守卫效果。
+
+**同类面扫描（危险类：用户动作后旧流程的存活定时器/排定任务——timer 释放对称性）**：
+
+- startLogin 新发起接管 → `stopTimers()`（既有，app.js startLogin 内）——已闭合；
+- cancel 点击 → `stopTimers()`（本轮修复）——闭合，与 start 对称；
+- restart（重新发起/失效返回按钮）→ `resetFlow()` 内含 `stopTimers()`（既有）——已闭合；
+- invalidate 全部入口 → 内含 `stopTimers()`（既有）——已闭合；
+- beforeunload → `stopTimers()`（既有）——已闭合；
+- 点击时 status 请求已在途（非 timer）：clearTimeout 撤不掉已发请求，其回包由轮 13 代次守卫丢弃、尾部不再排下一轮——已闭合（T-Q 钉死）；
+- 连点取消两次：第二次 `++flowSeq` 使第一次回包的 `seq !== flowSeq` 不 restart、只第二次收口——行为自洽，无 timer/请求损害；
+- tenants.js：无任何定时器（loadMe 一次性、logout 无 timer）——不适用；
+- 小程序：终态刷新 timer 生命周期（onHide/onUnload 取消、旧回包不复活）S10 已钉死——已闭合。
+
+**本轮未改后端 Java、未改 api.js、未改 tenants.js、未改小程序文件**：Java 门禁未重跑（无后端改动，门禁证据沿用 round-1，见 10/11）；DevTools/真机联调未执行项如实保留，仍待用户实际操作。本次提交仅 app.js + PC harness + 27 号证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（DevTools 生成，不提交）；不 push、不合并、不勾 checkbox、不刷新 dashboard、不启动 T8。停止写入，交回 Sol 做累计只读复审；Sol 通过才进入 Terra 验收；不自行宣布 T7、M1 或正式 GO。
