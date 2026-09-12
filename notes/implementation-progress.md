@@ -1094,9 +1094,9 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 
 ---
 
-## Task 8：租户开通（OWNER 直接物化）与邀请生成服务（2026-09-12，实施中——P1 修复完成待复审）
+## Task 8：租户开通（OWNER 直接物化）与邀请生成服务（2026-09-12/13，实施中——P1 复审通过，整体验收待裁定）
 
-- **状态**：实现与两态验证完成 → Sol 复审 1 个 P1（openTenant 缺事务内 grant 重验）→ 按最小修复 + 同类面扫描展开修复、两态复跑 94 全绿，待 Sol 复审修复；不构成 T8 acceptance、M2 或正式 GO。
+- **状态**：实现与两态验证完成 → Sol 复审 1 个 P1（openTenant 缺事务内 grant 重验）→ 最小修复 + 同类面扫描 + 两态复跑 94 全绿 → Sol 对固定范围 `40ab110...d177765` 复审通过（Standards 0 / Spec 0）；复审结论明确「仅 P1 固定范围，不构成 T8 验收、M2 或 GO」——整体验收仍待按流程裁定，不自行宣布。
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §4.1–4.2（开通 v1 唯一路径）、§4 邀请生命周期（生成）、§3a（预授予可认领边界）、§4a（租户级操作显式 target tenant + 审计）、D17（老板角色唯一来源 = 管理员直接物化，永不经邀请）；计划 v3.1 Task 8。
 - **起始提交**：`f9979fc`（M1 修复轮 2 代码提交；工作树含既往交付方证据与脏文件按纪律未触碰）。
 
@@ -1138,6 +1138,14 @@ T9（邀请消费收口、商户会话/切换、邀请端点）、T10（页面�
 4. **修复的锁序/依赖面**：grant 域参与者（bootstrap/grant/revoke/T6 complete/openTenant）全部以 advisory 锁为事务首语句 → 域内全串行、先锁后触表，无表级交叉等待环；TenantService→PlatformAdminGrantService 无环（grant 域不反向依赖租户域；Spring 上下文在 IT 启动即验证）。
 5. **分层真相（改测中发现并如实修正）**：撤销已提交后 HTTP 层闭合 = 过滤器 401（会话校验 PLATFORM_ADMIN 需 active grant 动态成立，SessionService §6.2）——撤销前令牌 401（会话已被撤销同事务撤销），撤销后签发会话亦 401。Guard 403 只覆盖过滤→守卫之间微观在途窗口（HTTP 层不可确定性直达）。Sol P1 所指服务层洞 = 在途请求唯一贯通路径（Guard 已放行 → 撤销提交 → 服务四写），本次修复（事务内域锁重验）准确闭合该路径；IT 首版曾按 Guard 语义误写 403、实测 401 后按真实分层修正。
 
+### Sol 复审 P1 结论（2026-09-13，固定范围 40ab110...d177765）
+
+- **结论**：复审通过。Standards 0 违规（`git diff --check` 通过；事务与授权重验在服务层、控制器仅翻译 409，符合既有分层）；Spec 0 缺口——openTenant 四写前取得 grant 域锁并重验 active grant，撤权先提交则抛出回滚、开通先持锁则撤权等待其完成；新增 IT 覆盖时序等价情形并断言四写零副作用。
+- **judgment call（Sol 裁决豁免）**：409 响应构造与 AdminIdentityController 两行重复——不值得新增共享抽象。接受，未改；同类面确认该形态今日仅存在于两个控制器，无其它载体。
+- **边界（Sol 裁决非规格缺口）**：IT 非物理挂起 HTTP 请求跨越 Guard 的实测——已直接覆盖执行边界的授权判据（服务层重验即判据本体）；openTenant 单事务紧耦合，PG 下无「Guard 后、四写前」的确定性挂起注入点，不补物理挂起变体。
+- **同类面复核（复审结论展开，无新代码变更）**：平台级管理者写路径全集 = bootstrap / grant / revoke / login-confirmation complete / openTenant 五写全部已入 grant 域锁协议，无遗漏残件；T11 新增租户级写路径若携带操作人授权判定须同入该协议（预登记）。
+- **验收状态**：不构成 T8 验收、M2 或正式 GO——裁定权在 PM/Sol，本记录仅登记结论。
+
 ### 交接
 
-首轮提交 40ab110（7 个 Java 主文件 3 改 4 新 + IT + 证据 -93 两份）。修复轮提交仅 4 个 Java 文件（TenantService/AdminTenantController/AdminTenantIT 修改 + PlatformAdminGrantService 可见性公开化）+ 证据 -94 两份 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。停止写入，交回 Sol 对 T8 修复做独立只读复审；不宣布 T8 acceptance、M2 或正式 GO。
+首轮提交 40ab110（7 个 Java 主文件 3 改 4 新 + IT + 证据 -93 两份）。修复轮提交 d177765（4 个 Java 文件：TenantService/AdminTenantController/AdminTenantIT 修改 + PlatformAdminGrantService 可见性公开化）+ 证据 -94 两份。复审结论归档 = 本小节的 docs 提交。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。复审随口收尾归档，交回流程裁定；不宣布 T8 acceptance、M2 或正式 GO。
