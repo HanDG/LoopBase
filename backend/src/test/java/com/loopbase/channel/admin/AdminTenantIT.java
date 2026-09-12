@@ -7,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.loopbase.kernel.identity.AbstractPostgresIT;
 import com.loopbase.kernel.identity.domain.SessionChannel;
 import com.loopbase.kernel.identity.domain.SessionKind;
+import com.loopbase.kernel.identity.service.AdminGrantException;
 import com.loopbase.kernel.identity.service.InvitationOperationException;
 import com.loopbase.kernel.identity.service.InvitationService;
+import com.loopbase.kernel.identity.service.PlatformAdminGrantService;
 import com.loopbase.kernel.identity.service.SessionService;
 import com.loopbase.kernel.identity.service.TenantService;
 import com.loopbase.platform.LoopBaseApplication;
@@ -38,7 +40,10 @@ import org.springframework.http.ResponseEntity;
  * 开租户四写一事务（老板身份可认领 + OWNER active 直接物化 + invitation 零行 + 审计完整）、
  * 非管理员 403、请求体缺 target 字段拒绝、同老板双租户两条 OWNER active 不冲突、
  * 邀请生成仅本租户老板、PENDING 重复唯一索引拒绝（含并发钉死）、
- * 无路径参数单租户端点（结构断言）。
+ * 无路径参数单租户端点（结构断言）、
+ * 授权 TOCTOU 闭合：Guard 已放行但 grant 撤销已提交 → 服务层锁内重验拒绝、四写零副作用
+ * （HTTP 层双闭合对照：撤销前令牌 401、撤销后签发管理员会话亦 401——会话校验同为
+ * grant 权威源，§6.2）。
  *
  * <p>门控：仅 -Dloopbase.postgres.enabled=true（scripts/backend-pg-tests.sh 传入）时执行；
  * 条件注解必须标在本具体类（JUnit 不沿超类查找条件注解，见 AbstractPostgresIT javadoc）。
@@ -69,6 +74,9 @@ class AdminTenantIT extends AbstractPostgresIT {
 
     @Autowired
     private InvitationService invitationService;
+
+    @Autowired
+    private PlatformAdminGrantService grantService;
 
     // ---------------------------------------------------------------- helpers
 
@@ -349,5 +357,49 @@ class AdminTenantIT extends AbstractPostgresIT {
                 "并发生成恰一条 PENDING 落账");
         assertEquals(2, countRows(
                 "SELECT COUNT(*) FROM invitation WHERE tenant_id = " + tenantId));
+    }
+
+    // ---------------------------------------- 授权 TOCTOU 闭合（Sol 复审 P1 修复验收）
+
+    /** 已过 Guard 但 grant 撤销已提交 → 服务层锁内重验拒绝、四写零副作用。 */
+    @Test
+    void revokedOperatorRejectedInServiceWithZeroSideEffects() throws SQLException {
+        String revokedPhone = "13700001010";
+        String targetOwnerPhone = "13700001011";
+        long adminId = bootstrapFirstAdmin();
+
+        // A 授予 B → B 签发管理员令牌（此刻若经守卫已放行）；随后撤销 B 的 grant 并提交
+        PlatformAdminGrantService.GrantView granted = grantService.grant(revokedPhone, adminId);
+        long revokedId = granted.identityId();
+        String preRevokeToken = issueToken(revokedId, SessionKind.PLATFORM_ADMIN);
+        grantService.revoke(granted.grantId(), adminId);
+
+        // 服务直调（「检查先于撤销提交、执行晚于其」的时序等价构造）：
+        // 事务内 grant 域锁 + 锁内重验 → 拒绝且零副作用
+        AdminGrantException denied = assertThrows(AdminGrantException.class,
+                () -> tenantService.openTenant("华景口腔", "dental", targetOwnerPhone, revokedId));
+        assertEquals("操作人管理授权已失效", denied.getMessage());
+        assertEquals(0, countRows("SELECT COUNT(*) FROM tenant"),
+                "拒绝须零副作用（租户）");
+        assertEquals(0, countRows(
+                        "SELECT COUNT(*) FROM identity WHERE phone = '" + targetOwnerPhone + "'"),
+                "拒绝须零副作用（老板身份）");
+        assertEquals(0, countRows("SELECT COUNT(*) FROM role"), "拒绝须零副作用（角色）");
+        assertEquals(0, countRows(
+                        "SELECT COUNT(*) FROM admin_audit WHERE op_code = 'TENANT_CREATE'"),
+                "拒绝须零副作用（审计）");
+        // HTTP 层对照一：撤销前令牌的会话已被撤销同事务撤销 → 过滤器 401
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/admin/tenants", preRevokeToken,
+                Map.of("name", "华景口腔", "businessType", "dental", "ownerPhone", targetOwnerPhone),
+                new ParameterizedTypeReference<Map<String, Object>>() {
+                })));
+        // HTTP 层对照二：撤销后签发的 PLATFORM_ADMIN 会话 → 会话校验（PLATFORM_ADMIN 需
+        // active grant 动态成立，§6.2）在过滤器层拒绝 401；Guard 的动态校验只覆盖
+        // 过滤→守卫之间的微观在途窗口（HTTP 无法确定性直达），403 分支由守卫路径语义承载
+        String lateToken = issueToken(revokedId, SessionKind.PLATFORM_ADMIN);
+        assertEquals(401, status(exchange(HttpMethod.POST, "/api/admin/tenants", lateToken,
+                Map.of("name", "华景口腔", "businessType", "dental", "ownerPhone", targetOwnerPhone),
+                new ParameterizedTypeReference<Map<String, Object>>() {
+                })));
     }
 }

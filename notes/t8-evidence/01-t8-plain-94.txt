@@ -1,0 +1,26 @@
+# T8 修复轮两态验证证据 · 01 plain 态（免 PG 门控属性，clean）
+
+命令（WSL LoopBase backend）：
+
+    mvn -ntp clean test      # 无 -Dloopbase.postgres.enabled——PG 门控 IT 全部正常跳过
+    EXIT=0，BUILD SUCCESS（Total time 29.744 s，2026-09-12T19:30）
+
+合计：Tests run: 94, Failures: 0, Errors: 0, Skipped: 71。
+23 run = 非门控单测全跑（ArchitectureWallTest 6 + MiniappAuthControllerTest 2 +
+AuthTokenFilterWhitelistTest 7 + WeChatMiniappSessionExchangeTest 2 + BindingServiceClassifyTest 6）。
+71 skipped = 7 个 PG 门控 IT 类全部正常跳过（clean 预防增量编译误报——主源码签名/可见性有变更）：
+
+| 类 | tests | skipped |
+|---|---|---|
+| AdminGrantIT | 9 | 9 |
+| AdminTenantIT（修复轮 +1 用例） | 9 | 9 |
+| LoginConfirmationIT | 19 | 19 |
+| MiniappAuthIT | 14 | 14 |
+| AuthTokenFilterIT | 7 | 7 |
+| IdentityCredentialServiceIT | 4 | 4 |
+| IdentityMigrationIT | 9 | 9 |
+| 小计 | 71 | 71 |
+
+与 T8 首轮对照：93 = 23 run + 70 skipped → 94 = 23 + 71（+1 = AdminTenantIT 新增用例 9，
+Sol 复审 P1 修复验收）；其余每类计数与首轮逐类一致（LoginConfirmationIT 19 为交付方基线，
+本轮未触碰该文件）。

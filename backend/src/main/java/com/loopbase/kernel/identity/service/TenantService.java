@@ -21,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>「开租户」不执行启用语义（§10）：新租户直接 ACTIVE 建立，不触发任何
  * 旧会话/旧角色复活路径；businessType 现阶段仅作标注（业态包属后续步骤）。
  * 租户名不设唯一（小微场景重名合法）。
+ * 授权 TOCTOU 闭合（复审 P1）：事务内先 grant 域锁、锁内重验操作人 active grant
+ * （过滤与执行之间 grant 停用提交窗口，见 openTenant）。
  */
 @Service
 public class TenantService {
@@ -34,19 +36,31 @@ public class TenantService {
     private final IdentityService identityService;
     private final RoleService roleService;
     private final AdminAuditService auditService;
+    private final PlatformAdminGrantService grantService;
 
     public TenantService(TenantMapper tenantMapper, IdentityService identityService,
-                         RoleService roleService, AdminAuditService auditService) {
+                         RoleService roleService, AdminAuditService auditService,
+                         PlatformAdminGrantService grantService) {
         this.tenantMapper = tenantMapper;
         this.identityService = identityService;
         this.roleService = roleService;
         this.auditService = auditService;
+        this.grantService = grantService;
     }
 
-    /** 开租户（四写一事务）：返回新租户 id。 */
+    /**
+     * 开租户（四写一事务）：返回新租户 id。
+     *
+     * <p>授权闭合（Sol 复审 P1 修复）：AdminGuard 过滤与事务执行之间 grant 可能被停用并
+     * 提交（TOCTOU 窗口），故事务首行进 grant 域锁、锁内重验操作人仍持 active grant
+     * （与 PlatformAdminGrantService.grant/revoke 同一闭合形态）；失败抛
+     * AdminGrantException，四写零副作用。
+     */
     @Transactional
     public Long openTenant(String name, String businessType, String ownerPhone,
                            Long operatorIdentityId) {
+        grantService.lockGrantDomain();
+        grantService.requireActiveOperator(operatorIdentityId);
         Identity owner = identityService.locateOrCreateByPhone(ownerPhone);
         Tenant tenant = new Tenant();
         tenant.setName(name);

@@ -1094,37 +1094,50 @@ Sol 复审结论 NO-GO（Standards 通过：`git diff --check`、语法检查、
 
 ---
 
-## Task 8：租户开通（OWNER 直接物化）与邀请生成服务（2026-09-12，实施中——待复审）
+## Task 8：租户开通（OWNER 直接物化）与邀请生成服务（2026-09-12，实施中——P1 修复完成待复审）
 
-- **状态**：实现与两态验证完成，待 Sol 独立复审；不构成 T8 acceptance、M2 或正式 GO。
+- **状态**：实现与两态验证完成 → Sol 复审 1 个 P1（openTenant 缺事务内 grant 重验）→ 按最小修复 + 同类面扫描展开修复、两态复跑 94 全绿，待 Sol 复审修复；不构成 T8 acceptance、M2 或正式 GO。
 - **执行者**：Claude Code（主开发）。规格依据：身份规格 v19.1 §4.1–4.2（开通 v1 唯一路径）、§4 邀请生命周期（生成）、§3a（预授予可认领边界）、§4a（租户级操作显式 target tenant + 审计）、D17（老板角色唯一来源 = 管理员直接物化，永不经邀请）；计划 v3.1 Task 8。
 - **起始提交**：`f9979fc`（M1 修复轮 2 代码提交；工作树含既往交付方证据与脏文件按纪律未触碰）。
 
 ### 实现
 
-- **TenantService（新建）**：`openTenant(name, businessType, ownerPhone, operatorIdentityId)` 四写一事务——`identityService.locateOrCreateByPhone`（既有 v16 定位口径，同事务并入；同号并发由 uk_identity_phone_active 承载）→ tenant（ACTIVE、version 0；租户名不设唯一、businessType 仅标注）→ `RoleService.materializeActive(OWNER)`（新租户必经插入）→ 审计（`TENANT_CREATE`，scope=TENANT，target_tenant_id=tenant.id，target_identity_id=老板身份，affected_tenant_ids={tenant.id}，params_summary 记三入参）。「开租户」不执行启用语义——直接 ACTIVE 建立，不触碰任何会话/角色复活路径。`list()` 返回 TenantView(id/name/businessType/status/version) 供 GET 列表。
+- **TenantService（新建）**：`openTenant(name, businessType, ownerPhone, operatorIdentityId)` 事务首行进 grant 域锁 + 锁内重验操作人 active grant（Sol P1 修复，见下）→ 四写一事务——`identityService.locateOrCreateByPhone`（既有 v16 定位口径，同事务并入；同号并发由 uk_identity_phone_active 承载）→ tenant（ACTIVE、version 0；租户名不设唯一、businessType 仅标注）→ `RoleService.materializeActive(OWNER)`（新租户必经插入）→ 审计（`TENANT_CREATE`，scope=TENANT，target_tenant_id=tenant.id，target_identity_id=老板身份，affected_tenant_ids={tenant.id}，params_summary 记三入参）。「开租户」不执行启用语义——直接 ACTIVE 建立，不触碰任何会话/角色复活路径。`list()` 返回 TenantView(id/name/businessType/status/version) 供 GET 列表。
 - **RoleService（新建，计划 T8「物化接口」）**：`materializeActive(identityId, tenantId, roleType)`——已有 active 同角色行 → 幂等跳过 false；否则插入新 active 行（版本默认 0）。语义与 §4 消费物化同口径（永不复活 DISABLED 行）；T9 消费收口与 activeMerchantRoles 同文件扩展。
 - **InvitationService.generateFrontdesk(tenantId, phone, creatorIdentityId)（本文件新增方法）**：调用方上下文校验 = 查本租户 OWNER∧active 行（跨租户声称一并拒绝，消息「仅本租户老板可生成邀请」）→ 插入 FRONTDESK PENDING 行（role_type 值域由 DDL CHECK 收紧至仅 FRONTDESK；created_by 落账）；`(租户, 手机号)` PENDING 已存在 → 唯一索引（uk_invitation_tenant_phone_pending）承载拒绝，DuplicateKeyException 翻译 `InvitationOperationException`「已有待消费邀请」（并发同态收口）。不先查后插——索引冲突即最终裁决。
 - **InvitationOperationException（新建）**：商户邀请操作拒绝领域异常（内核不耦合 HTTP；端点随 T9 挂租户会话时翻译）。
 - **AdminTenantController（新建，channel/admin）**：`POST /api/admin/tenants {name, businessType, ownerPhone}` → 201 {tenantId}；三字段任一空 → 400（「name、businessType、ownerPhone 均必填」）；`GET /api/admin/tenants` → 列表。形态/授权门由既有 AdminGuard 承载（仅 PLATFORM_ADMIN 会话且 active grant 动态成立），无新增过滤器/白名单改动。
 - **AdminAuditService.recordTenantTarget（新增重载，原 record 签名与既有调用方不动）**：租户级操作审计——targetTenantId 必填、操作人恒 IDENTITY、受影响清单 = 目标租户自身。
 - **AdminAuditOpCode + TENANT_CREATE（枚举新增，值域随 §4a 任务清单扩展）**。
-- **未改动**：LoginConfirmationService、PlatformAdminGrantService、AuthTokenFilter/AdminGuard/WebConfig、migrations（tenant/role/invitation DDL 与全部唯一索引 V1 既有）、BindingService、前端。
+- **P1 修复（Sol 复审，2026-09-12）**：
+  - `TenantService.openTenant`：事务首行 `grantService.lockGrantDomain()`（既有 grant 域 advisory xact 锁，key 920501）+ 锁内 `grantService.requireActiveOperator(operatorIdentityId)`（不成立 → AdminGrantException「操作人管理授权已失效」，四写零副作用）——与 T4 grant/revoke 同一闭合形态；Guard 过滤与执行之间 grant 停用提交窗口闭合。新增第五依赖 `PlatformAdminGrantService`（无环：grant 域不反向依赖租户域）。
+  - `PlatformAdminGrantService.requireActiveOperator`：private → public（复用既有语义，不复制消息文本）。
+  - `AdminTenantController.openTenant`：AdminGrantException → 409 conflict（GlobalExceptionHandler 无该映射，否则落 500；与授权端点同规）。
+  - `AdminTenantIT` 用例 9（交错验收，见验收映射）。
+- **未改动**：LoginConfirmationService、AuthTokenFilter/AdminGuard/WebConfig、migrations（tenant/role/invitation DDL 与全部唯一索引 V1 既有）、BindingService、前端。
 
-### 验收映射（AdminTenantIT，8 用例，全绿；证据 02 逐用例列断言行）
+### 验收映射（AdminTenantIT，9 用例，全绿；证据 02 逐用例列断言行）
 
-开通后老板手机号有身份行、无凭证（可认领，§3a）+ OWNER active 已在位 + invitation 零行 + 审计完整（TENANT_CREATE 恰 1、bootstrap 恰 1）→ 用例 1；非管理员（PLATFORM 会话）POST/GET → 403 且零副作用 → 用例 2；无显式 target 拒绝 → 用例 3（请求体 target 字段缺失四形态 400 零副作用）+ 用例 5（无路径参数单租户端点结构断言 404）——T8 两端点均无路径参数形态，其余 target 语义界面属 T11 端点；重复开通同老板手机号至另一租户 → 身份仍 1 行、两个租户各一条 OWNER active → 用例 4；邀请生成正例（服务直调）→ 用例 6；非 OWNER 上下文（无角色 / FRONTDESK 两变体）拒绝零残留 → 用例 7；(租户, 手机号) PENDING 重复——串行拒绝 + 并发双生成恰一成功（唯一索引承载钉死）→ 用例 8。
+开通后老板手机号有身份行、无凭证（可认领，§3a）+ OWNER active 已在位 + invitation 零行 + 审计完整（TENANT_CREATE 恰 1、bootstrap 恰 1）→ 用例 1；非管理员（PLATFORM 会话）POST/GET → 403 且零副作用 → 用例 2；无显式 target 拒绝 → 用例 3（请求体 target 字段缺失四形态 400 零副作用）+ 用例 5（无路径参数单租户端点结构断言 404）——T8 两端点均无路径参数形态，其余 target 语义界面属 T11 端点；重复开通同老板手机号至另一租户 → 身份仍 1 行、两个租户各一条 OWNER active → 用例 4；邀请生成正例（服务直调）→ 用例 6；非 OWNER 上下文（无角色 / FRONTDESK 两变体）拒绝零残留 → 用例 7；(租户, 手机号) PENDING 重复——串行拒绝 + 并发双生成恰一成功（唯一索引承载钉死）→ 用例 8；Guard 已放行但 grant 撤销已提交 → 服务层锁内重验拒绝（AdminGrantException「操作人管理授权已失效」）+ tenant/身份/角色/审计零副作用 + HTTP 层双闭合 401（撤销前令牌会话已被撤销同事务撤销、撤销后签发管理员会话被会话校验 §6.2 拒绝）→ 用例 9。
 
-### 两态验证（证据见 [01-t8-plain-93.txt](t8-evidence/01-t8-plain-93.txt)、[02-t8-pg-gated-93.txt](t8-evidence/02-t8-pg-gated-93.txt)）
+### 两态验证（证据见 [01-t8-plain-94.txt](t8-evidence/01-t8-plain-94.txt)、[02-t8-pg-gated-94.txt](t8-evidence/02-t8-pg-gated-94.txt)）
 
-- plain：`mvn -ntp clean test` EXIT=0，93 = 23 run + 70 skipped（skip 全部为 PG 门控 IT 正常跳过；M1 修复轮 2 基线 85=23+62，+8 = 本任务新类；其余每类计数与基线逐类一致——LoginConfirmationIT 19 为交付方基线，本轮未触碰）。
-- 门控：`scripts/backend-pg-tests.sh` EXIT=0，93/0/0，预期 IT 类 6 → 7 全部实际执行（防漏跑门控通过；AdminTenantIT 8/8，LoginConfirmationIT 19/19 无回归）。
-- clean 双保险：主源码有签名/枚举变更，plain 态以 clean 编译防增量误报（在档陷阱）。
+- 首轮：plain 93 = 23 run + 70 skipped；门控 93/0/0（AdminTenantIT 8/8）——随修复轮更名 -94 并附修复轮计数。
+- 修复轮：plain `mvn -ntp clean test` EXIT=0，94 = 23 run + 71 skipped（+1 = 用例 9；每类计数与首轮逐类一致）；门控 `scripts/backend-pg-tests.sh` EXIT=0，94/0/0，预期 IT 类 7 全部实际执行（防漏跑门控通过；AdminTenantIT 9/9，LoginConfirmationIT 19/19 无回归）。
+- clean 双保险：主源码有签名/可见性变更，plain 态以 clean 编译防增量误报（在档陷阱）。
 
 ### 未执行项（如实保留）
 
 T9（邀请消费收口、商户会话/切换、邀请端点）、T10（页面）、T11（撤权/转让/停用）、真实微信联调、DevTools/真机、推送、DDL 扩展、dashboard/计划 checkbox 更新——均为后续任务边界，未触碰；loopbase_test 由 IT 基类用例间自清（clean→migrate→TRUNCATE），本任务未重置开发联调库。
 
+### Sol P1 修复轮同类面扫描（按「危险类闭合」展开，不等于点修）
+
+1. **T4 三元组已在库内闭合**：grant/revoke/bootstrap 全部域锁内重验 + AdminIdentityController 三点 409 翻译——同病无残件，本次修复与之同形。
+2. **GET /api/admin/tenants（只读列表）**：过滤器+守卫时点裁决、无写无审计；残余 = 在途窗口只读可见性，与 T4 读路径同级。豁免（不更改），显式申报。
+3. **InvitationService.generateFrontdesk 的 OWNER 校验时序面**：执行时刻事务内重读 OWNER∧active 行（无过滤器代理校验）；selectOne→insert 间存在理论窗口，但全库 grep 证实 role 行今日仅两处 `insert ACTIVE` 写入者、无任何非 ACTIVE 更新/删除路径——窗口无并发动作体，休眠残余。计划未定义角色域锁协议，不越界扩展；申报 Sol 裁断：T9 引入角色失效路径（合并级联/撤权）时需为角色域补串行协议。
+4. **修复的锁序/依赖面**：grant 域参与者（bootstrap/grant/revoke/T6 complete/openTenant）全部以 advisory 锁为事务首语句 → 域内全串行、先锁后触表，无表级交叉等待环；TenantService→PlatformAdminGrantService 无环（grant 域不反向依赖租户域；Spring 上下文在 IT 启动即验证）。
+5. **分层真相（改测中发现并如实修正）**：撤销已提交后 HTTP 层闭合 = 过滤器 401（会话校验 PLATFORM_ADMIN 需 active grant 动态成立，SessionService §6.2）——撤销前令牌 401（会话已被撤销同事务撤销），撤销后签发会话亦 401。Guard 403 只覆盖过滤→守卫之间微观在途窗口（HTTP 层不可确定性直达）。Sol P1 所指服务层洞 = 在途请求唯一贯通路径（Guard 已放行 → 撤销提交 → 服务四写），本次修复（事务内域锁重验）准确闭合该路径；IT 首版曾按 Guard 语义误写 403、实测 401 后按真实分层修正。
+
 ### 交接
 
-本次提交仅本任务 7 个 Java 主文件（3 改 4 新）+ 1 个 IT + 2 份证据 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。停止写入，交回 Sol 对 T8 做独立只读复审；不宣布 T8 acceptance、M2 或正式 GO。
+首轮提交 40ab110（7 个 Java 主文件 3 改 4 新 + IT + 证据 -93 两份）。修复轮提交仅 4 个 Java 文件（TenantService/AdminTenantController/AdminTenantIT 修改 + PlatformAdminGrantService 可见性公开化）+ 证据 -94 两份 + 本记录。未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。停止写入，交回 Sol 对 T8 修复做独立只读复审；不宣布 T8 acceptance、M2 或正式 GO。

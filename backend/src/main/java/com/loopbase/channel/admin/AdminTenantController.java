@@ -2,6 +2,7 @@ package com.loopbase.channel.admin;
 
 import com.loopbase.channel.shared.ApiError;
 import com.loopbase.channel.shared.AuthTokenFilter;
+import com.loopbase.kernel.identity.service.AdminGrantException;
 import com.loopbase.kernel.identity.service.TenantService;
 import com.loopbase.kernel.identity.service.TenantService.TenantView;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,9 +43,15 @@ public class AdminTenantController {
                     .body(new ApiError("bad_request", "name、businessType、ownerPhone 均必填"));
         }
         Long operatorIdentityId = (Long) http.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
-        Long tenantId = tenantService.openTenant(request.name(), request.businessType(),
-                request.ownerPhone(), operatorIdentityId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("tenantId", tenantId));
+        try {
+            Long tenantId = tenantService.openTenant(request.name(), request.businessType(),
+                    request.ownerPhone(), operatorIdentityId);
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("tenantId", tenantId));
+        } catch (AdminGrantException e) {
+            // 服务层锁内重验失败（Guard 放行后 grant 被停用并提交的窗口）→ 409，与授权端点同规
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ApiError("conflict", e.getMessage()));
+        }
     }
 
     /** 租户列表（名称/业态/状态/版本；管理页展示，只读）。 */

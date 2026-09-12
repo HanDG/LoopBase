@@ -152,8 +152,9 @@ public class PlatformAdminGrantService {
                 "grantId=" + grantId);
     }
 
-    /** 锁内重校验操作人在位（§4a：授权域写操作只能由持 active grant 的既有管理员执行）。 */
-    private void requireActiveOperator(Long operatorIdentityId) {
+    /** 锁内重校验操作人在位（§4a：授权域写操作只能由持 active grant 的既有管理员执行）。
+     * T8 复审修复起公开：grant 域外写路径（租户开通）进同一域锁后复用既有重验语义。 */
+    public void requireActiveOperator(Long operatorIdentityId) {
         if (!hasActiveGrant(operatorIdentityId)) {
             throw new AdminGrantException("操作人管理授权已失效");
         }
