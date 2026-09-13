@@ -1,0 +1,93 @@
+.workbench-page {
+  min-height: 100vh;
+  padding: 24rpx;
+  background: #f4f5f7;
+}
+
+.workbench-page__card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+
+.workbench-page__header {
+  align-items: flex-start;
+  display: flex;
+  gap: 20rpx;
+  justify-content: space-between;
+}
+
+.workbench-page__identity {
+  min-width: 0;
+}
+
+.workbench-page__tenant-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workbench-page__role {
+  color: #646a73;
+  font-size: 26rpx;
+  margin-top: 8rpx;
+}
+
+.workbench-page__title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.workbench-page__placeholder,
+.workbench-page__message {
+  color: #646a73;
+  font-size: 28rpx;
+  line-height: 1.6;
+  margin-top: 16rpx;
+}
+
+.workbench-page__message-card {
+  margin-top: 24rpx;
+}
+
+.workbench-page__message--error {
+  color: #d93026;
+}
+
+.workbench-page__button {
+  background: #fff;
+  border: 1rpx solid #d0d3d9;
+  border-radius: 12rpx;
+  color: #1f2329;
+  font-size: 28rpx;
+  margin: 24rpx 0 0;
+}
+
+.workbench-page__button::after {
+  border: 0;
+}
+
+.workbench-page__button--primary {
+  background: #1e6fff;
+  border-color: #1e6fff;
+  color: #fff;
+}
+
+.workbench-page__button--secondary {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .workbench-page__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .workbench-page__button--secondary {
+    margin-top: 20rpx;
+  }
+}

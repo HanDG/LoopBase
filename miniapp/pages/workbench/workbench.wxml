@@ -1,0 +1,36 @@
+<view class="workbench-page">
+  <view class="workbench-page__card workbench-page__header" aria-label="当前商户信息">
+    <view class="workbench-page__identity">
+      <view class="workbench-page__tenant-name">{{tenantName || '未选择商户'}}</view>
+      <view class="workbench-page__role" wx:if="{{roleType === 'OWNER'}}">老板</view>
+      <view class="workbench-page__role" wx:elif="{{roleType === 'FRONTDESK'}}">前台</view>
+    </view>
+    <button class="workbench-page__button workbench-page__button--secondary" bindtap="backToTenants">返回商户选择</button>
+  </view>
+
+  <!-- 加载态 -->
+  <view class="workbench-page__card workbench-page__message-card" wx:if="{{state === 'loading'}}" aria-live="polite">
+    <view class="workbench-page__message">正在加载工作台…</view>
+  </view>
+
+  <!-- 基本错误提示 -->
+  <view class="workbench-page__card workbench-page__message-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
+    <view class="workbench-page__message workbench-page__message--error">{{errorMessage || '工作台加载失败，请重试'}}</view>
+  </view>
+
+  <!-- 基本空态 -->
+  <view class="workbench-page__card workbench-page__message-card" wx:elif="{{state === 'empty'}}" aria-live="polite">
+    <view class="workbench-page__message">暂无商户信息，请返回商户选择。</view>
+  </view>
+
+  <!-- 工作台占位：后续任务再接入业务模块 -->
+  <view class="workbench-page__card" wx:elif="{{state === 'ready'}}">
+    <view class="workbench-page__title">工作台</view>
+    <view class="workbench-page__placeholder">后续业务功能将在后续任务实现。</view>
+
+    <button
+      wx:if="{{isOwner}}"
+      class="workbench-page__button workbench-page__button--primary"
+      bindtap="openStaff">员工管理</button>
+  </view>
+</view>
