@@ -18,7 +18,7 @@ Page({
 
   onShow() {
     this._visible = true;
-    this.setData({ submitting: false, pendingInvitations: [] });
+    this.setData({ submitting: false });
     this.loadStaff();
   },
 
@@ -45,14 +45,14 @@ Page({
       res.statusCode === 401 && !wx.getStorageSync(config.storage.token));
   },
 
-  loadStaff() {
+  loadStaff(preserveFeedback) {
     const token = wx.getStorageSync(config.storage.token);
     const gen = ++this._flowGen;
     if (!token) {
       wx.reLaunch({ url: '/pages/index/index' });
       return;
     }
-    this.setData({ state: 'loading', errorMessage: '', successMessage: '' });
+    this.setData({ state: 'loading', errorMessage: '', successMessage: preserveFeedback ? this.data.successMessage : '' });
     request({
       url: '/api/me',
       success: me => {
@@ -61,11 +61,17 @@ Page({
           this.setData({ state: 'error', errorMessage: '仅老板可管理员工' });
           return;
         }
-        // 现有页面 API 只提供当前会话身份尾号；完整员工/历史 PENDING 列表没有读取端点，
-        // 因此不虚构服务端列表。当前 OWNER 与本页成功创建的邀请仍如实显示。
-        this.setData({
-          state: 'ready',
-          staff: [{ phone: '当前身份（尾号 ' + (me.phoneTail || '') + '）', roleType: 'OWNER' }]
+        request({
+          url: '/api/tenant/staff',
+          success: staff => {
+            if (!this._isCurrent(gen, token)) return;
+            this.setData({
+              state: 'ready',
+              staff: Array.isArray(staff.staff) ? staff.staff : [],
+              pendingInvitations: Array.isArray(staff.pendingInvitations) ? staff.pendingInvitations : []
+            });
+          },
+          fail: res => this.onLoadFailure(res, gen, token)
         });
       },
       fail: res => this.onLoadFailure(res, gen, token)
@@ -106,8 +112,8 @@ Page({
       data: { phone },
       success: () => {
         if (!this._isCurrent(gen, token)) return;
-        const pending = this.data.pendingInvitations.concat([{ phone, roleType: 'FRONTDESK' }]);
-        this.setData({ pendingInvitations: pending, phone: '', submitting: false, successMessage: '邀请已发送' });
+        this.setData({ phone: '', submitting: false, successMessage: '邀请已发送' });
+        this.loadStaff(true);
       },
       fail: res => {
         if (!this._canHandleFailure(res, gen, token)) return;

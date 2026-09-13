@@ -13,10 +13,6 @@ Page({
   _flowGen: 0,
   _visible: false,
 
-  onLoad(options) {
-    this.setData({ tenantName: decodeURIComponent(options.name || '') });
-  },
-
   onShow() {
     this._visible = true;
     this.loadWorkbench();
@@ -61,7 +57,12 @@ Page({
           this.setData({ state: 'empty', roleType: '', isOwner: false });
           return;
         }
-        this.setData({ state: 'ready', roleType: me.roleType || '', isOwner: me.roleType === 'OWNER' });
+        this.setData({
+          state: 'ready',
+          tenantName: me.tenantName || '',
+          roleType: me.roleType || '',
+          isOwner: me.roleType === 'OWNER'
+        });
       },
       fail: res => {
         if (!this._canHandleFailure(res, gen, token)) return;

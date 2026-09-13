@@ -33,7 +33,7 @@ import org.springframework.http.ResponseEntity;
  * （撤旧签新同事务、旧 token 401、TENANT 唯一入口、无角色/停用租户/未知租户拒绝且零副作用）、
  * back-to-platform 按 grant 动态判定换发目标（v3.1）、管理员兼商户角色全程 grant 不失效、
  * A→返回平台→B 切换回路（旧会话逐一撤销、轮换全落撤销记录、凭证零触碰）、
- * 邀请端点 OWNER 租户会话（前台 403 / 平台会话 403 / 重复唯一索引 400 / 跨租户参数 403）。
+ * 邀请与员工读取端点 OWNER 租户会话（前台 403 / 平台会话 403 / 重复唯一索引 400 / 跨租户参数 403）。
  *
  * <p>门控：仅 -Dloopbase.postgres.enabled=true 时执行（见 AbstractPostgresIT javadoc）。
  * 平台级会话/租户会话经 SessionService.issue 直签（测试模拟，§2 D2 三类真实签发点
@@ -169,6 +169,12 @@ class TenantSessionIT extends AbstractPostgresIT {
                 }).getBody();
     }
 
+    private ResponseEntity<Map<String, Object>> staff(String token) {
+        return exchange(HttpMethod.GET, "/api/tenant/staff", token, null,
+                new ParameterizedTypeReference<Map<String, Object>>() {
+                });
+    }
+
     private static Map<String, Object> mapOfBody(ResponseEntity<Map<String, Object>> response) {
         Map<String, Object> body = response.getBody();
         assertNotNull(body, "响应体存在");
@@ -215,6 +221,7 @@ class TenantSessionIT extends AbstractPostgresIT {
                 });
         assertEquals(403, status(invite), "平台会话访问租户业务端点 → 403");
         assertEquals("forbidden", invite.getBody().get("error"));
+        assertEquals(403, status(staff(token)), "平台会话不可读取租户员工");
         ResponseEntity<Map<String, Object>> back = exchange(HttpMethod.POST,
                 "/api/session/back-to-platform", token, null,
                 new ParameterizedTypeReference<Map<String, Object>>() {
@@ -266,6 +273,7 @@ class TenantSessionIT extends AbstractPostgresIT {
         Map<String, Object> me = me(tenantToken);
         assertEquals("TENANT", me.get("kind"));
         assertEquals(tenantId, ((Number) me.get("tenantId")).longValue());
+        assertEquals("A院", me.get("tenantName"));
         assertEquals("OWNER", me.get("roleType"));
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", platformToken, null,
                 new ParameterizedTypeReference<Map<String, Object>>() {
@@ -455,6 +463,34 @@ class TenantSessionIT extends AbstractPostgresIT {
                 "恰一条 PENDING|FRONTDESK 邀请，创建人 = 会话身份");
     }
 
+    /** 员工页只读服务端事实：仅 active OWNER/FRONTDESK 与本租户 PENDING 前台邀请。 */
+    @Test
+    @SuppressWarnings("unchecked")
+    void ownerTenantSessionReadsStaffAndPendingInvitations() throws Exception {
+        long ownerId = insertIdentity(OWNER_PHONE);
+        long frontdeskId = insertIdentity("13800008203");
+        long memberId = insertIdentity("13800008204");
+        long tenantId = insertTenant("A院");
+        insertRole(ownerId, tenantId, RoleType.OWNER);
+        insertRole(frontdeskId, tenantId, RoleType.FRONTDESK);
+        insertRole(memberId, tenantId, RoleType.MEMBER);
+        String ownerToken = issueTenantToken(ownerId, tenantId, RoleType.OWNER);
+
+        assertEquals(200, status(invite(ownerToken, Map.of("phone", "13800008205"))));
+        ResponseEntity<Map<String, Object>> response = staff(ownerToken);
+        assertEquals(200, status(response));
+        Map<String, Object> body = mapOfBody(response);
+        List<Map<String, Object>> staff = (List<Map<String, Object>>) body.get("staff");
+        assertEquals(2, staff.size(), "员工列表不含 MEMBER");
+        assertEquals(OWNER_PHONE, staff.get(0).get("phone"));
+        assertEquals("OWNER", staff.get(0).get("roleType"));
+        assertEquals("13800008203", staff.get(1).get("phone"));
+        assertEquals("FRONTDESK", staff.get(1).get("roleType"));
+        List<Map<String, Object>> pending = (List<Map<String, Object>>) body.get("pendingInvitations");
+        assertEquals(List.of("13800008205"), pending.stream().map(item -> item.get("phone")).toList());
+        assertEquals(List.of("FRONTDESK"), pending.stream().map(item -> item.get("roleType")).toList());
+    }
+
     /** 邀请端点拒绝面：前台 403 / 平台会话与管理员会话 403 / 重复 400 / 跨租户参数 403（零残留）。 */
     @Test
     void staffInviteRejections() throws Exception {
@@ -475,6 +511,9 @@ class TenantSessionIT extends AbstractPostgresIT {
         assertEquals(403, status(invite(frontdeskToken, Map.of("phone", "13800008202"))));
         assertEquals(403, status(invite(platformToken, Map.of("phone", "13800008202"))));
         assertEquals(403, status(invite(adminToken, Map.of("phone", "13800008202"))));
+        assertEquals(403, status(staff(frontdeskToken)));
+        assertEquals(403, status(staff(platformToken)));
+        assertEquals(403, status(staff(adminToken)));
         // 缺 phone → 400
         assertEquals(400, status(invite(ownerToken, Map.of())));
         // 跨租户参数：A 租户会话 + B 租户 tenantId → 403

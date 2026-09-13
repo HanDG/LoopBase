@@ -6,6 +6,7 @@ import com.loopbase.kernel.identity.domain.RoleStatus;
 import com.loopbase.kernel.identity.domain.RoleType;
 import com.loopbase.kernel.identity.domain.Tenant;
 import com.loopbase.kernel.identity.domain.TenantStatus;
+import com.loopbase.kernel.identity.mapper.IdentityMapper;
 import com.loopbase.kernel.identity.mapper.RoleMapper;
 import com.loopbase.kernel.identity.mapper.TenantMapper;
 import java.util.ArrayList;
@@ -27,12 +28,18 @@ public class RoleService {
     public record MerchantEntry(Long tenantId, String name, RoleType roleType) {
     }
 
+    /** 在职员工条目（T10 员工页；仅老板与前台，不包含会员角色）。 */
+    public record StaffEntry(String phone, RoleType roleType) {
+    }
+
     private final RoleMapper roleMapper;
     private final TenantMapper tenantMapper;
+    private final IdentityMapper identityMapper;
 
-    public RoleService(RoleMapper roleMapper, TenantMapper tenantMapper) {
+    public RoleService(RoleMapper roleMapper, TenantMapper tenantMapper, IdentityMapper identityMapper) {
         this.roleMapper = roleMapper;
         this.tenantMapper = tenantMapper;
+        this.identityMapper = identityMapper;
     }
 
     /**
@@ -74,5 +81,28 @@ public class RoleService {
             }
         }
         return entries;
+    }
+
+    /** 本租户在职员工（active OWNER / FRONTDESK），按角色创建顺序返回。 */
+    public List<StaffEntry> activeStaff(Long tenantId) {
+        List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getTenantId, tenantId)
+                .in(Role::getRoleType, RoleType.OWNER, RoleType.FRONTDESK)
+                .eq(Role::getStatus, RoleStatus.ACTIVE)
+                .orderByAsc(Role::getId));
+        List<StaffEntry> entries = new ArrayList<>(roles.size());
+        for (Role role : roles) {
+            var identity = identityMapper.selectById(role.getIdentityId());
+            if (identity != null) {
+                entries.add(new StaffEntry(identity.getPhone(), role.getRoleType()));
+            }
+        }
+        return entries;
+    }
+
+    /** 已由会话校验为 active 的租户名称，供 TENANT 会话的 /api/me 如实返回。 */
+    public String tenantName(Long tenantId) {
+        Tenant tenant = tenantMapper.selectById(tenantId);
+        return tenant == null ? null : tenant.getName();
     }
 }

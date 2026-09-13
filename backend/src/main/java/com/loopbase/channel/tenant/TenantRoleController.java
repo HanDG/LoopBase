@@ -6,10 +6,12 @@ import com.loopbase.kernel.identity.domain.RoleType;
 import com.loopbase.kernel.identity.domain.SessionKind;
 import com.loopbase.kernel.identity.service.InvitationOperationException;
 import com.loopbase.kernel.identity.service.InvitationService;
+import com.loopbase.kernel.identity.service.RoleService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,9 +31,26 @@ public class TenantRoleController {
     }
 
     private final InvitationService invitationService;
+    private final RoleService roleService;
 
-    public TenantRoleController(InvitationService invitationService) {
+    public TenantRoleController(InvitationService invitationService, RoleService roleService) {
         this.invitationService = invitationService;
+        this.roleService = roleService;
+    }
+
+    /** 员工与待加入邀请（仅本租户老板；租户归属只取冻结会话）。 */
+    @GetMapping("/api/tenant/staff")
+    public ResponseEntity<?> staff(HttpServletRequest request) {
+        if (!SessionKind.TENANT.name().equals(request.getAttribute(AuthTokenFilter.ATTR_KIND))) {
+            return forbidden("仅租户会话可调用");
+        }
+        if (!RoleType.OWNER.name().equals(request.getAttribute(AuthTokenFilter.ATTR_ROLE_TYPE))) {
+            return forbidden("仅本租户老板可管理员工");
+        }
+        Long tenantId = (Long) request.getAttribute(AuthTokenFilter.ATTR_TENANT_ID);
+        return ResponseEntity.ok(Map.of(
+                "staff", roleService.activeStaff(tenantId),
+                "pendingInvitations", invitationService.pendingFrontdesk(tenantId)));
     }
 
     /** 邀请前台（仅本租户老板；重复 (租户, 手机号) PENDING 由唯一索引拒绝 → 400）。 */

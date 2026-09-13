@@ -31,6 +31,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class InvitationService {
 
+    /** 待加入前台邀请条目（T10 员工页）。 */
+    public record PendingInvitationEntry(String phone, RoleType roleType) {
+    }
+
     private final InvitationMapper invitationMapper;
     private final RoleMapper roleMapper;
 
@@ -69,6 +73,19 @@ public class InvitationService {
             // uk_invitation_tenant_phone_pending：该 (租户, 手机号) 已有待消费邀请（并发同态收口）
             throw new InvitationOperationException("已有待消费邀请（该手机号在本租户已有待消费邀请）");
         }
+    }
+
+    /** 本租户尚未消费的前台邀请，按创建顺序返回。 */
+    public List<PendingInvitationEntry> pendingFrontdesk(Long tenantId) {
+        return invitationMapper.selectList(Wrappers.<Invitation>lambdaQuery()
+                        .eq(Invitation::getTenantId, tenantId)
+                        .eq(Invitation::getRoleType, RoleType.FRONTDESK)
+                        .eq(Invitation::getStatus, InvitationStatus.PENDING)
+                        .orderByAsc(Invitation::getId))
+                .stream()
+                .map(invitation -> new PendingInvitationEntry(
+                        invitation.getPhone(), invitation.getRoleType()))
+                .toList();
     }
 
     /**

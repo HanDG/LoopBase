@@ -69,7 +69,7 @@ Page({
         if (!this._isCurrent(gen, token)) return;
         const list = Array.isArray(merchants) ? merchants : [];
         if (list.length === 1) {
-          this.selectTenantById(list[0].tenantId, list[0].name, gen, token);
+          this.selectTenantById(list[0].tenantId, gen, token);
           return;
         }
         this.setData({ kind, merchants: list, state: list.length ? 'ready' : 'empty' });
@@ -96,10 +96,10 @@ Page({
     if (!item || this.data.state !== 'ready') return;
     const token = wx.getStorageSync(config.storage.token);
     const gen = ++this._flowGen;
-    this.selectTenantById(item.tenantId, item.name, gen, token);
+    this.selectTenantById(item.tenantId, gen, token);
   },
 
-  selectTenantById(tenantId, tenantName, gen, token) {
+  selectTenantById(tenantId, gen, token) {
     if (!this._isCurrent(gen, token)) return;
     this.setData({ state: 'loading', errorMessage: '' });
     request({
@@ -110,7 +110,7 @@ Page({
         if (!this._isCurrent(gen, token)) return;
         wx.setStorageSync(config.storage.token, issued.token);
         if (!this._isCurrent(gen, issued.token)) return;
-        wx.reLaunch({ url: '/pages/workbench/workbench?name=' + encodeURIComponent(tenantName || '') });
+        wx.reLaunch({ url: '/pages/workbench/workbench' });
       },
       fail: res => this.onLoadFailure(res, gen, token)
     });

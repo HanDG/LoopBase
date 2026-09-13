@@ -40,8 +40,10 @@ public class SessionController {
         body.put("restricted", request.getAttribute(AuthTokenFilter.ATTR_RESTRICTED));
         body.put("phoneTail", phoneTail((String) request.getAttribute(AuthTokenFilter.ATTR_PHONE)));
         if (request.getAttribute(AuthTokenFilter.ATTR_TENANT_ID) != null) {
-            body.put("tenantId", request.getAttribute(AuthTokenFilter.ATTR_TENANT_ID));
+            Long tenantId = (Long) request.getAttribute(AuthTokenFilter.ATTR_TENANT_ID);
+            body.put("tenantId", tenantId);
             body.put("roleType", request.getAttribute(AuthTokenFilter.ATTR_ROLE_TYPE));
+            body.put("tenantName", roleService.tenantName(tenantId));
         }
         return body;
     }

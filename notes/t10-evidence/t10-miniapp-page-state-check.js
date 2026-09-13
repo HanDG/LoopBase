@@ -71,9 +71,9 @@ console.log('S2 OK 选择商户在途被切换身份收口，迟到回包不覆�
 requests.length = 0;
 store[config.storage.token] = 'tenant-A';
 const workbenchPage = page(workbench);
-workbenchPage.onLoad({ name: 'A诊所' });
 workbenchPage.onShow();
-reply(0, 200, { kind: 'TENANT', roleType: 'OWNER' });
+reply(0, 200, { kind: 'TENANT', tenantName: 'A诊所', roleType: 'OWNER' });
+assert.equal(workbenchPage.data.tenantName, 'A诊所');
 workbenchPage.backToTenants();
 assert(requests[1].url.endsWith('/api/session/back-to-platform'));
 workbenchPage.onHide();
@@ -88,11 +88,12 @@ store[config.storage.token] = 'tenant-A';
 const staffPage = page(staff);
 staffPage.onShow();
 reply(0, 200, { kind: 'TENANT', roleType: 'OWNER', phoneTail: '8000' });
+reply(1, 200, { staff: [], pendingInvitations: [] });
 staffPage.submitInvite({ detail: { value: { phone: '13800138000' } } });
-assert(requests[1].url.endsWith('/api/tenant/staff/invite'));
+assert(requests[2].url.endsWith('/api/tenant/staff/invite'));
 staffPage.onHide();
 store[config.storage.token] = 'tenant-B';
-reply(1, 400, { message: '已有待消费邀请' });
+reply(2, 400, { message: '已有待消费邀请' });
 assert.equal(store[config.storage.token], 'tenant-B');
 assert.equal(staffPage.data.errorMessage, '');
 staffPage.onShow();
@@ -104,9 +105,8 @@ console.log('S4 OK 邀请在途离页收口，重显不残留 submitting');
 requests.length = 0;
 store[config.storage.token] = 'tenant-frontdesk';
 const frontdeskWorkbench = page(workbench);
-frontdeskWorkbench.onLoad({ name: 'B诊所' });
 frontdeskWorkbench.onShow();
-reply(0, 200, { kind: 'TENANT', roleType: 'FRONTDESK' });
+reply(0, 200, { kind: 'TENANT', tenantName: 'B诊所', roleType: 'FRONTDESK' });
 assert.equal(frontdeskWorkbench.data.isOwner, false);
 const navigationCount = navigations.length;
 frontdeskWorkbench.openStaff();
@@ -124,8 +124,26 @@ store[config.storage.token] = 'tenant-owner';
 const duplicateInvite = page(staff);
 duplicateInvite.onShow();
 reply(0, 200, { kind: 'TENANT', roleType: 'OWNER', phoneTail: '8000' });
+reply(1, 200, { staff: [], pendingInvitations: [] });
 duplicateInvite.submitInvite({ detail: { value: { phone: '13800138000' } } });
-reply(1, 400, { message: '已有待消费邀请' });
+reply(2, 400, { message: '已有待消费邀请' });
 assert.equal(duplicateInvite.data.errorMessage, '已有待消费邀请');
 assert.equal(duplicateInvite.data.submitting, false);
 console.log('S6 OK 重复 PENDING 邀请显示已有待消费邀请');
+
+// 员工页不再拼本地身份或本地邀请，完整列表只采纳服务端响应。
+requests.length = 0;
+store[config.storage.token] = 'tenant-owner';
+const serverStaff = page(staff);
+serverStaff.onShow();
+reply(0, 200, { kind: 'TENANT', roleType: 'OWNER' });
+reply(1, 200, {
+  staff: [{ phone: '13800138000', roleType: 'OWNER' }, { phone: '13800138001', roleType: 'FRONTDESK' }],
+  pendingInvitations: [{ phone: '13800138002', roleType: 'FRONTDESK' }]
+});
+assert.deepEqual(serverStaff.data.staff, [
+  { phone: '13800138000', roleType: 'OWNER' },
+  { phone: '13800138001', roleType: 'FRONTDESK' }
+]);
+assert.deepEqual(serverStaff.data.pendingInvitations, [{ phone: '13800138002', roleType: 'FRONTDESK' }]);
+console.log('S7 OK 员工与待加入列表只使用服务端读取模型');
