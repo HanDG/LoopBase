@@ -7,11 +7,72 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="card">
-    <h1>LoopBase 租户管理</h1>
-    <p class="hint">租户开通与列表建设中（T11），当前为占位页。</p>
-    <p id="me" class="hint"></p>
-    <button id="btn-logout" class="secondary">退出登录</button>
+  <main class="tenants-page">
+    <section class="tenants-page__card" aria-labelledby="tenants-page-title">
+      <header class="tenants-page__header">
+        <div>
+          <h1 id="tenants-page-title">LoopBase 租户管理</h1>
+          <p class="tenants-page__hint">开通诊所并查看已登记的租户。</p>
+        </div>
+        <div class="tenants-page__session">
+          <p id="me" class="tenants-page__hint" aria-live="polite"></p>
+          <button id="btn-logout" class="tenants-page__button tenants-page__button--secondary" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <section class="tenants-page__section" aria-labelledby="tenant-create-title">
+        <h2 id="tenant-create-title">开通诊所</h2>
+        <form id="tenant-create-form" class="tenants-page__form" data-tenant-create-form>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="tenant-name">诊所名称</label>
+            <input id="tenant-name" class="tenants-page__input" data-tenant-field="name" name="name" type="text" autocomplete="organization" required aria-required="true" aria-describedby="tenant-name-error">
+            <p id="tenant-name-error" class="tenants-page__field-error" data-tenant-field-error="name" role="alert" hidden></p>
+          </div>
+
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="tenant-business-type">业态</label>
+            <input id="tenant-business-type" class="tenants-page__input" data-tenant-field="businessType" name="businessType" type="text" required aria-required="true" aria-describedby="tenant-business-type-error">
+            <p id="tenant-business-type-error" class="tenants-page__field-error" data-tenant-field-error="businessType" role="alert" hidden></p>
+          </div>
+
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="tenant-owner-phone">老板手机号</label>
+            <input id="tenant-owner-phone" class="tenants-page__input" data-tenant-field="ownerPhone" name="ownerPhone" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-describedby="tenant-owner-phone-error">
+            <p id="tenant-owner-phone-error" class="tenants-page__field-error" data-tenant-field-error="ownerPhone" role="alert" hidden></p>
+          </div>
+
+          <div class="tenants-page__actions">
+            <button class="tenants-page__button" data-tenant-submit type="submit">开通诊所</button>
+          </div>
+          <div class="tenants-page__feedback" data-tenant-feedback="error" id="tenant-create-error" role="alert" aria-live="assertive" hidden></div>
+          <div class="tenants-page__feedback tenants-page__feedback--success" data-tenant-feedback="success" id="tenant-create-success" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
+
+      <section class="tenants-page__section" aria-labelledby="tenant-list-title">
+        <div class="tenants-page__section-heading">
+          <h2 id="tenant-list-title">租户列表</h2>
+          <p id="tenant-list-status" class="tenants-page__hint" data-tenant-list-status aria-live="polite"></p>
+        </div>
+        <div class="tenants-page__table-wrap">
+          <table id="tenant-list" class="tenants-page__table" data-tenant-list>
+            <caption class="tenants-page__sr-only">已登记租户的名称、业态和状态</caption>
+            <thead>
+              <tr>
+                <th scope="col">名称</th>
+                <th scope="col">业态</th>
+                <th scope="col">状态</th>
+              </tr>
+            </thead>
+            <tbody id="tenant-list-body" data-tenant-list-body>
+              <tr id="tenant-list-empty-row" data-tenant-list-empty>
+                <td colspan="3">暂无租户</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
   </main>
   <script src="api.js"></script>
   <script src="tenants.js"></script>
