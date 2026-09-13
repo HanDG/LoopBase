@@ -1,6 +1,7 @@
 /* LoopBase 租户管理页控制器（计划 T8/T10）。共享 fetch 封装见 api.js。
  * 会话守卫（Terra P1-2）：每个 await 后只在本页仍持有「发起时捕获的 token」时才写
- * 状态/跳转——另一标签页换入新会话后，本页迟到的 /api/me 或退出回包不得覆盖/清除新会话。
+ * 状态/跳转——另一标签页换入新会话或同页新动作接管后，本页迟到的 /api/me 或退出回包
+ * 不得覆盖/清除新会话。
  * 退出归属守卫（Sol 轮 12）：本页以载入时捕获的 pageToken 为自己的会话——点击退出时
  * 共享 token 已被其他标签页换入新会话 → 不得携带它注销（服务端会吊销别人会话）、
  * 不得清除它，只回登录页。 */
@@ -87,16 +88,14 @@ async function loadPage() {
 }
 
 el('btn-logout').addEventListener('click', async () => {
-  ++flowSeq;
+  const seq = ++flowSeq;
   if (!pageToken || localStorage.getItem(TOKEN_KEY) !== pageToken) {
     location.href = 'login.html';   // 本页会话已被其他标签页换入的新会话取代：不得携带它注销/清除
     return;
   }
   const token = pageToken;
   try { await api('/api/session/logout', { method: 'POST' }); } catch (e) { /* 本地仍清除 */ }
-  if (localStorage.getItem(TOKEN_KEY) !== token && localStorage.getItem(TOKEN_KEY) !== null) {
-    return;   // 期间被换成另一有效 token → 旧退出不清新会话、不跳转（401 已被 api 清除则仍退出）
-  }
+  if (!owns(token, seq)) return;  // 新动作或新 token 已接管；旧退出不得清除/跳转
   localStorage.removeItem(TOKEN_KEY);
   location.href = 'login.html';
 });

@@ -281,7 +281,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   assert.strictEqual(activeTimers.size, 0, '全部场景后不得残留定时器（串行轮询纪律）');
 
-  /* --- T-H/T-I：tenants 占位页（api.js + tenants.js 沙箱）会话守卫（Terra P1） --- */
+  /* --- T-H/T-I：tenants 页（api.js + tenants.js 沙箱）会话守卫（Terra P1） --- */
   const tEls = {}, tStore = {};
   const tSandbox = {
     document: { getElementById: id => (tEls[id] || (tEls[id] = {
@@ -294,17 +294,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       setItem: (k, v) => { tStore[k] = String(v); },
       removeItem: k => { delete tStore[k]; }
     },
+    window: { addEventListener() {} },
     location: { href: '' },
     fetch: null,
     setTimeout, clearTimeout, Date, console, encodeURIComponent, Math, Promise, JSON
   };
   vm.createContext(tSandbox);
-  tStore.loopbase_token = 'seed-token';            // 占位页载入即 loadMe()：预置会话避免误跳登录
+  tStore.loopbase_token = 'seed-token';            // 页载入即 loadPage()：预置会话避免误跳登录
   tSandbox.fetch = () => Promise.resolve({ ok: true, status: 200,
     json: async () => ({ kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }) });
   vm.runInContext(apiSrc, tSandbox);
   vm.runInContext(tenantsSrc, tSandbox);
-  await sleep(100);   // 等载入时 loadMe() 的异步渲染完成（vm 上下文微任务排干；真实浏览器无此约束）
+  await sleep(100);   // 等载入时 loadPage() 的异步渲染完成（vm 上下文微任务排干；真实浏览器无此约束）
   assert.strictEqual(tSandbox.location.href, '', 'T-H: 载入时带会话不得跳回登录页');
   assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-H: 载入即渲染当前会话信息');
 
@@ -313,20 +314,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
    * token——原写法（载入 seed 后 setItem A）在新守卫下请求根本不会发出，迟到回包
    * 侧失义。改为独立页面上下文载入 A-token（pageToken=A），退出在途期间换入 B。 */
   const makeTenantsPage = (initialToken, fetchMock) => {
-    const pEls = {}, pStore = {};
+    const pEls = {}, pQueryEls = {}, pStore = {};
     const pSandbox = {
       document: { getElementById: id => (pEls[id] || (pEls[id] = {
         hidden: true, textContent: '', value: '',
         listeners: {},
-        addEventListener(type, fn) { this.listeners[type] = fn; }
+        addEventListener(type, fn) { this.listeners[type] = fn; },
+        reset() {}
+      })), querySelector: selector => (pQueryEls[selector] || (pQueryEls[selector] = {
+        hidden: true, textContent: '', disabled: false
       })) },
       localStorage: {
         getItem: k => (k in pStore ? pStore[k] : null),
         setItem: (k, v) => { pStore[k] = String(v); },
         removeItem: k => { delete pStore[k]; }
       },
+      window: { addEventListener() {} },
       location: { href: '' },
       fetch: fetchMock,
+      FormData: class { constructor(form) { return form.values; } },
       setTimeout, clearTimeout, Date, console, encodeURIComponent, Math, Promise, JSON
     };
     vm.createContext(pSandbox);
@@ -377,7 +383,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
   const beforeMe = tEls['me'].textContent;         // 载入渲染的会话信息（基线）
-  vm.runInContext('localStorage.setItem("loopbase_token", "A-token"); loadMe();', tSandbox);  // A 的 /api/me 在途
+  vm.runInContext('localStorage.setItem("loopbase_token", "A-token"); loadPage();', tSandbox);  // A 的 /api/me 在途
   tStore.loopbase_token = 'B-token';               // 期间换入新会话 B
   await sleep(3400);                               // 旧 A 的 /api/me 成功回包已到达
   assert.strictEqual(tEls['me'].textContent, beforeMe, 'T-I: 迟到 /api/me 不得把页面信息覆盖回旧会话');
@@ -389,7 +395,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         json: async () => ({ kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }) }), 1000));
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
-  vm.runInContext('localStorage.setItem("loopbase_token", "C-token"); loadMe();', tSandbox);
+  vm.runInContext('localStorage.setItem("loopbase_token", "C-token"); loadPage();', tSandbox);
   await sleep(1500);
   assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-I: 当前会话 /api/me（延迟回包）正常渲染');
   console.log('T-I OK  tenants 迟到 /api/me 不覆盖新会话信息；当前会话（延迟回包）正常渲染');
@@ -408,7 +414,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     return Promise.resolve({ ok: true, status: 200,
       json: async () => ({ kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }) });
   });
-  await sleep(100);                                 // 等载入 loadMe() 排干
+  await sleep(100);                                 // 等载入 loadPage() 排干
   pPage.pStore.loopbase_token = 'B-token';          // 期间另一标签页完成新登录换入 B-token
   pPage.pEls['btn-logout'].listeners.click();       // 旧 A 页面点「退出登录」
   await sleep(200);                                 // 异步 handler 微任务排干
@@ -416,6 +422,40 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(pPage.pStore.loopbase_token, 'B-token', 'T-P: B-token 保留（不清共享 token）');
   assert.strictEqual(pPage.pSandbox.location.href, 'login.html', 'T-P: 本页只回登录页');
   console.log('T-P OK  换入后点退出 → 零 logout 请求、B-token 保留、只回登录页');
+
+  /* --- T-U：同页开通接管在途退出（Terra T10 P1）——A 退出请求在途；同页提交开通
+   * B（token 未变但 flowSeq 递增）；A 成功回包不得清 token 或跳登录。判别力：473c2f9
+   * 的退出回包只检查 token，因 token 未变会清除 B 正在使用的会话并跳登录。 --- */
+  let uLogout = 0, uCreate = 0, finishLogout;
+  const uPage = makeTenantsPage('same-token', (url, options) => {
+    const u = String(url);
+    if (u.includes('/api/session/logout')) {
+      uLogout++;
+      return new Promise(resolve => { finishLogout = resolve; });
+    }
+    if (u.includes('/api/admin/tenants') && options && options.method === 'POST') {
+      uCreate++;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => (
+      u.includes('/api/me')
+        ? { kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }
+        : []
+    ) });
+  });
+  await sleep(50);                                 // 首次 /api/me 与列表加载排干
+  uPage.pEls['btn-logout'].listeners.click();      // A：退出在途
+  const uForm = uPage.pEls['tenant-create-form'];
+  uForm.values = [['name', 'B诊所'], ['businessType', 'CLINIC'], ['ownerPhone', '13800138000']];
+  uForm.listeners.submit({ preventDefault() {}, currentTarget: uForm }); // B：同 token 的新流程接管
+  await sleep(50);
+  assert.strictEqual(uLogout, 1, 'T-U: A 退出请求已在途（前提）');
+  assert.strictEqual(uCreate, 1, 'T-U: B 开通请求已发出并接管流程（前提）');
+  finishLogout({ ok: true, status: 200, json: async () => ({}) });
+  await sleep(50);
+  assert.strictEqual(uPage.pStore.loopbase_token, 'same-token', 'T-U: 旧退出回包不得清除 B 仍使用的 token');
+  assert.strictEqual(uPage.pSandbox.location.href, '', 'T-U: 旧退出回包不得跳登录页');
+  console.log('T-U OK 同页开通接管在途退出 → 同 token 保留、不跳登录');
 
   /* --- T-J：跨标签——旧标签 A 的失效收口不得删除 B 标签的新 token（Sol P1-B 反例×3） --- */
   // B 标签：独立 JS state（独立 vm 上下文 + app.js 副本），与 A 共享同一 localStorage store
