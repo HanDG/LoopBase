@@ -5,6 +5,7 @@
  * 换回旧会话、跳转或覆写新身份的页面状态。前两项在 T10 修改前会失败：登录仍停
  * 留占位页，且新增页面没有代次守卫。 */
 const assert = require('assert');
+const fs = require('fs');
 
 const store = {};
 const requests = [];
@@ -147,3 +148,83 @@ assert.deepEqual(serverStaff.data.staff, [
 ]);
 assert.deepEqual(serverStaff.data.pendingInvitations, [{ phone: '13800138002', roleType: 'FRONTDESK' }]);
 console.log('S7 OK 员工与待加入列表只使用服务端读取模型');
+
+// 管理员兼商户角色：单商户自动进入后仍可进登录确认；多商户选择页也必须展示入口。
+requests.length = 0;
+store[config.storage.token] = 'platform-admin';
+const adminTenants = page(tenants);
+adminTenants.onShow();
+reply(0, 200, { kind: 'PLATFORM_ADMIN' });
+reply(1, 200, [{ tenantId: 1, name: 'A诊所', roleType: 'OWNER' }]);
+reply(2, 200, { token: 'tenant-admin' });
+const adminWorkbench = page(workbench);
+adminWorkbench.onShow();
+reply(3, 200, { kind: 'TENANT', tenantName: 'A诊所', roleType: 'OWNER', canConfirmLogin: true });
+assert.equal(adminWorkbench.data.canConfirmLogin, true);
+adminWorkbench.goLoginConfirm();
+assert.equal(navigations.pop(), '/pages/login-confirm/login-confirm');
+assert(/wx:elif="{{state === 'ready'}}"[\s\S]*bindtap="goLoginConfirm"/.test(
+  fs.readFileSync(require.resolve('../../miniapp/pages/tenants/tenants.wxml'), 'utf8')));
+console.log('S8 OK 管理员兼商户角色在单商户和多商户入口均可进入登录确认');
+
+// 单商户首次登录仍自动进入；主动返回带本次页面选择语义，不得立即重新进入。
+requests.length = 0;
+store[config.storage.token] = 'tenant-single';
+const singleWorkbench = page(workbench);
+singleWorkbench.onShow();
+reply(0, 200, { kind: 'TENANT', tenantName: 'A诊所', roleType: 'OWNER' });
+singleWorkbench.backToTenants();
+reply(1, 200, { token: 'platform-single' });
+assert.equal(store[config.storage.token], 'platform-single');
+assert.equal(launches.pop(), '/pages/tenants/tenants?mode=choose');
+const returnedTenants = page(tenants);
+returnedTenants.onLoad({ mode: 'choose' });
+returnedTenants.onShow();
+reply(2, 200, { kind: 'PLATFORM' });
+reply(3, 200, [{ tenantId: 1, name: 'A诊所', roleType: 'OWNER' }]);
+assert.equal(returnedTenants.data.state, 'ready');
+assert.equal(requests.length, 4, '主动返回后不得自动 select-tenant');
+returnedTenants.selectTenant({ currentTarget: { dataset: { tenantId: 1 } } });
+assert(requests[4].url.endsWith('/api/session/select-tenant'));
+console.log('S9 OK 单商户主动返回停在选择页，明确点击才再次进入');
+
+// 返回按钮同步防重入：同一 TENANT token 只可换发一次，首个成功 token 必须落库。
+requests.length = 0;
+store[config.storage.token] = 'tenant-return';
+const returningWorkbench = page(workbench);
+returningWorkbench.onShow();
+reply(0, 200, { kind: 'TENANT', tenantName: 'A诊所', roleType: 'OWNER' });
+returningWorkbench.backToTenants();
+returningWorkbench.backToTenants();
+assert.equal(requests.length, 2, '连点只发一个 back-to-platform');
+assert.equal(returningWorkbench.data.returning, true);
+reply(1, 200, { token: 'platform-return' });
+assert.equal(store[config.storage.token], 'platform-return');
+assert.equal(returningWorkbench.data.returning, true, '成功后页面将 reLaunch，不应由迟到回包清空');
+console.log('S10 OK 返回轮换防重入且首个成功 token 不丢失');
+
+// 当前请求的 403 才可恢复按钮；离页后的旧请求 401 不得清新会话或跳登录。
+requests.length = 0;
+store[config.storage.token] = 'tenant-forbidden';
+const forbiddenWorkbench = page(workbench);
+forbiddenWorkbench.onShow();
+reply(0, 200, { kind: 'TENANT', tenantName: 'A诊所', roleType: 'OWNER' });
+forbiddenWorkbench.backToTenants();
+reply(1, 403, { message: '暂不可返回' });
+assert.equal(forbiddenWorkbench.data.returning, false);
+assert.equal(forbiddenWorkbench.data.state, 'error');
+forbiddenWorkbench.backToTenants();
+assert.equal(requests.length, 3, '当前 403 后可重试');
+
+requests.length = 0;
+store[config.storage.token] = 'tenant-old';
+const staleBack = page(workbench);
+staleBack.onShow();
+reply(0, 200, { kind: 'TENANT', tenantName: 'A诊所', roleType: 'OWNER' });
+staleBack.backToTenants();
+staleBack.onHide();
+store[config.storage.token] = 'tenant-new';
+reply(1, 401, { message: '会话已失效' });
+assert.equal(store[config.storage.token], 'tenant-new');
+assert(!launches.includes('/pages/index/index'));
+console.log('S11 OK 当前失败才恢复，迟到 401 不影响新会话');

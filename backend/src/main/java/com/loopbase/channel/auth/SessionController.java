@@ -3,6 +3,7 @@ package com.loopbase.channel.auth;
 import com.loopbase.channel.shared.ApiError;
 import com.loopbase.channel.shared.AuthTokenFilter;
 import com.loopbase.kernel.identity.domain.SessionKind;
+import com.loopbase.kernel.identity.service.PlatformAdminGrantService;
 import com.loopbase.kernel.identity.service.RoleService;
 import com.loopbase.kernel.identity.service.SessionRotationException;
 import com.loopbase.kernel.identity.service.SessionService;
@@ -27,10 +28,13 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final RoleService roleService;
+    private final PlatformAdminGrantService grantService;
 
-    public SessionController(SessionService sessionService, RoleService roleService) {
+    public SessionController(SessionService sessionService, RoleService roleService,
+                             PlatformAdminGrantService grantService) {
         this.sessionService = sessionService;
         this.roleService = roleService;
+        this.grantService = grantService;
     }
 
     @GetMapping("/api/me")
@@ -39,6 +43,8 @@ public class SessionController {
         body.put("kind", request.getAttribute(AuthTokenFilter.ATTR_KIND));
         body.put("restricted", request.getAttribute(AuthTokenFilter.ATTR_RESTRICTED));
         body.put("phoneTail", phoneTail((String) request.getAttribute(AuthTokenFilter.ATTR_PHONE)));
+        body.put("canConfirmLogin", grantService.hasActiveGrant(
+                (Long) request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID)));
         if (request.getAttribute(AuthTokenFilter.ATTR_TENANT_ID) != null) {
             Long tenantId = (Long) request.getAttribute(AuthTokenFilter.ATTR_TENANT_ID);
             body.put("tenantId", tenantId);

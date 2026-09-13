@@ -5,7 +5,7 @@
       <view class="workbench-page__role" wx:if="{{roleType === 'OWNER'}}">老板</view>
       <view class="workbench-page__role" wx:elif="{{roleType === 'FRONTDESK'}}">前台</view>
     </view>
-    <button class="workbench-page__button workbench-page__button--secondary" bindtap="backToTenants">返回商户选择</button>
+    <button class="workbench-page__button workbench-page__button--secondary" disabled="{{returning}}" bindtap="backToTenants">{{returning ? '返回中…' : '返回商户选择'}}</button>
   </view>
 
   <!-- 加载态 -->
@@ -32,5 +32,9 @@
       wx:if="{{isOwner}}"
       class="workbench-page__button workbench-page__button--primary"
       bindtap="openStaff">员工管理</button>
+    <button
+      wx:if="{{canConfirmLogin}}"
+      class="workbench-page__button"
+      bindtap="goLoginConfirm">前往登录确认</button>
   </view>
 </view>

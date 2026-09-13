@@ -275,6 +275,7 @@ class TenantSessionIT extends AbstractPostgresIT {
         assertEquals(tenantId, ((Number) me.get("tenantId")).longValue());
         assertEquals("A院", me.get("tenantName"));
         assertEquals("OWNER", me.get("roleType"));
+        assertEquals(Boolean.FALSE, me.get("canConfirmLogin"));
         assertEquals(401, status(exchange(HttpMethod.GET, "/api/me", platformToken, null,
                 new ParameterizedTypeReference<Map<String, Object>>() {
                 })), "旧平台会话已被撤销 → 旧 token 401");
@@ -370,7 +371,10 @@ class TenantSessionIT extends AbstractPostgresIT {
         ResponseEntity<Map<String, Object>> intoTenant = postSelectTenant(adminToken, tenantId);
         assertEquals(200, status(intoTenant));
         String tenantToken = (String) intoTenant.getBody().get("token");
-        assertEquals("TENANT", me(tenantToken).get("kind"));
+        Map<String, Object> tenantMe = me(tenantToken);
+        assertEquals("TENANT", tenantMe.get("kind"));
+        assertEquals(Boolean.TRUE, tenantMe.get("canConfirmLogin"),
+                "管理员兼商户角色在租户会话仍由 grant 服务端事实开放登录确认入口");
         assertEquals(1, countRows("SELECT count(*) FROM platform_admin_grant "
                 + "WHERE grantee_identity_id = " + identityId + " AND status = 'ACTIVE'"),
                 "进入商户 grant 行不变（grant 不因进入商户失效）");

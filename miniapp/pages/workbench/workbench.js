@@ -7,6 +7,8 @@ Page({
     tenantName: '',
     roleType: '',
     isOwner: false,
+    canConfirmLogin: false,
+    returning: false,
     errorMessage: ''
   },
 
@@ -15,6 +17,7 @@ Page({
 
   onShow() {
     this._visible = true;
+    this.setData({ returning: false });
     this.loadWorkbench();
   },
 
@@ -54,14 +57,15 @@ Page({
       success: me => {
         if (!this._isCurrent(gen, token)) return;
         if (me.kind !== 'TENANT') {
-          this.setData({ state: 'empty', roleType: '', isOwner: false });
+          this.setData({ state: 'empty', roleType: '', isOwner: false, canConfirmLogin: false });
           return;
         }
         this.setData({
           state: 'ready',
           tenantName: me.tenantName || '',
           roleType: me.roleType || '',
-          isOwner: me.roleType === 'OWNER'
+          isOwner: me.roleType === 'OWNER',
+          canConfirmLogin: me.canConfirmLogin === true
         });
       },
       fail: res => {
@@ -76,10 +80,11 @@ Page({
   },
 
   backToTenants() {
+    if (this.data.returning) return;
     const token = wx.getStorageSync(config.storage.token);
     const gen = ++this._flowGen;
     if (!this._isCurrent(gen, token)) return;
-    this.setData({ state: 'loading', errorMessage: '' });
+    this.setData({ state: 'loading', errorMessage: '', returning: true });
     request({
       url: '/api/session/back-to-platform',
       method: 'POST',
@@ -87,7 +92,7 @@ Page({
         if (!this._isCurrent(gen, token)) return;
         wx.setStorageSync(config.storage.token, issued.token);
         if (!this._isCurrent(gen, issued.token)) return;
-        wx.reLaunch({ url: '/pages/tenants/tenants' });
+        wx.reLaunch({ url: '/pages/tenants/tenants?mode=choose' });
       },
       fail: res => {
         if (!this._canHandleFailure(res, gen, token)) return;
@@ -95,12 +100,20 @@ Page({
           wx.reLaunch({ url: '/pages/index/index' });
           return;
         }
-        this.setData({ state: 'error', errorMessage: (res.data && res.data.message) || '返回失败，请重试' });
+        this.setData({
+          state: 'error',
+          returning: false,
+          errorMessage: (res.data && res.data.message) || '返回失败，请重试'
+        });
       }
     });
   },
 
   openStaff() {
     if (this.data.isOwner) wx.navigateTo({ url: '/pages/staff/staff' });
+  },
+
+  goLoginConfirm() {
+    if (this.data.canConfirmLogin) wx.navigateTo({ url: '/pages/login-confirm/login-confirm' });
   }
 });

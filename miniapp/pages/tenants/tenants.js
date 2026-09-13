@@ -11,6 +11,11 @@ Page({
 
   _flowGen: 0,
   _visible: false,
+  _forceChoice: false,
+
+  onLoad(options) {
+    this._forceChoice = options && options.mode === 'choose';
+  },
 
   onShow() {
     this._visible = true;
@@ -68,7 +73,7 @@ Page({
       success: merchants => {
         if (!this._isCurrent(gen, token)) return;
         const list = Array.isArray(merchants) ? merchants : [];
-        if (list.length === 1) {
+        if (list.length === 1 && !this._forceChoice) {
           this.selectTenantById(list[0].tenantId, gen, token);
           return;
         }
