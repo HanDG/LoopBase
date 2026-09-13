@@ -1209,3 +1209,13 @@ T10（页面）、T11（撤权/转让/停用及其角色失效串行协议——
 - 首轮提交 `0fd2c5e`：T9 明确归属文件——3 改（SessionService/RoleService/SessionController）+ 4 新（SessionRotationException/TenantRoleController/TenantSessionIT/InvitationConsumptionIT）+ 证据 01/02 + 本记录。
 - 修复轮提交（Sol P1）：SessionService/LoginConfirmationService 两文件（CAS 过期谓词）+ TenantSessionIT/LoginConfirmationIT 两文件（3 新用例）+ 证据 03 + 本记录。complete 同类面修复为展开产物（Sol 点修清单外），已在证据 03 与「Sol 复审 P1 修复轮」小节显式申报，请复审裁断。
 - 未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/project.config.json`/`project.private.config.json`（既有脏文件原样保留，不提交）；不 push；不修改计划步骤或 dashboard；不勾 checkbox。按任务书停止写入，再交 Sol 独立复审（范围 = 修复轮提交）；不宣布 T9 acceptance、M2、M5 或正式 GO。
+
+---
+
+## Task 10：M2 页面——商户选择、工作台、员工管理与 PC 租户页（2026-09-13）
+
+- **实现提交**：`529fb19`、`d51c718`、`9831b38`、`932c682`、`ede987e`、`473c2f9`；未 push。
+- **本地证据**：页面 harness S1–S11 通过；改动页面 JS `node --check` 通过；`git diff --check` 通过；执行者报告 WSL `scripts/backend-pg-tests.sh` 为 14 套件、111 tests、0 failures/errors。T10 的员工/PENDING 服务端读取、服务端租户名、管理员登录确认入口、单商户主动返回和返回轮换防重入均已有独立静态复核。
+- **复审状态**：Sol 独立复审因额度中断未产生结论。用户于 2026-09-13 明确豁免该复审；依据为本轮无新增会话签发、DDL、事务写路径或权限操作，且 Astra 已发现并复核 F1–F3 修复，另有独立 Standards/Spec 两轴检查。此豁免不等同现场验收。
+- **未执行项**：微信 DevTools、真实微信、真机路径 B；这些现场缺口仍不能由 Node、浏览器或 PostgreSQL 证据替代。
+- **状态边界**：仅登记 Sol 豁免与现有本地证据；未修改计划 checkbox 或 dashboard，不在此记录宣称 T10 acceptance、M2 放行或正式 GO。
