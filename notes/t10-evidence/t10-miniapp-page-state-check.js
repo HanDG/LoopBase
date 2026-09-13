@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+/* T10 页面异步归属最小自检：node 直跑，mock wx/Page。
+ * 运行：node notes/t10-evidence/t10-miniapp-page-state-check.js
+ * 覆盖：登录后的平台页跳转；选择/返回/邀请在途时隐藏或身份切换，迟到回包不得
+ * 换回旧会话、跳转或覆写新身份的页面状态。前两项在 T10 修改前会失败：登录仍停
+ * 留占位页，且新增页面没有代次守卫。 */
+const assert = require('assert');
+
+const store = {};
+const requests = [];
+const launches = [];
+const navigations = [];
+let pageDef;
+global.Page = def => { pageDef = def; };
+global.wx = {
+  getStorageSync: key => store[key] || '',
+  setStorageSync: (key, value) => { store[key] = value; },
+  removeStorageSync: key => { delete store[key]; },
+  request: options => requests.push(options),
+  reLaunch: options => launches.push(options.url),
+  navigateTo: options => navigations.push(options.url),
+  navigateBack: () => {},
+  login: () => {},
+  showToast: () => {}
+};
+
+const config = require('../../miniapp/config.js');
+require('../../miniapp/pages/index/index.js');
+const index = pageDef;
+require('../../miniapp/pages/tenants/tenants.js');
+const tenants = pageDef;
+require('../../miniapp/pages/workbench/workbench.js');
+const workbench = pageDef;
+require('../../miniapp/pages/staff/staff.js');
+const staff = pageDef;
+
+function page(def) {
+  const instance = Object.assign({}, def, { data: JSON.parse(JSON.stringify(def.data)) });
+  instance.setData = patch => Object.assign(instance.data, patch);
+  return instance;
+}
+
+function reply(index, statusCode, data) {
+  requests[index].success({ statusCode, data });
+}
+
+// 登录成功必须进入服务端商户选择路径（修复前仍停留 index 的 bound 占位）。
+const login = page(index);
+login.loginGen = 1;
+login.onLoginSuccess({ token: 'platform-A' }, 1);
+assert.equal(store[config.storage.token], 'platform-A');
+assert.equal(launches.pop(), '/pages/tenants/tenants');
+console.log('S1 OK 登录成功进入商户选择页');
+
+// 单商户自动选择在途后身份换成 B：A 的迟到换发不得覆盖 B 或跳工作台。
+requests.length = 0;
+store[config.storage.token] = 'platform-A';
+const tenantPage = page(tenants);
+tenantPage.onShow();
+reply(0, 200, { kind: 'PLATFORM' });
+reply(1, 200, [{ tenantId: 1, name: 'A诊所', roleType: 'OWNER' }]);
+assert(requests[2].url.endsWith('/api/session/select-tenant'));
+tenantPage.onHide();
+store[config.storage.token] = 'platform-B';
+reply(2, 200, { token: 'tenant-A' });
+assert.equal(store[config.storage.token], 'platform-B');
+assert(!launches.includes('/pages/workbench/workbench?name=A%E8%AF%8A%E6%89%80'));
+console.log('S2 OK 选择商户在途被切换身份收口，迟到回包不覆盖 B');
+
+// 返回商户选择在途后页面隐藏：旧 TENANT 回包不得把新会话改回平台 A。
+requests.length = 0;
+store[config.storage.token] = 'tenant-A';
+const workbenchPage = page(workbench);
+workbenchPage.onLoad({ name: 'A诊所' });
+workbenchPage.onShow();
+reply(0, 200, { kind: 'TENANT', roleType: 'OWNER' });
+workbenchPage.backToTenants();
+assert(requests[1].url.endsWith('/api/session/back-to-platform'));
+workbenchPage.onHide();
+store[config.storage.token] = 'tenant-B';
+reply(1, 200, { token: 'platform-A' });
+assert.equal(store[config.storage.token], 'tenant-B');
+console.log('S3 OK 返回在途被隐藏收口，迟到回包不覆盖 B');
+
+// 邀请在途离页：迟到重复邀请错误不写隐藏页；重新可见复位 submitting。
+requests.length = 0;
+store[config.storage.token] = 'tenant-A';
+const staffPage = page(staff);
+staffPage.onShow();
+reply(0, 200, { kind: 'TENANT', roleType: 'OWNER', phoneTail: '8000' });
+staffPage.submitInvite({ detail: { value: { phone: '13800138000' } } });
+assert(requests[1].url.endsWith('/api/tenant/staff/invite'));
+staffPage.onHide();
+store[config.storage.token] = 'tenant-B';
+reply(1, 400, { message: '已有待消费邀请' });
+assert.equal(store[config.storage.token], 'tenant-B');
+assert.equal(staffPage.data.errorMessage, '');
+staffPage.onShow();
+assert.equal(staffPage.data.submitting, false);
+assert.equal(staffPage.data.pendingInvitations.length, 0);
+console.log('S4 OK 邀请在途离页收口，重显不残留 submitting');
+
+// FRONTDESK 只能进工作台，不能出现员工管理入口；直达 staff 也只得到拒绝态。
+requests.length = 0;
+store[config.storage.token] = 'tenant-frontdesk';
+const frontdeskWorkbench = page(workbench);
+frontdeskWorkbench.onLoad({ name: 'B诊所' });
+frontdeskWorkbench.onShow();
+reply(0, 200, { kind: 'TENANT', roleType: 'FRONTDESK' });
+assert.equal(frontdeskWorkbench.data.isOwner, false);
+const navigationCount = navigations.length;
+frontdeskWorkbench.openStaff();
+assert.equal(navigations.length, navigationCount);
+const frontdeskStaff = page(staff);
+frontdeskStaff.onShow();
+reply(1, 200, { kind: 'TENANT', roleType: 'FRONTDESK' });
+assert.equal(frontdeskStaff.data.state, 'error');
+assert.equal(frontdeskStaff.data.errorMessage, '仅老板可管理员工');
+console.log('S5 OK FRONTDESK 无员工管理入口，直达 staff 被拒绝');
+
+// 服务端已存在 PENDING 的 400 必须原样显示，而非泛化为网络错误。
+requests.length = 0;
+store[config.storage.token] = 'tenant-owner';
+const duplicateInvite = page(staff);
+duplicateInvite.onShow();
+reply(0, 200, { kind: 'TENANT', roleType: 'OWNER', phoneTail: '8000' });
+duplicateInvite.submitInvite({ detail: { value: { phone: '13800138000' } } });
+reply(1, 400, { message: '已有待消费邀请' });
+assert.equal(duplicateInvite.data.errorMessage, '已有待消费邀请');
+assert.equal(duplicateInvite.data.submitting, false);
+console.log('S6 OK 重复 PENDING 邀请显示已有待消费邀请');

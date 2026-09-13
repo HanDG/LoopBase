@@ -6,7 +6,7 @@ const PHONE_RE = /^\d{6,20}$/;
 /**
  * 登录/绑定页（计划 T7 / 规格 §3、§5、§6.4、§6.6 v3.1）。
  * 状态机：autoLogin（wx.login 换会话）→ UNBOUND 显示仅手机号绑定表单（无验证码——
- * 手机号是声明字段 §3a）→ 成功进入占位商户页（T10 前占位）；分类拒绝统一提示。
+ * 手机号是声明字段 §3a）→ 平台会话成功后进入商户选择页；分类拒绝统一提示。
  * fakeIdentity=true 时顶部渲染「模拟身份」面板：选择即写存储并清除既有本地会话，
  * 此后登录/绑定 code = dev:openid:<所选>；false 时不渲染、不接管 wx.login。
  */
@@ -96,11 +96,10 @@ Page({
     if (gen !== this.loginGen) return;   // 旧代次（已切换身份）→ 忽略，不写回旧 token
     this._loginInFlight = false;
     wx.setStorageSync(config.storage.token, data.token);
-    this.setData({
-      state: 'bound',
-      kind: data.kind,
-      merchants: data.merchants || []
-    });
+    // 登录、首绑都只签发平台会话；商户页再以 /api/me/tenants 的服务端事实决定
+    // 单商户自动进入还是显示列表。代次和 token 归属均仍匹配才跳转。
+    if (gen !== this.loginGen || wx.getStorageSync(config.storage.token) !== data.token) return;
+    wx.reLaunch({ url: '/pages/tenants/tenants' });
   },
 
   onPhoneInput(e) {

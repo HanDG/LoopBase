@@ -1,7 +1,10 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/login-confirm/login-confirm"
+    "pages/login-confirm/login-confirm",
+    "pages/tenants/tenants",
+    "pages/workbench/workbench",
+    "pages/staff/staff"
   ],
   "window": {
     "navigationBarTitleText": "LoopBase",
