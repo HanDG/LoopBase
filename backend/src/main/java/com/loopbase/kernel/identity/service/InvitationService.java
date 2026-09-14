@@ -89,6 +89,24 @@ public class InvitationService {
     }
 
     /**
+     * 失效①（计划 T11 / §4 邀请生命周期）：该手机号在本租户的全部 PENDING 前台邀请 →
+     * INVALIDATED(REVOKED)，撤权/转让在同一事务内调用。条件 UPDATE（仅 PENDING 行），
+     * 与消费（{@link #consumePendingFor}）经同一身份行锁串行——先提交者生效：
+     * 消费先提交则本 UPDATE 命中 0 行；撤权先提交则消费的 PENDING 读取看不到该行
+     * （绑定不复活停用角色，§4「撤权后送达的旧邀请消费无效果」）。
+     */
+    public void invalidatePendingFrontdeskFor(Long tenantId, String phone) {
+        invitationMapper.update(null, Wrappers.<Invitation>lambdaUpdate()
+                .eq(Invitation::getTenantId, tenantId)
+                .eq(Invitation::getPhone, phone)
+                .eq(Invitation::getRoleType, RoleType.FRONTDESK)
+                .eq(Invitation::getStatus, InvitationStatus.PENDING)
+                .set(Invitation::getStatus, InvitationStatus.INVALIDATED)
+                .set(Invitation::getInvalidateReason, InvitationInvalidateReason.REVOKED)
+                .set(Invitation::getInvalidatedAt, OffsetDateTime.now()));
+    }
+
+    /**
      * 消费该手机号的全部 PENDING 邀请（绑定事务内调用；单条 PENDING 到多条理论上受
      * 部分唯一索引限制为每 (租户, 手机号) 一条，但同一手机号可在多租户各持一条 PENDING）。
      */

@@ -1,6 +1,6 @@
 package com.loopbase.kernel.identity.domain;
 
-/** admin_audit.op_code 值域（T4 审计基座；T6 登录确认五态全量 + 换发；T8 开租户）。 */
+/** admin_audit.op_code 值域（T4 审计基座；T6 登录确认五态全量 + 换发；T8 开租户；T11 治理四操作）。 */
 public enum AdminAuditOpCode {
     /** 空库 bootstrap 首位管理员（§8 ② v5–v8 冻结项）。 */
     ADMIN_BOOTSTRAP,
@@ -23,5 +23,13 @@ public enum AdminAuditOpCode {
     /** PC 换发全权 PLATFORM_ADMIN 会话（§8a 确认成功后的唯一放行出口）。 */
     LOGIN_CONFIRM_COMPLETED,
     /** 平台管理员开租户（§4.1 v1 唯一路径；租户级操作，target tenant 审计，T8）。 */
-    TENANT_CREATE
+    TENANT_CREATE,
+    /** 管理员面撤销前台角色（§8 v19 撤权；老板面无管理审计——双操作面语义，T11）。 */
+    ROLE_REVOKE,
+    /** 转让老板（§8 v19；旧老板角色停用+会话撤销+邀请失效，新老板直接物化，T11）。 */
+    OWNER_TRANSFER,
+    /** 停用租户（§8 v4；version+1 + 该租户全部会话撤销，幂等重停审计照落，T11）。 */
+    TENANT_DISABLE,
+    /** 启用租户（§8 v4；不递增版本、不复活已撤销会话，幂等重启审计照落，T11）。 */
+    TENANT_ENABLE
 }

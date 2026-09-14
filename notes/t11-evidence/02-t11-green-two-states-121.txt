@@ -1,0 +1,49 @@
+# T11 绿 · 两态全量验证证据（实现落位后）
+
+## plain 态（免 PG 门控属性，clean——主源码构造器签名有变更）
+
+命令（WSL LoopBase backend）：
+
+    mvn -f backend/pom.xml -ntp clean test
+    EXIT=0，BUILD SUCCESS
+
+合计：Tests run: 121, Failures: 0, Errors: 0, Skipped: 98。
+23 run = 非门控单测全跑（ArchitectureWallTest 6 + MiniappAuthControllerTest 2 +
+AuthTokenFilterWhitelistTest 7 + WeChatMiniappSessionExchangeTest 2 + BindingServiceClassifyTest 6）。
+98 skipped = 10 个 PG 门控 IT 类全部正常跳过（较 T10 交付态 88 → 98，+10 = TenantGovernanceIT）。
+
+## PG 门控态（防漏跑门控，全量执行）
+
+命令（WSL LoopBase 根）：
+
+    scripts/backend-pg-tests.sh
+    EXIT=0（预检 loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通 →
+    mvn test -Dloopbase.postgres.enabled=true 全量 → 逐类核对）
+
+    Tests run: 121, Failures: 0, Errors: 0, Skipped: 0
+    backend-pg-tests: 预期集成测试类 10 个（逐类核对 surefire 报告）
+    backend-pg-tests: 通过——预期 10 个集成测试类全部实际执行（跳过数均小于执行数），
+    合并 Tests run = 121
+
+与 T10 交付态（111）对照：+10 = TenantGovernanceIT（本任务新 IT，10 用例）；
+其余 9 类计数不变——InvitationService/SessionService 为本任务触碰文件，其既有消费/
+轮换路径用例（InvitationConsumptionIT / TenantSessionIT / LoginConfirmationIT /
+MiniappAuthIT 等）全绿，零回归。
+
+单类复跑（判别实测恢复后的最终代码态）：
+
+    mvn -f backend/pom.xml -ntp test -Dloopbase.postgres.enabled=true \
+        -Dtest='TenantGovernanceIT' -Dsurefire.failIfNoSpecifiedTests=false
+    Tests run: 10, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS（Time elapsed: 19.06 s）
+
+TenantGovernanceIT 10 用例逐名（全部执行、全部通过）：
+1. ownerSideRevokeTakesEffectWithoutAdminAudit
+2. adminSideRevokeSameEffectWithRoleRevokeAudit
+3. revokedFrontdeskNotRevivedByReinviteRebindThenFreshRowOnNewInvite
+4. transferOwnerSwapsRolesSessionsInvitationWithAudit
+5. transferOwnerPreconditionFailuresAndFrontdeskPromotion
+6. disableThenEnableRevokesAllSessionsNoRevivalIdempotent
+7. revokeBlocksOnFrontdeskIdentityRowLockLateRebindSkipsInvalidatedInvitation
+8. rebindBlocksOnIdentityRowLockThenRevokeStopsFreshActiveRow
+9. concurrentTransfersSerializeOnGrantDomainSingleActiveOwner
+10. disableRejectedWhenOperatorGrantRevokedAfterGuardPass

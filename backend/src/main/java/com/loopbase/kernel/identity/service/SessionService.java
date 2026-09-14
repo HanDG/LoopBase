@@ -143,6 +143,37 @@ public class SessionService {
                 .set(Session::getRevokedAt, OffsetDateTime.now()));
     }
 
+    /**
+     * 撤销某身份在某租户的全部会话（计划 T11 撤权/转让；CAS revoked=false→true）。
+     * 撤权范围 = 该身份该租户：平台会话（tenant_id NULL）不受影响——被撤前台仍可
+     * 平台重登（我的商户为空，§10）。与并发签发（selectTenant 不取身份行锁）交错时，
+     * 撤权后签发的 TENANT 会话经角色/租户版本与 active 校验在下一请求 401（fail-closed）。
+     */
+    @Transactional
+    public void revokeForIdentityTenant(Long identityId, Long tenantId) {
+        sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
+                .eq(Session::getIdentityId, identityId)
+                .eq(Session::getTenantId, tenantId)
+                .eq(Session::getRevoked, false)
+                .set(Session::getRevoked, true)
+                .set(Session::getRevokedAt, OffsetDateTime.now()));
+    }
+
+    /**
+     * 撤销某租户的全部会话（计划 T11 停用；CAS revoked=false→true）。撤销标记使
+     * 重新启用不复活旧会话（§8 v4 启用不递增版本、不动会话）；停用与并发签发交错时，
+     * 停用提交后才提交的新 TENANT 会话由 tenant version+1 的版本等值校验兜底 401
+     * （validateRow 双保险，§6.2）。
+     */
+    @Transactional
+    public void revokeAllForTenant(Long tenantId) {
+        sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
+                .eq(Session::getTenantId, tenantId)
+                .eq(Session::getRevoked, false)
+                .set(Session::getRevoked, true)
+                .set(Session::getRevokedAt, OffsetDateTime.now()));
+    }
+
     /** 校验序：撤销 → 过期 → 身份状态 → kind 对应校验（§6.2 表）。 */
     private Optional<SessionView> validateRow(Session s) {
         if (Boolean.TRUE.equals(s.getRevoked())) {

@@ -1,0 +1,38 @@
+# T11 红（测试先行）· 实现前 TenantGovernanceIT 全量失败证据
+
+命令（WSL LoopBase，实现代码尚未落位——五个新端点全部 404）：
+
+    mvn -f backend/pom.xml -ntp test -Dloopbase.postgres.enabled=true \
+        -Dtest='TenantGovernanceIT' -Dsurefire.failIfNoSpecifiedTests=false
+    EXIT≠0，BUILD FAILURE（Time elapsed: 47.97 s，2026-09-14T09:0x）
+
+    Tests run: 10, Failures: 10, Errors: 0, Skipped: 0
+
+10/10 全红，两类失败形态（正是任务书要求「先写一个会失败的真实 PostgreSQL 集成测试」的判别面）：
+
+形态一 —— 新端点不存在（HTTP 404）：
+
+    adminSideRevokeSameEffectWithRoleRevokeAudit:431 管理员面撤权应成功 ==> expected: <200> but was: <404>
+    disableThenEnableRevokesAllSessionsNoRevivalIdempotent:656 expected: <200> but was: <404>
+    （ownerSide / revokedFrontdeskNotRevived / transferOwnerSwaps / transferOwnerPrecondition /
+      rebindBlocks 同型：撤权/转让/停用调用全部 expected 200/400 but was 404）
+
+形态二 —— 锁纪律判别（实现不取锁 → 不阻塞 → 10s 超时显式失败，非时序侥幸通过）：
+
+    revokeBlocksOnFrontdeskIdentityRowLockLateRebindSkipsInvalidatedInvitation:737
+      撤权事务必须阻塞在前台 identity 行锁上（与消费同锁序串行）:
+      [java.lang.AssertionError: 10s 内未见阻塞在本事务行锁上的被测事务——交错未固定，
+       本测试不得以未确认的时序出结果]
+    concurrentTransfersSerializeOnGrantDomainSingleActiveOwner:840
+      双转让必须排队进 grant 域锁（串行化）:
+      [java.lang.AssertionError: 2 个被测事务 10s 内未排队进 grant 域锁——交错未固定…]
+    disableRejectedWhenOperatorGrantRevokedAfterGuardPass:889
+      disable 应阻塞在 grant 域锁（Guard 已放行、服务未执行）:
+      [java.lang.AssertionError: 1 个被测事务 10s 内未排队进 grant 域锁——交错未固定…]
+
+备注（测试自纠，非实现变化）：首轮红跑中 ownerSideRevoke 曾在构造素材时失败于
+「前台首次绑定入职应成功 ==> expected: <200> but was: <400>」——同一手机号以第二个
+openid 二次绑定属 OPENID_CONFLICT 拒绝面（身份合并保护，既有行为）。测试构造改为
+经重登（NO_CHANGE 按手机号跨租户消费 PENDING）取得 B 租户角色行后，ownerSideRevoke
+推进到撤权断言的 404 红（即上文形态一）。首轮全量 10 行失败输出与本文件所列两形态
+一一对应，仅行号差（测试结构微调）。

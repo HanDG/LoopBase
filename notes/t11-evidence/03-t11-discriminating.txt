@@ -1,0 +1,50 @@
+# T11 判别力实测 · 三处语义回退各自致红，恢复后全绿
+
+方法：对实现做最小语义回退（Edit 单点改动）→ 单跑对应用例 → 必须以「该语义的
+失败特征」变红（而非碰巧失败）→ 精确恢复 → 最终全量门控复跑绿（见 02）。
+每步均真实 PostgreSQL（loopbase-pg / loopbase_test / 55432）。
+
+## 回退一：撤权去掉目标身份行锁（撤权×消费串行化点）
+
+回退：RoleService.revokeFrontdeskCore 删除首行 identityMapper.lockStatusById(...)。
+
+    mvn … -Dtest='TenantGovernanceIT#revokeBlocksOnFrontdeskIdentityRowLockLateRebindSkipsInvalidatedInvitation'
+    Tests run: 1, Failures: 1
+    撤权事务必须阻塞在前台 identity 行锁上（与消费同锁序串行）:
+    [java.lang.AssertionError: 10s 内未见阻塞在本事务行锁上的被测事务——交错未固定…]
+
+判别点：撤权不再与绑定/消费在同一 identity 行上串行 → 持锁事务等不到被测请求阻塞
+→ 10s 超时显式失败。用例 7a 钉死的是「撤权必须取目标身份行锁」这一锁纪律本身。
+
+## 回退二：转让去掉 grant 域 advisory 锁（并发转让串行化点）
+
+回退：RoleService.transferOwner 删除首行 grantService.lockGrantDomain()。
+
+    mvn … -Dtest='TenantGovernanceIT#concurrentTransfersSerializeOnGrantDomainSingleActiveOwner'
+    Tests run: 1, Failures: 1
+    双转让必须排队进 grant 域锁（串行化）:
+    [java.lang.AssertionError: 2 个被测事务 10s 内未排队进 grant 域锁——交错未固定…]
+
+判别点：双转让不再经域锁串行 → 等不到 2 个等待者 → 超时失败。advisory 是
+「全部读取发生在先到者提交后 → 结构性无双 OWNER」的前提。
+
+## 回退三：撤权三元组 CAS 改为按 roleId 行级 CAS（identity 级撤权语义）
+
+回退：RoleService.revokeFrontdeskCore 的角色停用 UPDATE 谓词由
+(identity, tenant, FRONTDESK, ACTIVE) 改为 (id = role.id, ACTIVE)。
+
+    mvn … -Dtest='TenantGovernanceIT#revokedFrontdeskNotRevivedByReinviteRebindThenFreshRowOnNewInvite'
+    Tests run: 1, Failures: 1
+    旧 roleId 撤权停用当前 active 行（identity 级语义，新行 version 1）:
+    ==> expected: <[DISABLED|1|true, DISABLED|1|true]> but was: <[DISABLED|1|true, ACTIVE|0|false]>
+
+判别点：行级 CAS 下，管理员视角停留在旧行 id 的撤权放过了重新入职物化的新 active 行
+——即「旧行已停、新行存活」复活洞的本体复现（新行保持 ACTIVE|0|false）。
+
+## 恢复后终态
+
+三处回退均以精确反向 Edit 恢复（与回退前逐字符一致），随后：
+
+    scripts/backend-pg-tests.sh
+    Tests run: 121, Failures: 0, Errors: 0, Skipped: 0
+    预期 10 个集成测试类全部实际执行，合并 Tests run = 121（证据 02）

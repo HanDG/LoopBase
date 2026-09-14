@@ -1,25 +1,45 @@
 package com.loopbase.kernel.identity.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.loopbase.kernel.identity.domain.AdminAuditOpCode;
+import com.loopbase.kernel.identity.domain.AuditScope;
+import com.loopbase.kernel.identity.domain.Identity;
 import com.loopbase.kernel.identity.domain.Role;
 import com.loopbase.kernel.identity.domain.RoleStatus;
 import com.loopbase.kernel.identity.domain.RoleType;
 import com.loopbase.kernel.identity.domain.Tenant;
 import com.loopbase.kernel.identity.domain.TenantStatus;
+import com.loopbase.kernel.identity.domain.WechatApplication;
 import com.loopbase.kernel.identity.mapper.IdentityMapper;
 import com.loopbase.kernel.identity.mapper.RoleMapper;
 import com.loopbase.kernel.identity.mapper.TenantMapper;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 商户角色物化接口（计划 T8 落位；T9 消费收口与 activeMerchantRoles 同文件扩展）。
+ * 商户角色物化接口（计划 T8 落位；T9 消费收口与 activeMerchantRoles 同文件扩展；
+ * T11 撤权双操作面与老板转让同文件扩展）。
  *
  * <p>物化语义（§4 消费物化同口径）：仅当该身份在该租户无 active 同角色行时插入新 active
  * 行——幂等跳过既有 active；永不重新激活已停用（DISABLED）角色行（重新授权 = 新行，
  * 不是旧行复活）。同一 (身份, 租户, 角色类型) 的 active 唯一性由 uk_role_identity_tenant_role_active
  * 部分唯一索引承载。
+ *
+ * <p>撤权（T11 / §8 v19）锁序：目标身份行锁（{@link IdentityMapper#lockStatusById}，
+ * 与绑定/消费同一串行化点）→ 失效未消费邀请（{@link InvitationService#invalidatePendingFrontdeskFor}
+ * 条件 UPDATE）→ 三元组 CAS 停 active 角色（identity 级语义：旧 roleId 亦停当前
+ * active 行）→ 撤该身份该租户会话。管理员面在 grant 域锁内重验操作人（openTenant
+ * 同型 TOCTOU 闭合）并落 ROLE_REVOKE 审计；老板面纯读校验调用方 OWNER∧active
+ * （generateFrontdesk 先例，无管理审计——双操作面语义）。
+ *
+ * <p>转让（T11 / §8 v19）：grant 域锁串行化并发转让（全部读取发生在先到者提交后，
+ * 结构性无双 OWNER）→ 前置校验（租户 ACTIVE、新老板身份在、在位老板在、非本人、
+ * 持 MINIAPP 凭证）→ 锁 {旧, 新} 身份行（id 升序，与绑定单锁无环）→ 停旧老板
+ * OWNER 行 + 无条件停新老板 FRONTDESK 行（0 行 = 非前台）+ 物化新老板 OWNER +
+ * 撤双方该租户会话 + 失效旧老板手机号 PENDING 邀请 + OWNER_TRANSFER 审计。
  */
 @Service
 public class RoleService {
@@ -35,11 +55,26 @@ public class RoleService {
     private final RoleMapper roleMapper;
     private final TenantMapper tenantMapper;
     private final IdentityMapper identityMapper;
+    private final IdentityService identityService;
+    private final CredentialService credentialService;
+    private final SessionService sessionService;
+    private final InvitationService invitationService;
+    private final AdminAuditService auditService;
+    private final PlatformAdminGrantService grantService;
 
-    public RoleService(RoleMapper roleMapper, TenantMapper tenantMapper, IdentityMapper identityMapper) {
+    public RoleService(RoleMapper roleMapper, TenantMapper tenantMapper, IdentityMapper identityMapper,
+                       IdentityService identityService, CredentialService credentialService,
+                       SessionService sessionService, InvitationService invitationService,
+                       AdminAuditService auditService, PlatformAdminGrantService grantService) {
         this.roleMapper = roleMapper;
         this.tenantMapper = tenantMapper;
         this.identityMapper = identityMapper;
+        this.identityService = identityService;
+        this.credentialService = credentialService;
+        this.sessionService = sessionService;
+        this.invitationService = invitationService;
+        this.auditService = auditService;
+        this.grantService = grantService;
     }
 
     /**
@@ -104,5 +139,170 @@ public class RoleService {
     public String tenantName(Long tenantId) {
         Tenant tenant = tenantMapper.selectById(tenantId);
         return tenant == null ? null : tenant.getName();
+    }
+
+    // ------------------------------------------------ T11 撤权（§8 v19 双操作面）
+
+    /**
+     * 老板面撤前台权（计划 T11）：同一事务内停用该前台 active 角色、失效其未消费邀请、
+     * 撤其该租户全部会话；无管理审计（双操作面语义）。调用方 OWNER∧active 为纯读校验
+     * （generateFrontdesk 先例）——与并发转让的交错遵循同一既有窗口，撤权目标身份行锁
+     * 与转让 {旧, 新} 锁序无环。
+     */
+    @Transactional
+    public void revokeFrontdeskByOwner(Long tenantId, Long roleId, Long callerIdentityId) {
+        requireActiveOwner(tenantId, callerIdentityId);
+        Role role = requireFrontdeskRole(roleId);
+        if (!tenantId.equals(role.getTenantId())) {
+            throw new TenantOperationException("跨租户角色拒绝", true);
+        }
+        revokeFrontdeskCore(tenantId, role);
+    }
+
+    /**
+     * 管理员面撤前台权（计划 T11）：效果与老板面一致 + ROLE_REVOKE 审计（target
+     * tenant/identity、受影响租户清单、参数摘要）。grant 域锁内重验操作人
+     * （Guard 放行后 grant 被停用并提交的窗口 → AdminGrantException，openTenant 同型）。
+     * 幂等：对已停用角色再撤 = 200 + 审计照落（version 不再递增）。
+     */
+    @Transactional
+    public void revokeFrontdeskByAdmin(Long tenantId, Long roleId, Long operatorIdentityId) {
+        grantService.lockGrantDomain();
+        grantService.requireActiveOperator(operatorIdentityId);
+        Role role = requireFrontdeskRole(roleId);
+        if (!tenantId.equals(role.getTenantId())) {
+            throw new TenantOperationException("角色不存在或非本租户前台角色");
+        }
+        Identity target = revokeFrontdeskCore(tenantId, role);
+        auditService.recordTenantTarget(AuditScope.TENANT,
+                AdminAuditOpCode.ROLE_REVOKE,
+                operatorIdentityId, tenantId, target == null ? null : target.getId(),
+                "roleId=" + roleId + ",phone="
+                        + (target == null ? "unknown" : target.getPhone()));
+    }
+
+    /**
+     * 撤权核心（两操作面共用）：目标身份行锁 → 失效未消费邀请 → 三元组 CAS 停 active
+     * 行 → 撤该身份该租户会话。CAS 按 (identity, tenant, FRONTDESK, ACTIVE) 而非行 id
+     * ——identity 级撤权语义：调用方持有的旧 roleId 亦停掉该身份当前 active 行（防
+     * 「旧行已停、新行存活」复活洞）。身份行锁与绑定/消费（consumePendingFor 前持
+     * 同一锁）串行：先提交者生效，全交错无角色复活中间态。
+     */
+    private Identity revokeFrontdeskCore(Long tenantId, Role role) {
+        identityMapper.lockStatusById(role.getIdentityId());
+        Identity target = identityMapper.selectById(role.getIdentityId());
+        if (target != null) {
+            invitationService.invalidatePendingFrontdeskFor(tenantId, target.getPhone());
+        }
+        roleMapper.update(null, Wrappers.<Role>lambdaUpdate()
+                .eq(Role::getIdentityId, role.getIdentityId())
+                .eq(Role::getTenantId, tenantId)
+                .eq(Role::getRoleType, RoleType.FRONTDESK)
+                .eq(Role::getStatus, RoleStatus.ACTIVE)
+                .set(Role::getStatus, RoleStatus.DISABLED)
+                .setSql("version = version + 1")
+                .set(Role::getDisabledAt, OffsetDateTime.now()));
+        sessionService.revokeForIdentityTenant(role.getIdentityId(), tenantId);
+        return target;
+    }
+
+    /** 老板面调用方校验：本租户 active OWNER 行（纯读，generateFrontdesk 同款）。 */
+    private void requireActiveOwner(Long tenantId, Long callerIdentityId) {
+        Role ownerRole = roleMapper.selectOne(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getIdentityId, callerIdentityId)
+                .eq(Role::getTenantId, tenantId)
+                .eq(Role::getRoleType, RoleType.OWNER)
+                .eq(Role::getStatus, RoleStatus.ACTIVE));
+        if (ownerRole == null) {
+            throw new TenantOperationException("仅本租户老板可撤权", true);
+        }
+    }
+
+    /** 撤权目标定位：roleId 存在且为前台角色（不校验行状态——旧/停用行同样可作撤权入口）。 */
+    private Role requireFrontdeskRole(Long roleId) {
+        if (roleId == null) {
+            throw new TenantOperationException("roleId 必填");
+        }
+        Role role = roleMapper.selectById(roleId);
+        if (role == null || role.getRoleType() != RoleType.FRONTDESK) {
+            throw new TenantOperationException("角色不存在或非前台角色");
+        }
+        return role;
+    }
+
+    // ------------------------------------------------ T11 转让（§8 v19）
+
+    /**
+     * 转让老板（计划 T11，管理员操作）：grant 域锁（串行化并发转让，全部读取发生在
+     * 先到者提交后——结构性无双 OWNER）→ 前置校验（§10 明确提示 + 零副作用）→
+     * 锁 {旧, 新} 身份行（id 升序，与绑定单锁无环）→ 停旧老板 OWNER 行、无条件停
+     * 新老板 FRONTDESK 行（0 行 = 非前台，免前置读 TOCTOU）、物化新老板 OWNER
+     * （D17 直接物化，不经邀请）→ 撤双方该租户会话、失效旧老板手机号 PENDING 邀请
+     * → OWNER_TRANSFER 审计。
+     */
+    @Transactional
+    public void transferOwner(Long tenantId, String newOwnerPhone, Long operatorIdentityId) {
+        grantService.lockGrantDomain();
+        grantService.requireActiveOperator(operatorIdentityId);
+        Tenant tenant = tenantMapper.selectById(tenantId);
+        if (tenant == null || tenant.getStatus() != TenantStatus.ACTIVE) {
+            throw new TenantOperationException("该租户不存在或已停用");
+        }
+        Identity newOwner = identityService.locateActiveByPhone(newOwnerPhone)
+                .orElseThrow(() -> new TenantOperationException("新老板身份不存在"));
+        Role currentOwner = activeOwnerRole(tenantId);
+        if (currentOwner == null) {
+            throw new TenantOperationException("该租户无在位老板");
+        }
+        Long oldOwnerId = currentOwner.getIdentityId();
+        if (oldOwnerId.equals(newOwner.getId())) {
+            throw new TenantOperationException("新老板即当前老板，无需转让");
+        }
+        if (credentialService.findActiveByIdentityAndApp(newOwner.getId(),
+                WechatApplication.MINIAPP).isEmpty()) {
+            throw new TenantOperationException("新老板未登录过小程序，无法转让");
+        }
+        // {旧, 新} 身份行锁（id 升序）：与绑定/撤权的单身份锁无环；advisory 已排除转让互斥
+        identityMapper.lockStatusById(Math.min(oldOwnerId, newOwner.getId()));
+        identityMapper.lockStatusById(Math.max(oldOwnerId, newOwner.getId()));
+        // 停旧老板 OWNER 行（域锁内读到的在位行即当前行——OWNER 行仅本方法与开租户写）
+        roleMapper.update(null, Wrappers.<Role>lambdaUpdate()
+                .eq(Role::getIdentityId, oldOwnerId)
+                .eq(Role::getTenantId, tenantId)
+                .eq(Role::getRoleType, RoleType.OWNER)
+                .eq(Role::getStatus, RoleStatus.ACTIVE)
+                .set(Role::getStatus, RoleStatus.DISABLED)
+                .setSql("version = version + 1")
+                .set(Role::getDisabledAt, OffsetDateTime.now()));
+        // 无条件停新老板前台行（升老板即卸前台；0 行 = 非前台）
+        roleMapper.update(null, Wrappers.<Role>lambdaUpdate()
+                .eq(Role::getIdentityId, newOwner.getId())
+                .eq(Role::getTenantId, tenantId)
+                .eq(Role::getRoleType, RoleType.FRONTDESK)
+                .eq(Role::getStatus, RoleStatus.ACTIVE)
+                .set(Role::getStatus, RoleStatus.DISABLED)
+                .setSql("version = version + 1")
+                .set(Role::getDisabledAt, OffsetDateTime.now()));
+        materializeActive(newOwner.getId(), tenantId, RoleType.OWNER);
+        sessionService.revokeForIdentityTenant(oldOwnerId, tenantId);
+        sessionService.revokeForIdentityTenant(newOwner.getId(), tenantId);
+        Identity oldOwner = identityMapper.selectById(oldOwnerId);
+        if (oldOwner != null) {
+            invitationService.invalidatePendingFrontdeskFor(tenantId, oldOwner.getPhone());
+        }
+        auditService.recordTenantTarget(AuditScope.TENANT,
+                AdminAuditOpCode.OWNER_TRANSFER,
+                operatorIdentityId, tenantId, newOwner.getId(),
+                "newOwnerPhone=" + newOwnerPhone + ",oldOwnerIdentityId=" + oldOwnerId
+                        + ",newOwnerIdentityId=" + newOwner.getId());
+    }
+
+    /** 本租户在位老板行（active OWNER；uk 不约束跨身份，域锁内至多一条，LIMIT 1 防御）。 */
+    private Role activeOwnerRole(Long tenantId) {
+        return roleMapper.selectOne(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getTenantId, tenantId)
+                .eq(Role::getRoleType, RoleType.OWNER)
+                .eq(Role::getStatus, RoleStatus.ACTIVE)
+                .last("LIMIT 1"));
     }
 }
