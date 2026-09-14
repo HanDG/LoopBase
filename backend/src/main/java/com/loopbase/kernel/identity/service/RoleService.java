@@ -148,7 +148,8 @@ public class RoleService {
      * 撤其该租户全部会话；无管理审计（双操作面语义）。锁序（T11 修复轮 P1-3）：先入
      * 转让共用 grant 域锁再校验调用方 OWNER∧active——请求过检后若阻塞在前台身份行锁上，
      * 并发转让（同域锁）必排队其后，老板校验因「转让必然晚于本事务提交」而成立；修复前
-     * 纯读校验不进域锁（generateFrontdesk 先例），旧 OWNER 请求可在转让提交后仍完成撤权。
+     * 纯读校验不进域锁（generateFrontdesk 同型，F2 修复起统一进域锁），旧 OWNER 请求
+     * 可在转让提交后仍完成撤权。
      * 其后 identity → session 与管理员面/转让同序无环。
      */
     @Transactional

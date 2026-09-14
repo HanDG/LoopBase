@@ -98,6 +98,14 @@ public class TenantService {
      * （TOCTOU 闭合，openTenant 同型）。停用与并发 selectTenant 签发交错时，停用提交后
      * 才提交的新 TENANT 会话由 tenant version 递增的版本等值校验兜底 401（validateRow
      * 双保险，无需显式租户行锁）。
+     *
+     * <p>审计前移事务首（对称扫描 F1 修复）：admin_audit 的 operator/target FK 使审计
+     * INSERT 对 identity/tenant 行取 FOR KEY SHARE——排在前维持 identity → session
+     * 全局锁序；排在尾（租户行 UPDATE + 会话扫除之后）则 operator == 并发轮换身份时
+     * （backToPlatform 持 identity FOR UPDATE 等该租户会话行 CAS）反向成环，PG 死锁
+     * 检测杀其一（500）。审计参数不依赖更新结果，重排零语义变化；租户存在性已验，
+     * target FK 满足。enableTenant 不扫会话、行锁面（advisory + 租户行 NO KEY UPDATE）
+     * 无并发轮换等待点（FOR KEY SHARE 与 NO KEY UPDATE 兼容），尾部审计无环——不动。
      */
     @Transactional
     public void disableTenant(Long tenantId, Long operatorIdentityId) {
@@ -107,6 +115,9 @@ public class TenantService {
         if (tenant == null) {
             throw new TenantOperationException("该租户不存在");
         }
+        auditService.recordTenantTarget(AuditScope.TENANT,
+                AdminAuditOpCode.TENANT_DISABLE,
+                operatorIdentityId, tenantId, null, "tenantId=" + tenantId);
         tenantMapper.update(null, Wrappers.<Tenant>lambdaUpdate()
                 .eq(Tenant::getId, tenantId)
                 .eq(Tenant::getStatus, TenantStatus.ACTIVE)
@@ -114,9 +125,6 @@ public class TenantService {
                 .setSql("version = version + 1")
                 .set(Tenant::getDisabledAt, OffsetDateTime.now()));
         sessionService.revokeAllForTenant(tenantId);
-        auditService.recordTenantTarget(AuditScope.TENANT,
-                AdminAuditOpCode.TENANT_DISABLE,
-                operatorIdentityId, tenantId, null, "tenantId=" + tenantId);
     }
 
     /**

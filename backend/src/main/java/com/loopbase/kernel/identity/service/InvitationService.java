@@ -13,6 +13,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 商户邀请服务（计划 T5 消费 + T8 生成 / 规格 §4 邀请生命周期）。
@@ -37,10 +38,13 @@ public class InvitationService {
 
     private final InvitationMapper invitationMapper;
     private final RoleMapper roleMapper;
+    private final PlatformAdminGrantService grantService;
 
-    public InvitationService(InvitationMapper invitationMapper, RoleMapper roleMapper) {
+    public InvitationService(InvitationMapper invitationMapper, RoleMapper roleMapper,
+                             PlatformAdminGrantService grantService) {
         this.invitationMapper = invitationMapper;
         this.roleMapper = roleMapper;
+        this.grantService = grantService;
     }
 
     /**
@@ -48,8 +52,17 @@ public class InvitationService {
      * 仅本租户老板（OWNER ∧ active，调用方上下文校验——查本租户行，跨租户声称一并拒绝）、
      * 本人租户、role_type 仅 FRONTDESK；(租户, 手机号) 已有 PENDING → 唯一索引拒绝
      * （uk_invitation_tenant_phone_pending 承载，提示「已有待消费邀请」）。
+     *
+     * <p>锁序（对称扫描 F2 修复，P1-3 撤权同型）：OWNER 纯读校验先进转让共用 grant
+     * 域锁（{@code pg_advisory_xact_lock(920501)} 事务级，本方法因此 @Transactional）。
+     * 修复前校验不进域锁：请求过检后阻塞在邀请 INSERT 的 created_by FK FOR KEY SHARE
+     * 上时，并发转让可径直提交（旧老板停用、新老板物化），邀请仍生成 PENDING——转让的
+     * 失效①只按旧老板手机号收口，不失效其创建的邀请。修复后转让必排队其后，校验时点
+     * 即与转让的串行点；域锁内校验与插入同事务原子。
      */
+    @Transactional
     public void generateFrontdesk(Long tenantId, String phone, Long creatorIdentityId) {
+        grantService.lockGrantDomain();
         if (phone == null || phone.isBlank()) {
             throw new InvitationOperationException("phone 必填");
         }

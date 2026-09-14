@@ -1263,4 +1263,145 @@ class TenantGovernanceIT extends AbstractPostgresIT {
         assertEquals(401, status(getJson("/api/me", ownerTenantToken)), "旧老板会话 401");
         assertEquals(1, auditRows("OWNER_TRANSFER").size(), "转让审计在位");
     }
+
+    /**
+     * F1 停用租户与返回商户选择死锁（对称扫描发现）：disableTenant 尾部 TENANT_DISABLE
+     * 审计 INSERT 对 operator identity 行取 FOR KEY SHARE（admin_audit FK），排在租户行
+     * UPDATE 与会话扫除之后——operator == 轮换身份（管理员兼商户角色双标签页）时与
+     * backToPlatform（identity FOR UPDATE → session UPDATE）反向成环：停用持扫除的租户
+     * 会话行等审计 KEY SHARE × 轮换持 identity 行等该会话行 CAS，PG 死锁检测杀其一
+     * （500）。修复语义：审计前移事务首（KEY SHARE 先于租户行/扫除锁，identity 先行
+     * 不变量）——轮换排队在停用的 KEY SHARE 上，停用先提交，轮换撤销 CAS 落空被拒
+     * （403 终态拒绝，非 500）。
+     */
+    @Test
+    void disableAndBackToPlatformInterleaveWithoutDeadlock() throws Exception {
+        long adminId = bootstrapFirstAdmin();
+        String adminToken = issueToken(adminId, SessionKind.PLATFORM_ADMIN);
+        long tenantId = openTenantViaApi(adminToken, "康桥口腔", OWNER_PHONE);
+        // 管理员兼商户（前台）角色 + 直签 TENANT 会话——operator == 轮换身份的触发面
+        insertRole(adminId, tenantId, RoleType.FRONTDESK);
+        SessionService.IssuedSession tenantSession = sessionService.issue(
+                new SessionService.IssueSpec(adminId, SessionKind.TENANT, false, tenantId,
+                        RoleType.FRONTDESK, 0L, 0L, SessionChannel.MINIAPP, "dev:openid:o-f1"));
+
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch confirmed = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdSessionLockUntilReleased(tenantSession.sessionId(),
+                "UPDATE session SET expires_at = expires_at WHERE id = "
+                        + tenantSession.sessionId(),
+                locked, confirmed, release);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> disableResponses = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> rotateResponses = new CopyOnWriteArrayList<>();
+        Thread disable = new Thread(() -> disableResponses.add(postJson(
+                "/api/admin/tenants/" + tenantId + "/disable", adminToken, null)));
+        Thread rotate = new Thread(() -> rotateResponses.add(postJson(
+                "/api/session/back-to-platform", tenantSession.token(), null)));
+        try {
+            // 停用先至：阻塞在按租户扫除的会话行 UPDATE 上（修复前审计未发；修复后审计已先行）
+            disable.start();
+            assertTrue(confirmed.await(10, TimeUnit.SECONDS),
+                    "停用租户未阻塞在租户会话行扫除上");
+            // 轮换后至：修复前持 operator identity FOR UPDATE 阻塞在旧租户会话行 CAS 上，
+            // 释放后与尾部审计 KEY SHARE 成环；修复后排队在审计先行的 KEY SHARE 上——
+            // 两种语义下均 ≥2 等锁后端（阻塞点不同，观测统一）
+            rotate.start();
+            awaitBackendsWaitingOnLocks(2);
+        } finally {
+            release.countDown();
+        }
+
+        holder.thread().join();
+        assertTrue(holder.failures().isEmpty(), "持锁交错事务自身应无异常: " + holder.failures());
+        disable.join(15000);
+        rotate.join(15000);
+        assertFalse(disable.isAlive(), "停用租户应在时限内完成（不得死锁挂起）");
+        assertFalse(rotate.isAlive(), "backToPlatform 应在时限内完成（不得死锁挂起）");
+        assertEquals(200, status(disableResponses.get(0)),
+                "停用租户应成功（审计先行，无死锁）");
+        assertEquals(403, status(rotateResponses.get(0)),
+                "backToPlatform 应为明确拒绝（停用先提交，轮换撤销 CAS 落空——终态拒绝非 500）");
+        assertEquals("会话已过期或已被并发换发或撤销", message(rotateResponses.get(0)),
+                "拒绝点 = 撤销 CAS 落空（源会话已被停用扫除撤销）");
+
+        // 终态：租户停用、旧租户会话撤销、旧 token 401；管理员平台会话不随商户角色停用失效
+        assertEquals(List.of("t"), queryStrings("SELECT revoked FROM session WHERE id = "
+                + tenantSession.sessionId()), "旧租户会话已被停用扫除撤销");
+        assertEquals(List.of("DISABLED"), queryStrings("SELECT status FROM tenant WHERE id = "
+                + tenantId), "租户已停用");
+        assertEquals(401, status(getJson("/api/me", tenantSession.token())), "旧租户 token 401");
+        assertEquals(200, status(getJson("/api/me", adminToken)), "管理员平台会话不受停用影响");
+        assertEquals(1, auditRows("TENANT_DISABLE").size(), "停用审计在位");
+    }
+
+    /**
+     * F2 旧 OWNER 生成邀请与转让的串行窗口（对称扫描发现，P1-3 同型）：generateFrontdesk
+     * 的 OWNER 纯读校验不进转让共用锁域——请求过检后阻塞在邀请 INSERT 的 created_by FK
+     * FOR KEY SHARE（老板身份行）上，期间转让提交（旧老板停用、新老板物化），邀请仍生成
+     * PENDING（转让的失效①只按旧老板手机号收口，不失效其创建的邀请）。修复语义：先生
+     * 域锁再校验 OWNER（P1-3 同型）——转让必排队其后，校验时点即串行点。钉死交错：
+     * 邀请阻塞在老板身份行锁上（OWNER 校验已过——修复前窗口本体），转让随后发起必须
+     * 排队进 grant 域锁（修复后语义）而非径直完成（修复前）。
+     */
+    @Test
+    void ownerInviteSerializesWithTransferOnGrantDomain() throws Exception {
+        long adminId = bootstrapFirstAdmin();
+        String adminToken = issueToken(adminId, SessionKind.PLATFORM_ADMIN);
+        long tenantId = openTenantViaApi(adminToken, "康桥口腔", OWNER_PHONE);
+        long ownerId = identityIdByPhone(OWNER_PHONE);
+        String ownerTenantToken = issueTenantToken(ownerId, tenantId, RoleType.OWNER);
+        long newBossId = insertCredentialedIdentity("13700001074", "o-newboss-f2");
+        String transferPath = "/api/admin/tenants/" + tenantId + "/transfer-owner";
+
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch confirmed = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdIdentityLockUntilReleased(ownerId,
+                "UPDATE identity SET phone = phone WHERE id = " + ownerId,
+                locked, confirmed, release);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> inviteResponses = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> transferResponses = new CopyOnWriteArrayList<>();
+        Thread invite = new Thread(() -> inviteResponses.add(
+                invite(ownerTenantToken, "13700001075")));
+        Thread transfer = new Thread(() -> transferResponses.add(postJson(transferPath,
+                adminToken, Map.of("newOwnerPhone", "13700001074"))));
+        try {
+            // 老板面邀请：OWNER 校验已过，阻塞在邀请 INSERT 的 created_by FK KEY SHARE 上
+            invite.start();
+            assertTrue(confirmed.await(10, TimeUnit.SECONDS),
+                    "生成邀请未阻塞在老板身份行锁上");
+            // 转让：修复后必须排队进 grant 域锁（邀请持域锁阻塞在身份行锁）——修复前
+            // 域锁空闲径直完成（其身份行锁晚至，只能阻塞在持锁事务上，未与邀请串行）
+            transfer.start();
+            awaitGrantDomainWaitersFromBody(1);
+        } finally {
+            release.countDown();
+        }
+
+        holder.thread().join();
+        assertTrue(holder.failures().isEmpty(), "持锁交错事务自身应无异常: " + holder.failures());
+        invite.join(15000);
+        transfer.join(15000);
+        assertFalse(invite.isAlive(), "生成邀请应在时限内完成");
+        assertFalse(transfer.isAlive(), "转让应在时限内完成");
+        assertEquals(200, status(inviteResponses.get(0)), "生成邀请应成功（串行先行）");
+        assertEquals(200, status(transferResponses.get(0)), "转让应成功（域锁内串行重读当前老板）");
+
+        // 终态：邀请 PENDING 落库（生成时点老板在位——串行先行语义下合法）、旧老板停用、
+        // 新老板物化、恰一条 active OWNER、旧老板会话 401
+        assertEquals(List.of("PENDING|"), unconsumedInvitationState(tenantId, "13700001075"),
+                "邀请在转让串行先行下生成（域锁序 = 校验时点序）");
+        assertEquals(List.of("DISABLED|1|true"), roleState(ownerId, tenantId, "OWNER"));
+        assertEquals(List.of("ACTIVE|0|false"), roleState(newBossId, tenantId, "OWNER"));
+        assertEquals(List.of(String.valueOf(newBossId)), queryStrings(
+                "SELECT identity_id FROM role WHERE tenant_id = " + tenantId
+                        + " AND role_type = 'OWNER' AND status = 'ACTIVE'"));
+        assertEquals(401, status(getJson("/api/me", ownerTenantToken)), "旧老板会话 401");
+        assertEquals(1, auditRows("OWNER_TRANSFER").size(), "转让审计在位");
+    }
 }

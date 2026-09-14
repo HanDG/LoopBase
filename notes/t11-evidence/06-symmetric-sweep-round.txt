@@ -1,0 +1,107 @@
+T11 对称扫描修复轮 · F1 停用×轮换死锁 + F2 旧老板邀请串行窗口（真实 PostgreSQL 交错回归）
+
+范围：上一轮「还有同样的问题吗？」对称扫描的两项确认发现（F1/F2）最小修复 + 可判别
+回归；连同撤回三项误报（弱同族 bind / enableTenant / disable×revokeByAdmin，见下）。
+方法与 01–05 同款：先在未修复实现上单跑红（各自以该 Finding 的失败特征变红）→ 最小
+修复 → 单跑绿 → 单点回退判别（各自红 → 精确恢复）→ clean 全量门控。每步真实
+PostgreSQL（loopbase-pg / loopbase_test / 55432）。
+
+## 修复内容（主源码净差异 = 审计位置交换 + 域锁/事务注解；其余为 javadoc）
+
+1. F1 `TenantService.disableTenant`：TENANT_DISABLE 审计 INSERT 前移事务首
+   （requireActiveOperator 与租户行 CAS 之间）——admin_audit 的 operator FK 使审计
+   对 operator identity 行取 FOR KEY SHARE，排在前维持 identity → session 全局锁序。
+2. F2 `InvitationService.generateFrontdesk`：方法首 `grantService.lockGrantDomain()`
+   + `@Transactional`（域锁为 pg_advisory_xact_lock 事务级，非事务方法加锁无效）+
+   注入 PlatformAdminGrantService——OWNER 纯读校验先进转让共用锁域（P1-3 撤权同型）。
+
+## 上轮误报撤回（本轮在代码里逐条核实，兼容矩阵为根因）
+
+- 弱同族「disable/enable × bind」：不成立。FOR KEY SHARE 仅与 FOR UPDATE 冲突，
+  普通 UPDATE（= NO KEY UPDATE 强度）与 KEY SHARE 兼容——bind 的 role/session
+  INSERT KEY SHARE 不等 disable/enable 的任何行 UPDATE，单向等待无环。
+- enableTenant 尾部审计：无环。enable 不扫会话，行锁面 = advisory + 租户行
+  NO KEY UPDATE；持 operator identity FOR UPDATE 的并发方（轮换/bind）均不等它们。
+- disable × revokeFrontdeskByAdmin（operator == 被撤前台）：被域锁串行——两操作面
+  撤权与管理员停用均 advisory(920501) 先行（revokeFrontdeskByAdmin:173）。
+- F1 唯一成环对 = disableTenant × backToPlatform（operator == 轮换身份）：停用持
+  按租户扫除的会话行等尾部审计 KEY SHARE × 轮换持 identity FOR UPDATE 等该会话行
+  CAS，互等成环（管理员兼商户角色双标签页触发）。
+
+## RED（修复前实现，两用例各自红）
+
+    mvn … -Dtest='TenantGovernanceIT#disableAndBackToPlatformInterleaveWithoutDeadlock'
+    Tests run: 1, Failures: 1
+    backToPlatform 应为明确拒绝（停用先提交，轮换撤销 CAS 落空——终态拒绝非 500）
+    ==> expected: <403> but was: <500>
+    服务器端栈：DeadlockLoserDataAccessException: ERROR: deadlock detected
+      Process 378366 waits for ShareLock on transaction 28327; blocked by process 378365.
+      Process 378365 waits for ShareLock on transaction 28328; blocked by process 378366.
+    判别点：F1 本体——尾部审计 KEY SHARE operator identity × 轮换 identity FOR
+    UPDATE 互等，PG 死锁检测杀轮换侧（500）。
+
+    mvn … -Dtest='TenantGovernanceIT#ownerInviteSerializesWithTransferOnGrantDomain'
+    Tests run: 1, Failures: 1
+    1 个被测事务 10s 内未排队进 grant 域锁——撤权与转让未串行
+    判别点：F2 本体——邀请不持域锁，转让在邀请被钉期间径直完成（窗口开放：
+    OWNER 校验已过、邀请 INSERT 未落）。
+
+## GREEN（两处修复后，clean 编译）
+
+    mvn … -Dtest='TenantGovernanceIT#disableAnd…+ownerInvite…'
+    Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+
+## 判别力实测（单点回退 → 对应用例红 → 精确恢复）
+
+回退一（disableTenant 审计移回尾部）：
+    backToPlatform 应为明确拒绝 ==> expected: <403> but was: <500>（死锁复发）
+回退二（generateFrontdesk 删 lockGrantDomain 行）：
+    1 个被测事务 10s 内未排队进 grant 域锁——撤权与转让未串行
+两处恢复后主源码净差异核对：TenantService = 审计五行位置交换；
+InvitationService = import/字段/构造参数/@Transactional/锁行；RoleService = javadoc 一行。
+
+## 全量门控（恢复后终态）
+
+    mvn -ntp clean -q && scripts/backend-pg-tests.sh
+    Tests run: 126, Failures: 0, Errors: 0, Skipped: 0
+    预期 10 个集成测试类全部实际执行（124 → +2 本轮用例，其余零回归）
+
+plain `mvn -ntp clean test`（无 PG 属性，两态证据）：
+
+    合并 surefire：run=126 failures=0 errors=0 skipped=103
+    （23 单测执行 + 103 IT 跳过；上轮交付态 124/101 同口径 +2）
+
+## 新用例钉死机制（复用修复轮「持锁→确认阻塞→释放」模板）
+
+- F1 用例：持锁事务锁旧租户会话行 S_t → 停用先至，阻塞在按租户扫除的 S_t UPDATE 上
+  （修复前审计未发 / 修复后审计已先行持 KEY SHARE operator identity）→ backToPlatform
+  后至（修复前持 identity FOR UPDATE 阻塞在 S_t CAS，释放后与尾部审计成环；修复后
+  排队在停用先行的 KEY SHARE 上）→ 两种语义下均以 pg_stat_activity ≥2 等锁后端统一
+  观测 → 释放。修复前 PG 杀其一（500）；修复后停用先提交、轮换撤销 CAS 落空 403
+  （拒绝点断言消息「会话已过期或已被并发换发或撤销」钉死 CAS 路径）。管理员平台会话
+  （tenant NULL）不随停用失效一并断言。
+- F2 用例：持锁事务锁老板 identity 行 F_owner → 邀请先至，OWNER 校验已过，阻塞在
+  邀请 INSERT 的 created_by FK FOR KEY SHARE（V1:90）上 → 转让后至必须排队进 grant
+  域锁（pg_locks advisory 920501 未授予请求 ≥1；修复前域锁空闲径直完成 → 10s 超时红）
+  → 释放后双方串行完成：邀请 PENDING 落库（生成时点老板在位——域锁序 = 校验时点序，
+  合法）、旧老板停用、恰一条 active OWNER。
+
+## 危险类对称枚举与豁免申报（含撤回修正，请 Astra 复核）
+
+修复 = 治理/邀请写路径统一「advisory → identity（含 FK KEY SHARE）→ session/业务行」
+锁序 + 老板面写路径全部先入转让共用域锁。按兼容矩阵（KEY SHARE 仅与 FOR UPDATE
+冲突；NO KEY UPDATE 与 KEY SHARE 兼容）对全部「持锁方 × KEY SHARE 等待方」配对核实：
+
+- disableTenant × backToPlatform：本轮修复（F1）。
+- generateFrontdesk：本轮修复（F2；上轮已上报，用户裁断后并入本轮）。
+- enableTenant：无环豁免（不扫会话；行锁面无并发轮换等待点）——上轮误报已撤回。
+- disable/enable × bind：无环豁免（KEY SHARE × NO KEY UPDATE 兼容）——上轮误报
+  已撤回。
+- disable × revokeByAdmin（operator==被撤前台）：域锁串行豁免（两方 advisory 先行）。
+- transferOwner / revokeFrontdeskCore × 轮换：identity 先行（58f14cb 已修），尾部审计
+  KEY SHARE 落在自持行（operator==旧/新老板）或对端单向等待（operator 为第三方）。
+- openTenant：新租户行无入向争用，唯一共享点（审计 KEY SHARE operator）单向等待。
+- selectTenant 入X × disable：轮换只触平台行（tenant NULL 不在扫除集）+ tenant
+  version 兜底 401（enable 不递增 version → 永久 401），P1-1 类无残留。
+- login-confirm 三段 / renew / logout / bind：会话行 tenant NULL 或单行单锁或 identity
+  锁先行（BindingService:151），维持 58f14cb 轮豁免论证。
