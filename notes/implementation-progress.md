@@ -1261,9 +1261,49 @@ Astra 复审结论：待修复，不能通过 M3/T11 验收——P1-1 撤权后�
 - **危险类对称枚举与豁免申报（请 Astra 裁断）**：renew（单语句 id-CAS 单锁无 INSERT）与 login-confirm complete（两条会话行均 tenant NULL 不入任何治理扫除集、FK KEY SHARE 单向无环）为结构性豁免；bind/miniapp session 既有 identity 锁先行豁免；**generateFrontdesk 存在与 P1-3 同型纯读 OWNER 窗口（不在三 P1 清单内，按修复边界未动）**——影响面为转让后旧老板手机号仍可生成新邀请，显式上报待裁断。详见证据 05 末节。
 - **边界**：真实微信/真机仍外部未就绪（Astra 确认不影响本地待修复结论）；本轮不宣称 M3、GO 或生产发布。
 
+### 对称扫描修复轮（2026-09-14，F1 + F2；用户裁断「发现了 Finding 就进行修改」）
+
+Astra 修复轮复核前，用户要求对三类 P1 做全库对称扫描（「还有同样的问题吗？」）。扫描把
+FK INSERT 的隐式 FOR KEY SHARE（admin_audit/role/session/invitation）画进锁序图，确认两项
+新发现并**撤回三项上轮误报**（弱同族 disable/enable×bind、enableTenant 尾审计、
+disable×revokeByAdmin——KEY SHARE 仅与 FOR UPDATE 冲突、NO KEY UPDATE 与 KEY SHARE
+兼容，且双面撤权与管理员停用均域锁先行串行；详见证据 06「误报撤回」节）。用户裁断后
+进入修复轮。**实现提交：代码 + IT + 证据 06（见下方交接行哈希）；未 push。**
+
+- **F1 停用租户 × 返回商户选择死锁（P1-2 同型，operator == 轮换身份——管理员兼商户
+  角色双标签页）**：disableTenant 尾部 TENANT_DISABLE 审计的 operator FK KEY SHARE
+  落在租户行 UPDATE + 会话扫除之后（identity → session 全局锁序的反序点）×
+  backToPlatform 持 identity FOR UPDATE 等该租户会话行 CAS，互等成环，PG 死锁检测杀
+  其一（500，DeadlockLoserDataAccessException 双进程互等在案）。修复 = 审计前移事务
+  首（参数不依赖更新结果，重排零语义变化）。enableTenant 无环不动（不扫会话、行锁面
+  无并发轮换等待点）。
+- **F2 旧老板生成邀请 × 转让串行窗口（P1-3 同型，上轮已上报待裁断项）**：
+  generateFrontdesk 的 OWNER 纯读校验不进转让共用锁域——请求过检后阻塞在邀请 INSERT
+  的 created_by FK KEY SHARE 上时转让可径直提交，邀请仍生成 PENDING（转让的失效①只按
+  旧老板手机号收口，不失效其创建的邀请）。修复 = 方法首 `lockGrantDomain()` +
+  `@Transactional`（域锁为 pg_advisory_xact_lock 事务级）+ 注入 grant 服务；转让必排队
+  其后，校验时点即串行点。
+- **回归（`TenantGovernanceIT` +2）**：`disableAndBackToPlatformInterleaveWithoutDeadlock`
+  （持旧租户会话行 → 停用先阻塞于扫除、轮换后至 → 释放后修复前 500 死锁 / 修复后停用
+  200 + 轮换撤销 CAS 落空 403 且拒绝点消息钉死 CAS 路径；管理员平台会话不随停用失效
+  一并断言）；`ownerInviteSerializesWithTransferOnGrantDomain`（持老板 identity 行 →
+  邀请阻塞于 created_by FK KEY SHARE、OWNER 校验已过 → 转让必须排队进域锁——P1-3
+  同款 pg_locks 观测）。RED 特征逐字：`expected: <403> but was: <500>`（+DeadlockLoser
+  栈）/ `1 个被测事务 10s 内未排队进 grant 域锁`。
+- **验证**：两用例修复前各自红 → 修复后单跑绿（2/0/0）→ 两处单点回退判别各自红 →
+  精确恢复（净差异 = 审计五行位置交换 + import/字段/构造参数/@Transactional/锁行）→
+  `mvn clean` 后 `scripts/backend-pg-tests.sh` = **126/0/0/0**、预期 10 个 IT 类全部实际
+  执行（124 → +2，其余零回归）；plain 两态 = 126 run / 103 skip / 0 fail。证据 06。
+- **危险类对称枚举（修正后终版，请 Astra 复核）**：唯一成环对 = disable×backToPlatform
+  （已修）；generateFrontdesk（已修）；enable/bind/disable×revokeByAdmin/transfer/
+  revokeCore/open/selectTenant入X/login-confirm/renew/logout 各有豁免论证（证据 06 末节
+  逐条）。P1-1 类无残留（selectTenant入X×disable 由 tenant version 兜底，enable 不递增
+  version → 永久 401）。
+
 ### 交接
 
 - T11 明确归属文件 12 个：7 改（AdminTenantController/TenantRoleController/AdminAuditOpCode/InvitationService/RoleService/SessionService/TenantService）+ 3 新（TenantOperationException/TenantGovernanceIT/t11-evidence×3 计入文件数）。
 - 未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/**`（含 project.config.json/project.private.config.json/pages/index）、`notes/t10-evidence/*`（既有脏文件原样保留，不提交、不修改）；不 push。
 - 按任务书停止写入，交独立复审（范围 = 提交 `0f095a1` + 本记录）；不勾 checkbox、不刷 dashboard、不宣称 M3、GO 或生产发布。
 - **修复轮交接（Astra 指令）**：修复轮只修三 P1 并补可判别回归；提交后停止写入，交 Astra **只复核修复范围与受影响路径**（不重开全量验收）；真实微信/真机外部未就绪不影响本地结论。plain 两态 = 124 run / 101 skip / 0 fail（证据 05）。
+- **对称扫描修复轮交接（用户裁断）**：F1（disableTenant 审计前移）+ F2（generateFrontdesk 进域锁）最小修复 + 2 交错回归 + 证据 06；连同三项上轮误报撤回（弱同族 bind / enableTenant / disable×revokeByAdmin，兼容矩阵论证）交复审复核。Astra 原复核范围（`58f14cb` 三 P1）不变，本轮为新叠加范围。plain 两态 = 126 run / 103 skip / 0 fail（证据 06）。
