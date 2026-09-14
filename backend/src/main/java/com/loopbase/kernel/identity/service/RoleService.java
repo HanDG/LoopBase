@@ -28,12 +28,12 @@ import org.springframework.transaction.annotation.Transactional;
  * 不是旧行复活）。同一 (身份, 租户, 角色类型) 的 active 唯一性由 uk_role_identity_tenant_role_active
  * 部分唯一索引承载。
  *
- * <p>撤权（T11 / §8 v19）锁序：目标身份行锁（{@link IdentityMapper#lockStatusById}，
- * 与绑定/消费同一串行化点）→ 失效未消费邀请（{@link InvitationService#invalidatePendingFrontdeskFor}
- * 条件 UPDATE）→ 三元组 CAS 停 active 角色（identity 级语义：旧 roleId 亦停当前
- * active 行）→ 撤该身份该租户会话。管理员面在 grant 域锁内重验操作人（openTenant
- * 同型 TOCTOU 闭合）并落 ROLE_REVOKE 审计；老板面纯读校验调用方 OWNER∧active
- * （generateFrontdesk 先例，无管理审计——双操作面语义）。
+ * <p>撤权（T11 / §8 v19）锁序：grant 域锁（T11 修复轮 P1-3：两操作面统一先入域锁——
+ * 老板面 OWNER 校验重验与并发转让串行，管理员面操作人重验同型）→ 目标身份行锁
+ * （{@link IdentityMapper#lockStatusById}，与绑定/消费/轮换同一串行化点）→ 失效未消费
+ * 邀请（{@link InvitationService#invalidatePendingFrontdeskFor} 条件 UPDATE）→ 三元组
+ * CAS 停 active 角色（identity 级语义：旧 roleId 亦停当前 active 行）→ 撤该身份该租户
+ * 会话；管理员面落 ROLE_REVOKE 审计，老板面无管理审计（双操作面语义）。
  *
  * <p>转让（T11 / §8 v19）：grant 域锁串行化并发转让（全部读取发生在先到者提交后，
  * 结构性无双 OWNER）→ 前置校验（租户 ACTIVE、新老板身份在、在位老板在、非本人、
@@ -145,12 +145,15 @@ public class RoleService {
 
     /**
      * 老板面撤前台权（计划 T11）：同一事务内停用该前台 active 角色、失效其未消费邀请、
-     * 撤其该租户全部会话；无管理审计（双操作面语义）。调用方 OWNER∧active 为纯读校验
-     * （generateFrontdesk 先例）——与并发转让的交错遵循同一既有窗口，撤权目标身份行锁
-     * 与转让 {旧, 新} 锁序无环。
+     * 撤其该租户全部会话；无管理审计（双操作面语义）。锁序（T11 修复轮 P1-3）：先入
+     * 转让共用 grant 域锁再校验调用方 OWNER∧active——请求过检后若阻塞在前台身份行锁上，
+     * 并发转让（同域锁）必排队其后，老板校验因「转让必然晚于本事务提交」而成立；修复前
+     * 纯读校验不进域锁（generateFrontdesk 先例），旧 OWNER 请求可在转让提交后仍完成撤权。
+     * 其后 identity → session 与管理员面/转让同序无环。
      */
     @Transactional
     public void revokeFrontdeskByOwner(Long tenantId, Long roleId, Long callerIdentityId) {
+        grantService.lockGrantDomain();
         requireActiveOwner(tenantId, callerIdentityId);
         Role role = requireFrontdeskRole(roleId);
         if (!tenantId.equals(role.getTenantId())) {

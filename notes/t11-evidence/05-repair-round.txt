@@ -1,0 +1,105 @@
+# T11 修复轮 · Astra 复审三 P1 + P2（真实 PostgreSQL 交错回归）
+
+范围：仅 Astra 指令的三 P1 最小修复 + 可判别回归；不扩 T12、不改计划与既有脏文件。
+方法与 01–03 同款：先用例落位在未修复实现上单跑红（各自以该 P1 的失败特征变红，
+非碰巧失败）→ 三处最小锁序修复 → 单跑绿 → 单点语义回退判别（各自红 → 精确恢复）→
+clean 全量门控。每步真实 PostgreSQL（loopbase-pg / loopbase_test / 55432）。
+
+## 修复内容（主源码净差异 = 恰三行锁；其余为 javadoc 措辞更正）
+
+1. P1-1 `SessionService.selectTenant`：读角色快照前 `identityMapper.lockStatusById`
+   （持至签发提交）。
+2. P1-2 `SessionService.backToPlatform`：写 session（撤销 CAS + INSERT 的 FK
+   FOR KEY SHARE）前同锁。
+3. P1-3 `RoleService.revokeFrontdeskByOwner`：方法首 `grantService.lockGrantDomain()`
+   （先入转让共用锁域，再重验 OWNER）。
+
+修复后全局锁序不变量：advisory(920501) → identity 行锁（FOR UPDATE）→ session 行写
+（UPDATE/INSERT）；转让 {旧, 新} 身份行 id 升序（不变）。
+
+## RED（修复前实现，三用例各自红）
+
+    mvn … -Dtest='TenantGovernanceIT#lateSelectTenantSessionStaysDeadAcrossRehireAfterRevoke'
+    Tests run: 1, Failures: 1
+    撤权后签发的旧 token 经重新入职不得复活（会话撤销/版本失效为终态）
+    ==> expected: <401> but was: <200>
+    判别点：P1-1 复活本体——迟到 selectTenant 逃逸会话（revoked=false + roleVersion=0）
+    在重新入职新行 v0 上版本等值通过。
+
+    mvn … -Dtest='TenantGovernanceIT#backToPlatformAndRevokeInterleaveWithoutDeadlockBothSucceed'
+    Tests run: 1, Failures: 1
+    撤权应成功 ==> expected: <200> but was: <500>
+    伴随栈：DeadlockLoserDataAccessException at SessionService.revokeForIdentityTenant:154
+    ← RoleService.revokeFrontdeskCore:205 ← revokeFrontdeskByAdmin:176
+    判别点：P1-2 死锁本体——轮换 session UPDATE → INSERT(FK) 与撤权 identity FOR
+    UPDATE → session UPDATE 反向成环，PG 死锁检测杀撤权侧（500）。
+
+    mvn … -Dtest='TenantGovernanceIT#ownerRevokeSerializesWithTransferOnGrantDomain'
+    Tests run: 1, Failures: 1
+    1 个被测事务 10s 内未排队进 grant 域锁——撤权与转让未串行
+    判别点：P1-3 本体——老板面撤权不进转让共用锁域，转让在撤权被钉于前台 identity
+    行锁期间径直完成（旧 OWNER 过检窗口开放）。
+
+## GREEN（三处修复后）
+
+    mvn … -Dtest='TenantGovernanceIT#lateSelectTenant…+backToPlatform…+ownerRevoke…'
+    Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+
+## 判别力实测（单点回退 → 对应用例红 → 精确恢复）
+
+回退一（selectTenant 删 lockStatusById 行）：
+    撤权后签发的旧 token 经重新入职不得复活 ==> expected: <401> but was: <200>
+回退二（backToPlatform 删 lockStatusById 行）：
+    撤权应成功 ==> expected: <200> but was: <500>（DeadlockLoserDataAccessException 在案）
+回退三（revokeFrontdeskByOwner 删 lockGrantDomain 行）：
+    1 个被测事务 10s 内未排队进 grant 域锁——撤权与转让未串行
+
+三处恢复后主源码净差异核对：git diff 排除 javadoc 行后恰为三行锁
+（grantService.lockGrantDomain() / identityMapper.lockStatusById ×2）。
+
+## 全量门控（恢复后终态）
+
+    mvn -ntp clean -q && scripts/backend-pg-tests.sh
+    Tests run: 124, Failures: 0, Errors: 0, Skipped: 0
+    预期 10 个集成测试类全部实际执行（121 → +3 修复轮用例，其余零回归）
+
+plain `mvn -ntp clean test`（无 PG 属性，两态证据）：
+
+    Tests run: 124, Failures: 0, Errors: 0, Skipped: 101（23 单测执行 + 101 IT 跳过；
+    T11 交付态为 121/98 同口径 +3，与证据 02 两态一致）
+
+## 新用例钉死机制（三用例共用「持锁→确认阻塞→释放」模板）
+
+- 持锁交错事务锁 session/identity 行 → 真实 UPDATE 分配 xid → 等待被测事务阻塞在
+  本事务行锁上（pg_locks transactionid 未授予请求）→ confirmed → 等 release 才提交。
+  confirmed→release 窗口由测试体填充第二个被测请求，交错钉死在持锁事务提交前
+  ——修复前后第二请求的阻塞点不同（session 行 vs identity 行/域锁），窗口本身两种
+  语义下均成立，测试不依赖修复实现细节。
+- P1-1 用例：迟到 selectTenant 被钉于旧平台会话行 UPDATE（快照已读、INSERT 未发）；
+  撤权在此窗口提交（修复前）或阻塞于轮换所持 identity 锁（修复后）——观测条件
+  「角色已停用 OR ≥2 等锁后端」兼容两分支。重新入职后逃逸 token 必须 401。
+- P1-2 用例：backToPlatform 被钉于旧租户会话行 UPDATE；撤权随后到达（pg_stat_activity
+  观测 ≥2 等锁后端）→ 释放后双方必须 2xx（修复前成环 500 / CAS 落空非 2xx）。
+- P1-3 用例：老板面撤权被钉于前台 identity 行锁（OWNER 校验已过 = 修复前窗口本体）；
+  转让随后发起必须排队进 grant 域锁（pg_locks advisory 未授予请求 ≥1；修复前域锁
+  空闲径直完成 → 10s 超时红）。
+
+## 危险类对称枚举与豁免申报（请 Astra 裁断）
+
+修复 = 撤权/转让/停用治理写路径与轮换路径统一「identity → session」锁序。对称扫描
+全部会话写路径：
+
+- selectTenant / backToPlatform：本轮修复（上述）。
+- renew：单语句 id-CAS UPDATE（无 INSERT、无 FK、单行单锁）——结构上不能与任何
+  FOR UPDATE→UPDATE 路径成环。豁免。
+- login-confirm complete：UPDATE 受限会话行（tenant_id NULL）→ INSERT 全权 PC 会话
+  （tenant_id NULL）——两条会话行均不在任何治理扫除集（revokeForIdentityTenant /
+  revokeAllForTenant 谓词均含 tenant_id = X，NULL 不匹配）；与撤权唯一交互点 =
+  INSERT 的 FK KEY SHARE 等撤权 identity FOR UPDATE，单向无环（撤权不需要 complete
+  所持的任何行）。轮换路径 requireRotatable 拒绝受限会话。结构性豁免。
+- bind / miniapp session（MiniappAuthService）：identity 行锁先行（既有纪律），
+  session INSERT 的 FK KEY SHARE 落在自身已持 FOR UPDATE 的行上，无环。既有豁免。
+- **generateFrontdesk（老板面邀请）：与 P1-3 同型纯读 OWNER 窗口**（请求过检后阻塞，
+  转让提交，旧 OWNER 的邀请仍生成 PENDING）——不在 Astra 三 P1 清单内，按「仅修
+  3 个 P1」边界未动，显式上报待裁断（影响面：转让后旧老板手机号仍可生成新邀请，
+  前台凭之绑定物化角色）。

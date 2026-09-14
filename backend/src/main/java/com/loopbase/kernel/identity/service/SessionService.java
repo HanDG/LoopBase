@@ -146,8 +146,10 @@ public class SessionService {
     /**
      * 撤销某身份在某租户的全部会话（计划 T11 撤权/转让；CAS revoked=false→true）。
      * 撤权范围 = 该身份该租户：平台会话（tenant_id NULL）不受影响——被撤前台仍可
-     * 平台重登（我的商户为空，§10）。与并发签发（selectTenant 不取身份行锁）交错时，
-     * 撤权后签发的 TENANT 会话经角色/租户版本与 active 校验在下一请求 401（fail-closed）。
+     * 平台重登（我的商户为空，§10）。与并发轮换签发（selectTenant）的交错由统一
+     * identity → session 锁序承载（T11 修复轮）：轮换持 identity 行锁至签发提交，
+     * 本扫除要么先行（轮换读到已停用角色而拒绝），要么排其后（必然覆盖新签发会话行）
+     * ——「迟到轮换会话带旧版本号逃过扫除、重新入职后复活」的交错不再可达。
      */
     @Transactional
     public void revokeForIdentityTenant(Long identityId, Long tenantId) {
@@ -234,9 +236,14 @@ public class SessionService {
      * 后恰过期的源会话 0 行即拒（Sol P1 原子收口）。通道与 openid 继承来源会话
      * （管理员兼商户角色经 MINIAPP/PC 同路进入，openid 冻结纪律不变）。
      *
-     * <p>不与 grant 域锁交互：本方法不读写 grant；并发角色停用/租户停用的版本递增
-     * 与签发交错时，新会话最多携带旧版本、下一请求即 401（fail-closed，同 §6.2
-     * 「下一次请求即失效」纪律）。
+     * <p>锁序（T11 修复轮 P1-1/P1-2）：读角色快照前持 identity 行锁
+     * （{@link IdentityMapper#lockStatusById}）直至签发提交——与撤权/转让的 identity →
+     * session 单向锁序一致。撤权（先锁 identity 再扫会话）要么先于此提交（快照读到
+     * 已停用角色 → 拒绝），要么排在其后（其会话扫除必然覆盖本事务签发的会话行）——
+     * 不存在「快照读于撤权前、会话插于撤权后」的逃逸交错（该会话带旧版本号逃过扫除，
+     * 重新入职后版本等值复活的洞已由回归钉死）。不与 grant 域锁交互：本方法不读写 grant；
+     * 并发角色停用/租户停用的版本递增与签发交错时，新会话最多携带旧版本、下一请求即
+     * 401（fail-closed，同 §6.2「下一次请求即失效」纪律）。
      */
     @Transactional
     public IssuedSession selectTenant(Long currentSessionId, Long targetTenantId) {
@@ -245,6 +252,7 @@ public class SessionService {
         }
         Session current = requireRotatable(currentSessionId, false);
         requireActiveIdentity(current.getIdentityId());
+        identityMapper.lockStatusById(current.getIdentityId());
         Role role = activeMerchantRoleFor(current.getIdentityId(), targetTenantId)
                 .orElseThrow(() -> new SessionRotationException("无该租户的活跃角色"));
         Tenant tenant = tenantMapper.selectById(targetTenantId);
@@ -265,11 +273,17 @@ public class SessionService {
      * 旧会话行；撤销 CAS 谓词 = 未撤销 ∧ 执行时刻未过期（与 selectTenant 同门，Sol P1
      * 原子收口）。换发目标不在 grant 域锁内判定：并发停用 grant 交错时，新会话最多
      * 携带此刻已失效的授权、下一请求 401（会话校验同为 grant 权威源，§6.2/T8 分层真相）。
+     *
+     * <p>锁序（T11 修复轮 P1-2）：写 session（撤销 CAS + 新行 INSERT 的 identity FK
+     * FOR KEY SHARE）前持 identity 行锁直至提交——与撤权/转让的 identity → session
+     * 单向锁序一致。修复前本路径 UPDATE session → INSERT(FK) 与撤权 identity FOR
+     * UPDATE → session UPDATE 反向，真实交错成环（PG 死锁检测杀其一 → 500）。
      */
     @Transactional
     public IssuedSession backToPlatform(Long currentSessionId) {
         Session current = requireRotatable(currentSessionId, true);
         requireActiveIdentity(current.getIdentityId());
+        identityMapper.lockStatusById(current.getIdentityId());
         revokeForRotation(currentSessionId);
         SessionKind kind = hasActiveGrant(current.getIdentityId())
                 ? SessionKind.PLATFORM_ADMIN : SessionKind.PLATFORM;

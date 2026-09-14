@@ -262,6 +262,127 @@ class TenantGovernanceIT extends AbstractPostgresIT {
         return new LockTxn(t, failures);
     }
 
+    /**
+     * 持 session 行锁交错事务（holdIdentityLockThen 变体，T11 修复轮）：独立 JDBC 事务
+     * 锁 session 行 FOR UPDATE → updateSql（真实 UPDATE 分配 xid）→ locked → 等待被测
+     * 事务阻塞在本事务行锁上 → confirmed → 等待 release 才提交。confirmed→release 的
+     * 窗口由测试体填充（触发第二个被测请求并确认其阻塞或提交），把交错钉死在持锁事务
+     * 提交前——修复前后被测请求阻塞点不同（行锁 vs 身份行锁），窗口本身两种语义下均成立。
+     */
+    private LockTxn holdSessionLockUntilReleased(long sessionId, String updateSql,
+                                                 CountDownLatch locked, CountDownLatch confirmed,
+                                                 CountDownLatch release) {
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread t = new Thread(() -> {
+            try (Connection conn = openConnection()) {
+                conn.setAutoCommit(false);
+                try (Statement st = conn.createStatement()) {
+                    st.executeQuery("SELECT id FROM session WHERE id = " + sessionId
+                            + " FOR UPDATE");
+                    st.executeUpdate(updateSql);
+                    locked.countDown();
+                    awaitTestTxnBlockedOnOurLock(st);
+                    confirmed.countDown();
+                    release.await();
+                }
+                conn.commit();
+            } catch (Throwable e) {
+                failures.add(e);
+                locked.countDown();
+                confirmed.countDown();
+            }
+        });
+        t.start();
+        return new LockTxn(t, failures);
+    }
+
+    /**
+     * 持 identity 行锁直到释放（holdIdentityLockThen 的 confirmed/release 变体，T11 修复轮
+     * P1-3 钉死件）：锁行 → updateSql → locked → 等待被测事务阻塞 → confirmed → release
+     * 才提交——转让须在撤权持有域锁且阻塞在身份行锁期间排队（修复后）而非径直完成（修复前）。
+     */
+    private LockTxn holdIdentityLockUntilReleased(long identityId, String updateSql,
+                                                  CountDownLatch locked, CountDownLatch confirmed,
+                                                  CountDownLatch release) {
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread t = new Thread(() -> {
+            try (Connection conn = openConnection()) {
+                conn.setAutoCommit(false);
+                try (Statement st = conn.createStatement()) {
+                    st.executeQuery("SELECT status FROM identity WHERE id = " + identityId
+                            + " FOR UPDATE");
+                    st.executeUpdate(updateSql);
+                    locked.countDown();
+                    awaitTestTxnBlockedOnOurLock(st);
+                    confirmed.countDown();
+                    release.await();
+                }
+                conn.commit();
+            } catch (Throwable e) {
+                failures.add(e);
+                locked.countDown();
+                confirmed.countDown();
+            }
+        });
+        t.start();
+        return new LockTxn(t, failures);
+    }
+
+    /**
+     * 等待 ≥expected 个非本测试进程后端正在等锁（pg_stat_activity；T11 修复轮统一观测：
+     * 修复前后第二个被测请求的阻塞点不同——session 行锁 vs identity 行锁——但「已在等锁」
+     * 两种语义下均成立，10s 超时显式失败）。
+     */
+    private void awaitBackendsWaitingOnLocks(int expected) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            if (countRows("SELECT count(*) FROM pg_stat_activity"
+                    + " WHERE wait_event_type = 'Lock' AND pid <> pg_backend_pid()") >= expected) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError(expected + " 个被测事务 10s 内未进入等锁状态——交错未固定，"
+                + "本测试不得以未确认的时序出结果");
+    }
+
+    /**
+     * 等待撤权已抵达临界区：已提交（前台角色停用——修复前：撤权在迟到轮换被钉住期间
+     * 径直完成）或已阻塞（≥2 个等锁后端——修复后：撤权阻塞在轮换持有的身份行锁上）。
+     * 两分支互斥于修复语义，任一成立即交错已固定。
+     */
+    private void awaitRevokeCommittedOrBlockedOnRotation(long identityId, long tenantId)
+            throws Exception {
+        String sql = "SELECT (SELECT count(*) FROM role WHERE identity_id = " + identityId
+                + " AND tenant_id = " + tenantId + " AND role_type = 'FRONTDESK'"
+                + " AND status = 'DISABLED') > 0"
+                + " OR (SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'"
+                + " AND pid <> pg_backend_pid()) >= 2";
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            if (queryStrings(sql).get(0).equals("t")) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("撤权 10s 内既未提交也未阻塞在身份行锁上——交错未固定，"
+                + "本测试不得以未确认的时序出结果");
+    }
+
+    /** 等待 ≥min 个被测事务排队进 grant 域 advisory 锁（测试体侧观测，T11 修复轮 P1-3）。 */
+    private void awaitGrantDomainWaitersFromBody(int min) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            if (countRows("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory'"
+                    + " AND NOT granted AND classid = 0 AND objid = 920501") >= min) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError(min + " 个被测事务 10s 内未排队进 grant 域锁——撤权与转让未串行，"
+                + "本测试不得以未确认的时序出结果");
+    }
+
     /** 等待被测事务阻塞在本事务行锁上（对本事务 transactionid 的未授予请求；10s 超时显式失败）。 */
     private static void awaitTestTxnBlockedOnOurLock(Statement st) throws Exception {
         String sql = "SELECT count(*) FROM pg_locks waiter JOIN pg_locks holder"
@@ -916,5 +1037,230 @@ class TenantGovernanceIT extends AbstractPostgresIT {
                 "拒绝须零副作用（不撤会话）");
         assertEquals(401, status(getJson("/api/admin/tenants", grantedToken)),
                 "grant 撤销后同一令牌下一请求 401（会话层失效）");
+    }
+
+    // ------------------------------------------------ T11 修复轮（Astra 复审三 P1 回归）
+
+    /**
+     * P1-1 撤权后旧 token 在重新入职后复活（Astra 已复现）：迟到 selectTenant 在撤权前
+     * 读角色快照（v0 ACTIVE）、被钉在旧平台会话行锁上、撤权在其 INSERT 前提交（扫不到
+     * 未插入的会话行）→ 逃逸会话 revoked=false + roleVersion=0：撤权后先 401（无 active
+     * 角色），重新邀请 + 重登物化新 active 行 v0 后版本等值通过 → 复活。修复语义：
+     * selectTenant 读快照前持 identity 行锁至签发提交——撤权（同锁序）必排其后，其会话
+     * 扫除必然覆盖逃逸会话 → 永久 401。
+     */
+    @Test
+    void lateSelectTenantSessionStaysDeadAcrossRehireAfterRevoke() throws Exception {
+        long adminId = bootstrapFirstAdmin();
+        String adminToken = issueToken(adminId, SessionKind.PLATFORM_ADMIN);
+        long tenantId = openTenantViaApi(adminToken, "康桥口腔", OWNER_PHONE);
+        long ownerId = identityIdByPhone(OWNER_PHONE);
+        String ownerTenantToken = issueTenantToken(ownerId, tenantId, RoleType.OWNER);
+        assertEquals(200, status(invite(ownerTenantToken, FRONTDESK_PHONE)));
+        bindFrontdesk("o-revive", FRONTDESK_PHONE);
+        long frontdeskId = identityIdByPhone(FRONTDESK_PHONE);
+        long roleId = Long.parseLong(queryStrings(
+                "SELECT id FROM role WHERE identity_id = " + frontdeskId
+                        + " AND tenant_id = " + tenantId
+                        + " AND role_type = 'FRONTDESK' AND status = 'ACTIVE'").get(0));
+        SessionService.IssuedSession platform = sessionService.issue(new SessionService.IssueSpec(
+                frontdeskId, SessionKind.PLATFORM, false, null, null, null, null,
+                SessionChannel.MINIAPP, "dev:openid:o-revive"));
+
+        // 钉住轮换：迟到 selectTenant 阻塞在旧平台会话行 UPDATE 上（快照已读，INSERT 未发）
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch confirmed = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdSessionLockUntilReleased(platform.sessionId(),
+                "UPDATE session SET expires_at = expires_at WHERE id = " + platform.sessionId(),
+                locked, confirmed, release);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> rotateResponses = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> revokeResponses = new CopyOnWriteArrayList<>();
+        Thread rotate = new Thread(() -> rotateResponses
+                .add(postSelectTenant(platform.token(), tenantId)));
+        Thread revoke = new Thread(() -> revokeResponses.add(postJson(
+                "/api/admin/tenants/" + tenantId + "/roles/" + roleId + "/revoke",
+                adminToken, null)));
+        try {
+            rotate.start();
+            assertTrue(confirmed.await(10, TimeUnit.SECONDS),
+                    "迟到 selectTenant 未阻塞在旧平台会话行锁上");
+            // 撤权：修复前在轮换被钉期间径直提交（逃逸会话不在其扫除集）；修复后阻塞在
+            // 轮换持有的 identity 行锁上（awaitRevokeCommittedOrBlockedOnRotation 兼容观测两分支）
+            revoke.start();
+            awaitRevokeCommittedOrBlockedOnRotation(frontdeskId, tenantId);
+        } finally {
+            release.countDown();
+        }
+
+        holder.thread().join();
+        assertTrue(holder.failures().isEmpty(), "持锁交错事务自身应无异常: " + holder.failures());
+        rotate.join(15000);
+        revoke.join(15000);
+        assertFalse(rotate.isAlive(), "迟到 selectTenant 应在时限内完成");
+        assertFalse(revoke.isAlive(), "撤权应在时限内完成");
+        assertEquals(200, status(rotateResponses.get(0)), "迟到 selectTenant 完成换发（逃逸会话成形）");
+        assertEquals(200, status(revokeResponses.get(0)), "撤权成功");
+        String escapedToken = (String) rotateResponses.get(0).getBody().get("token");
+
+        // 撤权后先失效（修复前后一致——此时无 active 角色行 / 逃逸会话已被扫除）
+        assertEquals(401, status(getJson("/api/me", escapedToken)), "撤权后逃逸 token 先 401");
+
+        // 重新入职：新邀请 + 原 openid 重登（NO_CHANGE 消费物化新 active 行 v0）
+        assertEquals(200, status(invite(ownerTenantToken, FRONTDESK_PHONE)));
+        String reloginToken = relogin("o-revive");
+        assertEquals(List.of("DISABLED|1|true", "ACTIVE|0|false"),
+                roleState(frontdeskId, tenantId, "FRONTDESK"), "重新入职物化新 active 行");
+        assertEquals(1, myTenants(reloginToken).size(), "重登后我的商户恢复可见");
+
+        // 判别点：逃逸 token 不得随重新入职复活（修复前版本等值通过 → 200）
+        assertEquals(401, status(getJson("/api/me", escapedToken)),
+                "撤权后签发的旧 token 经重新入职不得复活（会话撤销/版本失效为终态）");
+        assertEquals(1, auditRows("ROLE_REVOKE").size(), "管理员面撤权审计在位");
+    }
+
+    /**
+     * P1-2 撤权与返回商户选择死锁（Astra 已复现）：轮换路径 session UPDATE → 新 session
+     * INSERT（identity FK FOR KEY SHARE）与撤权 identity FOR UPDATE → session UPDATE
+     * 反向成环。钉死交错：backToPlatform 阻塞在旧租户会话行 UPDATE 上，撤权随后到达并
+     * 阻塞（修复前：session 行扫除，与轮换成环；修复后：轮换持有的 identity 行锁），
+     * 释放后双方必须都成功——修复前 PG 死锁检测杀其一（500）或轮换 CAS 落空（非 2xx），
+     * 修复后 identity → session 单向锁序保证串行完成。
+     */
+    @Test
+    void backToPlatformAndRevokeInterleaveWithoutDeadlockBothSucceed() throws Exception {
+        long adminId = bootstrapFirstAdmin();
+        String adminToken = issueToken(adminId, SessionKind.PLATFORM_ADMIN);
+        long tenantId = openTenantViaApi(adminToken, "康桥口腔", OWNER_PHONE);
+        assertEquals(200, status(invite(issueTenantToken(identityIdByPhone(OWNER_PHONE),
+                tenantId, RoleType.OWNER), FRONTDESK_PHONE)));
+        bindFrontdesk("o-deadlock", FRONTDESK_PHONE);
+        long frontdeskId = identityIdByPhone(FRONTDESK_PHONE);
+        long roleId = Long.parseLong(queryStrings(
+                "SELECT id FROM role WHERE identity_id = " + frontdeskId
+                        + " AND tenant_id = " + tenantId
+                        + " AND role_type = 'FRONTDESK' AND status = 'ACTIVE'").get(0));
+        SessionService.IssuedSession tenantSession = sessionService.issue(
+                new SessionService.IssueSpec(frontdeskId, SessionKind.TENANT, false, tenantId,
+                        RoleType.FRONTDESK, 0L, 0L, SessionChannel.MINIAPP,
+                        "dev:openid:o-deadlock"));
+
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch confirmed = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdSessionLockUntilReleased(tenantSession.sessionId(),
+                "UPDATE session SET expires_at = expires_at WHERE id = "
+                        + tenantSession.sessionId(),
+                locked, confirmed, release);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> rotateResponses = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> revokeResponses = new CopyOnWriteArrayList<>();
+        Thread rotate = new Thread(() -> rotateResponses.add(postJson(
+                "/api/session/back-to-platform", tenantSession.token(), null)));
+        Thread revoke = new Thread(() -> revokeResponses.add(postJson(
+                "/api/admin/tenants/" + tenantId + "/roles/" + roleId + "/revoke",
+                adminToken, null)));
+        try {
+            rotate.start();
+            assertTrue(confirmed.await(10, TimeUnit.SECONDS),
+                    "backToPlatform 未阻塞在旧租户会话行锁上");
+            revoke.start();
+            awaitBackendsWaitingOnLocks(2);
+        } finally {
+            release.countDown();
+        }
+
+        holder.thread().join();
+        assertTrue(holder.failures().isEmpty(), "持锁交错事务自身应无异常: " + holder.failures());
+        rotate.join(15000);
+        revoke.join(15000);
+        assertFalse(rotate.isAlive(), "backToPlatform 应在时限内完成（不得死锁挂起）");
+        assertFalse(revoke.isAlive(), "撤权应在时限内完成（不得死锁挂起）");
+        assertEquals(200, status(rotateResponses.get(0)),
+                "backToPlatform 应成功（identity → session 单向锁序，无死锁无落空）");
+        assertEquals(200, status(revokeResponses.get(0)), "撤权应成功");
+
+        // 终态：前台角色停用、旧租户会话撤销、轮换新平台会话存活可用
+        assertEquals(List.of("DISABLED|1|true"), roleState(frontdeskId, tenantId, "FRONTDESK"));
+        assertEquals(List.of("t"), queryStrings("SELECT revoked FROM session WHERE id = "
+                + tenantSession.sessionId()), "旧租户会话已撤销");
+        ResponseEntity<Map<String, Object>> me = getJson("/api/me",
+                (String) rotateResponses.get(0).getBody().get("token"));
+        assertEquals(200, status(me), "轮换新平台会话可用");
+        assertEquals("PLATFORM", me.getBody().get("kind"), "返回商户选择后为平台会话");
+        assertEquals(1, auditRows("ROLE_REVOKE").size(), "撤权审计在位");
+    }
+
+    /**
+     * P1-3 旧 OWNER 在转让提交后仍完成撤权（Astra 静态确认）：老板面撤权的 OWNER 纯读
+     * 校验不进转让共用锁域——请求过检后阻塞在前台 identity 行锁上，期间转让提交（旧老板
+     * 停用、新老板物化），撤权恢复后仍完成。钉死交错：撤权阻塞在身份行锁上（修复前已在
+     * 域锁外过检；修复后持域锁再校验），转让随后发起必须排队进 grant 域锁（修复后语义）
+     * 而非径直完成（修复前）——释放后双方串行完成，撤权的老板校验因转让必然排其后而成立。
+     */
+    @Test
+    void ownerRevokeSerializesWithTransferOnGrantDomain() throws Exception {
+        long adminId = bootstrapFirstAdmin();
+        String adminToken = issueToken(adminId, SessionKind.PLATFORM_ADMIN);
+        long tenantId = openTenantViaApi(adminToken, "康桥口腔", OWNER_PHONE);
+        long ownerId = identityIdByPhone(OWNER_PHONE);
+        String ownerTenantToken = issueTenantToken(ownerId, tenantId, RoleType.OWNER);
+        assertEquals(200, status(invite(ownerTenantToken, FRONTDESK_PHONE)));
+        bindFrontdesk("o-p13", FRONTDESK_PHONE);
+        long frontdeskId = identityIdByPhone(FRONTDESK_PHONE);
+        long roleId = Long.parseLong(queryStrings(
+                "SELECT id FROM role WHERE identity_id = " + frontdeskId
+                        + " AND tenant_id = " + tenantId
+                        + " AND role_type = 'FRONTDESK' AND status = 'ACTIVE'").get(0));
+        long newBossId = insertCredentialedIdentity("13700001073", "o-newboss-p13");
+        String transferPath = "/api/admin/tenants/" + tenantId + "/transfer-owner";
+
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch confirmed = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdIdentityLockUntilReleased(frontdeskId,
+                "UPDATE identity SET phone = phone WHERE id = " + frontdeskId,
+                locked, confirmed, release);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> revokeResponses = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> transferResponses = new CopyOnWriteArrayList<>();
+        Thread revoke = new Thread(() -> revokeResponses.add(postJson("/api/tenant/staff/revoke",
+                ownerTenantToken, Map.of("roleId", roleId))));
+        Thread transfer = new Thread(() -> transferResponses.add(postJson(transferPath,
+                adminToken, Map.of("newOwnerPhone", "13700001073"))));
+        try {
+            // 老板面撤权：阻塞在撤权核心的前台 identity 行锁上（OWNER 校验已过——修复前窗口本体）
+            revoke.start();
+            assertTrue(confirmed.await(10, TimeUnit.SECONDS),
+                    "老板面撤权未阻塞在前台 identity 行锁上");
+            // 转让：修复后必须排队进 grant 域锁（撤权持域锁阻塞在身份行锁）——修复前径直完成
+            transfer.start();
+            awaitGrantDomainWaitersFromBody(1);
+        } finally {
+            release.countDown();
+        }
+
+        holder.thread().join();
+        assertTrue(holder.failures().isEmpty(), "持锁交错事务自身应无异常: " + holder.failures());
+        revoke.join(15000);
+        transfer.join(15000);
+        assertFalse(revoke.isAlive(), "老板面撤权应在时限内完成");
+        assertFalse(transfer.isAlive(), "转让应在时限内完成");
+        assertEquals(200, status(revokeResponses.get(0)), "老板面撤权应成功（串行先行）");
+        assertEquals(200, status(transferResponses.get(0)), "转让应成功（域锁内串行重读当前老板）");
+
+        // 终态：前台停用、旧老板 OWNER 停用且会话失效、新老板物化、恰一条 active OWNER
+        assertEquals(List.of("DISABLED|1|true"), roleState(frontdeskId, tenantId, "FRONTDESK"));
+        assertEquals(List.of("DISABLED|1|true"), roleState(ownerId, tenantId, "OWNER"));
+        assertEquals(List.of("ACTIVE|0|false"), roleState(newBossId, tenantId, "OWNER"));
+        assertEquals(List.of(String.valueOf(newBossId)), queryStrings(
+                "SELECT identity_id FROM role WHERE tenant_id = " + tenantId
+                        + " AND role_type = 'OWNER' AND status = 'ACTIVE'"));
+        assertEquals(401, status(getJson("/api/me", ownerTenantToken)), "旧老板会话 401");
+        assertEquals(1, auditRows("OWNER_TRANSFER").size(), "转让审计在位");
     }
 }
