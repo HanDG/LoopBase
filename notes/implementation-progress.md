@@ -1232,13 +1232,13 @@ T10（页面）、T11（撤权/转让/停用及其角色失效串行协议——
 - **转让**：`POST /api/admin/tenants/{id}/transfer-owner`（`RoleService.transferOwner`）：grant 域 advisory（串行化并发转让——全部读取发生在先到者提交后，结构性无双 OWNER）→ 前置校验（租户 ACTIVE / 新老板身份在 / 在位老板在 / 非本人 / 持 MINIAPP 凭证，逐项明确文案 + 零副作用）→ 锁 {旧, 新} 身份行（id 升序，与绑定单锁无环）→ 停旧老板 OWNER 行 + **无条件**停新老板 FRONTDESK 行（0 行即非前台，免前置读 TOCTOU）+ 物化新老板 OWNER（D17 直接物化不经邀请）→ 撤双方该租户会话 + 失效旧老板手机号 PENDING 邀请 → OWNER_TRANSFER 审计。
 - **停用/启用**：`POST /api/admin/tenants/{id}/disable|/enable`（`TenantService.disableTenant/enableTenant`）：停用 = CAS ACTIVE→DISABLED + version+1 + disabled_at 同一 UPDATE 原子 + 撤该租户全部会话（`revokeAllForTenant`）+ TENANT_DISABLE 审计；启用 = CAS DISABLED→ACTIVE 仅翻状态（version 不递增、disabled_at 保留为最后停用时间、不动会话——旧会话靠 revoked 标记不复活）；两者均 grant 域锁内重验操作人、幂等（重复操作 200 + 审计照落）。
 - **异常与审计**：新 `TenantOperationException`（forbidden 标志：授权面拒绝→403——仅本租户老板/跨租户角色；业务面→400）；`AdminAuditOpCode` +4（ROLE_REVOKE/OWNER_TRANSFER/TENANT_DISABLE/TENANT_ENABLE）。无 DDL 变更（全部既有列）。
-- **判断决定（申报请复审裁断）**：① 撤权/停启用幂等语义 = 已停用再操作 200 + 审计照落（version 不再递增）；② 老板面调用方校验为纯读（generateFrontdesk 同款窗口，未加锁）；③ 计划阶段设想的 TenantMapper.lockStatusById/邀请行 FOR UPDATE 重验经死锁环分析判定冗余，简化为身份行锁单串行化点 + tenant CAS 自原子（设计取舍，见 RoleService/TenantService javadoc）；④ 启用保留 disabled_at（最后停用时间，审计另有全量）；⑤ 撤权核心不校验目标身份 status（身份行删除/停用边界：撤角色本身无害，锁仅为串行化）。
+- **判断决定（申报请复审裁断）**：① 撤权/停启用幂等语义 = 已停用再操作 200 + 审计照落（version 不再递增）；② ~~老板面调用方校验为纯读（generateFrontdesk 同款窗口，未加锁）~~ **已被 Astra P1-3 推翻**——纯读窗口使旧 OWNER 在转让提交后仍可完成撤权；修复轮改为先入转让共用 grant 域锁再校验（见下方修复轮记录）；③ 计划阶段设想的 TenantMapper.lockStatusById/邀请行 FOR UPDATE 重验经死锁环分析判定冗余，简化为身份行锁单串行化点 + tenant CAS 自原子（设计取舍，见 RoleService/TenantService javadoc）；④ 启用保留 disabled_at（最后停用时间，审计另有全量）；⑤ 撤权核心不校验目标身份 status（身份行删除/停用边界：撤角色本身无害，锁仅为串行化）。
 
 ### 验证（任务书逐项）
 
 - **测试先行红**：`TenantGovernanceIT` 10 用例先落位，实现前单跑 10/10 红（五端点 404；三处锁纪律用例 10s 超时——不取锁即不阻塞，显式失败非时序侥幸）。证据 01。
 - **绿**：plain `mvn -ntp clean test` = 121 run / 98 skipped / 0 fail（clean 因主源码构造器签名变更）；门控 `scripts/backend-pg-tests.sh` = 121/0/0、预期 10 个 IT 类全部实际执行（较 T10 交付态 111 → +10 新 IT，其余 9 类零回归——InvitationService/SessionService 为触碰文件，既有消费/轮换用例全绿）。证据 02。
-- **并发双顺序**（任务书「撤销/转移/停用与旧 token 并发使用的双顺序」）：顺序一（撤权先提交——撤权阻塞在前台 identity 行锁上，迟到的重登读到 INVALIDATED 邀请跳过、无复活）；顺序二（消费先提交——重登阻塞在同一行锁，物化新 active 行后撤权三元组 CAS 停的是新行）；旧 TENANT 会话下一请求即 401、平台会话存活但我的商户空、停用后 select-tenant 403、启用后旧会话仍 401 + 重新进入 200。
+- **并发双顺序**（任务书「撤销/转移/停用与旧 token 并发使用的双顺序」；**措辞更正（Astra P2）**：原表述按「顺序一/顺序二」呈现，实为**锁纪律钉死 + 阻塞后顺序执行**——用例 7a/7b 钉死的是「撤权与绑定/消费必须在同一 identity 行锁上串行」这一纪律本身，被钉方阻塞、持锁方提交后才放行，**非真实重叠交错**；撤权/轮换×撤权的真实交错回归由修复轮补齐，见下方「Astra 复审修复轮」三用例）：顺序一（撤权先提交——撤权阻塞在前台 identity 行锁上，迟到的重登读到 INVALIDATED 邀请跳过、无复活）；顺序二（消费先提交——重登阻塞在同一行锁，物化新 active 行后撤权三元组 CAS 停的是新行）；旧 TENANT 会话下一请求即 401、平台会话存活但我的商户空、停用后 select-tenant 403、启用后旧会话仍 401 + 重新进入 200。
 - **判别力实测（修复前红）**：回退一（撤权去身份锁）→ 用例 7 超时红；回退二（转让去 advisory）→ 双转让用例超时红；回退三（三元组 CAS 改行级）→ 旧 roleId 撤权用例红（新行 ACTIVE|0|false 存活 = 复活洞本体复现）。三处恢复后全量门控 121/0/0。证据 03。
 - **TOCTOU 闭合直测**：disable 用例——被测请求过 filter+AdminGuard 后阻塞在域锁入口，持锁事务此刻撤销操作人 grant 并提交 → 锁内 requireActiveOperator 重验 → 409 + 租户/审计/会话零副作用 + 同令牌下一请求 401。
 
@@ -1251,8 +1251,19 @@ T10（页面）、T11（撤权/转让/停用及其角色失效串行协议——
 
 用户在 Windows 微信开发者工具操作页面（fakeIdentity 本地置 true 渲染模拟身份面板，验证后恢复 false，未提交），实现者在 WSL 跑真实后端（8090/开发库 loopbase）并 curl 触发治理 + SQL 核验。三场景经真实 UI 端到端确认：S1 撤权（前台在途令牌 401→reLaunch 登录页、重登后 T11 不可见不复活、T10 隔离不受影响）；S2 停用（「返回商户选择」401、重登商户列表空）→ 启用（version 不递增、旧会话零复活、新登录可进）；S3 转让（旧老板在途令牌 401、重登列表空、select-tenant 403；新老板 OWNER 完全接手）。审计/角色/会话服务端状态逐项核验落盘。证据 04。管理员令牌取自既有 identity 1 的 fake 小程序会话（active grant → 全权 PLATFORM_ADMIN）。**本轮零代码改动**：仅证据 04 + 本记录（config.js 翻 true 后已逐字节恢复）。
 
+### Astra 复审修复轮（2026-09-14，三 P1 + P2 措辞；仅修复范围）
+
+Astra 复审结论：待修复，不能通过 M3/T11 验收——P1-1 撤权后旧 token 重新入职后复活（已复现）、P1-2 撤权×返回商户选择死锁（已复现 DeadlockLoserDataAccessException）、P1-3 旧 OWNER 转让提交后仍完成撤权（静态确认）、P2 并发证据表述不成立（7a/7b 为阻塞后顺序执行非真实重叠）。Astra 独立跑门控 121/0/0/0 无源码写入。**实现提交（修复轮）：`58f14cb`（三行锁修复 + 3 用例 + 证据 05）；未 push。**
+
+- **修复（主源码净差异恰三行锁，其余为 javadoc 措辞更正）**：① `SessionService.selectTenant` 读角色快照前 `identityMapper.lockStatusById`（持至签发提交）；② `backToPlatform` 写 session 前同锁；③ `RoleService.revokeFrontdeskByOwner` 方法首 `grantService.lockGrantDomain()` 再重验 OWNER。修复后全局锁序不变量：advisory(920501) → identity 行锁 → session 行写；转让 {旧,新} id 升序不变。判断决定②据此作废（见上）。
+- **回归（`TenantGovernanceIT` +3 真实交错用例 + 持锁→确认阻塞→释放模板与 pg_stat_activity 统一观测）**：迟到 selectTenant 逃逸会话跨重新入职必须 401（RED 特征 = expected 401 but was 200，复活本体）；backToPlatform×撤权交错双方必须 2xx（RED = 500 + DeadlockLoserDataAccessException 在案，死锁本体）；老板面撤权×转让必须于 grant 域锁串行（RED = 转让 10s 未排队超时，未串行本体）。P2 措辞更正后真实交错回归即此三用例（上文「并发双顺序」已改述）。
+- **验证**：三用例修复前各自红 → 修复后单跑绿（3/0/0）→ 三处单点回退判别各自红 → 精确恢复 → `mvn clean` 后 `scripts/backend-pg-tests.sh` = **124/0/0/0**、预期 10 个 IT 类全部实际执行（121 → +3，其余零回归）。证据 05。
+- **危险类对称枚举与豁免申报（请 Astra 裁断）**：renew（单语句 id-CAS 单锁无 INSERT）与 login-confirm complete（两条会话行均 tenant NULL 不入任何治理扫除集、FK KEY SHARE 单向无环）为结构性豁免；bind/miniapp session 既有 identity 锁先行豁免；**generateFrontdesk 存在与 P1-3 同型纯读 OWNER 窗口（不在三 P1 清单内，按修复边界未动）**——影响面为转让后旧老板手机号仍可生成新邀请，显式上报待裁断。详见证据 05 末节。
+- **边界**：真实微信/真机仍外部未就绪（Astra 确认不影响本地待修复结论）；本轮不宣称 M3、GO 或生产发布。
+
 ### 交接
 
 - T11 明确归属文件 12 个：7 改（AdminTenantController/TenantRoleController/AdminAuditOpCode/InvitationService/RoleService/SessionService/TenantService）+ 3 新（TenantOperationException/TenantGovernanceIT/t11-evidence×3 计入文件数）。
 - 未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/**`（含 project.config.json/project.private.config.json/pages/index）、`notes/t10-evidence/*`（既有脏文件原样保留，不提交、不修改）；不 push。
 - 按任务书停止写入，交独立复审（范围 = 提交 `0f095a1` + 本记录）；不勾 checkbox、不刷 dashboard、不宣称 M3、GO 或生产发布。
+- **修复轮交接（Astra 指令）**：修复轮只修三 P1 并补可判别回归；提交后停止写入，交 Astra **只复核修复范围与受影响路径**（不重开全量验收）；真实微信/真机外部未就绪不影响本地结论。plain 两态 = 124 run / 101 skip / 0 fail（证据 05）。
