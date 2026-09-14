@@ -1,0 +1,96 @@
+# T11 DevTools 验证（微信开发者工具模拟器 × WSL 真实后端）
+
+日期：2026-09-14。环境：WSL `spring-boot:run` 后端（localhost:8090，loopbase-pg
+55432 开发库 loopbase）+ Windows 微信开发者工具打开 miniapp（fakeIdentity 本地置
+true，仅渲染模拟身份面板，不提交，验证后已恢复 false；project.config.json
+urlCheck:false 为既有状态）。
+
+分工：用户在 DevTools 操作页面并回报观察；其余（后端启动、seed、治理触发、
+DB/审计核验）由实现者执行。管理员令牌经 fake 会话取得（identity 1 有 active
+grant → 小程序会话即全权 PLATFORM_ADMIN，restricted:false）。
+
+## Seed（延续 T10 既有开发库状态）
+
+既有：identity 1 = 13900009000（openid dev-openid-default，active grant，T10 租户
+老板）；identity 2 = 13500010001（openid sim-frontdesk，T10 前台）。新增：
+
+    POST /api/admin/tenants {"name":"T11 DevTools 验证诊所","businessType":"牙科",
+                             "ownerPhone":"13700001001"}  → 201 {"tenantId":2}
+    （审计 15：TENANT_CREATE）
+    POST /api/auth/miniapp/bind {"code":"dev:openid:sim-boss","phone":"13700001001"}
+      → identity 3 + 凭证（OWNER 角色 3 已由开租户直接物化）
+    sim-boss 会话 → select-tenant 2 → POST /api/tenant/staff/invite {"phone":"13500010001"}
+      → invitation 2 PENDING（用户首次以 sim-frontdesk 登录时 NO_CHANGE 消费物化）
+    POST /api/auth/miniapp/bind {"code":"dev:openid:sim-newboss","phone":"13700001002"}
+      → identity 4 + 凭证（S3 转让目标，预置身份前提）
+
+## S1 撤权（管理员面）
+
+用户（sim-frontdesk）进入 T11：邀请消费（invitation 2 CONSUMED 07:46:37）、
+角色 4 物化（identity 2 × tenant 2 × FRONTDESK ACTIVE）、会话 36（平台，select-tenant
+轮换后废）+ 37（租户，工作台令牌）。
+
+    POST /api/admin/tenants/2/roles/4/revoke  → 200 {"ok":true}
+
+服务端：角色 4 → DISABLED / version 1 / disabled_at；会话 37 revoked（07:48:51，
+与审计同时刻）；审计 16：ROLE_REVOKE，operator=1，target=identity 2，
+params roleId=4,phone=13500010001。
+
+UI 观察（用户回报）：工作台点「返回商户选择」→ 经登录页不停留自动重登（= 401
+reLaunch + autoLogin 链）→ 商户列表只剩 T10 → 单商户自动进入 T10 工作台（T9 设计）
+→ 退出后列表仍只有 T10。判读：在途令牌即时 401、重登不复活（T11 不可见）、
+T10 访问不受影响（隔离）。
+
+## S2 租户停用/启用（管理员面）
+
+用户（sim-boss）进入 T11 工作台（会话 42）。
+
+    POST /api/admin/tenants/2/disable  → 200 {"ok":true}
+
+服务端：租户 2 → DISABLED / version 1 / disabled_at；tenant 2 全部会话撤销
+（34 seed 会话、37 前台旧会话、42 用户在途令牌，revoked_at 均 07:56:32）；
+审计：TENANT_DISABLE tenantId=2。
+
+UI 观察：「返回商户选择」→ 401 → 重登 → 商户列表空（「暂无可用商户/请联系诊所
+开通权限」）。
+
+    POST /api/admin/tenants/2/enable  → 200 {"ok":true}
+
+服务端：租户 2 → ACTIVE；version 保持 1 不递增、disabled_at 保留（启用仅翻状态）；
+旧会话零复活（42 的 revoked_at 仍为停用时刻）；审计：TENANT_ENABLE tenantId=2。
+
+UI 观察：清数据缓存重编译 → 重新登录 sim-boss（新会话 45）→ T11 重新可见并进入
+工作台（能进靠全新登录，非旧会话复活）。
+
+## S3 老板转让（管理员面）
+
+用户（sim-boss）在 T11 工作台（会话 45）。
+
+    POST /api/admin/tenants/2/transfer-owner {"newOwnerPhone":"13700001002"} → 200
+
+服务端：角色 3（旧老板 OWNER）→ DISABLED / version 1；新行角色 5（identity 4 ×
+tenant 2 × OWNER ACTIVE，直接物化）；会话 45 revoked（08:02:06）；审计：
+OWNER_TRANSFER，newOwnerPhone=13700001002,oldOwnerIdentityId=3,newOwnerIdentityId=4；
+旧老板手机号无 PENDING 邀请可失效（本场景无）。
+
+UI 观察：「返回商户选择」→ 401 → 重登 → 商户列表空。
+
+新旧老板双侧核验（curl，转让后）：
+
+    sim-newboss 登录 → GET /api/me/tenants
+      → [{"tenantId":2,"name":"T11 DevTools 验证诊所","roleType":"OWNER"}]
+    select-tenant 2 → GET /api/me
+      → {"kind":"TENANT","roleType":"OWNER","tenantId":2,...}（可正常进入）
+    sim-boss 登录 → GET /api/me/tenants → []
+    POST /api/session/select-tenant {"tenantId":2}
+      → 403 {"error":"forbidden","message":"无该租户的活跃角色"}
+
+## 结论与边界
+
+三操作（撤权/停启用/转让）在真实小程序 UI 下端到端验证：在途令牌即时 401 且页面
+reLaunch 回登录页、重登后不可见不可进（无复活）、停用对租户内全部会话生效、
+启用不复活旧会话仅允许新登录、转让后结构性单 OWNER（旧老板角色停用 + 403 拒绝面、
+新老板完全接手）。fakeIdentity 开关验证后已恢复 false（本地改动未提交）。
+
+未覆盖：真实微信联调（wx.login 真实 code、真实手机号）、真机。不构成 M3、GO 或
+生产发布声明。
