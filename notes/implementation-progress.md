@@ -1219,3 +1219,35 @@ T10（页面）、T11（撤权/转让/停用及其角色失效串行协议——
 - **复审状态**：Sol 独立复审因额度中断未产生结论。用户于 2026-09-13 明确豁免该复审；依据为本轮无新增会话签发、DDL、事务写路径或权限操作，且 Astra 已发现并复核 F1–F3 修复，另有独立 Standards/Spec 两轴检查。此豁免不等同现场验收。
 - **未执行项**：微信 DevTools、真实微信、真机路径 B；这些现场缺口仍不能由 Node、浏览器或 PostgreSQL 证据替代。
 - **状态边界**：仅登记 Sol 豁免与现有本地证据；未修改计划 checkbox 或 dashboard，不在此记录宣称 T10 acceptance、M2 放行或正式 GO。
+
+---
+
+## Task 11：M3 高风险治理——撤前台权、老板转让、租户停用/启用（2026-09-14）
+
+- **实现提交**：`0f095a1`（代码 + IT + 证据 01–03）；未 push。本记录为第二次提交。
+
+### 交付面（严格 T11 范围，未提前做 T12/T13、未接第三方）
+
+- **撤前台权双操作面**：`POST /api/tenant/staff/revoke`（老板面，`RoleService.revokeFrontdeskByOwner`——纯读 OWNER∧active 校验遵循 generateFrontdesk 先例，无管理审计）与 `POST /api/admin/tenants/{id}/roles/{roleId}/revoke`（管理员面，`revokeFrontdeskByAdmin`——grant 域锁内重验操作人 + ROLE_REVOKE 审计）。共用核心 `revokeFrontdeskCore`：目标身份行锁（`IdentityMapper.lockStatusById`，与绑定/消费同一串行化点）→ 失效未消费邀请（`InvitationService.invalidatePendingFrontdeskFor`，条件 UPDATE PENDING→INVALIDATED(REVOKED)）→ **三元组 CAS** 停 active 角色（(identity, tenant, FRONTDESK, ACTIVE)→DISABLED + version+1 + disabled_at——identity 级撤权语义：旧 roleId 亦停当前 active 行，防「旧行已停、新行存活」复活洞）→ 撤该身份该租户会话（`SessionService.revokeForIdentityTenant`，CAS revoked=false→true；平台会话 tenant_id NULL 不受影响）。
+- **转让**：`POST /api/admin/tenants/{id}/transfer-owner`（`RoleService.transferOwner`）：grant 域 advisory（串行化并发转让——全部读取发生在先到者提交后，结构性无双 OWNER）→ 前置校验（租户 ACTIVE / 新老板身份在 / 在位老板在 / 非本人 / 持 MINIAPP 凭证，逐项明确文案 + 零副作用）→ 锁 {旧, 新} 身份行（id 升序，与绑定单锁无环）→ 停旧老板 OWNER 行 + **无条件**停新老板 FRONTDESK 行（0 行即非前台，免前置读 TOCTOU）+ 物化新老板 OWNER（D17 直接物化不经邀请）→ 撤双方该租户会话 + 失效旧老板手机号 PENDING 邀请 → OWNER_TRANSFER 审计。
+- **停用/启用**：`POST /api/admin/tenants/{id}/disable|/enable`（`TenantService.disableTenant/enableTenant`）：停用 = CAS ACTIVE→DISABLED + version+1 + disabled_at 同一 UPDATE 原子 + 撤该租户全部会话（`revokeAllForTenant`）+ TENANT_DISABLE 审计；启用 = CAS DISABLED→ACTIVE 仅翻状态（version 不递增、disabled_at 保留为最后停用时间、不动会话——旧会话靠 revoked 标记不复活）；两者均 grant 域锁内重验操作人、幂等（重复操作 200 + 审计照落）。
+- **异常与审计**：新 `TenantOperationException`（forbidden 标志：授权面拒绝→403——仅本租户老板/跨租户角色；业务面→400）；`AdminAuditOpCode` +4（ROLE_REVOKE/OWNER_TRANSFER/TENANT_DISABLE/TENANT_ENABLE）。无 DDL 变更（全部既有列）。
+- **判断决定（申报请复审裁断）**：① 撤权/停启用幂等语义 = 已停用再操作 200 + 审计照落（version 不再递增）；② 老板面调用方校验为纯读（generateFrontdesk 同款窗口，未加锁）；③ 计划阶段设想的 TenantMapper.lockStatusById/邀请行 FOR UPDATE 重验经死锁环分析判定冗余，简化为身份行锁单串行化点 + tenant CAS 自原子（设计取舍，见 RoleService/TenantService javadoc）；④ 启用保留 disabled_at（最后停用时间，审计另有全量）；⑤ 撤权核心不校验目标身份 status（身份行删除/停用边界：撤角色本身无害，锁仅为串行化）。
+
+### 验证（任务书逐项）
+
+- **测试先行红**：`TenantGovernanceIT` 10 用例先落位，实现前单跑 10/10 红（五端点 404；三处锁纪律用例 10s 超时——不取锁即不阻塞，显式失败非时序侥幸）。证据 01。
+- **绿**：plain `mvn -ntp clean test` = 121 run / 98 skipped / 0 fail（clean 因主源码构造器签名变更）；门控 `scripts/backend-pg-tests.sh` = 121/0/0、预期 10 个 IT 类全部实际执行（较 T10 交付态 111 → +10 新 IT，其余 9 类零回归——InvitationService/SessionService 为触碰文件，既有消费/轮换用例全绿）。证据 02。
+- **并发双顺序**（任务书「撤销/转移/停用与旧 token 并发使用的双顺序」）：顺序一（撤权先提交——撤权阻塞在前台 identity 行锁上，迟到的重登读到 INVALIDATED 邀请跳过、无复活）；顺序二（消费先提交——重登阻塞在同一行锁，物化新 active 行后撤权三元组 CAS 停的是新行）；旧 TENANT 会话下一请求即 401、平台会话存活但我的商户空、停用后 select-tenant 403、启用后旧会话仍 401 + 重新进入 200。
+- **判别力实测（修复前红）**：回退一（撤权去身份锁）→ 用例 7 超时红；回退二（转让去 advisory）→ 双转让用例超时红；回退三（三元组 CAS 改行级）→ 旧 roleId 撤权用例红（新行 ACTIVE|0|false 存活 = 复活洞本体复现）。三处恢复后全量门控 121/0/0。证据 03。
+- **TOCTOU 闭合直测**：disable 用例——被测请求过 filter+AdminGuard 后阻塞在域锁入口，持锁事务此刻撤销操作人 grant 并提交 → 锁内 requireActiveOperator 重验 → 409 + 租户/审计/会话零副作用 + 同令牌下一请求 401。
+
+### 未执行项（如实保留）
+
+微信 DevTools、真实微信联调、真机（后端治理端点无页面——前端属 T12 范围，未触碰 miniapp）；DDL 无变更；计划 checkbox 与 dashboard 未动；开发联调库未重置。
+
+### 交接
+
+- T11 明确归属文件 12 个：7 改（AdminTenantController/TenantRoleController/AdminAuditOpCode/InvitationService/RoleService/SessionService/TenantService）+ 3 新（TenantOperationException/TenantGovernanceIT/t11-evidence×3 计入文件数）。
+- 未触碰 `.gitignore`、specs×2、`docs/superpowers/plans/`、`miniapp/**`（含 project.config.json/project.private.config.json/pages/index）、`notes/t10-evidence/*`（既有脏文件原样保留，不提交、不修改）；不 push。
+- 按任务书停止写入，交独立复审（范围 = 提交 `0f095a1` + 本记录）；不勾 checkbox、不刷 dashboard、不宣称 M3、GO 或生产发布。
