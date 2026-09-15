@@ -1,0 +1,167 @@
+T11 对称扫描修复轮二 · F3 grant 停用×轮换死锁 + F4 login-confirm 终态迁移×发起死锁
+（Astra T11 范围叠加复核 P1/P2 的最小修复；真实 PostgreSQL 交错回归）
+
+范围：Astra 复审结论的两项新发现——P1（grant revoke × selectTenant）与 P2
+（login-confirm 内部锁环未被证明无环）。我独立核实后各自比申报更宽：P1 还有第二配对
+revoke × initiatePcLogin；P2 不是「可能」是具体环。本轮 = F3/F4 最小修复 + 三个可判别
+回归 + 两个既有并发用例的钉死机制适配（断言逐字不变）。方法与 01–06 同款：未修复实现
+单跑红（死锁 500 特征）→ 最小修复 → 单跑绿 → 单点回退判别 → clean 全量门控。每步真实
+PostgreSQL（loopbase-pg / loopbase_test / 55432）。
+
+## 修复内容（主源码净差异 = F3 审计位置交换 + F4 六行 identity 行锁；其余为 javadoc）
+
+1. F3 PlatformAdminGrantService.revoke：ADMIN_REVOKE 审计 INSERT 前移到平台会话扫除
+   之前（grant CAS 0 行检查之后——success-only 语义不变；F1 同型位置交换）。修复前
+   审计排在扫除之后，admin_audit 的 grantee FK 使审计对 grantee identity 行取
+   FOR KEY SHARE——落在共享行写之后即成环点。
+2. F4 LoginConfirmationService：六入口在写共享行之前先持管理员 identity 行锁
+   （identityMapper.lockStatusById）——confirm/reject（currentPending 判空后）、
+   cancel（绑定核对后）、pendingCard/statusOf（惰性过期前）、complete（grant 域锁内
+   重验后、门闩 CAS 前）。锁只定序不改语义：状态迁移仍由各自 CAS 裁决。complete 的
+   identity 锁必须取在 advisory **之后**——若反序（identity → advisory），与持
+   advisory 等 KEY SHARE 的 grant 域操作（授予/停用的 grantee FK 审计）成新环。
+
+## 发现面（比 Astra 申报各自更宽，均在修复内闭合）
+
+- F3 = revoke 尾部审计 KEY SHARE 落在平台会话扫除（kind IN (PLATFORM, PLATFORM_ADMIN)，
+  无 restricted 过滤——含受限平台会话）之后，与不取域锁但持 identity FOR UPDATE 的
+  路径互等成环，**两个配对**：× selectTenant（:255 持 I → :262 撤销旧平台会话 CAS）、
+  × initiatePcLogin（:125 持 I → :157 受限会话扫除，与 revoke 扫除行集相交）。
+- F4 = login-confirm 全部终态迁移先写确认行/受限会话行、再经审计 INSERT（或 complete
+  的换发 session INSERT identity FK）取 identity KEY SHARE——与 initiate（identity
+  FOR UPDATE → 作废旧 PENDING + 撤销旧受限会话）反序互等成环。**具体环**：发起持 I
+  等共享行 CAS × 迁移方持共享行等 I 的 KEY SHARE。
+
+## RED（修复前实现，三用例各自红，死锁特征）
+
+    mvn -ntp clean test -Dtest='TenantGovernanceIT#grantRevokeAndSelectTenantInterleaveWithoutDeadlock,
+        LoginConfirmationIT#initiateAndConfirmInterleaveWithoutDeadlock
+        +initiateAndCompleteInterleaveWithoutDeadlock' -Dloopbase.postgres.enabled=true
+    Tests run: 3, Failures: 3, Errors: 0, Skipped: 0
+    停用授权应成功（审计先行，无死锁）==> expected: <200> but was: <500>
+    确认应为明确拒绝（…旧 PENDING 已作废——CAS 落空，终态拒绝非 500）==> expected: <400> but was: <500>
+    换发应为明确拒绝（…旧受限会话已撤销——门闩 CAS 落空，终态拒绝非 500）==> expected: <400> but was: <500>
+
+    服务器端（surefire 报告捕获，三例均两进程互等 ShareLock）：
+      F3:  Process 387478 waits … blocked by process 387479 / 387479 ↔ 387478（txn 29955/29956）
+      F4a: Process 387512 ↔ 387513（txn 29964/29965）
+      F4b: Process 387512 ↔ 387513（txn 29972/29973）
+    三例受害者均为迁移方（revoke/confirm/complete 侧 500；发起/selectTenant 侧 200）。
+
+    判别点：钉死交错 = 持锁事务锁 identity 行 → 发起/selectTenant 先排队
+    （confirmed latch）→ 迁移方后至（修复前共享行写得手——无人钉共享行——随后阻塞在
+    尾部审计/换发 FK 的 KEY SHARE 上）→ awaitBackendsWaitingOnLocks(2) → release
+    才提交 → 发起先得 identity（锁队列 FIFO：先到的 FOR UPDATE 请求挡住后到的
+    KEY SHARE）→ 发起的共享行写阻塞在迁移方未提交锁上成环，PG 杀迁移方（500）。
+
+## GREEN（两处修复后，单跑三用例）
+
+    同命令：Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+
+## 判别力实测（单点回退 → 对应用例红 → 精确恢复；两修复互不沾染）
+
+回退一（仅 revoke 审计移回尾部，F4 修复在位）：
+    mvn … -Dtest='TenantGovernanceIT#grantRevokeAndSelectTenantInterleaveWithoutDeadlock'
+    Tests run: 1, Failures: 1 —— 停用授权应成功 ==> expected: <200> but was: <500>
+回退二（仅删除 F4 六处 lockStatusById 行，F3 修复在位）：
+    mvn … -Dtest='LoginConfirmationIT#initiateAnd…InterleaveWithoutDeadlock'（两用例）
+    Tests run: 2, Failures: 2 —— 确认/换发均为 expected: <400> but was: <500>
+两处恢复后主源码净差异核对：PlatformAdminGrantService = 审计块位置交换 + 一行注释 +
+javadoc 段；LoginConfirmationService = 六行 lockStatusById + 类 javadoc 锁序段。
+
+## 既有并发用例的钉死机制适配（F4 锁序的真实语义后果；断言逐字不变）
+
+首次 clean 全量门控失败（126+3 中 2 红）——F4 锁使同身份终态迁移语句先在 identity
+行锁上串行，既有两用例的「钉确认行等 N 个等待者」探测不再可达（第 2+ 个语句阻塞在
+identity 上，确认行只见 1 个等待者 → 10s 超时红）。适配（只改钉死机制，验证内容不变）：
+
+- concurrentConfirmSingleWinner（Sol P2 回归）：钉确认行（minWaiters=2）改钉 identity
+  行——F4 后并发确认的第一串行点。两确认事务的锁前读（currentPending，PENDING）仍
+  均在排队前完成（「都已读取 PENDING」硬证明保留），释放后逐个进入 CAS 恰一笔 200——
+  断言（1×200 + 1×400 + 恰一条确认审计）逐字不变。
+- expiryAnchorIsExecutionTimeNotStatementStart（Sol F6 回归）：三语句并发同钉
+  （minWaiters=3）改为三段顺序独立交错——每段：重缩过期窗 4s → 钉确认行
+  （minWaiters=1）→ 探测到该语句阻塞后逗留 4.5s → 单语句以中语句形态阻塞 → EPQ
+  重评估拒绝。三条语句（正码 CAS/错码自增/reject VOIDED CAS）各自的「执行时刻 vs
+  语句发出时刻」判别力全部保留；全部终态断言（三拒绝、事务 PENDING、fail_count 0、
+  惰性 EXPIRED、审计恰 INITIATED+EXPIRED）逐字不变。
+- concurrentCompleteSingleExchange（8 路并发换发）无需适配：无钉行探测，barrier 只
+  同步发出时刻；identity 串行化后门闩 CAS 单胜者断言天然成立（门控已验证）。
+
+## 全量门控（恢复 + 适配后终态）
+
+    mvn -ntp clean -q -f backend/pom.xml && scripts/backend-pg-tests.sh
+    Tests run: 129, Failures: 0, Errors: 0, Skipped: 0
+    预期 10 个集成测试类全部实际执行（126 → +3 本轮用例，其余零回归）
+
+plain `mvn -ntp clean test`（无 PG 属性，两态证据）：
+
+    合并 surefire：run=129 failures=0 errors=0 skipped=106
+    （23 单测执行 + 106 IT 跳过；上轮交付态 126/103 同口径 +3）
+
+## 新用例钉死机制（复用 06 轮「持锁→确认阻塞→释放」模板；本轮统一钉 identity 行）
+
+- 三用例共用编排：anchor（发起/selectTenant）先排队（confirmed latch 同步）→
+  row-holder（迁移方）后至 → awaitBackendsWaitingOnLocks(2)（修复前后迁移方阻塞点
+  不同——共享行得手后的 KEY SHARE vs 先行的 identity 行锁——「已在等锁」统一观测）
+  → release → anchor 先获 identity（FIFO）→ 修复前 anchor 的共享行写阻塞在
+  row-holder 未提交锁上成环（PG 杀其一 500 → RED）；修复后 anchor 全程先行提交、
+  row-holder 的 CAS 落空 → 终态拒绝（400）。LoginConfirmationIT 补
+  holdIdentityLockUntilReleased / awaitTestTxnBlockedOnOurLock /
+  awaitBackendsWaitingOnLocks 三模板（TenantGovernanceIT 移植）。
+- F3 终态：revoke 200 + selectTenant 200 + grant REVOKED + 旧平台会话 401 + 新
+  TENANT 会话 /api/me 200 kind=TENANT（kind 过滤排除商户会话，不随 grant 停用）+
+  ADMIN_REVOKE 审计 1 行。素材：老板双帽（OWNER 角色 + SQL 直插 active grant +
+  直签平台会话；adminId 在位保底过「至少一名」校验）。
+- F4a 终态（环载体 = 确认行）：initiate#2 200 + confirm 400 + 旧尝试 VOIDED + 恰一条
+  新 PENDING + 恰一条在位受限会话 + 审计 [INITIATED, VOIDED(superseded 先于新发起
+  落库), INITIATED]（CAS 0 行不发 CONFIRMED 审计）。
+- F4b 终态（环载体 = 受限会话行，C1 预置 CONFIRMED）：initiate#2 200 + complete 400
+  + 旧尝试保持 CONFIRMED（非 PENDING 不在作废集）+ 恰一条新 PENDING + 恰一条在位
+  受限会话 + 零全权 PC 会话签发 + 审计 [INITIATED, CONFIRMED, INITIATED]。
+
+## 危险类对称枚举与豁免申报（15 处审计落点本轮逐一分类，请 Astra 复核）
+
+修复后全局锁序：advisory(920501) → identity（显式 FOR UPDATE ∨ FK KEY SHARE）→
+session/确认行/业务行。grep auditService.record|recordTenantTarget 穷举 15 处，每处
+本轮画锁序图分类（不引用上一轮豁免论证）：
+
+已修（本轮）：
+- GrantService revoke:148 → F3。审计前移后同一落点的两个配对（× selectTenant、
+  × initiatePcLogin）同时闭合——revoke 等待 identity KEY SHARE 时已不持任何共享行。
+- LoginConfirmation confirm:269 / reject:310 / cancel:354 / complete:407 /
+  expireIfDue:458 → F4。六入口 identity 行锁先行（complete 在 advisory 后）。
+  回归钉 confirm（F4a）与 complete（F4b）两入口；reject/cancel/pendingCard/statusOf
+  四入口为**同型申报**：与 confirm 共用「currentPending/绑定核对 → 锁 → CAS」骨架，
+  锁序面完全一致（先 identity 后确认行），环结构相同故同闭合；reject/cancel 的 CAS
+  与 confirm 同谓词同载体，pendingCard/statusOf 的唯一写点 expireIfDue 亦在锁后。
+  （上轮教训：豁免必须显式申报——四入口未单独建回归，属代表性回归 + 同型豁免。）
+
+已修（前轮，本轮复核维持）：
+- TenantService disable:76（F1 审计前移）/ RoleService revokeCore:181、transfer:297
+  （58f14cb identity 先行）。
+
+豁免（无环——单向等待 / 行集不相交 / 自持 / 域锁串行）：
+- TenantService open:118：新租户行无入向争用；operator KEY SHARE 单向等待。
+- TenantService enable:148：不扫会话，行锁面（advisory + 租户行 NO KEY UPDATE）无
+  并发轮换等待点（FOR KEY SHARE 与 NO KEY UPDATE 兼容）。
+- GrantService bootstrap:89：表空检查先行，空库首笔；grantee 为新建行无争用。
+- GrantService grant:110：审计前无共享行写（仅 grant 行/新身份 INSERT）——与持
+  identity FOR UPDATE 的并发方（轮换/发起）单向等待（对方不读 grant 行锁、不取
+  域锁）；grant × selectTenant / × initiatePcLogin 均不成环。
+- LoginConfirmation initiate:185：审计 KEY SHARE 落在自持行（本事务先取 identity
+  FOR UPDATE）。
+- LoginConfirmation voidPending:438：调用方 initiate（自持）/ confirm 错码路径
+  （F4 锁先行后自持）。
+- LoginConfirmation expireIfDue:458：四个调用方（confirm/reject/pendingCard/
+  statusOf）全部 F4 锁先行后自持。
+- F4 修复自身的新等待面复核：confirm/reject/cancel/statusOf/pendingCard（identity →
+  确认行）× initiate（identity → 确认行/会话行）——双方 identity 先行，串行不成环；
+  complete（advisory → identity → 会话行）× grant 域操作（advisory → …）——
+  advisory 先行串行；× disableTenant（advisory → operator KEY SHARE → 租户行 →
+  会话扫除）：complete 不触租户行，disableTenant 至多单向等 complete 的 identity；
+  revoke（advisory → grant 行 → identity KEY SHARE → 会话扫除）× selectTenant/
+  initiate（identity → 会话行）：revoke 等 KEY SHARE 时不持会话行，两序均无环。
+- 维持 06 轮既有豁免（本轮未变路径）：revoke × backToPlatform（TENANT 行集不相交）、
+  selectTenant 入X × disable（版本兜底）、renew/logout（单行）、bind（identity 锁
+  先行 + KEY SHARE×NO KEY UPDATE 兼容）。

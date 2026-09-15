@@ -46,6 +46,16 @@ import org.springframework.transaction.annotation.Transactional;
  * PLATFORM_ADMIN 全权会话并撤销受限会话——PC 全权会话的唯一放行门。
  *
  * <p>五态全量审计：发起/确认/拒绝/过期/取消/作废（+换发）全部落 admin_audit。
+ *
+ * <p>锁序（对称扫描 F4 修复）：全部终态迁移（confirm/reject/cancel/complete 与
+ * pendingCard/statusOf 的惰性过期）在写确认行/受限会话行之前先持管理员 identity 行锁
+ * （{@link IdentityMapper#lockStatusById}）——与 initiate（identity FOR UPDATE →
+ * 作废旧 PENDING + 撤销旧受限会话）单向一致。修复前迁移方先写共享行、再经审计
+ * INSERT（或 complete 的换发 session INSERT identity FK）对 identity 行取 FOR KEY
+ * SHARE——与 initiate 反序互等成环，PG 死锁检测杀其一（500）。锁只定序不改语义：
+ * 状态迁移仍由各自 CAS 裁决（锁内不重验，CAS 谓词即重验）。complete 的 identity 锁
+ * 在 grant 域锁**之后**取得——若反序（identity → advisory），与持 advisory 等
+ * KEY SHARE 的 grant 域操作（授予/停用的 grantee FK 审计）成新环。
  */
 @Service
 public class LoginConfirmationService {
@@ -195,6 +205,7 @@ public class LoginConfirmationService {
         if (confirmation == null) {
             return Optional.empty();
         }
+        identityMapper.lockStatusById(confirmation.getAdminIdentityId()); // F4 锁序：惰性过期写前持 identity 行锁
         confirmation = expireIfDue(confirmation);
         if (confirmation.getStatus() != LoginConfirmationStatus.PENDING) {
             return Optional.empty();
@@ -219,6 +230,7 @@ public class LoginConfirmationService {
         if (confirmation == null) {
             return false;
         }
+        identityMapper.lockStatusById(confirmation.getAdminIdentityId()); // F4 锁序：CAS 前持 identity 行锁
         confirmation = expireIfDue(confirmation);
         if (confirmation.getStatus() != LoginConfirmationStatus.PENDING) {
             return false;
@@ -285,6 +297,7 @@ public class LoginConfirmationService {
         if (confirmation == null) {
             return false;
         }
+        identityMapper.lockStatusById(confirmation.getAdminIdentityId()); // F4 锁序：CAS 前持 identity 行锁
         confirmation = expireIfDue(confirmation);
         if (confirmation.getStatus() != LoginConfirmationStatus.PENDING) {
             return false;
@@ -327,6 +340,7 @@ public class LoginConfirmationService {
                 || !restrictedSessionId.equals(confirmation.getRestrictedSessionId())) {
             return Optional.empty();
         }
+        identityMapper.lockStatusById(sessionIdentityId); // F4 锁序：惰性过期写前持 identity 行锁
         confirmation = expireIfDue(confirmation);
         return Optional.of(new AttemptStatus(confirmation.getStatus().name(),
                 confirmation.getExpiresAt()));
@@ -344,6 +358,7 @@ public class LoginConfirmationService {
                 || !restrictedSessionId.equals(confirmation.getRestrictedSessionId())) {
             return false;
         }
+        identityMapper.lockStatusById(sessionIdentityId); // F4 锁序：CAS 前持 identity 行锁
         int updated = confirmationMapper.update(null, Wrappers.<LoginConfirmation>lambdaUpdate()
                 .eq(LoginConfirmation::getId, confirmation.getId())
                 .eq(LoginConfirmation::getStatus, LoginConfirmationStatus.PENDING)
@@ -388,6 +403,7 @@ public class LoginConfirmationService {
         if (!grantService.hasActiveGrant(sessionIdentityId)) {
             return Optional.empty();
         }
+        identityMapper.lockStatusById(sessionIdentityId); // F4 锁序：域锁后、门闩 CAS 前持 identity 行锁（javadoc：不得先于域锁）
         // 单次原子消费门闩：受限会话行 CAS（revoked false→true ∧ 执行时刻未过期）——
         // 胜者换发并撤销（本条 UPDATE 即撤销，不再另调 revoke）；并发/重放均 0 行 →
         // empty。过期谓词锚 = clock_timestamp()（F6 实证的排队跨过期 EPQ 重评估；与

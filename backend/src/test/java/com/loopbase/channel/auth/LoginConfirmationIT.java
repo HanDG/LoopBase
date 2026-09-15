@@ -279,6 +279,81 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         throw new AssertionError("被测事务 10s 内未阻塞在 grant 域 advisory 锁上——交错未固定");
     }
 
+    /**
+     * 持 identity 行锁直到释放（TenantGovernanceIT 模板移植，T11 修复轮二 F4 钉死件）：
+     * 锁行 → updateSql（真实 UPDATE 分配 xid）→ locked → 等待首个被测事务阻塞在本事务
+     * 行锁上 → confirmed → release 才提交。发起方（identity FOR UPDATE 先行者）先排队、
+     * 终态迁移方（confirm/complete）后至——释放后发起方先得 identity 行锁（锁队列 FIFO，
+     * FOR UPDATE 请求挡住后到的 KEY SHARE），修复前迁移方已持有的共享行锁即成环点。
+     */
+    private LockTxn holdIdentityLockUntilReleased(long identityId, String updateSql,
+                                                  CountDownLatch locked, CountDownLatch confirmed,
+                                                  CountDownLatch release) {
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread t = new Thread(() -> {
+            try (Connection conn = openConnection()) {
+                conn.setAutoCommit(false);
+                try (Statement st = conn.createStatement()) {
+                    st.executeQuery("SELECT status FROM identity WHERE id = " + identityId
+                            + " FOR UPDATE");
+                    st.executeUpdate(updateSql);
+                    locked.countDown();
+                    awaitTestTxnBlockedOnOurLock(st);
+                    confirmed.countDown();
+                    release.await();
+                }
+                conn.commit();
+            } catch (Throwable e) {
+                failures.add(e);
+                locked.countDown();
+                confirmed.countDown();
+            }
+        });
+        t.start();
+        return new LockTxn(t, failures);
+    }
+
+    /** 等待首个被测事务阻塞在本事务行锁上（对本事务 transactionid 的未授予请求；
+     * 10s 超时显式失败）。 */
+    private static void awaitTestTxnBlockedOnOurLock(Statement st) throws Exception {
+        String sql = "SELECT count(*) FROM pg_locks waiter JOIN pg_locks holder"
+                + " ON holder.locktype = 'transactionid' AND holder.granted"
+                + " AND holder.transactionid = waiter.transactionid"
+                + " WHERE waiter.locktype = 'transactionid' AND NOT waiter.granted"
+                + " AND holder.pid = pg_backend_pid()";
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            try (ResultSet rs = st.executeQuery(sql)) {
+                rs.next();
+                if (rs.getLong(1) > 0) {
+                    return;
+                }
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("10s 内未见阻塞在本事务行锁上的被测事务——交错未固定，"
+                + "本测试不得以未确认的时序出结果");
+    }
+
+    /**
+     * 等待 ≥expected 个非本测试进程后端正在等锁（pg_stat_activity；T11 修复轮统一观测：
+     * 修复前后终态迁移方的阻塞点不同——共享行锁得手后审计/换发 FK 的 KEY SHARE vs
+     * 先行的 identity 行锁——但「已在等锁」两种语义下均成立，10s 超时显式失败）。
+     */
+    private void awaitBackendsWaitingOnLocks(int expected) throws Exception {
+        String sql = "SELECT count(*) FROM pg_stat_activity"
+                + " WHERE wait_event_type = 'Lock' AND pid <> pg_backend_pid()";
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            if (Long.parseLong(queryStrings(sql).get(0)) >= expected) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError(expected + " 个被测事务 10s 内未进入等锁状态——交错未固定，"
+                + "本测试不得以未确认的时序出结果");
+    }
+
     // -------------------------------------------------------------- 成功路径 A
 
     /** 端到端：发起（受限会话+码明文一次）→ 卡片 → 确认 → 轮询 CONFIRMED → 换发全权 → 旧受限会话 401。 */
@@ -477,9 +552,10 @@ class LoginConfirmationIT extends AbstractPostgresIT {
 
     // ------------------------------------------------------------- 并发唯一成功
 
-    /** 并发确认同一事务（正码 ×2，交错钉死）：外部事务持确认行锁 → 两确认事务均已完成
-     * 锁前读（PENDING）并阻塞在 CAS 上（pg_locks ≥2 transactionid 等待者——两事务都已
-     * 读取 PENDING 的硬证明）→ 持锁提交 → CAS 串行化恰一笔 200。
+    /** 并发确认同一事务（正码 ×2，交错钉死）：外部事务持 identity 行锁（F4 锁序后并发
+     * 确认的第一串行点——原版钉确认行）→ 两确认事务均已完成锁前读（currentPending，
+     * PENDING）并阻塞在 identity 行锁上（pg_locks ≥2 transactionid 等待者——两事务
+     * 都已读取 PENDING 的硬证明）→ 持锁提交 → 逐个进入 CAS 串行化恰一笔 200。
      * 修复前实现也可能偶然通过 barrier 版（Sol P2）；本版以锁等待者探测钉死交错。 */
     @Test
     void concurrentConfirmSingleWinner() throws Exception {
@@ -489,14 +565,12 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         String code = (String) initiation.get("confirmCode");
 
         CountDownLatch locked = new CountDownLatch(1);
-        // updateSql 为语义空操作（fail_count 不变）：仅为给持锁事务分配真实 xid——
+        // updateSql 为语义空操作（phone 不变）：仅为给持锁事务分配真实 xid——
         // 纯 SELECT FOR UPDATE 无 xid，等待者无法以 transactionid 锁形式被探测
         LockTxn txn = holdLockThen(
-                "SELECT status FROM login_confirmation WHERE pc_attempt_id = '" + attemptId
-                        + "' FOR UPDATE",
-                "UPDATE login_confirmation SET fail_count = fail_count WHERE pc_attempt_id = '"
-                        + attemptId + "'",
-                "login_confirmation", 2, locked);
+                "SELECT status FROM identity WHERE id = " + admin.identityId() + " FOR UPDATE",
+                "UPDATE identity SET phone = phone WHERE id = " + admin.identityId(),
+                "identity", 2, locked);
         assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
 
         List<ResponseEntity<Map<String, Object>>> results = new CopyOnWriteArrayList<>();
@@ -1006,13 +1080,15 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         assertEquals("PLATFORM_ADMIN", completed.getBody().get("kind"));
     }
 
-    /** 判定锚 = 执行时刻（Sol 修复轮 F6，P3）：外部事务持确认行锁、探测到三个被测
-     * 语句（正码 CONFIRMED CAS / 错码自增 / reject VOIDED CAS）均已阻塞后再逗留
-     * 跨过 expires_at 才提交——READ COMMITTED 下三者经 EPQ 重评估 WHERE，过期
-     * 谓词以 clock_timestamp()（执行时刻逐次求值）判定 → 全部拒绝：正码 400、错码
-     * 400 且不计失败、reject false，事务保持 PENDING、fail_count 不动，随后惰性
-     * EXPIRED。修复前（绑定参数冻结于语句发出时刻）：正码确认跨过期成功 CONFIRMED
-     * （Sol 实测阻塞 6.462s 后 200）。 */
+    /** 判定锚 = 执行时刻（Sol 修复轮 F6，P3）：三条终态迁移语句（正码 CONFIRMED CAS /
+     * 错码自增 / reject VOIDED CAS）各一段独立钉死交错——外部事务持确认行锁、探测到
+     * 该语句已阻塞后再逗留跨过 expires_at 才提交——READ COMMITTED 下语句经 EPQ 重
+     * 评估 WHERE，过期谓词以 clock_timestamp()（执行时刻逐次求值）判定 → 全部拒绝：
+     * 正码 400、错码 400 且不计失败、reject false，事务保持 PENDING、fail_count 不动，
+     * 随后惰性 EXPIRED。修复前（绑定参数冻结于语句发出时刻）：正码确认跨过期成功
+     * CONFIRMED（Sol 实测阻塞 6.462s 后 200）。原版三语句并发同钉（minWaiters=3）：
+     * F4 锁序后同身份迁移语句先在 identity 行锁上串行，确认行至多见一个中语句阻塞的
+     * 等待者——改为逐条独立交错（每段重缩过期窗），三条语句的 EPQ 判别力全部保留。 */
     @Test
     void expiryAnchorIsExecutionTimeNotStatementStart() throws Exception {
         AdminReady admin = adminReady("13900012201", "o-t6-anchor");
@@ -1022,49 +1098,43 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         String wrongCode = "000000".equals(code) ? "999999" : "000000";
         String restrictedToken = (String) initiation.get("token");
 
-        // 过期缩至 4s；持锁事务探测到 3 个等待者后逗留 4.5s——提交必晚于 expires_at
-        // （逗留起点 = 全部等待者已阻塞 ≥ 各语句发出时刻 > 缩短时刻，恒不等式成立）
-        exec("UPDATE login_confirmation SET expires_at = now() + interval '4 seconds' "
-                + "WHERE pc_attempt_id = '" + attemptId + "'", "缩短过期窗口");
-
-        CountDownLatch locked = new CountDownLatch(1);
-        LockTxn txn = holdLockThen(
-                "SELECT status FROM login_confirmation WHERE pc_attempt_id = '" + attemptId
-                        + "' FOR UPDATE",
-                "UPDATE login_confirmation SET fail_count = fail_count WHERE pc_attempt_id = '"
-                        + attemptId + "'",
-                "login_confirmation", 3, locked, 4_500L);
-        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
-
-        // 三个语句并发发出（锁前读均见 PENDING 未过期），全部阻塞在持锁者的行锁上
+        // 每段：过期缩至 4s → 钉确认行（探测到该语句阻塞后逗留 4.5s 才提交，提交必晚于
+        // expires_at——逗留起点 = 语句已阻塞 ≥ 语句发出时刻 > 缩短时刻，恒不等式成立）
+        // → 语句发出（锁前读见 PENDING 未过期）→ 阻塞在持锁者的行锁上（中语句）→
+        // 释放后 EPQ 重评估拒绝
         List<ResponseEntity<Map<String, Object>>> correct = new CopyOnWriteArrayList<>();
         List<ResponseEntity<Map<String, Object>>> wrong = new CopyOnWriteArrayList<>();
         List<ResponseEntity<Map<String, Object>>> rejected = new CopyOnWriteArrayList<>();
-        List<Throwable> failures = new CopyOnWriteArrayList<>();
-        CyclicBarrier barrier = new CyclicBarrier(3);
-        List<Thread> threads = new ArrayList<>();
         for (Runnable call : List.<Runnable>of(
                 () -> correct.add(confirm(code, admin.miniappToken())),
                 () -> wrong.add(confirm(wrongCode, admin.miniappToken())),
                 () -> rejected.add(post("/api/auth/login-confirmation/reject", null,
                         admin.miniappToken())))) {
-            Thread t = new Thread(() -> {
+            exec("UPDATE login_confirmation SET expires_at = now() + interval '4 seconds' "
+                    + "WHERE pc_attempt_id = '" + attemptId + "'", "缩短过期窗口");
+            CountDownLatch locked = new CountDownLatch(1);
+            LockTxn txn = holdLockThen(
+                    "SELECT status FROM login_confirmation WHERE pc_attempt_id = '" + attemptId
+                            + "' FOR UPDATE",
+                    "UPDATE login_confirmation SET fail_count = fail_count WHERE pc_attempt_id = '"
+                            + attemptId + "'",
+                    "login_confirmation", 1, locked, 4_500L);
+            assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+            List<Throwable> failures = new CopyOnWriteArrayList<>();
+            Thread caller = new Thread(() -> {
                 try {
-                    barrier.await(10, TimeUnit.SECONDS);
                     call.run();
                 } catch (Throwable e) {
                     failures.add(e);
                 }
             });
-            t.start();
-            threads.add(t);
+            caller.start();
+            txn.thread().join(20_000);
+            caller.join(20_000);
+            assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
+            assertEquals(List.of(), failures, "被测调用线程无异常");
         }
-        txn.thread().join(20_000);
-        for (Thread t : threads) {
-            t.join(20_000);
-        }
-        assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
-        assertEquals(List.of(), failures, "并发线程无异常");
         assertEquals(1, correct.size(), "正码确认恰一笔响应");
         assertEquals(1, wrong.size(), "错码确认恰一笔响应");
         assertEquals(1, rejected.size(), "拒绝恰一笔响应");
@@ -1120,5 +1190,154 @@ class LoginConfirmationIT extends AbstractPostgresIT {
                 "门闩 CAS 命中 0 行：受限会话行不得被误撤销");
         assertEquals(List.of("CONFIRMED"), confirmationField(attemptId, "status"),
                 "确认行未被消费");
+    }
+
+    // ---------------- T11 对称扫描修复轮二：F4 login-confirm 终态迁移 × 发起反序死锁
+
+    /**
+     * F4a 发起与确认死锁（Astra P2 / 对称扫描 F4，环载体 = 确认行）：confirm 先 CAS 置
+     * CONFIRMED 持确认行锁、尾部审计 INSERT 经 operator FK 对 identity 行取 FOR KEY
+     * SHARE（admin_audit.target FK，V1:181）——与 initiate（identity FOR UPDATE →
+     * 作废旧 PENDING 确认行）反序。钉死交错：持锁事务锁 identity 行 → 发起 #2 先排队
+     * （identity FOR UPDATE）→ 确认后至（修复前 CAS 得手后阻塞在尾部审计 KEY SHARE
+     * 上）→ 释放 → 发起先得 identity、作废 CAS 阻塞在确认未提交的确认行 UPDATE 上
+     * 成环，PG 死锁检测杀其一（500）。修复语义（迁移方 identity 行锁先行）：确认排队
+     * 在发起之后——发起先提交（旧 PENDING → VOIDED + 旧受限会话撤销 + 新尝试落库），
+     * 确认的 CONFIRMED CAS 落空 0 行 → false → 400（终态拒绝非 500）。
+     */
+    @Test
+    void initiateAndConfirmInterleaveWithoutDeadlock() throws Exception {
+        AdminReady admin = adminReady("13900012301", "o-f4a");
+        Map<String, Object> initiation = initiateOk(admin.phone());
+        String attemptId = (String) initiation.get("attemptId");
+        String confirmCode = (String) initiation.get("confirmCode");
+
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch confirmed = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdIdentityLockUntilReleased(admin.identityId(),
+                "UPDATE identity SET phone = phone WHERE id = " + admin.identityId(),
+                locked, confirmed, release);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> initiateResponses = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> confirmResponses = new CopyOnWriteArrayList<>();
+        Thread initiate2 = new Thread(() -> initiateResponses.add(
+                post("/api/auth/login/pc", Map.of("phone", admin.phone()), null)));
+        Thread confirmThread = new Thread(() -> confirmResponses.add(
+                confirm(confirmCode, admin.miniappToken())));
+        try {
+            // 发起 #2 先至：阻塞在 identity 行 FOR UPDATE 上（修复前后的公共路径）
+            initiate2.start();
+            assertTrue(confirmed.await(10, TimeUnit.SECONDS), "发起 #2 未阻塞在 identity 行锁上");
+            // 确认后至：修复前 CAS 得手后阻塞在尾部审计 KEY SHARE；修复后阻塞在先行的
+            // identity 行锁——两种语义下与发起 #2 一起 ≥2 等锁后端（阻塞点不同，观测统一）
+            confirmThread.start();
+            awaitBackendsWaitingOnLocks(2);
+        } finally {
+            release.countDown();
+        }
+
+        holder.thread().join();
+        assertTrue(holder.failures().isEmpty(), "持锁交错事务自身应无异常: " + holder.failures());
+        initiate2.join(15000);
+        confirmThread.join(15000);
+        assertFalse(initiate2.isAlive(), "发起 #2 应在时限内完成（不得死锁挂起）");
+        assertFalse(confirmThread.isAlive(), "确认应在时限内完成（不得死锁挂起）");
+        assertEquals(200, status(initiateResponses.get(0)), "发起 #2 应成功（identity 先行）");
+        assertEquals(400, status(confirmResponses.get(0)),
+                "确认应为明确拒绝（发起 #2 先提交，旧 PENDING 已作废——CAS 落空，终态拒绝非 500）");
+
+        // 终态：旧尝试 VOIDED、恰一条 PENDING（新尝试）、恰一条在位受限会话（旧的已撤销）；
+        // 确认零副作用——CAS 0 行不发 CONFIRMED 审计
+        assertEquals(List.of("VOIDED"), confirmationField(attemptId, "status"), "旧尝试已作废");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM login_confirmation WHERE admin_identity_id = "
+                        + admin.identityId() + " AND status = 'PENDING'"), "恰一条新 PENDING");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM session WHERE identity_id = " + admin.identityId()
+                        + " AND restricted = true AND revoked = false"),
+                "新受限会话在位（旧受限会话已被发起 #2 撤销）");
+        assertEquals(List.of("LOGIN_CONFIRM_INITIATED", "LOGIN_CONFIRM_VOIDED",
+                "LOGIN_CONFIRM_INITIATED"), confirmAudits(),
+                "旧发起 + 作废（superseded，先于新发起审计落库）+ 新发起，无 CONFIRMED");
+    }
+
+    /**
+     * F4b 发起与换发死锁（Astra P2 / 对称扫描 F4，环载体 = 受限会话行）：complete 先
+     * CAS 撤销受限会话持该行锁、后续换发 session INSERT（identity FK）对 identity 行
+     * 取 FOR KEY SHARE——与 initiate（identity FOR UPDATE → 撤销旧受限会话扫除）
+     * 反序。钉死交错：旧尝试先确认（CONFIRMED + 受限会话活）→ 持锁事务锁 identity 行
+     * → 发起 #2 先排队 → 换发后至（修复前门闩 CAS 得手后阻塞在换发 INSERT 的
+     * KEY SHARE 上）→ 释放 → 发起先得 identity、受限会话扫除阻塞在换发未提交的 CAS
+     * 上成环，PG 杀其一（500）。修复语义（complete 在 grant 域锁内重验后先取 identity
+     * 行锁——必须在 advisory 之后，否则与持 advisory 等 KEY SHARE 的 grant 域操作成
+     * 新环）：换发排队在发起之后——发起先提交（旧受限会话扫除撤销 + 新尝试落库），
+     * 换发门闩 CAS 落空 0 行 → empty → 400。
+     */
+    @Test
+    void initiateAndCompleteInterleaveWithoutDeadlock() throws Exception {
+        AdminReady admin = adminReady("13900012401", "o-f4b");
+        Map<String, Object> initiation = initiateOk(admin.phone());
+        String attemptId = (String) initiation.get("attemptId");
+        String restrictedToken = (String) initiation.get("token");
+        assertEquals(200, status(confirm((String) initiation.get("confirmCode"),
+                admin.miniappToken())), "预置确认（CONFIRMED + 受限会话活）");
+
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch confirmed = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdIdentityLockUntilReleased(admin.identityId(),
+                "UPDATE identity SET phone = phone WHERE id = " + admin.identityId(),
+                locked, confirmed, release);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> initiateResponses = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> completeResponses = new CopyOnWriteArrayList<>();
+        Thread initiate2 = new Thread(() -> initiateResponses.add(
+                post("/api/auth/login/pc", Map.of("phone", admin.phone()), null)));
+        Thread completeThread = new Thread(() -> completeResponses.add(
+                post("/api/auth/login-confirmation/complete", Map.of("attemptId", attemptId),
+                        restrictedToken)));
+        try {
+            // 发起 #2 先至：阻塞在 identity 行 FOR UPDATE 上（修复前后的公共路径）
+            initiate2.start();
+            assertTrue(confirmed.await(10, TimeUnit.SECONDS), "发起 #2 未阻塞在 identity 行锁上");
+            // 换发后至：修复前门闩 CAS 得手后阻塞在换发 INSERT 的 KEY SHARE；修复后
+            // 阻塞在先行的 identity 行锁——两种语义下均 ≥2 等锁后端（观测统一）
+            completeThread.start();
+            awaitBackendsWaitingOnLocks(2);
+        } finally {
+            release.countDown();
+        }
+
+        holder.thread().join();
+        assertTrue(holder.failures().isEmpty(), "持锁交错事务自身应无异常: " + holder.failures());
+        initiate2.join(15000);
+        completeThread.join(15000);
+        assertFalse(initiate2.isAlive(), "发起 #2 应在时限内完成（不得死锁挂起）");
+        assertFalse(completeThread.isAlive(), "换发应在时限内完成（不得死锁挂起）");
+        assertEquals(200, status(initiateResponses.get(0)), "发起 #2 应成功（identity 先行）");
+        assertEquals(400, status(completeResponses.get(0)),
+                "换发应为明确拒绝（发起 #2 先提交，旧受限会话已撤销——门闩 CAS 落空，终态拒绝非 500）");
+
+        // 终态：旧尝试保持 CONFIRMED（换发 CAS 落空零副作用）、恰一条 PENDING（新尝试）、
+        // 恰一条在位受限会话（旧的已撤销）、零全权 PC 会话签发、无 COMPLETED 审计
+        assertEquals(List.of("CONFIRMED"), confirmationField(attemptId, "status"),
+                "旧尝试保持 CONFIRMED（未被发起 #2 作废——非 PENDING 不在作废集）");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM login_confirmation WHERE admin_identity_id = "
+                        + admin.identityId() + " AND status = 'PENDING'"), "恰一条新 PENDING");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM session WHERE identity_id = " + admin.identityId()
+                        + " AND restricted = true AND revoked = false"),
+                "新受限会话在位（旧受限会话已被发起 #2 撤销）");
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM session WHERE identity_id = " + admin.identityId()
+                        + " AND kind = 'PLATFORM_ADMIN' AND channel = 'PC'"),
+                "零全权 PC 会话签发");
+        assertEquals(List.of("LOGIN_CONFIRM_INITIATED", "LOGIN_CONFIRM_CONFIRMED",
+                "LOGIN_CONFIRM_INITIATED"), confirmAudits(),
+                "旧发起 + 预置确认 + 新发起，无 COMPLETED、无 VOIDED");
     }
 }

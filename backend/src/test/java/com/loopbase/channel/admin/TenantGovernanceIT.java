@@ -1404,4 +1404,79 @@ class TenantGovernanceIT extends AbstractPostgresIT {
         assertEquals(401, status(getJson("/api/me", ownerTenantToken)), "旧老板会话 401");
         assertEquals(1, auditRows("OWNER_TRANSFER").size(), "转让审计在位");
     }
+
+    /**
+     * F3 grant 停用与商户选择死锁（Astra P1 / 对称扫描 F3）：revoke 尾部 ADMIN_REVOKE
+     * 审计 INSERT 经 grantee FK 对 identity 行取 FOR KEY SHARE（admin_audit.target FK，
+     * V1:181），排在平台会话扫除（kind IN (PLATFORM, PLATFORM_ADMIN)，含受限行）之后
+     * ——与 selectTenant（identity FOR UPDATE → 撤销旧平台会话 CAS）反序成环。钉死
+     * 交错：老板身份持双帽（OWNER 角色 + 直插 active grant + 直签平台会话）→ 持锁
+     * 事务锁老板 identity 行 → selectTenant 先排队（identity FOR UPDATE）→ revoke
+     * 后至（grant CAS 得手、平台会话扫除得手、尾部审计 KEY SHARE 排队其后）→ 释放 →
+     * selectTenant 先得 identity、轮换撤销 CAS 阻塞在 revoke 未提交的扫除 UPDATE 上
+     * 成环，PG 死锁检测杀其一（500）。修复语义（审计前移到平台会话扫除之前，F1 同型
+     * 位置交换）：revoke 的 KEY SHARE 先行排队——selectTenant 先提交（旧平台会话轮换
+     * 撤销 + 新 TENANT 会话签发），revoke 随后扫除落空 0 行（旧会话已撤销）照常提交，
+     * 新 TENANT 会话不随 grant 停用（kind 过滤排除商户会话）。
+     */
+    @Test
+    void grantRevokeAndSelectTenantInterleaveWithoutDeadlock() throws Exception {
+        long adminId = bootstrapFirstAdmin();
+        String adminToken = issueToken(adminId, SessionKind.PLATFORM_ADMIN);
+        long tenantId = openTenantViaApi(adminToken, "康桥口腔", OWNER_PHONE);
+        long ownerId = identityIdByPhone(OWNER_PHONE);
+        // 老板的第二顶帽子：直插 active grant（adminId 在位保底，≥2 active 过「至少一名」校验）
+        exec("INSERT INTO platform_admin_grant (grantee_identity_id, grantor_kind, status)"
+                + " VALUES (" + ownerId + ", 'SYSTEM_BOOTSTRAP', 'ACTIVE')", "老板直插 active grant");
+        String platformToken = issuePlatformToken(ownerId);
+        long grantId = Long.parseLong(queryStrings(
+                "SELECT id FROM platform_admin_grant WHERE grantee_identity_id = " + ownerId
+                        + " AND status = 'ACTIVE'").get(0));
+
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch confirmed = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdIdentityLockUntilReleased(ownerId,
+                "UPDATE identity SET phone = phone WHERE id = " + ownerId,
+                locked, confirmed, release);
+        assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
+
+        List<ResponseEntity<Map<String, Object>>> selectResponses = new CopyOnWriteArrayList<>();
+        List<ResponseEntity<Map<String, Object>>> revokeResponses = new CopyOnWriteArrayList<>();
+        Thread selectTenant = new Thread(() -> selectResponses.add(
+                postSelectTenant(platformToken, tenantId)));
+        Thread revoke = new Thread(() -> revokeResponses.add(postJson(
+                "/api/admin/grants/" + grantId + "/revoke", adminToken, null)));
+        try {
+            // 商户选择先至：阻塞在老板 identity 行 FOR UPDATE 上（修复前后的公共路径）
+            selectTenant.start();
+            assertTrue(confirmed.await(10, TimeUnit.SECONDS), "selectTenant 未阻塞在 identity 行锁上");
+            // 停用后至：修复前扫除平台会话后阻塞在尾部审计 KEY SHARE；修复后阻塞在前移的
+            // 审计 KEY SHARE——两种语义下与 selectTenant 一起 ≥2 等锁后端（观测统一）
+            revoke.start();
+            awaitBackendsWaitingOnLocks(2);
+        } finally {
+            release.countDown();
+        }
+
+        holder.thread().join();
+        assertTrue(holder.failures().isEmpty(), "持锁交错事务自身应无异常: " + holder.failures());
+        selectTenant.join(15000);
+        revoke.join(15000);
+        assertFalse(selectTenant.isAlive(), "selectTenant 应在时限内完成（不得死锁挂起）");
+        assertFalse(revoke.isAlive(), "停用授权应在时限内完成（不得死锁挂起）");
+        assertEquals(200, status(selectResponses.get(0)), "selectTenant 应成功（identity 先行）");
+        assertEquals(200, status(revokeResponses.get(0)), "停用授权应成功（审计先行，无死锁）");
+        String tenantToken = (String) selectResponses.get(0).getBody().get("token");
+
+        // 终态：grant REVOKED、旧平台会话撤销（旧 token 401）、新 TENANT 会话存活且
+        // 不随 grant 停用、ADMIN_REVOKE 审计在位
+        assertEquals(List.of("REVOKED"), queryStrings(
+                "SELECT status FROM platform_admin_grant WHERE id = " + grantId), "grant 已停用");
+        assertEquals(401, status(getJson("/api/me", platformToken)), "旧平台会话 401");
+        ResponseEntity<Map<String, Object>> me = getJson("/api/me", tenantToken);
+        assertEquals(200, status(me), "轮换出的 TENANT 会话存活");
+        assertEquals("TENANT", me.getBody().get("kind"), "新会话为 TENANT（不随 grant 停用）");
+        assertEquals(1, auditRows("ADMIN_REVOKE").size(), "停用审计在位");
+    }
 }

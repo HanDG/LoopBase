@@ -114,7 +114,18 @@ public class PlatformAdminGrantService {
         return new GrantView(grant.getId(), grantee.getId(), grantee.getPhone(), grant.getStatus());
     }
 
-    /** 停用 grant：至少一名在位不变量 + 同事务撤销该身份平台会话（v8）。 */
+    /**
+     * 停用 grant：至少一名在位不变量 + 同事务撤销该身份平台会话（v8）。
+     *
+     * <p>审计前移到平台会话扫除之前（对称扫描 F3 修复，F1 同型位置交换）：admin_audit 的
+     * grantee FK 使审计 INSERT 对 grantee identity 行取 FOR KEY SHARE——排在前维持
+     * advisory → identity（含 FK KEY SHARE）→ session 全局锁序；排在尾（平台会话扫除
+     * 之后）则与不取域锁但持 identity FOR UPDATE 的路径（selectTenant 轮换、
+     * initiatePcLogin）互等成环：停用持扫除的平台会话行等审计 KEY SHARE × 轮换持
+     * identity 行等该会话行 CAS，PG 死锁检测杀其一（500）。审计参数不依赖扫除结果，
+     * 重排零语义变化（advisory 已串行并发 revoke，CAS=0 在校验后不可达，success-only
+     * 审计语义不变）。
+     */
     @Transactional
     public void revoke(Long grantId, Long operatorIdentityId) {
         grantMapper.advisoryXactLock(GRANT_DOMAIN_LOCK_KEY);
@@ -138,6 +149,12 @@ public class PlatformAdminGrantService {
         if (updated == 0) {
             throw new AdminGrantException("授权不存在或已停用");
         }
+        // 审计先于平台会话扫除（javadoc：F3 锁序）——grantee FK KEY SHARE 先行
+        auditService.record(AuditScope.PLATFORM,
+                AdminAuditOpCode.ADMIN_REVOKE,
+                AdminOperatorKind.IDENTITY, operatorIdentityId,
+                grant.getGranteeIdentityId(), affectedTenantsOf(grant.getGranteeIdentityId()),
+                "grantId=" + grantId);
         // 同一事务撤销该身份全部平台级会话（PLATFORM/PLATFORM_ADMIN；TENANT 会话是商户角色，不随 grant 停用）
         sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
                 .eq(Session::getIdentityId, grant.getGranteeIdentityId())
@@ -145,11 +162,6 @@ public class PlatformAdminGrantService {
                 .eq(Session::getRevoked, false)
                 .set(Session::getRevoked, true)
                 .set(Session::getRevokedAt, OffsetDateTime.now()));
-        auditService.record(AuditScope.PLATFORM,
-                AdminAuditOpCode.ADMIN_REVOKE,
-                AdminOperatorKind.IDENTITY, operatorIdentityId,
-                grant.getGranteeIdentityId(), affectedTenantsOf(grant.getGranteeIdentityId()),
-                "grantId=" + grantId);
     }
 
     /** 锁内重校验操作人在位（§4a：授权域写操作只能由持 active grant 的既有管理员执行）。
