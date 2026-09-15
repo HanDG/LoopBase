@@ -1300,6 +1300,53 @@ disable×revokeByAdmin——KEY SHARE 仅与 FOR UPDATE 冲突、NO KEY UPDATE �
   逐条）。P1-1 类无残留（selectTenant入X×disable 由 tenant version 兜底，enable 不递增
   version → 永久 401）。
 
+### 对称扫描修复轮二（2026-09-15，F3 + F4；Astra T11 范围叠加复核 P1/P2）
+
+Astra 对 T11 范围叠加复核结论为「待修复」：A（`58f14cb`）三项修复与 B（`18826d7`）
+F1/F2 本体通过，但新发现 P1（grant revoke × selectTenant 死锁）与 P2（login-confirm
+内部锁环未被证明无环）。我独立核实两项均成立且比申报更宽——P1 还有第二配对
+revoke × initiatePcLogin（受限会话扫除行集相交）；P2 是具体环不是「可能」（发起持
+identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SHARE）。用户裁断
+「继续修复」后进入修复轮。**实现提交：代码 + IT + 证据 07（见 git log）；未 push。**
+
+- **F3 停用授权 × 轮换/发起死锁**：revoke 尾部 ADMIN_REVOKE 审计的 grantee FK
+  KEY SHARE 落在平台会话扫除之后 × 不取域锁但持 identity FOR UPDATE 的路径
+  （selectTenant 轮换 / initiatePcLogin 受限会话扫除）互等成环。修复 = 审计前移到
+  扫除前（grant CAS 0 行检查后，success-only 语义不变；F1 同型位置交换）。同一落点
+  两个配对同时闭合。
+- **F4 login-confirm 终态迁移 × 发起死锁**：全部终态迁移（confirm/reject/cancel/
+  complete/expireIfDue，pendingCard 经惰性过期）先写确认行/受限会话行、再经审计
+  INSERT（或 complete 换发 session INSERT FK）取 identity KEY SHARE——与发起反序。
+  修复 = 六入口 `identityMapper.lockStatusById` 先行；complete 必须取在 advisory
+  **之后**（反序则与持 advisory 等 KEY SHARE 的 grant 域操作成新环）。锁只定序不改
+  语义，状态迁移仍由各自 CAS 裁决。
+- **回归（+3：TenantGovernanceIT 1 + LoginConfirmationIT 2）**：
+  `grantRevokeAndSelectTenantInterleaveWithoutDeadlock`（F3，老板双帽素材）/
+  `initiateAndConfirmInterleaveWithoutDeadlock`（F4a，环载体 = 确认行）/
+  `initiateAndCompleteInterleaveWithoutDeadlock`（F4b，环载体 = 受限会话行，C1 预置
+  CONFIRMED）。三例统一钉 identity 行：anchor（发起/selectTenant）先排队 → 迁移方
+  后至 → 修复前共享行写得手后阻塞在 KEY SHARE 上成环（三例均两进程互等 ShareLock，
+  受害者均为迁移方 500：F3 387478↔387479、F4a/F4b 387512↔387513）；修复后 anchor
+  先行提交、迁移方 CAS 落空 → 终态拒绝 400。
+- **既有并发用例钉死机制适配（断言逐字不变，如实申报）**：首次 clean 全量门控 2 红
+  ——F4 锁使同身份终态迁移先在 identity 行锁上串行，「钉确认行等 N 等待者」不再可达。
+  concurrentConfirmSingleWinner 改钉 identity 行（两事务锁前读仍均完成，CAS 单胜者
+  断言不变）；expiryAnchorIsExecutionTimeNotStatementStart 改三段顺序独立交错（每段
+  重缩窗 4s + 钉确认行 + 逗留 4.5s，三语句 EPQ 判别力全部保留）；concurrentComplete
+  SingleExchange 无需适配。
+- **验证**：三用例修复前各自红（死锁 500 特征）→ 修复后单跑绿（3/0/0）→ 两处单点
+  回退判别各自红（回退 F3 → F3 用例 500；回退 F4 → F4a/F4b 500）→ 精确恢复（净差异
+  = PlatformAdminGrantService 审计块交换 + 注释/javadoc、LoginConfirmationService
+  六行锁 + javadoc）→ `mvn clean` 后 `scripts/backend-pg-tests.sh` = **129/0/0/0**、
+  预期 10 个 IT 类全部实际执行（126 → +3，其余零回归）；plain 两态 = 129 run /
+  106 skip / 0 fail。证据 07。
+- **危险类对称枚举（15 处审计落点本轮全分类，请 Astra 复核）**：本轮已修 =
+  GrantService revoke + login-confirm confirm/reject/cancel/complete/expireIfDue；
+  回归钉 confirm/complete 两入口，reject/cancel/pendingCard/statusOf 四入口同型申报
+  （共用锁序骨架）。前轮已修维持 = disable/revokeCore/transfer。豁免 = open/enable/
+  bootstrap/grant（单向等待或空库）、initiate/voidPending/expireIfDue 调用方（自持）、
+  F4 修复自身新等待面（identity/advisory 先行串行）——逐条见证据 07 末节。
+
 ### 交接
 
 - T11 明确归属文件 12 个：7 改（AdminTenantController/TenantRoleController/AdminAuditOpCode/InvitationService/RoleService/SessionService/TenantService）+ 3 新（TenantOperationException/TenantGovernanceIT/t11-evidence×3 计入文件数）。
@@ -1307,3 +1354,4 @@ disable×revokeByAdmin——KEY SHARE 仅与 FOR UPDATE 冲突、NO KEY UPDATE �
 - 按任务书停止写入，交独立复审（范围 = 提交 `0f095a1` + 本记录）；不勾 checkbox、不刷 dashboard、不宣称 M3、GO 或生产发布。
 - **修复轮交接（Astra 指令）**：修复轮只修三 P1 并补可判别回归；提交后停止写入，交 Astra **只复核修复范围与受影响路径**（不重开全量验收）；真实微信/真机外部未就绪不影响本地结论。plain 两态 = 124 run / 101 skip / 0 fail（证据 05）。
 - **对称扫描修复轮交接（用户裁断）**：F1（disableTenant 审计前移）+ F2（generateFrontdesk 进域锁）最小修复 + 2 交错回归 + 证据 06；连同三项上轮误报撤回（弱同族 bind / enableTenant / disable×revokeByAdmin，兼容矩阵论证）交复审复核。Astra 原复核范围（`58f14cb` 三 P1）不变，本轮为新叠加范围。plain 两态 = 126 run / 103 skip / 0 fail（证据 06）。
+- **对称扫描修复轮二交接（Astra 裁断）**：F3（revoke 审计前移）+ F4（login-confirm 六入口 identity 行锁先行）最小修复 + 3 交错回归 + 证据 07；含两个既有并发用例钉死机制适配（断言逐字不变）与 15 落点分类表（reject/cancel/pendingCard/statusOf 同型申报）。本轮修复范围 = Astra 复核结论 P1/P2 闭合；按任务书停止写入，交 Astra 只复核修复轮范围。plain 两态 = 129 run / 106 skip / 0 fail（证据 07）。
