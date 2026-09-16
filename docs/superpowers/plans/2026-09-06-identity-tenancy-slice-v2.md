@@ -658,7 +658,7 @@ scripts/
 - **数据约束与事务边界**：单事务 = **先锁本 identity 行（§5 身份行锁协议，v3.1）** + 新号占用校验（`locateActiveByPhone(newPhone)` 为空——占用 = 被 active 身份持有，「已合并」不占用）+ 锁内重验身份持 active MINIAPP 凭证 + 更新 identity.phone + 旧号 PENDING 邀请置 INVALIDATED（reason=PHONE_CHANGED，规格 §4 失效③——D14）。占用 → 拒绝并提示转平台裁决（合并属 T15）。
 - **验收要求**：本人小程序会话 + 新号声明 → 成功（身份 id 与既有角色关系不变）；PC 会话（管理员全权）调用 → 拒绝（仅小程序凭证通道）；目标号被 active 身份占用 → 拒绝；目标号仅被 MERGED 身份持有 → 成功（v16 口径）；换号后旧号 PENDING 邀请已失效（用旧号新建身份登录不消费）；换号后旧会话不受影响（token→身份，不停摆）。
 - **完成证据**：IT 绿 + 计数输出；profile/roles 页联调记录。
-- **步骤**：`- [ ]` changePhoneOwn 服务 + IT → `- [ ]` profile 页 → `- [ ]` roles.html 收口 → `- [ ]` commit。
+- **步骤**：`- [x]` changePhoneOwn 服务 + IT → `- [x]` profile 页 → `- [x]` roles.html 收口 → `- [x]` commit。
 
 ### M4 裁决、合并、管理员授权与审计（封闭清单收口）
 

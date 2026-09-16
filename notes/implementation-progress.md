@@ -1402,3 +1402,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 
 - T12 明确归属 27 文件（上列）；既有脏文件原样保留未混入（`.gitignore`、specs×2、`miniapp/pages/index/index.js`、`miniapp/project.config.json`、`notes/t10-evidence/*`、`docs/superpowers/plans/`×2 未跟踪、`miniapp/project.private.config.json`）。不 push。
 - 按任务书停止写入，交独立复审（范围 = 提交 `49fab32` + 本记录）；构造环教训（服务注入须画全依赖闭包二阶边）已入实现者会话记忆。
+
+### 独立复审与最终验收（2026-09-17）
+
+- **Sol 两轴独立复审（`119888f...49fab32`）**：Standards 与 Spec 均无影响权限、数据、业务可达性或验收真实性的 finding。独立执行 `IdentityPhoneIT` 10/10、`AdminTenantRolesIT` 3/3、触碰 JS 语法检查及 profile S1–S9 harness，均通过；实现者的 142/0/0/0 全量门控与 curl/Playwright 仍标注为开发者证据，未冒充独立复跑。
+- **Terra 最终任务验收**：T12 本地验收通过。换号事务、MINIAPP 渠道门、MERGED 占用口径、旧号 PENDING 邀请失效与 roles 页面接线符合任务书；四项计划步骤均有证据，现已勾选。
+- **外部未就绪**：真实微信开发者工具与真机 profile 页端到端联调未执行；不妨碍 T12 本地验收，但不代表 M3、正式 GO 或生产发布。
