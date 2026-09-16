@@ -1355,3 +1355,42 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **修复轮交接（Astra 指令）**：修复轮只修三 P1 并补可判别回归；提交后停止写入，交 Astra **只复核修复范围与受影响路径**（不重开全量验收）；真实微信/真机外部未就绪不影响本地结论。plain 两态 = 124 run / 101 skip / 0 fail（证据 05）。
 - **对称扫描修复轮交接（用户裁断）**：F1（disableTenant 审计前移）+ F2（generateFrontdesk 进域锁）最小修复 + 2 交错回归 + 证据 06；连同三项上轮误报撤回（弱同族 bind / enableTenant / disable×revokeByAdmin，兼容矩阵论证）交复审复核。Astra 原复核范围（`58f14cb` 三 P1）不变，本轮为新叠加范围。plain 两态 = 126 run / 103 skip / 0 fail（证据 06）。
 - **对称扫描修复轮二交接（Astra 裁断）**：F3（revoke 审计前移）+ F4（login-confirm 六入口 identity 行锁先行）最小修复 + 3 交错回归 + 证据 07；含两个既有并发用例钉死机制适配（断言逐字不变）与 15 落点分类表（reject/cancel/pendingCard/statusOf 同型申报）。本轮修复范围 = Astra 复核结论 P1/P2 闭合；按任务书停止写入，交 Astra 只复核修复轮范围。plain 两态 = 129 run / 106 skip / 0 fail（证据 07）。
+
+## Task 12：换手机号自助 + 小程序「我的」页 + PC roles.html 收口（2026-09-16，实现者）
+
+- **实现提交**：`49fab32`（27 文件：后端 6 + 测试 3 + PC 静态 5 + miniapp 9 + 证据 4）；未 push。本记录为第二次提交。
+
+### 交付面（严格 T12 范围，未引入短信/验证码/人工核身/T14 裁决/T15 合并）
+
+- **换手机号自助**：`IdentityService.changePhoneOwn`（§8 会员换手机号 + §4 失效③）单事务：`lockStatusById`（§5 v3.1 identity FOR UPDATE，锁内重验 ACTIVE——MERGED 防御 T15 合并交错 + active MINIAPP 凭证——防 T14 解绑后旧会话残留）→ 同号 400 → 占用检查（`locateActiveByPhone`，uk 部分索引口径 `status <> 'MERGED'`——MERGED 留痕号可认领）→ UPDATE phone（`DuplicateKeyException` 收口并发窗口内占用，翻译占用拒绝）→ 末置旧手机号**全部租户** PENDING 邀请 → INVALIDATED(PHONE_CHANGED)。身份 id/角色/会话/凭证不动——`SessionService.validateRow` 按身份行现值活读 phone，旧 token 下一请求即见新尾号（IT + dev 双断言）。无 INSERT → 无 FK KEY SHARE → 无新死锁面；锁序 identity → invitation UPDATE 与绑定/消费/撤权同序。
+- **旧号邀请失效落点（构造环教训）**：直注 `InvitationMapper` 内联条件 UPDATE，不经 `InvitationService`——后者依赖 `PlatformAdminGrantService`（generateFrontdesk 域锁），而 `PlatformAdminGrantService` 依赖本服务（locateOrCreateByPhone），经 InvitationService 注入成构造环（ApplicationContext failure 实录见证据 02 第三节）。与消费的串行化由同一 identity 行锁承载：换号先提交则消费读不到该 PENDING 行，消费先提交则本 UPDATE 命中 0 行。
+- **端点**：`POST /api/identity/phone {newPhone}`（新 `IdentityController`）——渠道门读过滤器新注入的 `ATTR_CHANNEL`，**门=channel==MINIAPP（非 kind）**：小程序进入租户的 TENANT 会话与小程序登录的管理员会话同放行，PC 渠道一律 403「仅小程序会话可修改手机号」；受限会话被过滤器先挡（403「受限会话仅可访问登录确认端点」）。`PhoneChangeException`（forbidden 布尔，TenantOperationException 同构）：前提面（非 ACTIVE/无 MINIAPP 凭证/渠道外）403、请求面（必填/同号/占用）400；占用文案「新手机号已被其他账号使用，如属同一人请联系平台处理」提示转平台（合并属 T15）。
+- **roles 端点**：`GET /api/admin/tenants/{tenantId}/roles`（`RoleService.activeStaffForAdmin`，新 record `AdminStaffEntry(roleId, phone, roleType)`）：active OWNER/FRONTDESK 按 roleId 升序；租户不存在 → 400（§4a 管理查询显式 target，不静默空列表，transferOwner 同款文案）；只查存在不查 ACTIVE（停用租户仍可列出并从 roles 页启用——判断决定，见下）。与既有 `activeStaff`（T10 老板面）并存，不动 T10 契约。
+- **小程序 profile 页**（pages/profile 四件 + app.json 注册 + workbench/tenants「我的」入口两态）：尾号展示（`****`+phoneTail）、新手机号输入（PHONE_RE 本地校验）、提交防重入、成功后 `loadProfile(true)` 重载尾号并保留成功提示。staff.js 同款 `_flowGen/_visible/_isCurrent/_canHandleFailure` 异步归属纪律（401 且 token 已清仍可处理跳转）；t10 harness 回归 S0–S11 全过。
+- **PC roles.html 收口**（T11 四端点接页面，未扩 T13 授权/审计查询/T14/T15）：roles.js 复用 tenants.js 守卫全套（pageToken 退出归属锚 / flowSeq+owns / 401 归属跳转 / beforeunload 代次+1）；tenantId 取查询参数（缺失回 tenants.html）；租户摘要+状态、在册成员表（FRONTDESK 行「撤销前台权」带 roleId、OWNER 行转让语义不撤）、转让表单（newOwnerPhone）、停用/启用按钮（label 随状态翻转，数据源 GET /api/admin/tenants 复用——不新增后端端点）。tenants.html/js 每行「角色管理」链接（新操作列）；白名单补 GET /roles.html、GET /roles.js（`AuthTokenFilterWhitelistTest` 同步精确断言）；style.css 加表格链接样式一条。
+
+### 判断决定（申报请复审裁断）
+
+1. **渠道门按 channel 非 kind**（计划原文「仅有效 MINIAPP 渠道会话可调用」直读）：TENANT(MINIAPP) 与 PLATFORM_ADMIN(MINIAPP) 放行、PC 渠道一律 403。若裁断应收窄到非管理员，改 IdentityController 一处比较即可。
+2. **MERGED 服务级路径 HTTP 不可达**（MERGED 身份既有会话在 validateRow 即 401）——服务层 ACTIVE 检查是 §5 v3.1 对 T15 合并交错的防御，以服务直调测试钉住（GREEN 期加入）。
+3. **停用租户可列出角色**：activeStaffForAdmin 只查租户存在——停用租户仍可从 roles 页查看/启用（enable 是既有端点）；若要求停用即 403 需加 ACTIVE 校验（一行）。
+4. **同号拒绝 400**（非幂等 200）：语义为「新手机号与当前手机号相同」，与占用同面。
+5. **换号不撤旧号已物化角色/已激活会话**：角色跟身份走（id 不变），仅 PENDING 邀请失效（§4 失效③字面）；旧号后续被新身份认领时绑定流自然读不到旧 PENDING（INVALIDATED）。
+6. **roles 页禁用中租户的转让/撤权仍可提交**：T11 端点本体已拒绝停用租户的转让（400 ACTIVE 前提），撤权幂等——页面不做二次前置禁用，以服务端裁决为准。
+
+### 验证（任务书逐项）
+
+- **测试先行红**：`IdentityPhoneIT` 10 + `AdminTenantRolesIT` 3 先落位（部分 GREEN 期补齐第 13 例），实现前单跑 **12 run / 10 Failures / 1 Error**（新端点 404）；`nonAdminSessionIsForbidden` RED 期即绿——AdminGuard 在路由前 403 是 T11 先行行为，本测试钉其对新 roles 端点生效（非 404 泄漏）。证据 01。
+- **绿（两态，主源码构造器/白名单变更后 clean）**：门控 `scripts/backend-pg-tests.sh` = **142/0/0/0**、预期 12 个 IT 类全部实际执行（129 → +13，其余 9 类零回归——IdentityService/RoleService/AdminTenantController/AuthTokenFilter 为触碰文件，既有绑定/治理/白名单用例全绿）；plain `mvn -ntp clean test` = 142 run / 119 skipped / 0 fail（基线 129 run/106 skip + 13 个新 PG 门控用例）。证据 02。
+- **并发交错（真实 PG）**：① `concurrentChangePhoneToSameFreeNumberExactlyOneWins`——双身份 barrier 并发换同一空号，uk_identity_phone_active 唯一索引承载，第二笔 DuplicateKeyException → 400，恰一 200 一 400；② `changePhoneAndReloginInterleaveUnderIdentityLock`——钉 identity 行锁，changePhone(A) 先排队（pg_locks transactionid 等待者确认）→ loginByCode(B) 后至排队 → 双等待确认后释放 → FIFO：A 先提交（换号+旧号邀请失效）→ B 锁后重读 phone=新号、`consumePendingFor(新号)` 零消费——双 200 无死锁、旧 token 仍有效、邀请终态 INVALIDATED 零角色物化。
+- **页面**：node --check 全部触碰 JS（PC 2 + miniapp 3）通过；t12 异步归属 harness S1–S9（提交在途隐藏切身份迟到回包不覆写/不清新 token/不跳转、防重入、401 归属、成功重载新尾号、本地校验、入口跳转）+ t10 harness S0–S11 回归全过（证据 02 第四节）。
+- **dev 联调（8090 重启后，fake wechat，dev 库）**：curl 全流程——bind 新身份 → 换号 200 → /api/me 即显新尾号 → 占用 400（管理员号）→ 旧 token 仍 200；换号后旧号 PC 登录 401（按新号走亦被统一拒绝文案挡——防枚举语义未动）；受限会话 403（过滤器）+ 全权 PC PLATFORM_ADMIN 403（渠道门）；roles 端点两租户 + 不存在 400 + 无 grant 403。Playwright 真渲染——tenants.html 新操作列与链接；roles.html?tenantId=2 四动作全过：撤销前台权（行消失+状态）、转让老板（行换主）、停用（摘要翻已停用+按钮翻启用）、启用（翻回）；清 token 重进跳 login.html。控制台唯一 error = favicon 401（全站既有非 T12 引入）。以上动作发生在 scratch 租户「T11 DevTools 验证诊所」（终态：已启用、老板=13877778888）。证据 03。
+
+### 未执行项（如实保留）
+
+真实微信开发者工具 / 真机对 profile 页端到端联调（外部未就绪，不阻塞本地结论——逻辑由 IT + node harness + dev curl 覆盖）；计划 checkbox 与 dashboard 未动；不宣称 M3、GO 或生产发布；dev 开发库未重置（scratch 租户终态见证据 03）。
+
+### 交接
+
+- T12 明确归属 27 文件（上列）；既有脏文件原样保留未混入（`.gitignore`、specs×2、`miniapp/pages/index/index.js`、`miniapp/project.config.json`、`notes/t10-evidence/*`、`docs/superpowers/plans/`×2 未跟踪、`miniapp/project.private.config.json`）。不 push。
+- 按任务书停止写入，交独立复审（范围 = 提交 `49fab32` + 本记录）；构造环教训（服务注入须画全依赖闭包二阶边）已入实现者会话记忆。
