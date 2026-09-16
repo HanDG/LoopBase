@@ -594,7 +594,7 @@ scripts/
 - **数据约束与事务边界**：消费 = 全权会话签发事务内（D5 两处，T5 已挂钩）；物化语义按 §6.1（幂等跳过 / 永不复活 / ROLE_CONFLICT）；select-tenant 与 back-to-platform = 撤旧签新单事务（轮换全落撤销记录）；邀请生成限 OWNER（前台 403）。
 - **验收要求**：前台被邀请后首次绑定（FIRST_BIND）→ 同事务物化 FRONTDESK 新 active 行；已有凭证的前台被邀请后**下一次登录**（NO_CHANGE）→ 物化；**已有前台角色再被邀请 → 消费幂等跳过（不复活、不新行）**；**老板身份被邀请为前台 → 互斥冲突：不产生角色、邀请失效留痕 ROLE_CONFLICT、绑定流程继续**；**同一 `(租户, 手机号)` 重复邀请 → 唯一索引拒绝**；平台普通会话访问任何业务端点 → 拒绝（只有我的商户列表）；我的商户不含 DISABLED 租户/停用角色；跨租户参数（拿 A 租户会话访问 B 租户资源）→ 拒绝；前台调用 invite → 403；**商户切换（D18 验收）**：同一用户进商户A → back-to-platform → 进商户B 全程无需退出微信重新绑定；A 会话在进入 B 时已撤销（旧 token 访问 A 数据 → 401）；平台级→租户级→平台级轮换全部落撤销记录；**初始会话路径正例（v3.1）**——① 角色已在位的老板/前台首绑或登录 → 一律先得 PLATFORM（不因单商户/角色已在位在登录事务直接签发 TENANT），单商户身份登录后经同一 select-tenant 自动换发进入（与多商户同路）；② 兼 active grant 与 active 商户角色：PLATFORM_ADMIN 会话调 me/tenants 与 select-tenant → 正常进入本人商户、换发 TENANT 后 grant 行不变，从商户 back-to-platform → 重获 PLATFORM_ADMIN（grant 不因进入商户失效）；③ 无 grant 多商户身份 back-to-platform → 换发 PLATFORM。
 - **完成证据**：IT 绿 + 计数输出。
-- **步骤**：`- [ ]` 角色物化与消费收口 → `- [ ]` 我的商户/select-tenant/back-to-platform → `- [ ]` 邀请端点 → `- [ ]` IT（含切换回路）→ `- [ ]` commit。
+- **步骤**：`- [x]` 角色物化与消费收口 → `- [x]` 我的商户/select-tenant/back-to-platform → `- [x]` 邀请端点 → `- [x]` IT（含切换回路）→ `- [x]` commit。
 
 #### Task 10：M2 页面——小程序商户选择/工作台/员工管理；PC 租户页
 - **验收执行者**：Claude Code / Claude 系列模型
@@ -613,7 +613,7 @@ scripts/
 - **数据约束与事务边界**：无新增。
 - **验收要求（联调）**：路径 B 全程页面走通；前台登录后角色显示「前台」且无员工管理入口；老板看到的前台列表与邀请记录一致；**双商户测试身份：A → 返回 → B 切换全程免重新绑定、A 数据不可达（D18 页面层验收）**；重复邀请（PENDING 已存在）页面提示「已有待消费邀请」。
 - **完成证据**：联调实录；commit。
-- **步骤**：`- [ ]` tenants/workbench 页（含返回入口）→ `- [ ]` staff 页 → `- [ ]` tenants.html → `- [ ]` 路径 B + 切换联调实录 → `- [ ]` commit。
+- **步骤**：`- [x]` tenants/workbench 页（含返回入口）→ `- [x]` staff 页 → `- [x]` tenants.html → `- [x]` 路径 B + 切换联调实录 → `- [x]` commit。
 
 ### M3 权限与生命周期
 

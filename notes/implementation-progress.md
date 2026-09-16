@@ -1356,6 +1356,14 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **对称扫描修复轮交接（用户裁断）**：F1（disableTenant 审计前移）+ F2（generateFrontdesk 进域锁）最小修复 + 2 交错回归 + 证据 06；连同三项上轮误报撤回（弱同族 bind / enableTenant / disable×revokeByAdmin，兼容矩阵论证）交复审复核。Astra 原复核范围（`58f14cb` 三 P1）不变，本轮为新叠加范围。plain 两态 = 126 run / 103 skip / 0 fail（证据 06）。
 - **对称扫描修复轮二交接（Astra 裁断）**：F3（revoke 审计前移）+ F4（login-confirm 六入口 identity 行锁先行）最小修复 + 3 交错回归 + 证据 07；含两个既有并发用例钉死机制适配（断言逐字不变）与 15 落点分类表（reject/cancel/pendingCard/statusOf 同型申报）。本轮修复范围 = Astra 复核结论 P1/P2 闭合；按任务书停止写入，交 Astra 只复核修复轮范围。plain 两态 = 129 run / 106 skip / 0 fail（证据 07）。
 
+## T9/T10 状态核对与验收边界（2026-09-17，产品经理）
+
+- **T9 步骤证据已齐**：`0fd2c5e` 及其 Sol P1 修复轮已覆盖角色物化/邀请消费、商户列表与 select/back 轮换、OWNER 邀请端点、两类 PG IT 和提交；最终门控为 110/0/0。计划五项步骤据此勾选。
+- **T9 验收边界**：修复轮后仍明确“再交 Sol 独立复审”；截至本次核对，主记录没有该最终独立结论，也没有 Terra 最终放行。因此仅为“步骤齐全、待验收”，不代表 T9 接受、M2 通过或 GO。
+- **T10 步骤证据已齐**：实现提交、S1–S11 harness、node 检查、111 门控，以及随后记录的 DevTools 路径 B/切换现场证据，覆盖 tenants/workbench、staff、PC tenants 页、路径 B + 切换联调和提交；计划五项步骤据此勾选。
+- **T10 验收边界**：Sol 独立复审已由用户豁免，不视为验收结论；主记录仍无独立 Terra 最终放行。故仅为“步骤齐全、待最终验收”，不代表 T10 接受、M2 通过或 GO。真实微信/真机仍属 M5 外部项。
+- **本次动作**：仅同步 T9/T10 的证据型步骤状态并重建 dashboard；不改 T11/T12 状态，不替任何独立复审或里程碑验收下结论。
+
 ## Task 12：换手机号自助 + 小程序「我的」页 + PC roles.html 收口（2026-09-16，实现者）
 
 - **实现提交**：`49fab32`（27 文件：后端 6 + 测试 3 + PC 静态 5 + miniapp 9 + 证据 4）；未 push。本记录为第二次提交。
