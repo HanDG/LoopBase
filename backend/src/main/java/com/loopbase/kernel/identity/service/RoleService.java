@@ -44,7 +44,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RoleService {
 
-    /** 我的商户条目（T9 /api/me/tenants 响应；仅 active 角色 × active 租户，§10 平台级会话边界）。 */
+    /** 我的商户条目（T9 /api/me/tenants 响应；仅 active 商户角色 OWNER/FRONTDESK × active 租户，§10 平台级会话边界）。 */
     public record MerchantEntry(Long tenantId, String name, RoleType roleType) {
     }
 
@@ -104,12 +104,15 @@ public class RoleService {
     }
 
     /**
-     * 我的商户列表（T9 平台会话）：身份全部 active 商户角色 × 租户仍 ACTIVE（停用角色、
-     * 停用租户均不可见，§10「我的商户不含 DISABLED 租户/停用角色」），按租户 id 升序。
+     * 我的商户列表（T9 平台会话）：身份全部 active 商户角色（OWNER/FRONTDESK——MEMBER
+     * 不构成商户端入口资格，§2 规则 3「商户小程序端校验商户角色，H5 会员端校验会员关系」；
+     * Sol P1 修复）× 租户仍 ACTIVE（停用角色、停用租户均不可见，§10「我的商户不含
+     * DISABLED 租户/停用角色」），按租户 id 升序。
      */
     public List<MerchantEntry> activeMerchantRoles(Long identityId) {
         List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
                 .eq(Role::getIdentityId, identityId)
+                .in(Role::getRoleType, RoleType.OWNER, RoleType.FRONTDESK)
                 .eq(Role::getStatus, RoleStatus.ACTIVE)
                 .orderByAsc(Role::getTenantId));
         List<MerchantEntry> entries = new ArrayList<>(roles.size());

@@ -1,0 +1,16 @@
+# T9 Sol P1 修复轮 RED 证据（2026-09-17，修复前基线）
+
+命令：`cd backend && mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=TenantSessionIT`
+
+基线 = 工作树 29bdc1b 后未含修复（`RoleService.activeMerchantRoles` / `SessionService.activeMerchantRoleFor` 仍仅筛 ACTIVE）。
+
+新增两条回归即本 P1 反例，均在修复前红：
+
+```
+Tests run: 15, Failures: 2, Errors: 0, Skipped: 0
+
+TenantSessionIT.memberOnlyIdentityCannotSelectTenant:356 仅持 MEMBER 角色不得换发租户会话 ==> expected: <403> but was: <200>
+TenantSessionIT.myTenantsExcludesMemberRoles:225 MEMBER 租户不出现在我的商户 ==> expected: <1> but was: <2>
+```
+
+既有 13 条用例全部通过（15 run − 2 new = 13 绿）——失败面精确限定在 MEMBER 反例。

@@ -1414,3 +1414,13 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **Sol 两轴独立复审（`119888f...49fab32`）**：Standards 与 Spec 均无影响权限、数据、业务可达性或验收真实性的 finding。独立执行 `IdentityPhoneIT` 10/10、`AdminTenantRolesIT` 3/3、触碰 JS 语法检查及 profile S1–S9 harness，均通过；实现者的 142/0/0/0 全量门控与 curl/Playwright 仍标注为开发者证据，未冒充独立复跑。
 - **Terra 最终任务验收**：T12 本地验收通过。换号事务、MINIAPP 渠道门、MERGED 占用口径、旧号 PENDING 邀请失效与 roles 页面接线符合任务书；四项计划步骤均有证据，现已勾选。
 - **外部未就绪**：真实微信开发者工具与真机 profile 页端到端联调未执行；不妨碍 T12 本地验收，但不代表 M3、正式 GO 或生产发布。
+
+## T9 修复轮：Sol P1 商户端入口边界（2026-09-17，实现者）
+
+- **Sol 复审结论（T9 验收裁决）**：Standards 通过；Spec 待修复 1 个 P1——`RoleService.activeMerchantRoles`（我的商户）与 `SessionService.activeMerchantRoleFor`（select-tenant 换发资格）仅筛 `ACTIVE` 未限定角色类型，仅持 MEMBER 角色的身份会出现在「我的商户」并可换发 `roleType=MEMBER` 的 TENANT 会话，越过商户端入口边界。T9 不通过，不进入 Terra 最终放行。
+- **核验与修法**：P1 成立（代码两处查询确认；规格 §2 规则 3「授权按入口对应的关系校验——商户小程序端校验商户角色，H5 会员端校验会员关系」，工作台仅老板/前台承接；MEMBER 行本切片无生产物化路径——邀请 CHECK 拒 MEMBER、建档属 c 阶段——但入口边界须闭合）。按 Sol 给出的最小修法执行：两处查询加 `.in(roleType, OWNER, FRONTDESK)` + javadoc 同步。修复面收敛：两查询各仅一个调用方（`SessionController.myTenants` / `selectTenant`）；审计 `affectedTenantsOf` 是独立查询（§4a 语义含 MEMBER/停用行），AdminGrantIT「受影响租户 {1,2}」断言不受影响。
+- **回归（RED → GREEN，证据 04/05）**：新增两条 IT——`myTenantsExcludesMemberRoles`（OWNER on A + MEMBER on B → 列表仅 A，数据面 2 行断言防数据缺失假绿）、`memberOnlyIdentityCannotSelectTenant`（MEMBER-only → 403 + 零新会话 + 零撤销）。修复前基线单类 15 run / 2 Failures，失败即本反例（列表 2≠1、200≠403）；修复后同类 15/0/0。
+- **全量门控**：plain `mvn -ntp clean test` = 144 run / 121 skipped / 0 fail（基线 142+119 → +2）；门控 `./scripts/backend-pg-tests.sh` = **144/0/0/0**、预期 12 个 IT 类全部实际执行（防漏跑门控通过，其余 10 类零回归）。javadoc 定稿后门控复跑确认（EXIT=0）。
+- **范围**：纯后端修复（主源码 2 + 测试 1 + 证据 2），无页面/小程序改动（异步流程验收条款不适用）；不 push、不动计划 checkbox、不刷新 dashboard、不触碰既有脏文件。
+- **交接**：按待修复流程停止写入，交回 Sol 只复核本修复轮范围（修复 + 受影响路径），Sol 通过后再进 Terra 最终任务验收。
+

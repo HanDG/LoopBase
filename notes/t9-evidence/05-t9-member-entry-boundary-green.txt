@@ -1,0 +1,30 @@
+# T9 Sol P1 修复轮 GREEN 证据（2026-09-17）
+
+## 修复内容（最小修法，按 Sol 复审给出的方案）
+
+- `RoleService.activeMerchantRoles`：查询加 `.in(roleType, OWNER, FRONTDESK)`——我的商户仅列商户角色。
+- `SessionService.activeMerchantRoleFor`：同一过滤——MEMBER 不再构成 select-tenant 的换发资格。
+- 两处 javadoc 同步（§2 规则 3：商户小程序端校验商户角色，H5 会员端校验会员关系）。
+- 无其他行为变更：`activeMerchantRoles` 唯一调用方 = `SessionController.myTenants`；`activeMerchantRoleFor` 唯一调用方 = `selectTenant`。审计 `PlatformAdminGrantService.affectedTenantsOf` 是独立查询（§4a 语义：全部角色关系含停用行、含 MEMBER），不受影响——AdminGrantIT「受影响租户 {1,2} 含 MEMBER 租户」断言原样通过。
+
+## GREEN
+
+单类（新回归所在）：
+
+```
+cd backend && mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=TenantSessionIT
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+```
+
+（13 既有 + 2 新回归；RED 态见 04 号证据——修复前同为 15 run / 2 Failures，失败即本反例。）
+
+## 全量门控（WSL 专用测试环境 loopbase_test:55432，未重置开发联调数据）
+
+- plain：`mvn -ntp clean test` = **144 run / 121 skipped / 0 fail**（clean 因主源码变更；基线 142 run/119 skip → +2 新用例）。
+- 门控：`./scripts/backend-pg-tests.sh` = **144/0/0/0**，预期 12 个 IT 类全部实际执行（防漏跑门控通过；基线 142 → +2，其余 10 类零回归）。
+
+## 范围
+
+- 触碰文件：`RoleService.java`、`SessionService.java`（主源码 2）、`TenantSessionIT.java`（测试 1）、本证据 2 份（04/05）。
+- 既有脏文件原样保留未混入（`.gitignore`、specs×2、`miniapp/pages/index/index.js`、`miniapp/project.config.json`、`notes/t10-evidence/*`、未跟踪 `docs/superpowers/plans/`×2、`miniapp/project.private.config.json`）。
+- 纯后端修复，无页面/小程序改动（异步流程验收条款不适用）；不 push、不动计划 checkbox、不刷新 dashboard。

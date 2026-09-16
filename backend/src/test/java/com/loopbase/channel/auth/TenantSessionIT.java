@@ -28,9 +28,10 @@ import org.springframework.http.ResponseEntity;
 
 /**
  * 商户列表与商户切换回路 IT（计划 T9 验收，D2/D18 + §10 平台级会话边界/多租户隔离/商户切换断言组）：
- * 我的商户仅 active 角色 × active 租户（停用角色/停用租户不可见）、平台会话边界
+ * 我的商户仅 active 商户角色 OWNER/FRONTDESK × active 租户（停用角色/停用租户/
+ * MEMBER 不可见——Sol P1）、平台会话边界
  * （TENANT 会话/受限范围外端点 403、业务端点仅我的商户列表）、select-tenant 换发
- * （撤旧签新同事务、旧 token 401、TENANT 唯一入口、无角色/停用租户/未知租户拒绝且零副作用）、
+ * （撤旧签新同事务、旧 token 401、TENANT 唯一入口、无角色/仅 MEMBER/停用租户/未知租户拒绝且零副作用）、
  * back-to-platform 按 grant 动态判定换发目标（v3.1）、管理员兼商户角色全程 grant 不失效、
  * A→返回平台→B 切换回路（旧会话逐一撤销、轮换全落撤销记录、凭证零触碰）、
  * 邀请与员工读取端点 OWNER 租户会话（前台 403 / 平台会话 403 / 重复唯一索引 400 / 跨租户参数 403）。
@@ -206,6 +207,27 @@ class TenantSessionIT extends AbstractPostgresIT {
         assertEquals("OWNER", merchants.get(0).get("roleType"));
     }
 
+    /**
+     * MEMBER 不入我的商户（Sol P1 修复回归；§2 规则 3：授权按入口对应的关系校验——
+     * 商户小程序端只认商户角色 OWNER/FRONTDESK，会员关系仅 H5 会员端有效，c 阶段）。
+     * 数据面确含 MEMBER 行，列表只出商户角色行。
+     */
+    @Test
+    void myTenantsExcludesMemberRoles() throws Exception {
+        long identityId = insertIdentity(OWNER_PHONE);
+        long tenantA = insertTenant("A院");
+        long tenantB = insertTenant("B院");
+        insertRole(identityId, tenantA, RoleType.OWNER);
+        insertRole(identityId, tenantB, RoleType.MEMBER);
+        assertEquals(2, countRows("SELECT count(*) FROM role WHERE identity_id = " + identityId),
+                "数据面确含 MEMBER 行——可见过滤不是数据缺失");
+
+        List<Map<String, Object>> merchants = myTenants(issuePlatformToken(identityId));
+        assertEquals(1, merchants.size(), "MEMBER 租户不出现在我的商户");
+        assertEquals(tenantA, ((Number) merchants.get(0).get("tenantId")).longValue());
+        assertEquals("OWNER", merchants.get(0).get("roleType"));
+    }
+
     /** 平台级会话边界：只有我的商户列表开放给 PLATFORM 会话（§10 平台级会话边界）。 */
     @Test
     void platformSessionBoundaryOnlyMyTenants() throws Exception {
@@ -318,6 +340,24 @@ class TenantSessionIT extends AbstractPostgresIT {
                 "全部拒绝：无新会话、无撤销（零副作用）");
         assertEquals(0, countRows("SELECT count(*) FROM session WHERE revoked"));
         assertEquals(0, countRows("SELECT count(*) FROM invitation"));
+    }
+
+    /**
+     * MEMBER-only 身份不可 select-tenant 进商户端（Sol P1 修复回归；§2 规则 3 商户端入口
+     * 边界）：403 且零新会话、零撤销——修复前 activeMerchantRoleFor 取任意 active 行，
+     * 会签出 roleType=MEMBER 的 TENANT 会话。
+     */
+    @Test
+    void memberOnlyIdentityCannotSelectTenant() throws Exception {
+        long identityId = insertIdentity(OWNER_PHONE);
+        long tenantId = insertTenant("A院");
+        insertRole(identityId, tenantId, RoleType.MEMBER);
+        String platformToken = issuePlatformToken(identityId);
+
+        assertEquals(403, status(postSelectTenant(platformToken, tenantId)),
+                "仅持 MEMBER 角色不得换发租户会话");
+        assertEquals(1, countRows("SELECT count(*) FROM session"), "零新会话");
+        assertEquals(0, countRows("SELECT count(*) FROM session WHERE revoked"), "零撤销");
     }
 
     private ResponseEntity<Map<String, Object>> postSelectTenant(String token, long tenantId) {

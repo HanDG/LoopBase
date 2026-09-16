@@ -228,7 +228,8 @@ public class SessionService {
     /**
      * 换发租户会话（计划 T9 / D2 TENANT 唯一入口）：来源会话必须为平台级（PLATFORM 或
      * PLATFORM_ADMIN，非受限；受限会话已被过滤器挡在端点之外，此处为服务层防御），
-     * 事务内重验身份 ACTIVE、目标租户存在且 ACTIVE、身份在该租户持有 active 商户角色，
+     * 事务内重验身份 ACTIVE、目标租户存在且 ACTIVE、身份在该租户持有 active 商户角色
+     * （OWNER/FRONTDESK——MEMBER 不构成商户端入口资格，§2 规则 3；Sol P1 修复），
      * 以当前角色/租户版本冻结进 TENANT 会话（下一请求校验即版本等值，§6.2），
      * CAS 撤销当前平台会话后签发——撤旧签新同事务，撤销记录落在旧会话行
      * （revoked = true + revokedAt；§10 商户切换断言组）。撤销 CAS 谓词 = 未撤销 ∧
@@ -351,13 +352,15 @@ public class SessionService {
     }
 
     /**
-     * 目标租户上的活跃商户角色。v1 一人一商户角色为建模常态（§2 规则 4 角色分工），
+     * 目标租户上的活跃商户角色（OWNER/FRONTDESK——MEMBER 不构成商户端入口资格，
+     * §2 规则 3；Sol P1 修复）。v1 一人一商户角色为建模常态（§2 规则 4 角色分工），
      * 同租户双角色数据面不排除——防御性 OWNER 优先、否则取任意 active 行。
      */
     private Optional<Role> activeMerchantRoleFor(Long identityId, Long tenantId) {
         List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
                 .eq(Role::getIdentityId, identityId)
                 .eq(Role::getTenantId, tenantId)
+                .in(Role::getRoleType, RoleType.OWNER, RoleType.FRONTDESK)
                 .eq(Role::getStatus, RoleStatus.ACTIVE));
         Optional<Role> owner = roles.stream()
                 .filter(role -> role.getRoleType() == RoleType.OWNER).findFirst();
