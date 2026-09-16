@@ -4,7 +4,8 @@
     "pages/login-confirm/login-confirm",
     "pages/tenants/tenants",
     "pages/workbench/workbench",
-    "pages/staff/staff"
+    "pages/staff/staff",
+    "pages/profile/profile"
   ],
   "window": {
     "navigationBarTitleText": "LoopBase",

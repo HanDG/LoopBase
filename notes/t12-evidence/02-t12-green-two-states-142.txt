@@ -1,0 +1,68 @@
+T12 绿 · 两态全量 + 页面自检（2026-09-16，WSL /mnt/d/Project/LoopBase）
+
+一、门控态（PG 55432 真库；主源码白名单变更后 clean 跑）
+
+    cd /mnt/d/Project/LoopBase && bash scripts/backend-pg-tests.sh
+
+    [INFO] Tests run: 142, Failures: 0, Errors: 0, Skipped: 0
+    [INFO] BUILD SUCCESS  (Total time: 01:45 min)
+    backend-pg-tests: 预期集成测试类 12 个（逐类核对 surefire 报告）
+    backend-pg-tests: 通过——预期 12 个集成测试类全部实际执行，合并 Tests run = 142
+
+    T12 增量：129 → 142（IdentityPhoneIT 10 + AdminTenantRolesIT 3），
+    含交错回归两例：
+      - concurrentChangePhoneToSameFreeNumberExactlyOneWins
+        （双身份 barrier 并发换同一空号：uk_identity_phone_active 唯一索引承载，
+         第二笔 UPDATE 撞 DuplicateKeyException → 400，恰一 200 一 400）
+      - changePhoneAndReloginInterleaveUnderIdentityLock
+        （钉 identity 行锁 → changePhone(A) 先排队（pg_locks transactionid 等待者确认）
+         → loginByCode(B) 后至排队 → awaitBackendsWaitingOnLocks(2) → release
+         → 锁队列 FIFO：A 先得锁提交（换号 + 旧号 PENDING 邀请 INVALIDATED）
+         → B 锁后重读 phone=新号、consumePendingFor(新号) 零消费；双 200 无死锁，
+         旧 token 仍有效）
+
+二、plain 态（无 PG，IT 全跳过）
+
+    cd backend && mvn -ntp clean test
+
+    [WARNING] Tests run: 142, Failures: 0, Errors: 0, Skipped: 119
+    [INFO] BUILD SUCCESS
+
+    （129 基线 + 13 个新 PG 门控用例 = 142 run / 119 skipped；
+     AuthTokenFilterWhitelistTest 同步更新后 7/7 绿。）
+
+三、构造环事故与修复（ApplicationContext failure，13 全错形态）
+
+    初版 IdentityService 注入 InvitationService 后成环：
+      IdentityService → InvitationService → PlatformAdminGrantService → IdentityService
+    （InvitationService.generateFrontdesk 需要 grantService.lockGrantDomain()；
+     PlatformAdminGrantService 需要 identityService.locateOrCreateByPhone。
+     设计期只查了 InvitationService 直接依赖，漏了 PlatformAdminGrantService 这条边。）
+    surefire: "Requested bean is currently in creation"
+
+    修复：IdentityService 直注 InvitationMapper，旧号 PENDING 邀请失效收口为
+    IdentityService.invalidatePendingForPhone 私有方法（javadoc 记录环因与
+    消费串行语义），InvitationService 不新增方法。
+    教训入会话记忆：服务注入设计期必须画全依赖闭包，二阶边（A→B→C→A）肉眼扫
+    直接依赖看不见。
+
+四、页面 JS 语法与异步归属自检
+
+    node --check（全部通过）：
+      backend/src/main/resources/static/roles.js / tenants.js
+      miniapp/pages/profile/profile.js / workbench/workbench.js / tenants/tenants.js
+
+    node notes/t12-evidence/t12-miniapp-profile-state-check.js
+      S1 无 token 进入直接回登录页
+      S2 加载在途隐藏切身份，迟到回包不写状态
+      S3 提交在途隐藏切身份，迟到成功回包不覆写（含防重入）
+      S4 占用拒绝显示服务端消息并复位 submitting
+      S5 本会话 401 清 token 后回登录页
+      S6 身份已切换的迟到 401 不清新 token 不跳转
+      S7 成功后重载新尾号并保留成功提示
+      S8 非法手机号本地拒绝不发请求
+      S9 工作台「我的」入口跳转 profile
+      → T12 profile 页异步归属自检全部通过
+
+    node notes/t10-evidence/t10-miniapp-page-state-check.js
+      （workbench/tenants 加「我的」入口后回归）S0–S11 全部通过

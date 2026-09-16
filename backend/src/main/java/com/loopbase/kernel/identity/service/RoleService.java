@@ -52,6 +52,10 @@ public class RoleService {
     public record StaffEntry(String phone, RoleType roleType) {
     }
 
+    /** 管理端角色条目（T12 roles 页；roleId 供撤前台权入口）。 */
+    public record AdminStaffEntry(Long roleId, String phone, RoleType roleType) {
+    }
+
     private final RoleMapper roleMapper;
     private final TenantMapper tenantMapper;
     private final IdentityMapper identityMapper;
@@ -130,6 +134,30 @@ public class RoleService {
             var identity = identityMapper.selectById(role.getIdentityId());
             if (identity != null) {
                 entries.add(new StaffEntry(identity.getPhone(), role.getRoleType()));
+            }
+        }
+        return entries;
+    }
+
+    /**
+     * 本租户在职角色（T12 管理端 roles 页）：active OWNER / FRONTDESK 行，按角色行序；
+     * roleId 供管理员面撤前台权入口。租户不存在 → TenantOperationException（管理查询
+     * 显式 target，不静默空列表，§4a）。
+     */
+    public List<AdminStaffEntry> activeStaffForAdmin(Long tenantId) {
+        if (tenantMapper.selectById(tenantId) == null) {
+            throw new TenantOperationException("该租户不存在");
+        }
+        List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
+                .eq(Role::getTenantId, tenantId)
+                .in(Role::getRoleType, RoleType.OWNER, RoleType.FRONTDESK)
+                .eq(Role::getStatus, RoleStatus.ACTIVE)
+                .orderByAsc(Role::getId));
+        List<AdminStaffEntry> entries = new ArrayList<>(roles.size());
+        for (Role role : roles) {
+            var identity = identityMapper.selectById(role.getIdentityId());
+            if (identity != null) {
+                entries.add(new AdminStaffEntry(role.getId(), identity.getPhone(), role.getRoleType()));
             }
         }
         return entries;

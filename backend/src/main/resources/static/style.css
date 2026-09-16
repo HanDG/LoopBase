@@ -230,6 +230,12 @@ button.secondary {
   text-align: center;
 }
 
+.tenants-page__table a {
+  color: #1e6fff;
+  font-size: 14px;
+  text-decoration: none;
+}
+
 .tenants-page__sr-only {
   height: 1px;
   margin: -1px;

@@ -23,15 +23,16 @@ import java.util.Set;
  *
  * <p>免会话白名单逐项枚举 method + path（D19），不用 {@code /api/auth/**} 通配——
  * 白名单通配会把需会话端点错误暴露为免会话入口。静态资源 GET 逐项穷举
- * （根路径 + login.html/app.js/api.js/style.css/tenants.html/tenants.js；
+ * （根路径 + login.html/app.js/api.js/style.css/tenants.html/tenants.js/roles.html/roles.js；
  * T7/M1 修复随 PC 页落地扩充，后续页面同路扩充）。
  */
 public class AuthTokenFilter implements Filter {
 
     /** 免会话白名单（D19 穷举；单测断言无通配符）。静态资源 GET 逐项枚举——
-     * 根路径与 login.html/app.js/api.js/style.css/tenants.html/tenants.js
+     * 根路径与 login.html/app.js/api.js/style.css/tenants.html/tenants.js/roles.html/roles.js
      * （T7 随 PC 页落地；M1 修复 Astra P1 补齐 api.js/tenants.html/tenants.js——
-     * 登录页引用的共享封装与换发成功后的落地页须可匿名加载）。 */
+     * 登录页引用的共享封装与换发成功后的落地页须可匿名加载；T12 收口补齐
+     * roles.html/roles.js——租户管理页链接直达的角色管理页须可匿名加载）。 */
     public static final Set<String> SESSION_FREE_WHITELIST = Set.of(
             "POST /api/auth/miniapp/session",
             "POST /api/auth/miniapp/bind",
@@ -43,7 +44,9 @@ public class AuthTokenFilter implements Filter {
             "GET /api.js",
             "GET /style.css",
             "GET /tenants.html",
-            "GET /tenants.js");
+            "GET /tenants.js",
+            "GET /roles.html",
+            "GET /roles.js");
 
     /** 受限会话专属端点（登录确认 status/cancel/complete，端点本体 T6 落地）。 */
     public static final Set<String> RESTRICTED_ONLY_WHITELIST = Set.of(
@@ -67,6 +70,8 @@ public class AuthTokenFilter implements Filter {
     public static final String ATTR_ROLE_TYPE = "loopbase.roleType";
     /** MINIAPP 会话签发时冻结的 openid（§8a v10 confirm/reject 凭证解析入口）；PC 会话为 null。 */
     public static final String ATTR_OPENID = "loopbase.openid";
+    /** 会话渠道（T12 /api/identity/phone 渠道门读取：仅 MINIAPP 渠道会话可换手机号）。 */
+    public static final String ATTR_CHANNEL = "loopbase.channel";
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -124,6 +129,7 @@ public class AuthTokenFilter implements Filter {
         http.setAttribute(ATTR_TENANT_ID, session.tenantId());
         http.setAttribute(ATTR_ROLE_TYPE, session.roleType() == null ? null : session.roleType().name());
         http.setAttribute(ATTR_OPENID, session.openid());
+        http.setAttribute(ATTR_CHANNEL, session.channel() == null ? null : session.channel().name());
         chain.doFilter(request, response);
     }
 

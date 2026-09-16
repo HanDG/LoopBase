@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoopBase 租户角色管理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="tenants-page">
+    <section class="tenants-page__card" aria-labelledby="roles-page-title">
+      <header class="tenants-page__header">
+        <div>
+          <h1 id="roles-page-title">LoopBase 租户角色管理</h1>
+          <p class="tenants-page__hint">
+            <a href="tenants.html">← 返回租户管理</a>
+            <span id="tenant-summary" data-roles-tenant-summary aria-live="polite"></span>
+          </p>
+        </div>
+        <div class="tenants-page__session">
+          <p id="me" class="tenants-page__hint" aria-live="polite"></p>
+          <button id="btn-logout" class="tenants-page__button tenants-page__button--secondary" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <section class="tenants-page__section" aria-labelledby="role-list-title">
+        <div class="tenants-page__section-heading">
+          <h2 id="role-list-title">在册成员</h2>
+          <p id="role-list-status" class="tenants-page__hint" data-roles-list-status aria-live="polite"></p>
+        </div>
+        <div class="tenants-page__table-wrap">
+          <table id="role-list" class="tenants-page__table" data-roles-list>
+            <caption class="tenants-page__sr-only">该租户在册成员的手机号、角色与操作</caption>
+            <thead>
+              <tr>
+                <th scope="col">手机号</th>
+                <th scope="col">角色</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="role-list-body" data-roles-list-body>
+              <tr id="role-list-empty-row" data-roles-list-empty>
+                <td colspan="3">暂无在册成员</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tenants-page__feedback" data-roles-feedback="error" id="roles-error" role="alert" aria-live="assertive" hidden></div>
+        <div class="tenants-page__feedback tenants-page__feedback--success" data-roles-feedback="success" id="roles-success" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="tenants-page__section" aria-labelledby="transfer-owner-title">
+        <h2 id="transfer-owner-title">转让老板</h2>
+        <p class="tenants-page__hint">转让后旧老板的角色、邀请与会话立即失效，新老板立即生效。</p>
+        <form id="transfer-owner-form" class="tenants-page__form" data-roles-transfer-form>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="new-owner-phone">新老板手机号</label>
+            <input id="new-owner-phone" class="tenants-page__input" data-roles-field="newOwnerPhone" name="newOwnerPhone" type="tel" inputmode="tel" required aria-required="true" aria-describedby="new-owner-phone-error">
+            <p id="new-owner-phone-error" class="tenants-page__field-error" data-roles-field-error="newOwnerPhone" role="alert" hidden></p>
+          </div>
+          <div class="tenants-page__actions">
+            <button class="tenants-page__button" data-roles-submit type="submit">转让老板</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="tenants-page__section" aria-labelledby="tenant-toggle-title">
+        <h2 id="tenant-toggle-title">租户状态</h2>
+        <p class="tenants-page__hint">停用即撤销该租户全部会话；启用仅翻回状态，不复活已撤销会话。</p>
+        <div class="tenants-page__actions">
+          <button id="btn-toggle-tenant" class="tenants-page__button tenants-page__button--secondary" data-roles-toggle type="button" hidden></button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="roles.js"></script>
+</body>
+</html>

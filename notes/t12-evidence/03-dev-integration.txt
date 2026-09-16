@@ -1,0 +1,73 @@
+T12 dev 联调记录（2026-09-16，重启后 8090 dev server，fake wechat，dev 库 loopbase）
+
+前置：kill 旧 dev 进程（997055/997056/997122，2026-09-14 构建）→
+     cd backend && mvn -ntp spring-boot:run（PID 1723066，
+     Started LoopBaseApplication in 7.594 s，Tomcat on 8090）。
+     ShopCove 8080 未触碰。
+
+一、白名单与鉴权面（匿名）
+
+    GET /roles.html  → 200    GET /roles.js → 200
+    GET /tenants.html → 200    GET /api/me（匿名）→ 401
+
+二、小程序换手机号全流程（curl，fake wechat）
+
+    POST /api/auth/miniapp/session {"code":"dev:openid:t12-check-a"}
+      → 403 {"message":"微信未绑定","error":"UNBOUND"}
+    POST /api/auth/miniapp/bind {"code":"dev:openid:t12-check-a","phone":"13833334444"}
+      → 200 token（kind PLATFORM）
+    POST /api/identity/phone {"newPhone":"13833335555"}（MINIAPP 会话）
+      → 200 {"ok":true}
+    GET /api/me（同 token）
+      → phoneTail=5555（会话活读 identity.phone——旧 token 即显新尾号）
+    POST /api/identity/phone {"newPhone":"13900009000"}（管理员在用号）
+      → 400 {"message":"新手机号已被其他账号使用，如属同一人请联系平台处理"}
+    GET /api/me（同 token）→ 200（换号后旧 token 仍有效）
+    副产物验证：换号后 POST /api/auth/login/pc {"phone":"13833334444"}
+      → 401（旧号已不属于该身份，按新号 13833335555 亦须走管理员确认流，
+        普通 PLATFORM 身份被统一拒绝文案挡下——防枚举语义未动）
+
+三、渠道门（curl）
+
+    管理员 PC 登录确认流：POST /api/auth/login/pc {"phone":"13900009000"}
+      → 受限 token + attemptId + confirmCode=825487
+    受限会话 POST /api/identity/phone
+      → 403 {"message":"受限会话仅可访问登录确认端点"}（过滤器先挡）
+    dev-openid-default 小程序会话 confirm 825487 → complete
+      → 全权 PC PLATFORM_ADMIN token
+    全权 PC 管理员会话 POST /api/identity/phone
+      → 403 {"message":"仅小程序会话可修改手机号"}（渠道门=channel==MINIAPP，
+        PC 渠道一律拒；TENANT(MINIAPP)/MINIAPP 管理员放行已由 IT 覆盖）
+
+四、管理员 roles 端点（curl）
+
+    GET /api/admin/tenants → 2 租户（T10 本地验证诊所 / T11 DevTools 验证诊所）
+    GET /api/admin/tenants/1/roles → OWNER 13900009000 + FRONTDESK 13500010001（带 roleId）
+    GET /api/admin/tenants/2/roles → OWNER 13700001002（后补 FRONTDESK 13877778888）
+    GET /api/admin/tenants/999/roles → 400 {"message":"该租户不存在"}
+    普通 PC 会话（无 grant）GET /api/admin/tenants → AdminGuard 403
+
+五、页面联调（Playwright 真渲染，localStorage 注入管理员 token）
+
+    tenants.html：
+      - 租户列表渲染新「操作」列，每行「角色管理」链接
+        （roles.html?tenantId=1 / ?tenantId=2）
+    roles.html?tenantId=2（点击进入）：
+      - 头部摘要「T11 DevTools 验证诊所 · 启用中」，会话信息，退出按钮
+      - 在册成员表：13700001002 老板（操作列 —）＋ 13877778888 前台
+        （操作列「撤销前台权」按钮）；为覆盖撤权按钮，先以老板 TENANT 会话
+        POST /api/tenant/staff/invite 13877778888 并 bind 物化前台角色
+      - 点「撤销前台权」→ 前台行消失、状态「前台权已撤销」、共 1 名在册成员
+      - 转让表单填 13877778888 提交 → 老板行换为 13877778888、状态「老板已转让」
+      - 点「停用租户」→ 摘要翻「已停用」、按钮翻「启用租户」
+      - 点「启用租户」→ 摘要回「启用中」
+      - 清 token 重进 roles.html?tenantId=2 → 跳 login.html
+    控制台唯一 error：GET /favicon.ico 401（全站既有，非 T12 引入）
+    （以上动作发生在 dev 临时库 T11 DevTools 验证诊所——scratch 租户；
+     终态：已启用、老板=13877778888。）
+
+六、未执行项（外部依赖未就绪，不阻塞本地结论）
+
+    - 真实微信开发者工具 / 真机对 profile 页的端到端联调
+      （逻辑由 node harness + IT 覆盖；真机项按惯例留待集中验收）
+    - 真实短信/验证码不存在于 T12 范围（规格 §8：换号=本人小程序会话+新号声明）

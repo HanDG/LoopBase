@@ -36,5 +36,8 @@
       wx:if="{{canConfirmLogin}}"
       class="workbench-page__button"
       bindtap="goLoginConfirm">前往登录确认</button>
+    <button
+      class="workbench-page__button"
+      bindtap="openProfile">我的</button>
   </view>
 </view>

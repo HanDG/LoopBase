@@ -1,0 +1,44 @@
+T12 红（测试先行）· 实现前 IdentityPhoneIT + AdminTenantRolesIT 失败证据
+
+命令（WSL /mnt/d/Project/LoopBase，实现代码尚未落位——新端点 404、服务方法不存在）：
+
+    mvn -ntp -f backend/pom.xml test -Dloopbase.postgres.enabled=true \
+        -Dtest='IdentityPhoneIT,AdminTenantRolesIT' -Dsurefire.failIfNoSpecifiedTests=false
+    EXIT≠0，BUILD FAILURE（2026-09-15）
+
+    Tests run: 12, Failures: 10, Errors: 1
+
+失败形态：
+
+形态一 —— 新端点不存在（HTTP 404）：
+
+    IdentityPhoneIT（换手机号契约）：
+      changePhoneHappyPath…            expected: <200> but was: <404>
+      channelGateRejectsPcAndRestrictedSessions  PC/受限会话 expected: <403> but was: <404>
+      occupiedNewPhoneRejectedWithZeroChange     expected: <400> but was: <404>
+      mergedHolderPhoneIsClaimable     expected: <200> but was: <404>
+      invalidatedOldPhoneInvitationNotConsumableByFreshBind        expected: <200> but was: <404>
+      sameOrBlankNewPhoneRejected      expected: <400> but was: <404>
+      changePhoneRejectedWhenMiniappCredentialUnbound              expected: <403> but was: <404>
+      concurrentChangePhoneToSameFreeNumberExactlyOneWins          200/400 混合断言失败
+      changePhoneAndReloginInterleaveUnderIdentityLock             钉锁交错断言失败
+
+    AdminTenantRolesIT（roles 列表端点）：
+      rolesListReturnsActiveOwnerAndFrontdeskWithRoleIds  expected: <200> but was: <404>
+      nonexistentTenantRejected                          expected: <400> but was: <404>
+
+形态二 —— RED 期即绿（先行行为回归钉，非本任务引入）：
+
+    AdminTenantRolesIT.nonAdminSessionIsForbidden
+    （AdminGuard servlet filter 在路由前 403——/api/admin/* 守卫是 T11 已有行为，
+      本测试钉住它对新 roles 端点同样生效，非 404 泄漏。）
+
+形态三 —— 服务直调防御（GREEN 期加入的用例）：
+
+    mergedIdentityRejectedInServiceUnderLockProtocol
+    （MERGED 身份既有会话在 SessionService.validateRow 即 401，HTTP 不可达；
+      §5 v3.1 锁内重验身份状态是防御 T15 合并交错的服务层不变量，以服务直调测试钉住，
+      GREEN 期加入。）
+
+注：GREEN 期合计 13 用例（IdentityPhoneIT 10 + AdminTenantRolesIT 3），
+    RED 期 12 用例 + 1 个 GREEN 期加入。

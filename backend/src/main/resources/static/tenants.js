@@ -31,7 +31,7 @@ function showTenants(tenants) {
   if (!tenants.length) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.colSpan = 3;
+    cell.colSpan = 4;
     cell.textContent = '暂无租户';
     row.append(cell);
     body.append(row);
@@ -44,8 +44,19 @@ function showTenants(tenants) {
       cell.textContent = value || '';
       row.append(cell);
     }
+    row.append(actionCell(tenant));
     body.append(row);
   }
+}
+
+/** 操作列（T12 收口）：角色管理入口，携带 tenantId 进 roles.html。 */
+function actionCell(tenant) {
+  const cell = document.createElement('td');
+  const link = document.createElement('a');
+  link.href = 'roles.html?tenantId=' + tenant.id;
+  link.textContent = '角色管理';
+  cell.append(link);
+  return cell;
 }
 
 async function loadTenants(token, seq) {

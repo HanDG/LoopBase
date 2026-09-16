@@ -71,6 +71,19 @@ public class AdminTenantController {
     }
 
     /**
+     * 本租户在职角色列表（计划 T12 / §4a 管理查询显式 target）：active OWNER/FRONTDESK
+     * 行（roleId 供撤前台权入口）；租户不存在 → 400。
+     */
+    @GetMapping("/api/admin/tenants/{tenantId}/roles")
+    public ResponseEntity<?> listRoles(@PathVariable long tenantId) {
+        try {
+            return ResponseEntity.ok(roleService.activeStaffForAdmin(tenantId));
+        } catch (TenantOperationException e) {
+            return badRequest(e.getMessage());
+        }
+    }
+
+    /**
      * 撤前台权·管理员面（计划 T11 / §8 v19）：与老板面（/api/tenant/staff/revoke）
      * 效果一致 + ROLE_REVOKE 审计。幂等（已停用再撤 = 200 + 审计照落）。
      */

@@ -29,6 +29,9 @@
       wx:if="{{kind === 'PLATFORM_ADMIN'}}"
       class="tenants-page__button tenants-page__button--primary"
       bindtap="goLoginConfirm">前往登录确认</button>
+    <button
+      class="tenants-page__button"
+      bindtap="openProfile">我的</button>
   </view>
 
   <!-- 空态：管理员可进入登录确认，普通身份联系诊所开通权限 -->
@@ -40,6 +43,9 @@
       wx:if="{{kind === 'PLATFORM_ADMIN'}}"
       class="tenants-page__button tenants-page__button--primary"
       bindtap="goLoginConfirm">前往登录确认</button>
+    <button
+      class="tenants-page__button"
+      bindtap="openProfile">我的</button>
   </view>
 
   <!-- 错误态 -->

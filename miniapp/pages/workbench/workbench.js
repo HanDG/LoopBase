@@ -115,5 +115,9 @@ Page({
 
   goLoginConfirm() {
     if (this.data.canConfirmLogin) wx.navigateTo({ url: '/pages/login-confirm/login-confirm' });
+  },
+
+  openProfile() {
+    wx.navigateTo({ url: '/pages/profile/profile' });
   }
 });
