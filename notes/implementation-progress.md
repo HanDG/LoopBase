@@ -1424,3 +1424,8 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **范围**：纯后端修复（主源码 2 + 测试 1 + 证据 2），无页面/小程序改动（异步流程验收条款不适用）；不 push、不动计划 checkbox、不刷新 dashboard、不触碰既有脏文件。
 - **交接**：按待修复流程停止写入，交回 Sol 只复核本修复轮范围（修复 + 受影响路径），Sol 通过后再进 Terra 最终任务验收。
 
+### Sol 修复复核与 Terra 最终验收（2026-09-17）
+
+- **Sol 修复复核**：Standards/Spec 均通过。两商户端入口精确限定 OWNER/FRONTDESK；`affectedTenantsOf` 继续按平台审计语义保留 MEMBER/停用行。独立 WSL 运行 MEMBER 两条新反例及 OWNER/FRONTDESK 正例为 4/0/0；144/0/0/0 是实现者全量门控证据。
+- **Terra 最终任务验收**：**T9 本地任务验收通过**。完整范围 `fe71f5d...0ddb552` 的邀请消费、角色物化、商户列表、select/back 轮换、OWNER 邀请和两轮 P1 修复均符合任务书；计划五项步骤保持勾选。
+- **边界**：真实微信开发者工具/真机属 M5 外部项，不影响本地 T9 结论；本结论不代表 M2、M3、正式 GO 或生产发布。
