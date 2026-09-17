@@ -1433,6 +1433,13 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **roles.js 同型申报（未修复，超出指派范围）**：`static/roles.js` 三个有副作用提交入口（撤前台权 :135-142、转让老板 :181-189、停用/启用 :204-212）与修复前 create 同模式——重读共享 token、无 pageToken 守卫（logout :156-160 已有）。同属身份切换后操作归属错置暴露类；按「无需改 T11+ 功能」边界未动，申报独立复核与 Astra 复验裁断。
 - **交接（按交接范围第 4 条）**：修复提交后停止写入，先交独立复核，再回 Astra 针对该问题与受影响路径复验；不重扫已接受的 T8/T9 全任务；不改 dashboard、不放行 M3/GO/生产。未执行项：真实浏览器/DevTools 双标签现场证据（node harness 已可复现判别，是否补现场由复审裁断）。
 
+### Sol 独立修复复核（2026-09-17）：Needs fix
+
+- **范围与 Standards**：固定 `011c374...f6ec43f` 仅含 `f6ec43f` 的 5 个文件，既有脏文件未混入。Standards **通过（0 finding）**；本结论不触及 T11+。
+- **Spec P1——guard 与 Authorization 读取之间仍有跨标签 TOCTOU**：`tenants.js` 虽在开通提交前校验并捕获 `pageToken`，但 POST 仍调用会再次从共享 `localStorage` 读取 token 的 `api()`。Astra/Sol 反例均可在 guard 读到 A 后、`api()` 读 Authorization 前换入 B：实际仍是 `POST=1`、`Authorization: Bearer admin-B`、B token 保留且未跳登录，断言零 POST 失败。因此尚未满足「POST Authorization 锚定 pageToken」，不得交 Astra 复验或放行 M2。
+- **最小后续交接**：静态 `api.js` 增加可选显式请求 token（默认调用不变；401 仍按实际请求 token 做归属清理），仅 tenants create 传 `pageToken`；T-V 补 guard 通过后、Authorization 读取前换入 B 的判别反例。无需后端、DDL、HTTP API 或 T11+ 改动。修复提交后再次交 Sol 独立复核，Sol 通过后才回 Astra 仅复验该 P1 与受影响路径。
+- **独立证据**：用 `f6ec43f` Git 对象运行的原基线 RED 为 T-V `1 !== 0`；现有 GREEN T-A..T-V、无残留 timer、`node --check`×2、T10 S1–S11 与 `git diff --check` 均通过，但未覆盖该二次读取窗口。`roles.js` 三个有副作用入口同型属实，归 T12，另派修复轮，不混本 T10 范围。
+
 
 ### Sol 修复复核与 Terra 最终验收（2026-09-17）
 
