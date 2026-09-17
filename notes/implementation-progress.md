@@ -1464,6 +1464,13 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **闭合与范围裁决**：tenants create 在请求前拒绝失配页，显式传 `pageToken`；api 的 Authorization 与 401 清理均锚定实际请求 token；成功回包仍经 token/flowSeq `owns` 守卫。`roles.js` 三入口归 T12，另派修复但不混入本次 M2；logout 已有入口守卫，现有材料未提供新的真实浏览器可达反例，故不据构造测试新增 M2 阻塞。T-W 只证明构造级请求归属契约，不据此宣称所有浏览器同步块的 localStorage 两次读取必同值。
 - **边界**：未重跑 PostgreSQL、真实浏览器双标签、DevTools 或真机；后端沿用已归档证据。真实微信/真机仍为 M5 外部未就绪；M3、正式 GO 与生产均未放行。
 
+## M3 Astra 本地里程碑验收（2026-09-17）：Needs fix
+
+- **范围**：T11 固定 `9ee5576...c7c3132`（代码 `0f095a1`、`58f14cb`、`18826d7`、`c7c3132`）与 T12 `119888f...49fab32`（仅 `49fab32`）；当前 T13 `5b700ce` / `cfa4684` 已排除，所有页面材料均从历史 Git 对象加载，既有脏文件未触碰。
+- **P1——旧 PC roles 页借用新管理员会话执行治理操作**：历史 `roles.js` 的撤前台、转让老板、停用、启用三个副作用入口未先验证 `pageToken` 仍归当前页，重读共享 token 后以其作为请求与 `owns` 锚。Astra WSL Node 历史对象实测：A 页加载后共享 token 换为 B，四操作均为 POST 1 次、`Authorization: Bearer admin-B`，且旧 A 页显示成功、不回登录；同 token 对照均为 `Bearer admin-A`。后端只能看到 B，故 AuthTokenFilter、AdminGuard、controller operator 与审计均归 B，无法阻止旧 A 页造成的治理与审计归属错置。
+- **最小修复与交接**：仅改 `roles.js` 三个副作用入口：请求前要求 `pageToken` 非空且仍等于共享 token；失配零 POST、保留 B、只回登录。匹配时复用 `f7465c2` 的 `api(..., { token: pageToken })`，并以 pageToken 作为回包归属锚。新增最小 PC roles harness：四动作失配与同 token 正向对照，以及在途成功/401 遇 logout 或切身份不得落旧状态或清新 token；roles 无 timer，不虚构 timer 面。范围仅 roles.js、harness、RED/GREEN 证据与本记录；无后端、DDL、HTTP API 或 T13 改动。修复提交后交独立复核，复核通过后由 Astra 仅复验本 P1 与受影响页面路径。
+- **其余核验与边界**：历史 T12 profile S1–S9、roles/api/profile `node --check`、T11/T12 固定范围 `git diff --check` 均通过。后端静态核验及归档 T11 129/0/0/0、治理 16 项/login-confirm 22 项、T12 Sol 独立 IT 10/10 与 3/3 均保留其证据等级；本轮未跑会写测试库的 PG 门控。T11 DevTools 与 T12 curl/Playwright 均不冒充本轮现场实测；真实微信/真机仍为 M5 外部未完成。M3 暂不接受，不放行 M4、GO 或生产。
+
 
 ### Sol 修复复核与 Terra 最终验收（2026-09-17）
 
