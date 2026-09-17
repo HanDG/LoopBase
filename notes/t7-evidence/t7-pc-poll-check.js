@@ -34,6 +34,10 @@
  *      手机号发起登录（login/pc 三查失败 401 统一文案）→ 请求不得携带 Authorization
  *      头（needAuth:false）、401 不得清除既有 token、只显示统一失败文案（T-S）——
  *      旧实现携带 token 发出且 api.js 按「本请求使用的 token」合法清除它。
+ *   M2 里程碑复审 P1——开通提交归属：本页载入后共享 token 被其他标签页换入新管理员
+ *      会话，再提交开通表单 → 不得以新会话身份发出 POST（载荷仍是旧页填写的诊所/
+ *      老板信息）、不得清除它，只回登录页（T-V）；同 token 正向对照：正常开通，
+ *      POST 携带本页持有的 token。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -457,6 +461,64 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(uPage.pSandbox.location.href, '', 'T-U: 旧退出回包不得跳登录页');
   console.log('T-U OK 同页开通接管在途退出 → 同 token 保留、不跳登录');
 
+  /* --- T-V：换入后提交开通（M2 里程碑复审 P1，独立复现）——本页载入后共享 token 被
+   *     其他标签页换入新管理员会话，再提交开通表单：不得以新会话身份发出 POST（载荷
+   *     是旧页填写的诊所/老板信息，开通与审计操作人随之错置）、不得清除它，只回登录页。
+   *     与 T-P 互补（T-P 钉 logout 入口的点击时归属，本轮钉 create 提交入口）。
+   *     判别力：9ee5576 的 create 提交重读共享 token → 实测以 Bearer admin-B 发出
+   *     POST 1 次，且事后 owns(token, seq) 因捕获即 B 而放行 → 零 POST 断言失败。
+   *     正向对照：本页 token 未被替换 → 正常开通（POST 携带本页 token、成功反馈、
+   *     表单重置）。 --- */
+  let vCreate = 0;
+  const vPage = makeTenantsPage('admin-A', (url, options) => {
+    const u = String(url);
+    if (u.includes('/api/admin/tenants') && options && options.method === 'POST') {
+      vCreate++;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => (
+      u.includes('/api/me')
+        ? { kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }
+        : []
+    ) });
+  });
+  await sleep(50);                                 // 载入 loadPage() 排干
+  vPage.pStore.loopbase_token = 'admin-B';         // 另一标签页以管理员 B 登录换入新会话
+  const vForm = vPage.pEls['tenant-create-form'];
+  vForm.values = [['name', '旧页诊所'], ['businessType', 'CLINIC'], ['ownerPhone', '13800138000']];
+  vForm.listeners.submit({ preventDefault() {}, currentTarget: vForm });   // 旧 A 页提交开通表单
+  await sleep(200);
+  assert.strictEqual(vCreate, 0, 'T-V: 旧页不得以换入的 B 会话发出开通 POST');
+  assert.strictEqual(vPage.pStore.loopbase_token, 'admin-B', 'T-V: B-token 保留（不清共享 token）');
+  assert.strictEqual(vPage.pSandbox.location.href, 'login.html', 'T-V: 旧页只回登录页');
+  // 正向对照：本页 token 未被替换 → 正常开通（POST 携带本页 token、成功反馈、表单重置）
+  let v2Create = 0, v2Auth = null, v2Reset = false;
+  const v2Page = makeTenantsPage('admin-C', (url, options) => {
+    const u = String(url);
+    if (u.includes('/api/admin/tenants') && options && options.method === 'POST') {
+      v2Create++;
+      v2Auth = options.headers.Authorization;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => (
+      u.includes('/api/me')
+        ? { kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }
+        : []
+    ) });
+  });
+  const v2Form = v2Page.pEls['tenant-create-form'];
+  v2Form.reset = () => { v2Reset = true; };
+  v2Form.values = [['name', 'C诊所'], ['businessType', 'CLINIC'], ['ownerPhone', '13800138001']];
+  v2Form.listeners.submit({ preventDefault() {}, currentTarget: v2Form });
+  await sleep(200);
+  assert.strictEqual(v2Create, 1, 'T-V: 同 token 提交正常发出开通 POST（正向对照）');
+  assert.strictEqual(v2Auth, 'Bearer admin-C', 'T-V: POST 携带本页持有的 token（归属锚 = pageToken）');
+  assert.strictEqual(v2Reset, true, 'T-V: 成功后表单重置');
+  assert.strictEqual(
+    v2Page.pSandbox.document.querySelector('[data-tenant-feedback="success"]').textContent,
+    '诊所已开通', 'T-V: 成功反馈如实展示');
+  console.log('T-V OK 换入后提交开通 → 零 POST、B-token 保留、只回登录页；同 token 正常开通（POST 携带本页 token）');
+
   /* --- T-J：跨标签——旧标签 A 的失效收口不得删除 B 标签的新 token（Sol P1-B 反例×3） --- */
   // B 标签：独立 JS state（独立 vm 上下文 + app.js 副本），与 A 共享同一 localStorage store
   const bEls = {};
@@ -873,5 +935,5 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   assert.strictEqual(activeTimers.size, 0, 'T-L..T-S 后不得残留定时器（守卫收口纪律）');
 
-  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询 + T-S 发起免鉴权；无残留定时器）');
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询 + T-S 发起免鉴权 + T-U 同 token 开通接管在途退出 + T-V 换入后开通提交归属守卫；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });

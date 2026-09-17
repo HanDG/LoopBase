@@ -1,0 +1,41 @@
+# M2 复审 P1 修复轮 GREEN 证据（2026-09-17）
+
+## 修复内容（按 M2 复审最小交接范围第 1 条）
+
+`backend/src/main/resources/static/tenants.js` 开通提交入口（create submit）：请求前校验 `pageToken` 非空且仍等于共享 token（与退出归属守卫同型，Sol 轮 12 形态）；失配 → 终止旧页操作、只回登录页，不携带、不清除换入的 B token；匹配 → 以本页持有的 `pageToken` 为后续归属锚（POST Authorization 与事后 `owns(token, seq)` 均锚定本页会话）。原 `!token` 空检查被守卫包含（pageToken 空 or 失配同收口）。文件头注释补「开通归属守卫（M2 复审 P1）」。
+
+纯 PC 静态 JS 改动：无后端、DDL、API、白名单、T11+ 功能变更；未触碰已脏的 `notes/t10-evidence/t10-miniapp-page-state-check.js`（该文件引小程序 tenants 页，与 PC `static/tenants.js` 无关——本轮只运行回归，未修改）。
+
+## Harness 增补（交接范围第 2 条）
+
+`notes/t7-evidence/t7-pc-poll-check.js` 新增 **T-V**（makeTenantsPage 工厂复用，紧随 T-U）：
+- 反例：pageToken=admin-A、共享 token 被换为 admin-B 后旧页提交开通 → 断言零 POST、B-token 保留、只回登录页；
+- 正向对照：同 token 提交 → POST 恰一次、`Authorization: Bearer admin-C`（归属锚 = 本页 token）、表单重置、「诊所已开通」反馈；
+- 既有 T-U「同 token 新动作接管旧退出」断言原样保留并通过。
+
+头注释与尾行摘要同步（T-V 入列）。
+
+## GREEN
+
+```
+node notes/t7-evidence/t7-pc-poll-check.js
+T-A OK ... T-U OK ... T-V OK 换入后提交开通 → 零 POST、B-token 保留、只回登录页；同 token 正常开通（POST 携带本页 token）
+... T-S OK ...
+全部通过：T7 修复轮 PC 自检 OK（... + T-U 同 token 开通接管在途退出 + T-V 换入后开通提交归属守卫；无残留定时器）
+EXIT=0
+```
+
+RED（修复前，见 `t10-create-ownership-red.txt`）：同 harness 在未修复基线 `T-V: 旧页不得以换入的 B 会话发出开通 POST， 1 !== 0`，EXIT=1——与 M2 复审独立实测（POST 恰 1 次、`Authorization=Bearer admin-B`）同形态；既有 21 场景全过，失败面精确限定在新反例。
+
+异步流程验收映射：该入口无 timer（tenants.js 全文件无 setTimeout/setInterval）；「动作前已在途回包」由 `++flowSeq` + 事后 `owns` 承载（T-U 钉 create 接管在途 logout；T-H/T-I 钉迟到回包不落地）；「动作前已排定、动作后触发的 timer」类目在本页不适用（无 timer 面）。
+
+## 回归
+
+- `node --check` × 2（tenants.js、t7-pc-poll-check.js）通过；`git diff --check`（触碰两 JS）通过。
+- `node notes/t10-evidence/t10-miniapp-page-state-check.js` 只读回归：S0–S11 全过（EXIT=0；该 harness 面向小程序页，与本次 PC 改动无交集，属行为保持验证）。
+- 无后端改动 → 未跑 PG 门控（门控基线维持 144/0/0/0，见 T9 修复轮记录）。
+
+## 未执行项（如实保留）
+
+- 真实浏览器/DevTools 双标签现场证据（node VM harness 已可复现判别；复审可决定是否需要现场补证）。
+- **roles.js 同型申报（未修复，超出本轮指派范围）**：`backend/src/main/resources/static/roles.js` 的三个有副作用提交入口（撤前台权 :135-142、转让老板 :181-189、停用/启用 :204-212）与修复前的 tenants.js create 同模式——提交时重读共享 token、无 pageToken 归属守卫（其 logout 入口 :156-160 已有守卫）。同属「身份切换后有副作用操作归属错置」暴露类。按交接范围「无需改 T11+ 功能」未动，申报由独立复核与 Astra 复验裁断是否另派修复。

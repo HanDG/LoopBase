@@ -4,7 +4,10 @@
  * 不得覆盖/清除新会话。
  * 退出归属守卫（Sol 轮 12）：本页以载入时捕获的 pageToken 为自己的会话——点击退出时
  * 共享 token 已被其他标签页换入新会话 → 不得携带它注销（服务端会吊销别人会话）、
- * 不得清除它，只回登录页。 */
+ * 不得清除它，只回登录页。
+ * 开通归属守卫（M2 复审 P1）：同型防线覆盖开通提交入口——提交时共享 token 已被
+ * 换入新会话 → 不得以新会话身份发出本页表单的 POST（载荷与审计操作人随 token
+ * 错置），只回登录页。 */
 const el = id => document.getElementById(id);
 const pageToken = localStorage.getItem(TOKEN_KEY);   // 本页进入时的会话（退出归属锚）
 let flowSeq = 0;
@@ -125,9 +128,12 @@ el('tenant-create-form').addEventListener('submit', async event => {
     valid = valid && !message;
   }
   if (!valid) return;
-  const token = localStorage.getItem(TOKEN_KEY);
   const seq = ++flowSeq;
-  if (!token) { location.href = 'login.html'; return; }
+  if (!pageToken || localStorage.getItem(TOKEN_KEY) !== pageToken) {
+    location.href = 'login.html';   // 本页会话已被其他标签页换入的新会话取代：不得以新会话身份提交本页表单（M2 复审 P1，与退出归属守卫同型）
+    return;
+  }
+  const token = pageToken;   // 本页自己的会话（开通与审计操作人的归属锚）
   const button = document.querySelector('[data-tenant-submit]');
   button.disabled = true;
   setFeedback('error', '');

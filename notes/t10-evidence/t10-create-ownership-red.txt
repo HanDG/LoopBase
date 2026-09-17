@@ -1,0 +1,15 @@
+# M2 复审 P1 修复轮 RED 证据（2026-09-17，修复前基线）
+
+命令：`node notes/t7-evidence/t7-pc-poll-check.js`
+
+基线 = `tenants.js` 开通提交入口未含归属守卫（提交时重读共享 token）。新增 T-V 即本 P1 反例，修复前红（与 M2 复审独立实测同形态：`pageToken=admin-A / sharedToken=admin-B / POST 恰 1 次`）：
+
+```
+T-A OK ... T-U OK（既有 21 场景全过）
+AssertionError [ERR_ASSERTION]: T-V: 旧页不得以换入的 B 会话发出开通 POST
+1 !== 0
+    at notes/t7-evidence/t7-pc-poll-check.js:491:10
+EXIT=1
+```
+
+既有 T-U「同 token 新动作接管旧退出」断言保留且通过——失败面精确限定在新反例。

@@ -1424,6 +1424,16 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **范围**：纯后端修复（主源码 2 + 测试 1 + 证据 2），无页面/小程序改动（异步流程验收条款不适用）；不 push、不动计划 checkbox、不刷新 dashboard、不触碰既有脏文件。
 - **交接**：按待修复流程停止写入，交回 Sol 只复核本修复轮范围（修复 + 受影响路径），Sol 通过后再进 Terra 最终任务验收。
 
+## T10 修复轮：M2 里程碑复审 P1 开通提交归属（2026-09-17，实现者）
+
+- **M2 复审结论**：Needs fix，1 个 T10 P1（复审者已独立复现，node VM 直载 `9ee5576` 对象实测 `pageToken=admin-A / sharedToken=admin-B / POST 恰 1 次`）。PC 旧租户页在另一标签页换入新管理员会话后提交开通表单 → 提交处理器重读共享 token，以 `Bearer admin-B` 发出旧页载荷的 `POST /api/admin/tenants`，事后 `owns(token, seq)` 因捕获即 B 而放行——开通与审计操作人错置。logout 入口已有 pageToken 防线，create 入口遗漏。
+- **修复（按交接范围第 1 条最小修法）**：`static/tenants.js` create 提交入口与退出守卫同型——请求前校验 `pageToken` 非空且等于共享 token，失配只回登录页（不携带、不清除 B token）；匹配则以 `pageToken` 为归属锚（POST Authorization 与事后 owns 全锚定本页会话）。纯 PC 静态 JS；无后端/DDL/API/T11+ 改动。
+- **Harness 增补（交接范围第 2 条）**：`notes/t7-evidence/t7-pc-poll-check.js` 新增 T-V（反例 + 同 token 正向对照，POST 携带本页 token 断言）；既有 T-U 断言原样保留。RED（证据 `t10-evidence/t10-create-ownership-red.txt`）：未修复基线 `T-V: 1 !== 0`、EXIT=1，与复审独立实测同形态；GREEN（`t10-create-ownership-green.txt`）：T-A..T-V 全过、EXIT=0、无残留 timer、`node --check`×2 通过。该入口无 timer 面（tenants.js 全文件无 setTimeout）——「在途回包」由 ++flowSeq + owns 承载（T-U/T-H/T-I 钉死）。
+- **回归**：t10 小程序 harness 只读回归 S0–S11 全过（其面向小程序页，与 PC 改动无交集）；无后端改动未跑 PG 门控（基线 144/0/0/0 维持）。
+- **roles.js 同型申报（未修复，超出指派范围）**：`static/roles.js` 三个有副作用提交入口（撤前台权 :135-142、转让老板 :181-189、停用/启用 :204-212）与修复前 create 同模式——重读共享 token、无 pageToken 守卫（logout :156-160 已有）。同属身份切换后操作归属错置暴露类；按「无需改 T11+ 功能」边界未动，申报独立复核与 Astra 复验裁断。
+- **交接（按交接范围第 4 条）**：修复提交后停止写入，先交独立复核，再回 Astra 针对该问题与受影响路径复验；不重扫已接受的 T8/T9 全任务；不改 dashboard、不放行 M3/GO/生产。未执行项：真实浏览器/DevTools 双标签现场证据（node harness 已可复现判别，是否补现场由复审裁断）。
+
+
 ### Sol 修复复核与 Terra 最终验收（2026-09-17）
 
 - **Sol 修复复核**：Standards/Spec 均通过。两商户端入口精确限定 OWNER/FRONTDESK；`affectedTenantsOf` 继续按平台审计语义保留 MEMBER/停用行。独立 WSL 运行 MEMBER 两条新反例及 OWNER/FRONTDESK 正例为 4/0/0；144/0/0/0 是实现者全量门控证据。
