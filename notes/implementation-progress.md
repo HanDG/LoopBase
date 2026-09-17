@@ -1429,3 +1429,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **Sol 修复复核**：Standards/Spec 均通过。两商户端入口精确限定 OWNER/FRONTDESK；`affectedTenantsOf` 继续按平台审计语义保留 MEMBER/停用行。独立 WSL 运行 MEMBER 两条新反例及 OWNER/FRONTDESK 正例为 4/0/0；144/0/0/0 是实现者全量门控证据。
 - **Terra 最终任务验收**：**T9 本地任务验收通过**。完整范围 `fe71f5d...0ddb552` 的邀请消费、角色物化、商户列表、select/back 轮换、OWNER 邀请和两轮 P1 修复均符合任务书；计划五项步骤保持勾选。
 - **边界**：真实微信开发者工具/真机属 M5 外部项，不影响本地 T9 结论；本结论不代表 M2、M3、正式 GO 或生产发布。
+
+## Task 10 最终任务验收（2026-09-17，独立 Codex/Terra）
+
+- **裁决**：**T10 本地任务验收通过**。固定范围 `29bdc1b...9ee5576` 的祖先关系成立，恰含 `60c7ecc`、`529fb19`、`d51c718`、`9831b38`、`932c682`、`ede987e`、`473c2f9`、`1f0e1b2`、`4ba46ce`、`9ee5576` 十个提交；未纳入 T9 后续修复、T11+ 或既有脏文件。计划五项步骤保持勾选。
+- **独立实测**：归档 `9ee5576` 内容下，T10 小程序页面 harness S1–S11、T7 PC 异步 harness T-A–T-G、T10 harness/PC `tenants.js`/小程序 tenants-workbench-staff JS 的 `node --check` 均通过；`git diff --check 29bdc1b...9ee5576` 通过。
+- **链路核验**：tenants → select-tenant → workbench、workbench → back-to-platform（`mode=choose`）→ tenants，以及单商户主动返回均闭合；staff 仅 OWNER 租户会话可读取/邀请，FRONTDESK 无入口且直达受拒；员工、PENDING 邀请、租户名均取服务端事实。`TenantSessionIT` 既有范围断言覆盖 A→返回→B、旧 token 401、轮换撤销记录、管理员兼商户角色、员工读取与越权拒绝。小程序 `_flowGen + _visible + captured token` 和 PC `pageToken + flowSeq + owns` 守卫覆盖迟到回包、退出及身份/会话切换归属。
+- **证据分级与外部缺口**：本次独立实测仅为上述归档 harness、语法和差异检查；WSL `scripts/backend-pg-tests.sh` 的 14 套件、111 tests、0 failures/errors 为开发者证据，未用当前 T12 演进代码冒充历史 T10 复跑。进度记录所述 DevTools 路径 B/切换为用户现场回报，`notes/t10-evidence/` 未见可独立复核的现场明细。真实微信与真机路径 B 仍未完成，不能由本地证据替代。
+- **阶段边界**：T8、T9、T10 均已有本地任务验收，故 **M2 已具备发起 Astra 里程碑验收的前置条件**；尚未进行该 Astra 验收，M2、M3、正式 GO 与生产均未放行。
