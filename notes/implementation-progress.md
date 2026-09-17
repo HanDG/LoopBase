@@ -1485,3 +1485,42 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **P1——旧 PC 管理员页借用新身份开通租户**：历史 `9ee5576` 的 `backend/src/main/resources/static/tenants.js` 开通表单入口未校验初始 `pageToken` 仍归本页所有。管理员 A 打开页后，另一标签以管理员 B 替换共享 token；A 的旧页提交时重新读取 B token，仍会以 `Authorization: Bearer admin-B` 发出 `POST /api/admin/tenants`，并将旧页填写内容归于 B 的开通/审计操作。Astra WSL Node/VM 直接读取 Git 对象复现（未调用后端、未创建租户）：安全断言「旧页 POST 次数为 0」实际为 1，退出码 1。
 - **最小修复与交接**：仅修 `tenants.js` 开通提交入口——请求前验证 `pageToken` 非空且仍等于共享 token；失配即终止，不携带或清除 B token，并以本页拥有 token 作后续归属锚。向已提交的 `notes/t7-evidence/t7-pc-poll-check.js` 加此反例与同 token 正向对照，保留 T-U 断言；保存修复前失败、修复后通过证据。无需改后端、DDL、API、T11+ 功能或既有脏的 T10 harness。修复提交后交独立复核，再由 Astra 仅复验该 P1 与受影响路径。
 - **其余核验与边界**：未发现新的 M2 阻塞——OWNER 直接物化、FRONTDESK 邀请消费、平台初始会话、select/back 撤旧签新、管理员兼商户角色、跨租户邀请拒绝及 MEMBER 入口边界均符合所审契约。Astra 独立运行历史 T10 S1–S11、完整 T7 PC harness 和固定范围 `git diff --check` 均通过；T8 94、T9 110、T10 111 门控为既有开发者/独立验收证据，本轮未重跑 PostgreSQL。路径 B/切换 DevTools 仍仅为用户现场回报；真实微信/真机属 M5 外部未完成项。M2、M3、GO 与生产均未放行。
+
+## Task 13：管理审计查询与管理员授权页（2026-09-17，实现者）
+
+- **实现提交**：`5b700ce`（18 文件：后端主 5 + 测试 2 + PC 静态 5 + 证据/harness 6）；本记录为第二次提交。HEAD 起点 `16907a4`。按主开发者交接指令执行（唯一写入者）；既有脏文件 9 项（`.gitignore`、specs×2、`miniapp/pages/index/index.js`、`miniapp/project.config.json`、`notes/t10-evidence/t10-miniapp-page-state-check.js`、`docs/superpowers/plans/`×2 未跟踪、`miniapp/project.private.config.json`）全程原样保留未混入。
+
+### 交付面（严格 T13 范围，未引入新框架/依赖/通用权限层/第二审计系统）
+
+- **审计查询服务**：`AdminAuditService.listForTenant/listForPlatform`——显式 target，`AdminAuditMapper` 两条独立查询路径（租户域 `target_tenant_id = X OR X = ANY(affected_tenant_ids)`；平台域全量），不复用租户会话查询。固定排序 `created_at DESC, id DESC`；LIMIT/OFFSET 由服务端计算整型拼接（`.last()` 无注入面，javadoc 注明）。查询同事务**先落 AUDIT_QUERY 再读数据**（§4a 查询留痕；查询可见自身行为为最新行，IT 断言）。审计表 append-only 未动（仅 INSERT，无 UPDATE/DELETE 路径）。
+- **端点**：`GET /api/admin/audit?tenantId=&page=` 与 `GET /api/admin/audit?scope=PLATFORM&page=`（`AdminAuditController`）——二者互斥、显式二选一：缺 target / scope=TENANT / scope=FOO / tenantId 与 scope 并给 / page 负数或非数 / tenantId 不存在 → 一律 400，绝不静默全量返回；管理查询（/api/admin/*）与租户查询（/api/tenant/*）路径分离，管理员业务数据越权由既有 AdminGuard 承载（IT 对照：/api/tenant/staff 403、审计查询 200）。
+- **AdminAuditQueryIT 7 用例**：非管理员拒绝四态（无会话 401 / 无授权 403 / TENANT 会话 403 / 受限会话 403）、缺/非法 target 十路 400、租户/平台路径分离（B 域行不漏入 A 域查询、per 行归属不变式、平台域含两者）、稳定分页（同秒 25 行 + 前后时间锚点 + `setval` 序列推进，逐页 created_at/id 双降序 + 无丢失 + hasMore 回显 + 越界页空）、AUDIT_QUERY 自身留痕（TENANT/PLATFORM 两形态、操作人、参数摘要）、管理员业务数据越权 403 对照、**已落地 15 个操作码全量可查**（授权/撤权、开通/停用/启用/撤前台权、转让、登录确认五态——全部按既有已落地能力驱动，未为 T14/T15 捏造）。
+- **PC 两页**：`admins.html/admins.js`（授予/停用，接既有 `POST /api/admin/grants`、`POST /api/admin/grants/{id}/revoke`，409「至少一名在位平台管理员，拒绝停用最后一名」文案如实展示）；`audit.html/audit.js`（租户/平台两域查询 + 稳定分页翻页，7 列：时间/操作人/范围/操作码/目标与受影响租户/参数摘要/证据；操作人兜底「身份 #id」「系统引导」）。守卫与 tenants.js 同型全套：pageToken 归属锚 / flowSeq+owns 迟到回包不落地 / 提交（授予、停用）与退出点击时归属守卫 / POST 与 audit 查询显式 `token: pageToken`（Authorization 与 401 清除锚定本页会话）/ 401 归属跳转 / beforeunload 代次+1。**audit 查询比 tenants.js 的 GET 更严一格显式传 token**：查询本身落 AUDIT_QUERY 留痕，操作人归属随 token 错置即审计错置（B4 反例钉死）。
+- **白名单**：`AuthTokenFilter` +`GET /admins.html`、`GET /admins.js`、`GET /audit.html`、`GET /audit.js`；`AuthTokenFilterWhitelistTest` 精确集合断言同步。
+
+### 判断决定（申报请复审裁断）
+
+1. **未新增 GET /api/admin/grants 授权列表端点**（任务书最小范围未列）：停用入口的授权编号由授予成功回执展示（「授权 #N · 手机号（停用时需此授权编号）」）——grantId 可发现性受限，页面无法自然触发真实 409（见未执行项）。
+2. **tenants.html 未加两页导航链接**：属页面导航收口，超出 T13 范围（避免触碰 T8/T10 已验收页面），两页经 URL 直达。
+3. **offset 分页边界效应**：每次查询先落 AUDIT_QUERY 行 → 翻到后续页时边界行可能重复出现（新留痕行插入使窗口右移）。IT 断言逐页无丢失 + 固定排序；任务书「分页稳定排序」按此口径满足，非快照式无重复分页。
+4. **查询路径不加 grant 域锁**：读路径，与既有 `GET /api/admin/tenants` 一致；写路径（授予/撤权）域锁不变。
+5. **AuditEntry.createdAt 以 ISO 字符串交付**：避免时间序列化漂移；前端 `replace('T',' ').slice(0,19)` 切显示格式（harness B1 断言）。
+6. **两页无 timer 面**：查询与翻页均由用户点击驱动，无轮询/倒计时——harness 尾部断言零残留定时器。
+
+### 验证（任务书逐项）
+
+- **IT 先红后绿**：RED `01-t13-it-red.txt`（7/7 失败，新端点 404）→ GREEN `02-t13-it-green.txt`（7/7）。GREEN 期一处**测试自身笔误修复**：越权对照组断言误写 403，其文案为「放行」、实现正确返回 200，改期望不改实现（TDD 测试修复）。
+- **页面 harness 先红后绿（同一 harness 两跑）**：`t13-pc-pages-check.js`（A 组 admins A1–A9 / B 组 audit B1–B9，逐场景独立运行失败不中断）。RED `03-t13-harness-red.txt`（守卫前基线——无 pageToken/owns/点击守卫/401 收口的同型形态，仅用于反例判别不随任务提交）：**11 反例失败**（A3/A4 换入后提交授予/停用、A6/B6 迟到 /api/me、A7/B5 换入后退出、A8 授予在途迟到回包、A9 守卫后中途变值、B3 迟到查询渲染、B4 换入后查询、B9 查询 401 收口），功能对照 A1/A2/A5/B1/B2/B7/B8 全过——判别面精确限定。GREEN `04-t13-harness-green.txt`：18 场景全过、零残留定时器、EXIT=0。
+- **harness 自身三轮修正后重跑 RED 确认**（mock 物化/选择器判别两处 harness 缺陷 + location 暴露）：最终 harness 对基线仍精确复现同一 11 反例集——RED 证据与 GREEN 证据同源同 harness。
+- **语法**：`node --check` ×3（admins.js / audit.js / harness）通过。
+- **全量门控（WSL）**：`./scripts/backend-pg-tests.sh` = **151/0/0/0**、BUILD SUCCESS（基线 144 + 本任务 7），预期 13 个集成测试类全部实际执行（含新增 AdminAuditQueryIT 7/7；触碰文件 AuthTokenFilter 白名单单测 7/7）。证据 `05-t13-pg-gate.txt`。
+
+### 未执行项（如实保留）
+
+- **真实浏览器 / DevTools 双标签现场、真机**：未执行——异步在途回包与身份切换归属由 node harness 判别（RED→GREEN），证据分级为「Node harness」，不以本地浏览器/DevTools 冒充。
+- **409 在位约束的真实触发**：需两名在位管理员的授权构造，且 grantId 从页面无自然入口获得（判断决定 1）；409 文案渲染在 harness 层钉死（A5，mock 回 409 断言文案可见/不跳转），未在真实后端从页面触发。
+- 计划 checkbox 与 dashboard 未动；不宣称 M3、M4、GO 或生产完成。
+
+### 交接
+
+- T13 明确归属 18 文件（上列）+ 本记录；不 push。提交后停止写入，交产品经理安排 Sol 独立复审；不勾 Task 13 checkbox、不刷新 dashboard、不安排下一任务。
