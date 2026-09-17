@@ -1437,3 +1437,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **链路核验**：tenants → select-tenant → workbench、workbench → back-to-platform（`mode=choose`）→ tenants，以及单商户主动返回均闭合；staff 仅 OWNER 租户会话可读取/邀请，FRONTDESK 无入口且直达受拒；员工、PENDING 邀请、租户名均取服务端事实。`TenantSessionIT` 既有范围断言覆盖 A→返回→B、旧 token 401、轮换撤销记录、管理员兼商户角色、员工读取与越权拒绝。小程序 `_flowGen + _visible + captured token` 和 PC `pageToken + flowSeq + owns` 守卫覆盖迟到回包、退出及身份/会话切换归属。
 - **证据分级与外部缺口**：本次独立实测仅为上述归档 harness、语法和差异检查；WSL `scripts/backend-pg-tests.sh` 的 14 套件、111 tests、0 failures/errors 为开发者证据，未用当前 T12 演进代码冒充历史 T10 复跑。进度记录所述 DevTools 路径 B/切换为用户现场回报，`notes/t10-evidence/` 未见可独立复核的现场明细。真实微信与真机路径 B 仍未完成，不能由本地证据替代。
 - **阶段边界**：T8、T9、T10 均已有本地任务验收，故 **M2 已具备发起 Astra 里程碑验收的前置条件**；尚未进行该 Astra 验收，M2、M3、正式 GO 与生产均未放行。
+
+## M2 Astra 里程碑验收（2026-09-17）
+
+- **裁决**：**Needs fix，M2 本地里程碑暂不接受**。Astra 在固定 T8–T10 历史范围（T8 `40ab110...d177765`、T9 `fe71f5d...0ddb552`、T10 `29bdc1b...9ee5576`）中独立复现 T10 P1；未使用 T11+ 当前演进源码，未触碰既有脏文件。
+- **P1——旧 PC 管理员页借用新身份开通租户**：历史 `9ee5576` 的 `backend/src/main/resources/static/tenants.js` 开通表单入口未校验初始 `pageToken` 仍归本页所有。管理员 A 打开页后，另一标签以管理员 B 替换共享 token；A 的旧页提交时重新读取 B token，仍会以 `Authorization: Bearer admin-B` 发出 `POST /api/admin/tenants`，并将旧页填写内容归于 B 的开通/审计操作。Astra WSL Node/VM 直接读取 Git 对象复现（未调用后端、未创建租户）：安全断言「旧页 POST 次数为 0」实际为 1，退出码 1。
+- **最小修复与交接**：仅修 `tenants.js` 开通提交入口——请求前验证 `pageToken` 非空且仍等于共享 token；失配即终止，不携带或清除 B token，并以本页拥有 token 作后续归属锚。向已提交的 `notes/t7-evidence/t7-pc-poll-check.js` 加此反例与同 token 正向对照，保留 T-U 断言；保存修复前失败、修复后通过证据。无需改后端、DDL、API、T11+ 功能或既有脏的 T10 harness。修复提交后交独立复核，再由 Astra 仅复验该 P1 与受影响路径。
+- **其余核验与边界**：未发现新的 M2 阻塞——OWNER 直接物化、FRONTDESK 邀请消费、平台初始会话、select/back 撤旧签新、管理员兼商户角色、跨租户邀请拒绝及 MEMBER 入口边界均符合所审契约。Astra 独立运行历史 T10 S1–S11、完整 T7 PC harness 和固定范围 `git diff --check` 均通过；T8 94、T9 110、T10 111 门控为既有开发者/独立验收证据，本轮未重跑 PostgreSQL。路径 B/切换 DevTools 仍仅为用户现场回报；真实微信/真机属 M5 外部未完成项。M2、M3、GO 与生产均未放行。
