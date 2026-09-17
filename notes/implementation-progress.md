@@ -1450,6 +1450,13 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **申报（未改，交独立复核与 Astra 裁断）**：(1) **logout 同型**：`tenants.js` logout 入口（:104-115，Sol 轮 12 已接受形态）与 create 同型——守卫后 api() 仍重读共享 token；今日同为零窗口（同步块内无让出点）、同一构造脆弱性，是否同样传显式 token 待裁。(2) roles.js 三个有副作用入口归 T12 另派修复轮（Sol 本轮已裁），维持申报不动。
 - **交接**：修复提交后停止写入，交 Sol 独立复核（含上述定性分歧记录，供裁决）；Sol 通过后回 Astra 仅复验该问题与受影响路径。不改 dashboard、不放行 M3/GO/生产。
 
+### Sol 独立复核（2026-09-17）：通过
+
+- **范围**：`9f356e1...f7465c2` 恰含 `f7465c2` 的 6 个授权文件，既有脏文件未混入；只复核二次读取收口，不扩到 logout 同型或 roles/T11+。
+- **Standards / Spec**：均**通过（0 finding）**。`api.js` 显式 token 同时锚定 Authorization 与 401 清理，默认调用不变；`tenants.js` 保留前置 `pageToken` 守卫，create 显式传入该 token，事后 `owns` 继续按本页归属判断。
+- **独立证据**：基线 T-W 精确 RED `Bearer admin-B !== Bearer admin-A`（T-U/T-V 先通过）；GREEN 为 T-A..T-W 全过、无残留 timer、`node --check`×3、T10 S0–S11 和固定范围 `git diff --check` 全通过。
+- **交接**：可回 Astra **仅复验原 M2 P1 与受影响路径**；Sol 结论不构成 M2 最终放行。
+
 
 ### Sol 修复复核与 Terra 最终验收（2026-09-17）
 
