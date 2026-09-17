@@ -7,7 +7,9 @@
  * 不得清除它，只回登录页。
  * 开通归属守卫（M2 复审 P1）：同型防线覆盖开通提交入口——提交时共享 token 已被
  * 换入新会话 → 不得以新会话身份发出本页表单的 POST（载荷与审计操作人随 token
- * 错置），只回登录页。 */
+ * 错置），只回登录页。
+ * 开通 POST 归属锚（Sol 复审收口）：守卫通过后 api() 不再重读共享 token——开通
+ * POST 显式携带本页 pageToken，Authorization 与 401 清除归属均锚定本页会话。 */
 const el = id => document.getElementById(id);
 const pageToken = localStorage.getItem(TOKEN_KEY);   // 本页进入时的会话（退出归属锚）
 let flowSeq = 0;
@@ -139,7 +141,7 @@ el('tenant-create-form').addEventListener('submit', async event => {
   setFeedback('error', '');
   setFeedback('success', '');
   try {
-    await api('/api/admin/tenants', { method: 'POST', body: values });
+    await api('/api/admin/tenants', { method: 'POST', body: values, token: pageToken });   // 归属锚 = 本页会话（Sol 复审收口：不随 api() 重读漂移）
     if (!owns(token, seq)) return;
     form.reset();
     setFeedback('success', '诊所已开通');

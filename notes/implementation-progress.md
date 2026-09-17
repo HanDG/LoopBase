@@ -1441,6 +1441,16 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **独立证据**：用 `f6ec43f` Git 对象运行的原基线 RED 为 T-V `1 !== 0`；现有 GREEN T-A..T-V、无残留 timer、`node --check`×2、T10 S1–S11 与 `git diff --check` 均通过，但未覆盖该二次读取窗口。`roles.js` 三个有副作用入口同型属实，归 T12，另派修复轮，不混本 T10 范围。
 
 
+## T10 二次读取收口修复轮：Sol 复审 P1（2026-09-17，实现者）
+
+- **实现者独立复核（先行，回应「确认指摘/是否循环修复产生」）**：修法按 Sol 最小交接执行；两点定性如实保留分歧——(1) **非回归**：`api()` 调用时重读共享 token 自 T7（`9611879`）即存在，`f6ec43f` 未触碰 api.js，修复前 create handler 本身双重读取（handler 读 + api() 读）；f6ec43f 将暴露从「提交前任意任务间隙换入即可漏过」收窄为「仅同步块内中途变值」。(2) **可达性**：真实浏览器跨标签 localStorage 写入只在本页任务/微任务边界生效（storage 事件异步派发），守卫读（tenants.js:132）与 api() 读（api.js:11）之间无 await/让出点，同步块内两次读取必得同值——实证（/tmp 演示脚本，未入仓库，可在独立复核时重跑）：诚实写者压满所有可注入事件边界 ×2000 次提交，「守卫读 A→api 读 B」零出现；Sol 观测（POST=1、Bearer admin-B、未跳登录、B 保留）可由「按读取次序变值」的 getItem 完全同形复现。故建议定性 **P2 构造加固**而非 P1；该修法的真实价值是把正确性从非局部不变量「守卫与调用间不得插入让出点（confirm/await/同步对话框等）」改为构造自证，使 T-W 成为正当的契约回归测试。分析已呈用户，用户裁决执行修复。
+- **修复（最小范围，按 Sol 交接）**：`api.js` 新增可选显式请求 token——`options.token !== undefined ? options.token : localStorage.getItem(TOKEN_KEY)`（默认调用路径不变、全部既有调用点零改动；401 清除仍按「本请求实际使用的 token」守卫，显式 token 下即锚定 pageToken）；`tenants.js` 仅开通 POST 传 `token: pageToken`（logout/loadPage/loadTenants 不动）。两文件头注释同步。
+- **Harness**：`t7-pc-poll-check.js` 新增 **T-W**（紧随 T-V，makeTenantsPage 工厂复用）：守卫以 pageToken=admin-A 通过后、api() 读 Authorization 前中途变值（按读取次序变值的 getItem：同步块内第 1 次读返 A、其后返 B）→ 断言 POST 已发出且 `Authorization: Bearer admin-A`、迟到成功回包不落地（表单不重置、无成功反馈）、守卫通过时不误跳登录。既有 T-A..T-V 原样保留全过；头注释与尾行摘要同步。
+- **TDD 与证据**：RED `notes/t10-evidence/t10-second-read-red.txt`（未修复基线 T-W 判别断言红：actual `Bearer admin-B` / expected `Bearer admin-A`，与 Sol 复现观测同形；既有 22 场景全过，失败面精确限定）→ GREEN `notes/t10-evidence/t10-second-read-green.txt`（全 23 场景 EXIT=0；`node --check`×3；t10 小程序 harness S0–S11 只读回归 EXIT=0；本轮 3 文件 `git diff --check` clean——工作树其他既有脏文件的 whitespace 告警先于本轮存在，未触碰）。无后端改动 → 未跑 PG 门控（门控基线维持 144/0/0/0，见 T9 修复轮记录）。
+- **申报（未改，交独立复核与 Astra 裁断）**：(1) **logout 同型**：`tenants.js` logout 入口（:104-115，Sol 轮 12 已接受形态）与 create 同型——守卫后 api() 仍重读共享 token；今日同为零窗口（同步块内无让出点）、同一构造脆弱性，是否同样传显式 token 待裁。(2) roles.js 三个有副作用入口归 T12 另派修复轮（Sol 本轮已裁），维持申报不动。
+- **交接**：修复提交后停止写入，交 Sol 独立复核（含上述定性分歧记录，供裁决）；Sol 通过后回 Astra 仅复验该问题与受影响路径。不改 dashboard、不放行 M3/GO/生产。
+
+
 ### Sol 修复复核与 Terra 最终验收（2026-09-17）
 
 - **Sol 修复复核**：Standards/Spec 均通过。两商户端入口精确限定 OWNER/FRONTDESK；`affectedTenantsOf` 继续按平台审计语义保留 MEMBER/停用行。独立 WSL 运行 MEMBER 两条新反例及 OWNER/FRONTDESK 正例为 4/0/0；144/0/0/0 是实现者全量门控证据。

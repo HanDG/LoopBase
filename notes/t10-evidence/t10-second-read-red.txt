@@ -1,0 +1,27 @@
+# Sol 复审收口修复轮 RED 证据（2026-09-17，修复前基线 = f6ec43f/9f356e1）
+
+命令：`node notes/t7-evidence/t7-pc-poll-check.js`
+
+基线 = `api()` 在调用时重读共享 token（api.js:11）、tenants create 守卫通过后不传显式 token。新增 **T-W**「守卫后、Authorization 读取前的中途变值」反例：pageToken=admin-A、守卫同步块内第 1 次读返回 admin-A（守卫通过）、其后读取返回换入的 admin-B → 修复前 POST 实测 `Authorization: Bearer admin-B`，与 Sol 复现观测（POST=1、Bearer admin-B、未跳登录、B token 保留）完全同形：
+
+```
+T-A OK ... T-V OK（既有场景全过，含 T-V 换入后提交归属守卫）
+AssertionError [ERR_ASSERTION]: T-W: POST Authorization 锚定本页 pageToken（不随守卫后的重读漂移）
++ actual - expected
++ 'Bearer admin-B'
+- 'Bearer admin-A'
+    at notes/t7-evidence/t7-pc-poll-check.js:564:10
+EXIT=1
+```
+
+失败面精确限定在新反例的判别断言（POST 已发出、身份随重读漂移）——既有 22 场景（T-A..T-V）全部通过。
+
+## 定性记录（实现者立场，如实保留分歧）
+
+- **非回归**：api() 调用时重读共享 token 自 T7（9611879）即存在，f6ec43f 未触碰 api.js；修复前基线 create 处理器本身双重读取（handler 读 + api() 读）。f6ec43f 将暴露从「提交前任意任务间隙换入即可漏过」收窄为「仅同步块内中途变值」。
+- **可达性**：真实浏览器跨标签 localStorage 写入只在本页任务/微任务边界生效（storage 事件异步派发），守卫读（tenants.js:132）与 api() 读（api.js:11）之间无 await/让出点，同步块内两次读取必得同值——该窗口在浏览器语义下不可构造（实证见本轮 /tmp 演示：诚实写者压满所有事件边界 ×2000 次提交零窗口；Sol 观测只能由「按读取次序变值」的 getItem 构造得出）。故本反例按**构造级契约测试**钉「POST Authorization=pageToken 由构造成立」，非浏览器可达复现；定性建议 P2 加固而非 P1。
+- **修法**：按 Sol 最小交接执行——api() 可选显式 token（默认调用不变、401 清除仍按本请求实际使用的 token 守卫），仅 tenants create 传 pageToken。
+
+## T-W 构造说明（写入 harness 注释）
+
+真实浏览器跨标签写入只落任务边界；本反例以按读取次序变值的 getItem 钉构造级契约（归属锚由调用方传入而非重读共享存储），与 T-V（任务边界换入 → 守卫拦截）互补。

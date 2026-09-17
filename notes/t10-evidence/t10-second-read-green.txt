@@ -1,0 +1,36 @@
+# Sol 复审收口修复轮 GREEN 证据（2026-09-17）
+
+## 修复内容（按 Sol 最小交接范围）
+
+- **api.js**：`api()` 新增可选显式请求 token——`options.token !== undefined ? options.token : localStorage.getItem(TOKEN_KEY)`。默认调用路径不变（所有既有调用点零改动）；401 清除仍按「本请求实际使用的 token」守卫（显式 token 下即锚定本页 pageToken：请求用的就是它，存储仍持有时才清、在途换入 B 时不动 B）。文件头注释补「显式 token（Sol 复审收口）」。
+- **tenants.js**：仅开通提交入口传 `token: pageToken`（create POST 的 Authorization 与 401 清除归属均锚定本页会话，不随 api() 重读漂移）；logout/loadPage/loadTenants 等其余调用点一律不动（Sol 范围「仅 tenants create 传入 pageToken」）。文件头注释补「开通 POST 归属锚（Sol 复审收口）」。
+
+纯 PC 静态 JS 改动：无后端、DDL、HTTP API、T11+ 功能变更；未触碰已脏的 `notes/t10-evidence/t10-miniapp-page-state-check.js`（只读回归运行）。
+
+## Harness 增补
+
+`notes/t7-evidence/t7-pc-poll-check.js` 新增 **T-W**（紧随 T-V，makeTenantsPage 工厂复用）：守卫以 pageToken=admin-A 通过后、api() 读 Authorization 前共享 token 中途变值（「按读取次序变值」的 getItem：同步块内第 1 次读返 A、其后返 B）→ 断言 POST 已发出且 `Authorization: Bearer admin-A`（归属锚不随重读漂移）、迟到成功回包不落地（表单不重置、无成功反馈）、守卫通过时不误跳登录页。既有 T-U/T-V 断言原样保留并通过。头注释与尾行摘要同步（T-W 入列）。
+
+RED（修复前，见 `t10-second-read-red.txt`）：同 harness 在未修复基线 `T-W: POST Authorization 锚定本页 pageToken`，actual `Bearer admin-B` / expected `Bearer admin-A`，EXIT=1——与 Sol 复现观测（POST=1、Bearer admin-B、未跳登录、B token 保留）完全同形；既有 22 场景全过，失败面精确限定在新反例。
+
+## GREEN
+
+```
+node notes/t7-evidence/t7-pc-poll-check.js
+T-U OK ... T-V OK ... T-W OK 守卫后中途变值 → POST Authorization 仍锚定本页 pageToken；迟到回包不落地、不误跳登录
+全部通过：T7 修复轮 PC 自检 OK（... + T-U 同 token 开通接管在途退出 + T-V 换入后开通提交归属守卫 + T-W 守卫后中途变值 POST 归属锚不漂移；无残留定时器）
+EXIT=0
+```
+
+## 回归
+
+- `node --check` ×3（api.js、tenants.js、t7-pc-poll-check.js）通过。
+- `node notes/t10-evidence/t10-miniapp-page-state-check.js` 只读回归：S0–S11 全过（EXIT=0；面向小程序页，与本次 PC 改动无交集）。
+- `git diff --check`（本轮 3 个触碰文件）clean（工作树其他既有脏文件的 whitespace 告警先于本轮存在，未触碰）。
+- 无后端改动 → 未跑 PG 门控（门控基线维持 144/0/0/0，见 T9 修复轮记录）。
+
+## 定性记录（实现者立场，如实保留给独立复核）
+
+- 本修复按 Sol 最小交接执行。实现者独立复核结论（详见 RED 证据文件与交接分析）：该窗口**非 f6ec43f 引入**（api() 重读自 T7 9611879 存在，修复前 handler 本身双重读取），且真实浏览器跨标签 localStorage 写入只落任务边界、同步块内两次读取必得同值（诚实写者压满所有事件边界 ×2000 次提交零窗口的实证），故可达性定性建议 P2 构造加固而非 P1；T-W 因此按构造级契约测试钉「POST Authorization=pageToken 由构造成立」。
+- **logout 同型申报（未改，按 Sol 范围「仅 tenants create」）**：tenants.js logout 入口（:104-115，Sol 轮 12 已接受形态）与 create 同型——守卫后 api() 仍重读共享 token。今日同为零窗口（同步块内无让出点）、同一构造脆弱性；是否同样传显式 token 由独立复核与 Astra 裁断。
+- roles.js 三入口归 T12 另派修复轮（Sol 本轮已裁），维持申报不动。

@@ -38,6 +38,10 @@
  *      会话，再提交开通表单 → 不得以新会话身份发出 POST（载荷仍是旧页填写的诊所/
  *      老板信息）、不得清除它，只回登录页（T-V）；同 token 正向对照：正常开通，
  *      POST 携带本页持有的 token。
+ *   Sol 复审收口——开通 POST 二次读取：守卫以 pageToken 通过后、api() 读 Authorization
+ *      前共享 token 中途变值 → POST Authorization 仍须锚定本页 pageToken，不随重读
+ *      漂移（api() 可选显式 token，归属锚由调用方传入；真实浏览器跨标签写入只落
+ *      任务边界，本反例以按读取次序变值的 getItem 钉构造级契约）（T-W）。
  * 用法：node notes/t7-evidence/t7-pc-poll-check.js
  */
 const assert = require('assert');
@@ -519,6 +523,52 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     '诊所已开通', 'T-V: 成功反馈如实展示');
   console.log('T-V OK 换入后提交开通 → 零 POST、B-token 保留、只回登录页；同 token 正常开通（POST 携带本页 token）');
 
+  /* --- T-W：守卫后、Authorization 读取前的中途变值（Sol 复审收口）——守卫以本页
+   *     pageToken 通过后、api() 读 Authorization 前共享 token 被换入 B：POST 的
+   *     Authorization 必须仍锚定本页 pageToken，不得随重读漂移（载荷是本页填写的
+   *     诊所/老板信息，身份随 token 漂移即开通与审计操作人错置）。
+   *     构造说明：真实浏览器跨标签 localStorage 写入只在本页任务/微任务边界生效
+   *     （storage 事件异步派发），同步块内两次读取必得同值；本反例以「按读取次序
+   *     变值」的 getItem 钉构造级契约——POST 归属锚由调用方传入而非重读共享存储，
+   *     与 T-V（任务边界换入 → 守卫拦截）互补。
+   *     判别力：f6ec43f 的 api() 在守卫后重读共享 token → 实测 Authorization=
+   *     Bearer admin-B（守卫读 admin-A 通过、POST 已发出）→ 归属锚断言失败。 --- */
+  let wCreate = 0, wAuth = null, wReset = false;
+  const wPage = makeTenantsPage('admin-A', (url, options) => {
+    const u = String(url);
+    if (u.includes('/api/admin/tenants') && options && options.method === 'POST') {
+      wCreate++;
+      wAuth = options.headers.Authorization;
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => (
+      u.includes('/api/me')
+        ? { kind: 'PLATFORM_ADMIN', restricted: false, phoneTail: '8000' }
+        : []
+    ) });
+  });
+  await sleep(50);                                 // 载入 loadPage() 排干（此前均为诚实读取）
+  const wForm = wPage.pEls['tenant-create-form'];
+  wForm.reset = () => { wReset = true; };
+  // 「按读取次序变值」的 getItem：提交同步块内第 1 次读（守卫）返回本页 admin-A，
+  // 其后读取（api() 的 Authorization 重读、事后 owns）返回换入的 admin-B
+  let wReads = 0;
+  wPage.pSandbox.localStorage.getItem = () => {
+    wReads++;
+    return wReads === 1 ? 'admin-A' : 'admin-B';
+  };
+  wForm.values = [['name', 'A页诊所'], ['businessType', 'CLINIC'], ['ownerPhone', '13800138002']];
+  wForm.listeners.submit({ preventDefault() {}, currentTarget: wForm });   // 守卫读 A 通过后提交
+  await sleep(200);
+  assert.strictEqual(wCreate, 1, 'T-W: 守卫通过 → POST 已发出（本反例钉请求身份，非拦截）');
+  assert.strictEqual(wAuth, 'Bearer admin-A', 'T-W: POST Authorization 锚定本页 pageToken（不随守卫后的重读漂移）');
+  assert.strictEqual(wReset, false, 'T-W: 事后 owns 失配（token 已变）→ 迟到成功回包不落地');
+  assert.strictEqual(
+    wPage.pSandbox.document.querySelector('[data-tenant-feedback="success"]').textContent,
+    '', 'T-W: 迟到成功回包不写成功反馈');
+  assert.strictEqual(wPage.pSandbox.location.href, '', 'T-W: 守卫通过时不误跳登录页');
+  console.log('T-W OK 守卫后中途变值 → POST Authorization 仍锚定本页 pageToken；迟到回包不落地、不误跳登录');
+
   /* --- T-J：跨标签——旧标签 A 的失效收口不得删除 B 标签的新 token（Sol P1-B 反例×3） --- */
   // B 标签：独立 JS state（独立 vm 上下文 + app.js 副本），与 A 共享同一 localStorage store
   const bEls = {};
@@ -935,5 +985,5 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   assert.strictEqual(activeTimers.size, 0, 'T-L..T-S 后不得残留定时器（守卫收口纪律）');
 
-  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询 + T-S 发起免鉴权 + T-U 同 token 开通接管在途退出 + T-V 换入后开通提交归属守卫；无残留定时器）');
+  console.log('\n全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询 + T-S 发起免鉴权 + T-U 同 token 开通接管在途退出 + T-V 换入后开通提交归属守卫 + T-W 守卫后中途变值 POST 归属锚不漂移；无残留定时器）');
 })().catch(e => { console.error(e); process.exit(1); });
