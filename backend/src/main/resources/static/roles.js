@@ -1,7 +1,11 @@
 /* LoopBase 租户角色管理页控制器（计划 T12 收口：T11 管理员面接口接入页面）。
  * 复用 tenants.js 的会话守卫（Terra P1-2）与退出归属守卫（Sol 轮 12）：每个 await 后
  * 只在本页仍持有「发起时捕获的 token」时才写状态/跳转——另一标签页换入新会话或同页
- * 新动作接管后，本页迟到的回包不得覆盖/清除新会话。 */
+ * 新动作接管后，本页迟到的回包不得覆盖/清除新会话。
+ * 写入口归属守卫（M3 Astra P1，与 tenants.js 开通入口同型）：撤前台/转让/停用启用
+ * 三个副作用入口在请求前要求 pageToken 非空且仍等于共享 token——失配零 POST、
+ * 保留换入的 token、只回登录页；匹配时 api() 显式携带 pageToken（Authorization 与
+ * 401 清除锚定本页会话，不随守卫后的重读漂移），回包归属锚同为 pageToken。 */
 const el = id => document.getElementById(id);
 const pageToken = localStorage.getItem(TOKEN_KEY);   // 本页进入时的会话（退出归属锚）
 let flowSeq = 0;
@@ -132,22 +136,24 @@ async function loadPage() {
 }
 
 async function revokeRole(roleId, button) {
-  const token = localStorage.getItem(TOKEN_KEY);
   const seq = ++flowSeq;
-  if (!token) { location.href = 'login.html'; return; }
+  if (!pageToken || localStorage.getItem(TOKEN_KEY) !== pageToken) {
+    location.href = 'login.html';   // 本页会话已被换入的新会话取代：不得以其身份撤销（治理与审计操作人随 token 错置）
+    return;
+  }
   button.disabled = true;
   setFeedback('error', '');
   setFeedback('success', '');
   try {
     await api('/api/admin/tenants/' + tenantId + '/roles/' + roleId + '/revoke',
-        { method: 'POST' });
-    if (!owns(token, seq)) return;
+        { method: 'POST', token: pageToken });   // 归属锚 = 本页会话
+    if (!owns(pageToken, seq)) return;
     setFeedback('success', '前台权已撤销');
-    await loadTenantAndRoles(token, seq);
+    await loadTenantAndRoles(pageToken, seq);
   } catch (e) {
-    if (handleFailure(e, token, seq, '撤销失败，请重试')) return;
+    if (handleFailure(e, pageToken, seq, '撤销失败，请重试')) return;
   } finally {
-    if (owns(token, seq)) button.disabled = false;
+    if (owns(pageToken, seq)) button.disabled = false;
   }
 }
 
@@ -178,46 +184,50 @@ el('transfer-owner-form').addEventListener('submit', async event => {
     valid = valid && !message;
   }
   if (!valid) return;
-  const token = localStorage.getItem(TOKEN_KEY);
   const seq = ++flowSeq;
-  if (!token) { location.href = 'login.html'; return; }
+  if (!pageToken || localStorage.getItem(TOKEN_KEY) !== pageToken) {
+    location.href = 'login.html';   // 本页会话已被换入的新会话取代：不得以其身份转让（同撤销守卫）
+    return;
+  }
   const button = document.querySelector('[data-roles-submit]');
   button.disabled = true;
   setFeedback('error', '');
   setFeedback('success', '');
   try {
     await api('/api/admin/tenants/' + tenantId + '/transfer-owner',
-        { method: 'POST', body: values });
-    if (!owns(token, seq)) return;
+        { method: 'POST', body: values, token: pageToken });   // 归属锚 = 本页会话
+    if (!owns(pageToken, seq)) return;
     form.reset();
     setFeedback('success', '老板已转让');
-    await loadTenantAndRoles(token, seq);
+    await loadTenantAndRoles(pageToken, seq);
   } catch (e) {
-    if (handleFailure(e, token, seq, '转让失败，请重试')) return;
+    if (handleFailure(e, pageToken, seq, '转让失败，请重试')) return;
   } finally {
-    if (owns(token, seq)) button.disabled = false;
+    if (owns(pageToken, seq)) button.disabled = false;
   }
 });
 
 el('btn-toggle-tenant').addEventListener('click', async () => {
   if (tenantActive === null) return;
-  const token = localStorage.getItem(TOKEN_KEY);
   const seq = ++flowSeq;
-  if (!token) { location.href = 'login.html'; return; }
+  if (!pageToken || localStorage.getItem(TOKEN_KEY) !== pageToken) {
+    location.href = 'login.html';   // 本页会话已被换入的新会话取代：不得以其身份停用/启用（同撤销守卫）
+    return;
+  }
   const button = el('btn-toggle-tenant');
   button.disabled = true;
   setFeedback('error', '');
   setFeedback('success', '');
   try {
     await api('/api/admin/tenants/' + tenantId + '/' + (tenantActive ? 'disable' : 'enable'),
-        { method: 'POST' });
-    if (!owns(token, seq)) return;
+        { method: 'POST', token: pageToken });   // 归属锚 = 本页会话
+    if (!owns(pageToken, seq)) return;
     setFeedback('success', tenantActive ? '租户已停用' : '租户已启用');
-    await loadTenantAndRoles(token, seq);
+    await loadTenantAndRoles(pageToken, seq);
   } catch (e) {
-    if (handleFailure(e, token, seq, '操作失败，请重试')) return;
+    if (handleFailure(e, pageToken, seq, '操作失败，请重试')) return;
   } finally {
-    if (owns(token, seq)) button.disabled = false;
+    if (owns(pageToken, seq)) button.disabled = false;
   }
 });
 

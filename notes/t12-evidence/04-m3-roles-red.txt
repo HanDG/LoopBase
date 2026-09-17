@@ -1,0 +1,41 @@
+# M3 修复轮 RED（守卫前 roles.js @ 4c8393f，最终版 harness：node notes/t12-evidence/t12-roles-ownership-check.js，exit 1）
+# 缺陷形态（Astra M3 P1）：三副作用入口点击时重读共享 token、只判非空不判归属、POST 无显式 token、owns 锚定捕获值（换入后即 B）
+# 失败反例集：R-V1、R-V2、R-V3、R-V4（换入后四动作 POST=1，即以 B 的 token 执行）+ R-W（Bearer admin-B !== Bearer admin-A）；在途 R-U1-U4 / 退出 R-L / 迟到 me R-I / 正向 R-0、R-P1-P4 全过——判别面精确限定，与 Astra 独立观察同形态
+
+R-0 OK  载入正向：租户摘要/在册成员/撤前台按钮/me
+R-P1 OK  同 token 正向：撤前台 → POST 1 次、Bearer admin-A、成功反馈
+R-P2 OK  同 token 正向：转让 → POST 1 次、Bearer admin-A、表单重置、成功反馈
+R-P3 OK  同 token 正向：停用（ACTIVE）→ POST .../disable、Bearer admin-A
+R-P4 OK  同 token 正向：启用（DISABLED）→ POST .../enable、Bearer admin-A
+R-V1 FAIL  旧页不得以换入的 B 会话发出撤前台 POST（治理与审计操作人随 token 错置）
+
+1 !== 0
+
+R-V2 FAIL  旧页不得以换入的 B 会话发出转让 POST
+
+1 !== 0
+
+R-V3 FAIL  旧页不得以换入的 B 会话发出停用 POST
+
+1 !== 0
+
+R-V4 FAIL  旧页不得以换入的 B 会话发出启用 POST
+
+1 !== 0
+
+R-U1 OK  在途撤前台成功遇切身份 → 迟到回包不写反馈、不清 B、不跳转（T-U 型）
+R-U2 OK  在途撤前台 401 遇切身份 → 不清 B token、不跳转、不写错误反馈
+R-U3 OK  在途撤前台成功遇本页 logout → 迟到回包不写反馈、token 已清、已在登录页
+R-U4 OK  在途撤前台 401 遇本页 logout → 不复活 token、不写错误反馈、留在登录页
+R-W FAIL  POST Authorization 锚定本页 pageToken（不随守卫后的重读漂移）
++ actual - expected
+
++ 'Bearer admin-B'
+- 'Bearer admin-A'
+                ^
+
+R-L OK  换入后点退出 → 零 logout、B 保留、只回登录页（T-P 型，既有守卫钉住）
+R-I OK  迟到 /api/me → 不覆盖换入后的新会话信息（T-I 型，既有守卫钉住）
+
+失败场景：R-V1、R-V2、R-V3、R-V4、R-W
+M3 roles 页归属自检未通过（RED 或回归）
