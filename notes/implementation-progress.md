@@ -1457,6 +1457,13 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **独立证据**：基线 T-W 精确 RED `Bearer admin-B !== Bearer admin-A`（T-U/T-V 先通过）；GREEN 为 T-A..T-W 全过、无残留 timer、`node --check`×3、T10 S0–S11 和固定范围 `git diff --check` 全通过。
 - **交接**：可回 Astra **仅复验原 M2 P1 与受影响路径**；Sol 结论不构成 M2 最终放行。
 
+### Astra M2 P1 复验与里程碑验收（2026-09-17）：通过
+
+- **裁决**：原 M2 P1 已闭合，**M2 本地里程碑验收通过**。结论基于本轮定向复验以及已归档的 T8–T10 任务验收、M2 其余路径核验；未重开全面审查。
+- **独立实测**：WSL PC harness T-A..T-W（含 T-U/T-V/T-W）全过、无残留 timer、EXIT=0；`node --check`×3 与固定范围 `git diff --check` 通过。以 `f7465c2` harness 加载 `9f356e1` 源码 Git 对象，T-W 精确 RED `Bearer admin-B !== Bearer admin-A`（T-U/T-V 先通过）；以 `f7465c2` API Git 对象验证显式 A token 的 401：共享仍 A 时清 A、已换 B 时保留 B，均通过。小程序从 `f7465c2` Git 对象加载的 S1–S11 通过；S0 属既有脏 harness/index，未纳入本次独立验收。
+- **闭合与范围裁决**：tenants create 在请求前拒绝失配页，显式传 `pageToken`；api 的 Authorization 与 401 清理均锚定实际请求 token；成功回包仍经 token/flowSeq `owns` 守卫。`roles.js` 三入口归 T12，另派修复但不混入本次 M2；logout 已有入口守卫，现有材料未提供新的真实浏览器可达反例，故不据构造测试新增 M2 阻塞。T-W 只证明构造级请求归属契约，不据此宣称所有浏览器同步块的 localStorage 两次读取必同值。
+- **边界**：未重跑 PostgreSQL、真实浏览器双标签、DevTools 或真机；后端沿用已归档证据。真实微信/真机仍为 M5 外部未就绪；M3、正式 GO 与生产均未放行。
+
 
 ### Sol 修复复核与 Terra 最终验收（2026-09-17）
 
