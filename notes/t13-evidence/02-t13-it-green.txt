@@ -1,0 +1,11 @@
+== T13 GREEN：AdminAuditQueryIT 实现后 ==
+命令: mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=AdminAuditQueryIT
+日期: 2026-09-17 14:26:26 +0800
+
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.31 s -- in com.loopbase.channel.admin.AdminAuditQueryIT
+
+实现：AdminAuditOpCode+AUDIT_QUERY / AdminAuditMapper 两个分页查询（独立路径）
+      AdminAuditService.listForTenant/listForPlatform（先落 AUDIT_QUERY 再读、手机号批量解析）
+      AdminAuditController（显式 target 二选一，缺/双/非法 400）
+      首轮 GREEN 6/7：adminSessionCannotReachTenantBusinessData 对照组断言笔误（消息为放行却写 403），
+      修正测试期望为 200 后 7/7（实现行为正确，测试常量笔误——TDD 修测试而非代码）。

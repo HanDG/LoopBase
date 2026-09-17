@@ -247,6 +247,25 @@ button.secondary {
   white-space: nowrap;
 }
 
+/* 审计查询页（计划 T13）：复用 tenants-page 表单/表格体系，仅补下拉与分页行。 */
+.tenants-page__select {
+  width: 100%;
+  margin: 0;
+}
+
+.tenants-page__pager {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.tenants-page__pager-state {
+  color: #646a73;
+  font-size: 13px;
+}
+
 @media (max-width: 720px) {
   .tenants-page__card {
     padding: 24px 20px;

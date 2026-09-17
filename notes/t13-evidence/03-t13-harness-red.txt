@@ -1,0 +1,62 @@
+# T13 页面 harness RED（守卫前基线，node notes/t13-evidence/t13-pc-pages-check.js，exit 1）
+# 基线形态：无 pageToken/owns/提交与退出归属守卫/401 收口（tenants.js 守卫纪律落地前同型）；基线仅用于反例判别，不随任务提交
+# 失败反例集：A3、A4、A6、A7、A8、A9、B3、B4、B5、B6、B9；功能对照 A1、A2、A5、B1、B2、B7、B8 全过
+
+A1 OK  载入渲染会话信息
+A2 OK  授予正向 → POST 携带本页 token、反馈含授权 #7、表单重置
+A3 FAIL  旧页不得以换入的 B 会话发出授予 POST（载荷与审计操作人随 token 错置）
+
+1 !== 0
+
+A4 FAIL  旧页不得以换入的 B 会话发出停用 POST
+
+1 !== 0
+
+A5 OK  停用 409 →「至少一名在位平台管理员，拒绝停用最后一名」可见、不跳转（功能性断言）
+A6 FAIL  迟到 /api/me 不得覆盖新会话信息
++ actual - expected
+
++ '当前会话：PLATFORM（受限） · 身份尾号 1111'
+- 'BASE'
+
+A7 FAIL  不得携带 B-token 注销（服务端会吊销别人会话）
+
+1 !== 0
+
+A8 FAIL  迟到成功回包不重置表单（归属已失）
+
+true !== false
+
+A9 FAIL  事后 owns 失配（token 已变）→ 成功回包不落地
+
+true !== false
+
+B1 OK  租户域查询 → URL tenantId=3&page=0、行渲染、分页指示
+B2 OK  平台域查询 → URL scope=PLATFORM&page=0
+B3 FAIL  迟到查询回包不得把旧会话数据渲染到已换入的新会话页面
+
+true !== false
+
+B4 FAIL  旧页不得以换入的 B 会话发出查询（AUDIT_QUERY 留痕操作人随 token 错置）
+
+1 !== 0
+
+B5 FAIL  不得携带 B-token 注销
+
+1 !== 0
+
+B6 FAIL  迟到 /api/me 不得覆盖新会话信息
++ actual - expected
+
++ '当前会话：PLATFORM（受限） · 身份尾号 1111'
+- 'BASE'
+
+B7 OK  分页 → next/prev 禁用态与页码递进正确（page=0 → 1 → 0）
+B8 OK  租户域缺编号 → 本地校验、零请求
+B9 FAIL  本会话失效 → 回登录页
+
+'' !== 'login.html'
+
+
+失败场景：A3、A4、A6、A7、A8、A9、B3、B4、B5、B6、B9
+T13 页面自检未通过（RED 或回归）

@@ -46,7 +46,11 @@ public class AuthTokenFilter implements Filter {
             "GET /tenants.html",
             "GET /tenants.js",
             "GET /roles.html",
-            "GET /roles.js");
+            "GET /roles.js",
+            "GET /admins.html",
+            "GET /admins.js",
+            "GET /audit.html",
+            "GET /audit.js");
 
     /** 受限会话专属端点（登录确认 status/cancel/complete，端点本体 T6 落地）。 */
     public static final Set<String> RESTRICTED_ONLY_WHITELIST = Set.of(

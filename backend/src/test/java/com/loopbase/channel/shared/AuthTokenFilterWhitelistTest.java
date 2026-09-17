@@ -39,7 +39,11 @@ class AuthTokenFilterWhitelistTest {
                 "GET /tenants.html",
                 "GET /tenants.js",
                 "GET /roles.html",
-                "GET /roles.js"), AuthTokenFilter.SESSION_FREE_WHITELIST);
+                "GET /roles.js",
+                "GET /admins.html",
+                "GET /admins.js",
+                "GET /audit.html",
+                "GET /audit.js"), AuthTokenFilter.SESSION_FREE_WHITELIST);
     }
 
     @Test

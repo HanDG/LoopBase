@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoopBase 管理审计</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="tenants-page">
+    <section class="tenants-page__card" aria-labelledby="audit-page-title">
+      <header class="tenants-page__header">
+        <div>
+          <h1 id="audit-page-title">LoopBase 管理审计</h1>
+          <p class="tenants-page__hint">管理操作留痕查询：授权 / 租户操作 / 登录确认 / 查询自身。</p>
+        </div>
+        <div class="tenants-page__session">
+          <p id="me" class="tenants-page__hint" aria-live="polite"></p>
+          <button id="btn-logout" class="tenants-page__button tenants-page__button--secondary" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <section class="tenants-page__section" aria-labelledby="audit-query-title">
+        <h2 id="audit-query-title">查询条件</h2>
+        <form id="audit-query-form" class="tenants-page__form" data-audit-query-form>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="audit-scope">查询范围</label>
+            <select id="audit-scope" class="tenants-page__select" data-audit-field="scope" name="scope">
+              <option value="TENANT" selected>租户域（须指定租户编号）</option>
+              <option value="PLATFORM">平台域（全量轨迹）</option>
+            </select>
+          </div>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="audit-tenant-id">租户编号</label>
+            <input id="audit-tenant-id" class="tenants-page__input" data-audit-field="tenantId" name="tenantId" type="number" min="1" step="1" inputmode="numeric" aria-describedby="audit-tenant-id-error">
+            <p id="audit-tenant-id-error" class="tenants-page__field-error" data-audit-field-error="tenantId" role="alert" hidden></p>
+          </div>
+          <div class="tenants-page__actions">
+            <button class="tenants-page__button" data-audit-submit type="submit">查询</button>
+          </div>
+          <div class="tenants-page__feedback" data-audit-feedback="error" id="audit-query-error" role="alert" aria-live="assertive" hidden></div>
+        </form>
+      </section>
+
+      <section class="tenants-page__section" aria-labelledby="audit-list-title">
+        <div class="tenants-page__section-heading">
+          <h2 id="audit-list-title">审计记录</h2>
+          <p id="audit-list-status" class="tenants-page__hint" data-audit-list-status aria-live="polite">尚未查询</p>
+        </div>
+        <div class="tenants-page__table-wrap">
+          <table id="audit-list" class="tenants-page__table" data-audit-list>
+            <caption class="tenants-page__sr-only">审计记录的时间、操作人、范围、操作码、目标与受影响租户、参数摘要与证据</caption>
+            <thead>
+              <tr>
+                <th scope="col">时间</th>
+                <th scope="col">操作人</th>
+                <th scope="col">范围</th>
+                <th scope="col">操作码</th>
+                <th scope="col">目标 / 受影响租户</th>
+                <th scope="col">参数摘要</th>
+                <th scope="col">证据</th>
+              </tr>
+            </thead>
+            <tbody id="audit-list-body" data-audit-list-body>
+              <tr id="audit-list-empty-row" data-audit-list-empty>
+                <td colspan="7">暂无记录</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <nav class="tenants-page__pager" data-audit-pager aria-label="审计记录分页">
+          <button id="audit-prev" class="tenants-page__button tenants-page__button--secondary" data-audit-prev type="button" disabled>上一页</button>
+          <p id="audit-page-indicator" class="tenants-page__pager-state" data-audit-page-state></p>
+          <button id="audit-next" class="tenants-page__button tenants-page__button--secondary" data-audit-next type="button" disabled>下一页</button>
+        </nav>
+      </section>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="audit.js"></script>
+</body>
+</html>

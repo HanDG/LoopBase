@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoopBase 管理员授权</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="tenants-page">
+    <section class="tenants-page__card" aria-labelledby="admins-page-title">
+      <header class="tenants-page__header">
+        <div>
+          <h1 id="admins-page-title">LoopBase 管理员授权</h1>
+          <p class="tenants-page__hint">授予 / 停用平台管理员授权（每次操作留管理审计）。</p>
+        </div>
+        <div class="tenants-page__session">
+          <p id="me" class="tenants-page__hint" aria-live="polite"></p>
+          <button id="btn-logout" class="tenants-page__button tenants-page__button--secondary" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <section class="tenants-page__section" aria-labelledby="admin-grant-title">
+        <h2 id="admin-grant-title">授予管理员</h2>
+        <form id="admin-grant-form" class="tenants-page__form" data-admins-grant-form>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="admin-grant-phone">对方手机号</label>
+            <input id="admin-grant-phone" class="tenants-page__input" data-admins-field="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-describedby="admin-grant-phone-error">
+            <p id="admin-grant-phone-error" class="tenants-page__field-error" data-admins-field-error="phone" role="alert" hidden></p>
+          </div>
+          <div class="tenants-page__actions">
+            <button class="tenants-page__button" data-admins-grant-submit type="submit">授予管理员</button>
+          </div>
+          <div class="tenants-page__feedback" data-admins-feedback="grant-error" id="admin-grant-error" role="alert" aria-live="assertive" hidden></div>
+          <div class="tenants-page__feedback tenants-page__feedback--success" data-admins-feedback="grant-success" id="admin-grant-success" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
+
+      <section class="tenants-page__section" aria-labelledby="admin-revoke-title">
+        <h2 id="admin-revoke-title">停用授权</h2>
+        <p class="tenants-page__hint">以授予成功回执中的「授权编号」停用；至少一名在位平台管理员不可停用。</p>
+        <form id="admin-revoke-form" class="tenants-page__form" data-admins-revoke-form>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="admin-revoke-id">授权编号</label>
+            <input id="admin-revoke-id" class="tenants-page__input" data-admins-field="grantId" name="grantId" type="number" min="1" step="1" inputmode="numeric" required aria-required="true" aria-describedby="admin-revoke-id-error">
+            <p id="admin-revoke-id-error" class="tenants-page__field-error" data-admins-field-error="grantId" role="alert" hidden></p>
+          </div>
+          <div class="tenants-page__actions">
+            <button class="tenants-page__button" data-admins-revoke-submit type="submit">停用授权</button>
+          </div>
+          <div class="tenants-page__feedback" data-admins-feedback="revoke-error" id="admin-revoke-error" role="alert" aria-live="assertive" hidden></div>
+          <div class="tenants-page__feedback tenants-page__feedback--success" data-admins-feedback="revoke-success" id="admin-revoke-success" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="admins.js"></script>
+</body>
+</html>

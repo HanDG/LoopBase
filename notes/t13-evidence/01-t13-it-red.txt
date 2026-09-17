@@ -1,0 +1,21 @@
+== T13 RED：AdminAuditQueryIT 首跑（实现前，HEAD 16907a4 + 仅新增 IT 文件） ==
+命令: mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=AdminAuditQueryIT
+日期: 2026-09-17 14:21:17 +0800
+
+Tests run: 7, Failures: 7, Errors: 0, Skipped: 0, Time elapsed: 14.96 s <<< FAILURE! -- in com.loopbase.channel.admin.AdminAuditQueryIT
+com.loopbase.channel.admin.AdminAuditQueryIT.landedOperationsAllQueryable -- Time elapsed: 3.210 s <<< FAILURE!
+com.loopbase.channel.admin.AdminAuditQueryIT.adminSessionCannotReachTenantBusinessData -- Time elapsed: 0.173 s <<< FAILURE!
+com.loopbase.channel.admin.AdminAuditQueryIT.auditQueryItselfIsAudited -- Time elapsed: 0.151 s <<< FAILURE!
+com.loopbase.channel.admin.AdminAuditQueryIT.nonAdminSessionsRejected -- Time elapsed: 0.147 s <<< FAILURE!
+com.loopbase.channel.admin.AdminAuditQueryIT.missingOrInvalidTargetRejected -- Time elapsed: 0.158 s <<< FAILURE!
+com.loopbase.channel.admin.AdminAuditQueryIT.stablePaginationOrdersCreatedAtDescThenIdDesc -- Time elapsed: 0.431 s <<< FAILURE!
+com.loopbase.channel.admin.AdminAuditQueryIT.tenantScopeFiltersExplicitTargetOnly -- Time elapsed: 0.247 s <<< FAILURE!
+
+-- 各用例失败摘要（全部为「端点缺失 404」型失败，非语法/素材错误）--
+expected: <200> but was: <404>
+对照组：管理清单内的审计查询放行 ==> expected: <403> but was: <404>
+expected: <200> but was: <404>
+全权管理员平台查询应成功 ==> expected: <200> but was: <404>
+应拒绝: /api/admin/audit ==> expected: <400> but was: <404>
+第 0 页查询 ==> expected: <200> but was: <404>
+expected: <200> but was: <404>

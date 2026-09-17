@@ -31,5 +31,7 @@ public enum AdminAuditOpCode {
     /** 停用租户（§8 v4；version+1 + 该租户全部会话撤销，幂等重停审计照落，T11）。 */
     TENANT_DISABLE,
     /** 启用租户（§8 v4；不递增版本、不复活已撤销会话，幂等重启审计照落，T11）。 */
-    TENANT_ENABLE
+    TENANT_ENABLE,
+    /** 管理员审计查询自身留痕（计划 T13 / §4a：查询先落审计后读数据）。 */
+    AUDIT_QUERY
 }

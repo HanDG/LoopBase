@@ -1,0 +1,27 @@
+# T13 全量 PG 门控（./scripts/backend-pg-tests.sh，WSL，exit 0）
+# 基线 144/0/0/0 → 本轮 151/0/0/0：新增 AdminAuditQueryIT 7 条；13 个集成测试类全部实际执行
+
+backend-pg-tests: PostgreSQL 预检通过（loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通）
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.037 s -- in com.loopbase.architecture.ArchitectureWallTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.09 s -- in com.loopbase.channel.admin.AdminAuditQueryIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.700 s -- in com.loopbase.channel.admin.AdminGrantIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.450 s -- in com.loopbase.channel.admin.AdminTenantIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.535 s -- in com.loopbase.channel.admin.AdminTenantRolesIT
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.729 s -- in com.loopbase.channel.admin.TenantGovernanceIT
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.697 s -- in com.loopbase.channel.auth.IdentityPhoneIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.170 s -- in com.loopbase.channel.auth.InvitationConsumptionIT
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.32 s -- in com.loopbase.channel.auth.LoginConfirmationIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.493 s -- in com.loopbase.channel.auth.MiniappAuthControllerTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.848 s -- in com.loopbase.channel.auth.MiniappAuthIT
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.961 s -- in com.loopbase.channel.auth.TenantSessionIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.725 s -- in com.loopbase.channel.shared.AuthTokenFilterIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.loopbase.channel.shared.AuthTokenFilterWhitelistTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.980 s -- in com.loopbase.kernel.identity.IdentityCredentialServiceIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.164 s -- in com.loopbase.kernel.identity.IdentityMigrationIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.loopbase.kernel.identity.service.BindingServiceClassifyTest
+[INFO] Tests run: 151, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+backend-pg-tests: 排除抽象基类/接口（不进入预期集合）: com.loopbase.kernel.identity.AbstractPostgresIT
+backend-pg-tests: 预期集成测试类 13 个（逐类核对 surefire 报告）
+backend-pg-tests: 通过——预期 13 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 151
