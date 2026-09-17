@@ -1531,3 +1531,17 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 ### 交接
 
 - T13 明确归属 18 文件（上列）+ 本记录；不 push。提交后停止写入，交产品经理安排 Sol 独立复审；不勾 Task 13 checkbox、不刷新 dashboard、不安排下一任务。
+
+## M3 修复轮：Astra P1 roles 页三写入口归属（2026-09-17，实现者）
+
+- **起点/范围**：`4c8393f`（M3 本地里程碑 Needs fix 归档）之上，仅改 `backend/src/main/resources/static/roles.js` 撤前台/转让/停用启用三个副作用入口 + 新增 PC harness `notes/t12-evidence/t12-roles-ownership-check.js` + RED/GREEN 证据（`04-m3-roles-red.txt` / `05-m3-roles-green.txt`）+ 本记录。无后端、DDL、HTTP API、api.js 或 T13 改动（api.js 显式 token 支持为既有 `f7465c2` 能力，本轮只复用）。
+- **缺陷与修复**（与 tenants.js 开通入口同型）：三入口点击时重读共享 token、只判非空不判归属、POST 无显式 token、owns 锚定捕获值——另一标签换入管理员 B 后旧 A 页以 B 的 token 执行（治理与审计操作人错置）并把成功反馈写回旧页。修复：请求前要求 `pageToken` 非空且仍等于共享 token（失配零 POST、保留换入 token、只回登录页）；`api(..., { token: pageToken })` 锚定 Authorization 与 401 清除；回包归属锚 pageToken；头部注释补记守卫条款。载入/在途/退出/me 既有守卫与 beforeunload 未动。
+- **判断决定（申报请复审裁断）**：
+  1. **在途（发出后才换入）不是反例**：旧代码该形态已由 owns(捕获 A vs 存储 B) 挡住迟到回包落地；harness 以 R-U1–U4 钉住现状（成功/401 × 换入/本页 logout 四态），不虚构缺陷。P1 症状（以 B 执行 + 成功反馈写回旧页）全部落在 fire-after-swap 面（R-V1–V4）。
+  2. **R-W 只断 Authorization 锚**：守卫后中途变值时旧代码 owns 已拦回包落地，唯一缺陷是 POST 凭据漂移，反例面相应收窄。
+  3. **roles 页无 timer 面**：三入口均点击驱动，无轮询/倒计时——harness 尾部断言零残留定时器，不虚构 timer 场景。
+  4. **转让表单字段校验先于归属守卫**：失配时先就地报「此项必填」再不跳转，与 admins.js 提交同序（校验属本页交互面，不涉他标签）。
+- **验证（先红后绿，同一最终版 harness 两跑）**：RED（守卫前 roles.js @ `4c8393f`）`04-m3-roles-red.txt` exit 1——反例集 R-V1/R-V2/R-V3/R-V4（换入后四动作各 POST=1，`1 !== 0`）+ R-W（`Bearer admin-B` !== `Bearer admin-A`），与 Astra 独立观察同形态；在途 R-U1-U4、退出 R-L、迟到 me R-I、正向 R-0/R-P1-P4 全过——判别面精确限定。GREEN `05-m3-roles-green.txt` exit 0——16 场景全过、零残留定时器；harness 一处 mock 物化修正（守卫生效时页面不再触碰反馈节点，断言目标先物化——与 T13 B3 同类）后以最终版 harness 重跑 RED 确认同一反例集，证据同源。`node --check` ×2 通过；`t7-pc-poll-check.js` 全家回归通过（PC 家族无跨页损伤）。
+- **门控**：本轮纯 JS 页面改动，无后端/DDL/API 面——未重跑 PG 门控，基线 **151/0/0/0**（T13 期）维持不变。
+- **未执行项（如实保留）**：真实浏览器双标签现场未执行，证据分级为「Node harness」；既有 9 个脏文件原样保留未纳入提交；计划 checkbox 与 dashboard 未动；不宣称 M3 通过或 M4/GO/生产放行。
+- **交接**：归属 4 文件（roles.js、harness、RED、GREEN）+ 本记录；不 push。修复提交后停止写入，交产品经理安排 Sol 独立复核；复核通过后由 Astra 仅复验本 P1 与受影响页面路径。
