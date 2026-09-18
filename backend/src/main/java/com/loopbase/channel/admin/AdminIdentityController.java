@@ -2,9 +2,16 @@ package com.loopbase.channel.admin;
 
 import com.loopbase.channel.shared.ApiError;
 import com.loopbase.channel.shared.AuthTokenFilter;
+import com.loopbase.kernel.identity.domain.AdminAuditOpCode;
+import com.loopbase.kernel.identity.domain.AdminOperatorKind;
+import com.loopbase.kernel.identity.domain.AuditScope;
+import com.loopbase.kernel.identity.service.AdminAuditService;
 import com.loopbase.kernel.identity.service.AdminGrantException;
+import com.loopbase.kernel.identity.service.CredentialConflictMergeException;
 import com.loopbase.kernel.identity.service.CredentialUnbindException;
 import com.loopbase.kernel.identity.service.CredentialUnbindService;
+import com.loopbase.kernel.identity.service.MergeException;
+import com.loopbase.kernel.identity.service.MergeService;
 import com.loopbase.kernel.identity.service.PlatformAdminGrantService;
 import com.loopbase.kernel.identity.service.TenantOperationException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 管理员授权端点（计划 T4）：bootstrap（D19 免会话白名单，一次性）、
  * grants（授予）、grants/{id}/revoke（停用）；T14 凭证解绑裁决：identities（按手机号
- * 查询身份及其凭证）、credentials/{id}/unbind（解绑裁决）。/api/admin/** 的形态与授权门
- * 由 AdminGuard 承载；服务拒绝统一翻译：AdminGrantException / CredentialUnbindException
- * → 409，TenantOperationException → 400。
+ * 查询身份及其凭证）、credentials/{id}/unbind（解绑裁决）；T15 身份合并：merge/precheck
+ * （只读预检）、merge（单事务合并）。/api/admin/** 的形态与授权门由 AdminGuard 承载；
+ * 服务拒绝统一翻译：AdminGrantException / CredentialUnbindException / MergeException
+ * （凭证冲突子类 CredentialConflictMergeException 另补处置出口审计，回滚后写）→ 409，
+ * TenantOperationException → 400。
  */
 @RestController
 public class AdminIdentityController {
@@ -36,13 +45,23 @@ public class AdminIdentityController {
     record UnbindRequest(String evidenceType, String description) {
     }
 
+    /** 身份合并请求体（fromPhone 来源 / keepPhone 保留）。 */
+    record MergeRequest(String fromPhone, String keepPhone) {
+    }
+
     private final PlatformAdminGrantService grantService;
     private final CredentialUnbindService unbindService;
+    private final MergeService mergeService;
+    private final AdminAuditService auditService;
 
     public AdminIdentityController(PlatformAdminGrantService grantService,
-                                   CredentialUnbindService unbindService) {
+                                   CredentialUnbindService unbindService,
+                                   MergeService mergeService,
+                                   AdminAuditService auditService) {
         this.grantService = grantService;
         this.unbindService = unbindService;
+        this.mergeService = mergeService;
+        this.auditService = auditService;
     }
 
     /** 空库 bootstrap 首位管理员（免会话；表非空永久拒绝）。 */
@@ -112,6 +131,47 @@ public class AdminIdentityController {
         } catch (AdminGrantException e) {
             return conflict(e.getMessage());
         } catch (CredentialUnbindException e) {
+            return conflict(e.getMessage());
+        }
+    }
+
+    /**
+     * 合并预检（T15，只读不落审计）：输入 fromPhone + keepPhone，返回双方身份、冲突清单
+     * （keep 已合并 / from 已合并 / from 持授权 / 同应用双 ACTIVE 凭证）、mergeable 与
+     * 受影响租户并集。缺失 / 相同 / 无平台身份 → 400。
+     */
+    @GetMapping("/api/admin/identities/merge/precheck")
+    public ResponseEntity<?> mergePrecheck(@RequestParam(value = "fromPhone", required = false) String fromPhone,
+                                           @RequestParam(value = "keepPhone", required = false) String keepPhone) {
+        try {
+            return ResponseEntity.ok(mergeService.precheck(fromPhone, keepPhone));
+        } catch (TenantOperationException e) {
+            return badRequest(e);
+        }
+    }
+
+    /**
+     * 身份合并（T15，单事务）：from 全部凭证迁 keep + from 置 MERGED + 角色去重 + from
+     * 会话全撤 + from 号 PENDING 邀请失效 + 双身份审计；前置条件冲突（keep/from 已合并、
+     * from 持授权、同应用双 ACTIVE 凭证）→ 409；同应用双 ACTIVE 的处置出口审计在本事务
+     * 回滚（行锁已释放）后补写——REQUIRES_NEW 用独立连接，不得在合并仍持 keep 行锁时取
+     * FK KEY SHARE（互等僵局）；参数缺失 / 相同 / 无平台身份 → 400。任一步失败整体回滚。
+     */
+    @PostMapping("/api/admin/identities/merge")
+    public ResponseEntity<?> merge(@RequestBody MergeRequest request, HttpServletRequest http) {
+        Long operatorIdentityId = (Long) http.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
+        try {
+            mergeService.merge(request.fromPhone(), request.keepPhone(), operatorIdentityId);
+            return ResponseEntity.ok(Map.of("ok", true));
+        } catch (TenantOperationException e) {
+            return badRequest(e);
+        } catch (CredentialConflictMergeException e) {
+            // 处置出口：合并事务已回滚（行锁已释放），补写拒绝审计（页面据此提示先解绑再合并）
+            auditService.recordRejected(AuditScope.PLATFORM, AdminAuditOpCode.IDENTITY_MERGE_REJECTED,
+                    AdminOperatorKind.IDENTITY, e.operatorIdentityId(), e.keepId(),
+                    e.affectedTenantIds(), e.auditParams());
+            return conflict(e.getMessage());
+        } catch (MergeException e) {
             return conflict(e.getMessage());
         }
     }

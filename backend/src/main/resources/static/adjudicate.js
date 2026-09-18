@@ -1,11 +1,11 @@
-/* LoopBase 凭证解绑裁决页控制器（计划 T14）。共享 fetch 封装见 api.js。
+/* LoopBase 凭证解绑裁决页控制器（计划 T14；T15 增身份合并区）。共享 fetch 封装见 api.js。
  * 会话守卫与 audit.js 同型（T13 收口模式）：每个入口以载入时捕获的 pageToken 为本页
  * 会话——
  *   - 每个 await 后只在 owns(token, seq) 时渲染/写状态（迟到回包不覆盖新会话）；
- *   - 查询与解绑在点击时若共享 token 已被换入新会话取代 → 不发请求、只回登录页
- *     （解绑会落 CREDENTIAL_UNBIND 审计，操作人随 token 错置即审计错置）；
+ *   - 查询/解绑/合并预检/合并执行在点击时若共享 token 已被换入新会话取代 → 不发请求、
+ *     只回登录页（解绑与合并会落审计，操作人随 token 错置即审计错置）；
  *   - 守卫通过后 api() 显式携带 pageToken（Authorization 与 401 清除归属锚定本页会话）。
- * 查询与解绑均由用户点击驱动，无轮询/倒计时——本页无 timer 面。 */
+ * 全部操作均由用户点击驱动，无轮询/倒计时——本页无 timer 面。 */
 const el = id => document.getElementById(id);
 const pageToken = localStorage.getItem(TOKEN_KEY);   // 本页进入时的会话（归属锚）
 let flowSeq = 0;
@@ -131,6 +131,73 @@ function ownedAction() {
   return true;
 }
 
+/** 渲染合并预检结果（textContent；conflicts 逐条列出，mergeable 时放行「执行合并」按钮）。 */
+function renderMergePrecheck(result) {
+  const container = el('adjudicate-merge-result');
+  container.hidden = false;
+  el('adjudicate-merge-summary').textContent = '来源身份 #' + result.from.id + '（' +
+    result.from.phone + '，' + result.from.status + '）→ 保留身份 #' + result.keep.id + '（' +
+    result.keep.phone + '，' + result.keep.status + '）';
+  const conflicts = Array.isArray(result.conflicts) ? result.conflicts : [];
+  el('adjudicate-merge-conflicts').textContent = conflicts.length
+    ? '合并条件不满足：' + conflicts.map(c => c.message).join('；')
+    : '合并条件满足';
+  el('adjudicate-merge-tenants').textContent = '受影响租户：' +
+    (Array.isArray(result.affectedTenantIds) && result.affectedTenantIds.length
+      ? result.affectedTenantIds.join(',') : '无');
+  el('adjudicate-merge-submit').hidden = !result.mergeable;
+}
+
+/** 合并预检（只读；显式 token：预检影响页面状态，归属锚 = 本页会话）。 */
+async function runMergePrecheck(seq) {
+  setFeedback('merge-error', '');
+  setFeedback('merge-success', '');
+  try {
+    const fromPhone = String(el('adjudicate-merge-from').value || '').trim();
+    const keepPhone = String(el('adjudicate-merge-keep').value || '').trim();
+    const result = await api('/api/admin/identities/merge/precheck?fromPhone=' +
+      encodeURIComponent(fromPhone) + '&keepPhone=' + encodeURIComponent(keepPhone),
+      { token: pageToken });
+    if (!owns(pageToken, seq)) return;
+    renderMergePrecheck(result);
+  } catch (e) {
+    if (e.status === 401 && localStorage.getItem(TOKEN_KEY) === null) {
+      location.href = 'login.html';   // 本会话 401（api 已按守卫清除）→ 回登录页
+      return;
+    }
+    if (!owns(pageToken, seq)) return;
+    el('adjudicate-merge-result').hidden = true;
+    el('adjudicate-merge-submit').hidden = true;
+    setFeedback('merge-error', (e.body && e.body.message) || '预检失败，请重试');
+  }
+}
+
+/** 执行合并（单事务；显式 token：合并落 IDENTITY_MERGE 审计，操作人归属锚 = 本页会话）。
+ * 409 冲突展示服务端处置提示（如凭证冲突「先解绑再合并」），并重新预检刷新冲突视图。 */
+async function submitMerge(seq) {
+  setFeedback('merge-error', '');
+  setFeedback('merge-success', '');
+  try {
+    const fromPhone = String(el('adjudicate-merge-from').value || '').trim();
+    const keepPhone = String(el('adjudicate-merge-keep').value || '').trim();
+    await api('/api/admin/identities/merge', {
+      method: 'POST', body: { fromPhone, keepPhone }, token: pageToken
+    });
+    if (!owns(pageToken, seq)) return;
+    el('adjudicate-merge-submit').hidden = true;
+    setFeedback('merge-success', '合并成功：' + fromPhone + ' 的身份已并入 ' + keepPhone +
+      '，IDENTITY_MERGE 审计已记录。');
+  } catch (e) {
+    if (e.status === 401 && localStorage.getItem(TOKEN_KEY) === null) {
+      location.href = 'login.html';   // 本会话 401（api 已按守卫清除）→ 回登录页
+      return;
+    }
+    if (!owns(pageToken, seq)) return;
+    setFeedback('merge-error', (e.body && e.body.message) || '合并失败，请重试');
+    if (e.status === 409) runMergePrecheck(++flowSeq);   // 状态陈旧 → 重新预检刷新冲突视图
+  }
+}
+
 el('adjudicate-query-form').addEventListener('submit', async event => {
   event.preventDefault();
   const phone = String(el('adjudicate-phone').value || '').trim();
@@ -176,6 +243,27 @@ el('adjudicate-unbind-form').addEventListener('submit', async event => {
     setFeedback('unbind-error', (e.body && e.body.message) || '解绑失败，请重试');
     if (e.status === 409) runQuery(++flowSeq);   // 凭证已解绑/状态陈旧 → 刷新视图
   }
+});
+
+el('adjudicate-merge-precheck').addEventListener('click', async () => {
+  const fromPhone = String(el('adjudicate-merge-from').value || '').trim();
+  const keepPhone = String(el('adjudicate-merge-keep').value || '').trim();
+  if (!fromPhone || !keepPhone) {
+    // 本地空值校验（不发请求）；保留上一预检视图不清理——用户补齐后重新预检
+    setFieldError('mergeFrom', fromPhone ? '' : '请填写来源手机号');
+    setFieldError('mergeKeep', keepPhone ? '' : '请填写保留手机号');
+    return;
+  }
+  setFieldError('mergeFrom', '');
+  setFieldError('mergeKeep', '');
+  if (!ownedAction()) return;
+  runMergePrecheck(++flowSeq);
+});
+
+el('adjudicate-merge-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!ownedAction()) return;
+  submitMerge(++flowSeq);
 });
 
 el('btn-logout').addEventListener('click', async () => {

@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -81,6 +82,23 @@ public class AdminAuditService {
         row.setEvidenceType(evidenceType);
         row.setEvidenceDescription(evidenceDescription);
         auditMapper.insert(row);
+    }
+
+    /**
+     * 合并拒绝处置出口审计（计划 T15）：REQUIRES_NEW 独立事务——调用方即便处于某事务中，
+     * 该审计仍独立落库。仅凭证冲突拒绝写（其余拒绝面零审计，契约 §4a）。调用点在控制器
+     * （AdminIdentityController.merge）：合并事务已回滚、from/keep 行锁已释放后才执行——
+     * 不能在合并事务内写：REQUIRES_NEW 用独立连接、不继承外层事务的锁，其 INSERT 的
+     * operator/target FK KEY SHARE 会与合并仍持有的 keep 行 FOR UPDATE 互等成僵局
+     * （当轮实测死锁，锁序图见 MergeService javadoc），故拒绝审计移出合并事务
+     * （CredentialConflictMergeException 携带审计所需字段）。
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordRejected(AuditScope scope, AdminAuditOpCode opCode, AdminOperatorKind operatorKind,
+                               Long operatorIdentityId, Long targetIdentityId,
+                               Long[] affectedTenantIds, String paramsSummary) {
+        record(scope, opCode, operatorKind, operatorIdentityId, targetIdentityId,
+                affectedTenantIds, paramsSummary);
     }
 
     /**

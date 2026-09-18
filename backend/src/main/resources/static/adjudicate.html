@@ -12,7 +12,7 @@
       <header class="tenants-page__header">
         <div>
           <h1 id="adjudicate-page-title">LoopBase 凭证解绑裁决</h1>
-          <p class="tenants-page__hint">按手机号定位身份与凭证；选择凭证与证据类型执行解绑裁决（每次操作留管理审计）。</p>
+          <p class="tenants-page__hint">按手机号定位身份与凭证；执行解绑裁决与身份合并（每次操作留管理审计）。</p>
         </div>
         <div class="tenants-page__session">
           <p id="me" class="tenants-page__hint" aria-live="polite"></p>
@@ -78,6 +78,34 @@
           </div>
           <div class="tenants-page__feedback" data-adjudicate-feedback="unbind-error" id="adjudicate-unbind-error" role="alert" aria-live="assertive" hidden></div>
           <div class="tenants-page__feedback tenants-page__feedback--success" data-adjudicate-feedback="unbind-success" id="adjudicate-unbind-success" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
+
+      <section class="tenants-page__section" aria-labelledby="adjudicate-merge-title">
+        <h2 id="adjudicate-merge-title">身份合并</h2>
+        <p class="tenants-page__hint">将来源（from）身份的全部凭证与角色并入保留（keep）身份；来源身份置为已合并并释放手机号（可被重新声明）。请先预检合并条件，无冲突时方可执行。</p>
+        <form id="adjudicate-merge-form" class="tenants-page__form" data-adjudicate-merge-form>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="adjudicate-merge-from">来源手机号（from）</label>
+            <input id="adjudicate-merge-from" class="tenants-page__input" data-adjudicate-field="mergeFrom" name="mergeFrom" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-describedby="adjudicate-merge-from-error">
+            <p id="adjudicate-merge-from-error" class="tenants-page__field-error" data-adjudicate-field-error="mergeFrom" role="alert" hidden></p>
+          </div>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="adjudicate-merge-keep">保留手机号（keep）</label>
+            <input id="adjudicate-merge-keep" class="tenants-page__input" data-adjudicate-field="mergeKeep" name="mergeKeep" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-describedby="adjudicate-merge-keep-error">
+            <p id="adjudicate-merge-keep-error" class="tenants-page__field-error" data-adjudicate-field-error="mergeKeep" role="alert" hidden></p>
+          </div>
+          <div class="tenants-page__actions">
+            <button class="tenants-page__button tenants-page__button--secondary" data-adjudicate-merge-precheck type="button">预检合并条件</button>
+            <button class="tenants-page__button" data-adjudicate-merge-submit type="submit" hidden>执行合并</button>
+          </div>
+          <div class="tenants-page__feedback" data-adjudicate-feedback="merge-error" id="adjudicate-merge-error" role="alert" aria-live="assertive" hidden></div>
+          <div class="tenants-page__feedback tenants-page__feedback--success" data-adjudicate-feedback="merge-success" id="adjudicate-merge-success" role="status" aria-live="polite" hidden></div>
+          <div class="tenants-page__merge-result" data-adjudicate-merge-result hidden>
+            <p class="tenants-page__hint" data-adjudicate-merge-summary aria-live="polite"></p>
+            <p class="tenants-page__hint" data-adjudicate-merge-conflicts aria-live="polite"></p>
+            <p class="tenants-page__hint" data-adjudicate-merge-tenants aria-live="polite"></p>
+          </div>
         </form>
       </section>
     </section>

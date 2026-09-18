@@ -35,5 +35,10 @@ public enum AdminAuditOpCode {
     /** 管理员审计查询自身留痕（计划 T13 / §4a：查询先落审计后读数据）。 */
     AUDIT_QUERY,
     /** 管理员解绑裁决（计划 T14 / §4a 平台级第 2 项·解绑形态；凭证置 UNBOUND + 撤 MINIAPP 会话，含证据类型与描述）。 */
-    CREDENTIAL_UNBIND
+    CREDENTIAL_UNBIND,
+    /** 身份合并（计划 T15 / §4a 平台级第 3 项·合并形态；from 凭证迁 keep + from 置 MERGED
+     * 释放手机号 + 角色去重 + from 会话全撤 + from 号 PENDING 邀请失效 + 双身份审计）。 */
+    IDENTITY_MERGE,
+    /** 身份合并拒绝（计划 T15：仅凭证冲突写处置出口审计，其余拒绝面零审计）。 */
+    IDENTITY_MERGE_REJECTED
 }

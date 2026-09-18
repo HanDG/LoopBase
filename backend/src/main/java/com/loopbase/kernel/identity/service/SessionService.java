@@ -126,6 +126,18 @@ public class SessionService {
                 .set(Session::getRevokedAt, OffsetDateTime.now()));
     }
 
+    /** 撤销某身份全部通道会话（计划 T15 合并：from 身份的全部会话随合并失效，PC/小程序/
+     * 租户全通道——被合并身份不再存活，任一通道会话均不得残留）。
+     * 条件 UPDATE（revoked=false → true + revoked_at，幂等）；随调用方事务提交/回滚。 */
+    @Transactional
+    public void revokeAllForIdentity(Long identityId) {
+        sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
+                .eq(Session::getIdentityId, identityId)
+                .eq(Session::getRevoked, false)
+                .set(Session::getRevoked, true)
+                .set(Session::getRevokedAt, OffsetDateTime.now()));
+    }
+
     /** 按 Bearer 明文 token 校验（token_hash 唯一索引定位）；无效一律 empty（不区分原因，防探测）。 */
     public Optional<SessionView> validate(String token) {
         Session row = sessionMapper.selectOne(Wrappers.<Session>lambdaQuery()

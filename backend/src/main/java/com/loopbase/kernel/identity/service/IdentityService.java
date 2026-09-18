@@ -10,6 +10,7 @@ import com.loopbase.kernel.identity.domain.WechatApplication;
 import com.loopbase.kernel.identity.mapper.IdentityMapper;
 import com.loopbase.kernel.identity.mapper.InvitationMapper;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,20 @@ public class IdentityService {
         return Optional.ofNullable(identityMapper.selectOne(Wrappers.<Identity>lambdaQuery()
                 .eq(Identity::getPhone, phone)
                 .ne(Identity::getStatus, IdentityStatus.MERGED)));
+    }
+
+    /**
+     * 按手机号定位任意状态身份（计划 T15 合并预检/执行的前置定位）：非 MERGED 身份优先
+     * （合并释放手机号后可重声明，同号并存 MERGED 留痕行 + 新 ACTIVE 行），否则回退
+     * MERGED 行——给出准确拒绝原因（keep 已合并等）而非"无记录"。
+     */
+    public Optional<Identity> locateAnyByPhone(String phone) {
+        List<Identity> rows = identityMapper.selectList(Wrappers.<Identity>lambdaQuery()
+                .eq(Identity::getPhone, phone));
+        return rows.stream()
+                .filter(i -> i.getStatus() != IdentityStatus.MERGED)
+                .findFirst()
+                .or(() -> rows.stream().findFirst());
     }
 
     /**
