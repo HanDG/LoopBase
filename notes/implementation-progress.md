@@ -1597,7 +1597,7 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **harness 三轮修正后重跑 RED 确认**（初始变体剥除未生效两处 + mock 计数/断言读取两处 harness 缺陷）：最终 harness 对基线精确复现同一 9 反例集——RED 与 GREEN 证据同源同 harness；修正过程顺带暴露并修复判断决定 7 的 HTML id 缺陷。
 - **语法**：`node --check` adjudicate.js + harness 通过。
 - **全量门控（WSL）**：`./scripts/backend-pg-tests.sh` = **161/0/0/0**、BUILD SUCCESS（基线 151 + 本任务 10），预期 14 个集成测试类全部实际执行（含新增 CredentialUnbindIT 10/10；触碰白名单单测 7/7）。证据 `05-t14-pg-gate.txt`。
-- **`git diff --check`**：T14 归属文件全通过（仓库级报错仅来自脏文件 `miniapp/project.config.json` 的 CRLF，不属本任务、不提交）。
+- **`git diff --check`**：初审用工作树范围式检查，未跟踪的新证据文件不在 `git diff` 覆盖内而误报通过（Sol 复审纠正，56 处尾随空格全部位于 01/02/03/05 原始 maven/node 日志的 ANSI 行与 banner 行；代码文件与 04/harness 干净）——已 `sed -i 's/[ \t]*$//'` 去尾随空格并修正本条；复测 `git diff --check e65a04c...HEAD` 干净（提交区间比较，覆盖新增文件）。
 
 ### 未执行项（如实保留）
 
