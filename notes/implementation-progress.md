@@ -1568,7 +1568,7 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 
 ## Task 14：凭证解绑裁决（平台级第 2 项·解绑形态）与「裁决→重新绑定」闭环（2026-09-18，实现者）
 
-- **实现提交**：待归档时填写（HEAD 起点 `e65a04c`，T13 最终验收归档后）。按任务书以唯一写入者实施；既有脏文件 9 项（`.gitignore`、specs×2、`miniapp/pages/index/index.js`、`miniapp/project.config.json`、`notes/t10-evidence/t10-miniapp-page-state-check.js`、`docs/superpowers/plans/`×2 未跟踪、`miniapp/project.private.config.json`）全程原样保留未混入。
+- **实现提交**：`075fbe5`（19 文件：后端主 7 + 新服务/异常 2 + 测试 2 + PC 静态 2 + 证据/harness 6；本记录为第二次提交）。HEAD 起点 `e65a04c`（T13 最终验收归档后）。按任务书以唯一写入者实施；既有脏文件 9 项（`.gitignore`、specs×2、`miniapp/pages/index/index.js`、`miniapp/project.config.json`、`notes/t10-evidence/t10-miniapp-page-state-check.js`、`docs/superpowers/plans/`×2 未跟踪、`miniapp/project.private.config.json`）全程原样保留未混入。
 
 ### 交付面（严格 T14 范围：管理员解绑裁决形态；未实现 T15 身份合并/预检/凭证归并/裁决端点，未新增依赖、DDL、通用工作流、rebinding_confirmation、binding_token、换绑批准流程）
 
