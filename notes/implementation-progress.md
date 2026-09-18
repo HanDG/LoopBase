@@ -1609,3 +1609,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 ### 交接
 
 - T14 归属文件：后端主 7（AdminIdentityController/AuthTokenFilter/AdminAuditOpCode/AdminAuditService/PlatformAdminGrantService/SessionService + 新 CredentialUnbindService/CredentialUnbindException 2）+ 测试 2（CredentialUnbindIT/AuthTokenFilterWhitelistTest）+ PC 静态 2（adjudicate.html/adjudicate.js）+ 证据/harness 6（01–05 五份日志 + t14-adjudicate-check.js）+ 本记录。不 push。提交后停止写入，交产品经理安排独立 Codex/Astra 复审与最终验收；不勾 Task 14 checkbox、不刷新 dashboard、不安排下一任务。
+
+## Task 14 最终任务验收归档（2026-09-18，独立 Codex/Astra）
+
+- **裁决**：**T14 本地最终任务验收通过（Accept）**。固定范围 `e65a04c...82ef5fb` 仅含 T14 实现 `075fbe5`、进度回填 `2bae79e` 与证据卫生收口 `82ef5fb`；既有 9 项脏文件及 T15+ 均未纳入。
+- **独立实测**：范围 `git diff --check` 通过；adjudicate JS 与 harness 语法检查通过；页面 harness C1–C14、零残留 timer 通过。WSL 定向 IT 31/0/0/0 与全量 PG 门控 161/0/0/0（14 个集成测试类）均由最终验收独立复现。
+- **验收结论**：解绑证据契约、grant 锁内重验、identity 行锁与凭证锁内重验、CAS UNBOUND、仅 MINIAPP 会话撤销、CREDENTIAL_UNBIND 平台审计、重绑/OPENID_CONFLICT 处置出口、认领窗口及 PC 页面会话归属守卫均符合 Task 14。目标 PC 会话未撤销由 `channel=MINIAPP` 条件保证；缺专门负向 IT 仅为后续维护建议，不阻断验收。
+- **证据边界**：真实浏览器/DevTools 双标签、真机与真实后端换入现场未执行，维持外部未就绪；本地 T14 通过不代表 M4、GO 或生产完成。
+- **状态同步**：产品经理已勾选 Task 14 四项计划步骤并刷新 dashboard；仅文档归档，未 push。T15 是下一最小任务，须由 Claude Code 作为唯一写入者实施，之后依序接受两位独立 Codex/Astra 的复审与最终验收。
