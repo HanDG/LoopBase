@@ -41,7 +41,9 @@ import org.springframework.http.ResponseEntity;
  * IDENTITY_MERGE_REJECTED 处置出口审计，随后 T14 解绑 → 重合并成功）、MERGED
  * 终态拒绝 login/session/bind、合并后手机号重声明 = 新身份、三个写点注入失败整体回滚、
  * 双合并单胜者、merge-vs-bind 两个真实交错（合并先提交 → 暂停的绑定锁内见 MERGED 拒绝、
- * 绑定先提交 → 合并锁内吸收其凭证）。
+ * 绑定先提交 → 合并锁内吸收其凭证）。P1 修复回归：grant-vs-merge 两个真实交错（合并先
+ * 提交 → 在途授予锁内重验见 MERGED 拒绝——零僵尸 grant / 零审计 / 零会话副作用、在位计数
+ * 不被 MERGED 污染；授予先提交 → 合并锁内见 from 持 active 管理授权拒绝——零合并）。
  *
  * <p>门控：仅 -Dloopbase.postgres.enabled=true（scripts/backend-pg-tests.sh 传入）时执行；
  * 条件注解必须标在本具体类（JUnit 不沿超类查找条件注解，见 AbstractPostgresIT javadoc）。
@@ -113,6 +115,12 @@ class MergeIT extends AbstractPostgresIT {
     private void insertActiveGrant(long identityId) throws SQLException {
         exec("INSERT INTO platform_admin_grant (grantee_identity_id, grantor_kind, status) VALUES ("
                 + identityId + ", 'SYSTEM_BOOTSTRAP', 'ACTIVE')", "插入 active 管理员授权");
+    }
+
+    private long grantIdOf(long identityId) throws SQLException {
+        return Long.parseLong(queryStrings(
+                "SELECT id FROM platform_admin_grant WHERE grantee_identity_id = " + identityId
+                        + " ORDER BY id LIMIT 1").get(0));
     }
 
     private long insertTenant(String name) throws SQLException {
@@ -770,6 +778,113 @@ class MergeIT extends AbstractPostgresIT {
                 "无 ACTIVE 凭证留在 MERGED 身份下");
         assertEquals(List.of("1"), queryStrings(
                 "SELECT count(*) FROM admin_audit WHERE op_code = 'IDENTITY_MERGE'"), "单条成功审计");
+    }
+
+    // ------------------------------------------------ P1 修复回归：grant-vs-merge 两个真实交错
+
+    /**
+     * 交错 A（P1 残差复现）：merge-commit-first → 在途授予锁内重验见 MERGED 拒绝——零 grant /
+     * 零 ADMIN_GRANT 审计 / 零会话副作用；MERGED 身份不贡献「在位管理员」计数（无僵尸 grant），
+     * 停用最后一名真实管理员仍被拒绝。持锁事务以合并的 from→MERGED 写先提交（v3.1 行锁
+     * 协议），在途授予定位 G 后阻塞在 G 行锁上（修复前阻塞点 = insertGrant 的 FK KEY SHARE，
+     * 修复后 = 锁内重验的 FOR UPDATE——同一同步点），苏醒后锁内重验 → 409。
+     */
+    @Test
+    void grantVsMergeMergeFirstPausedGrantRejectsInLock() throws Exception {
+        AdminReady admin = adminReady("13900016201");
+        long G = insertIdentity("13900016202");
+        sessionService.issue(new SessionService.IssueSpec(G, SessionKind.PLATFORM,
+                false, null, null, null, null, SessionChannel.PC, null));
+
+        // 持锁事务 = 合并先提交（其 from→MERGED 状态写；授予与合并共用同一身份行锁协议）
+        CountDownLatch locked = new CountDownLatch(1);
+        LockTxn holder = holdLockThen(
+                "SELECT status FROM identity WHERE id = " + G + " FOR UPDATE",
+                "UPDATE identity SET status = 'MERGED' WHERE id = " + G + " AND status = 'ACTIVE'",
+                "identity", 1, locked);
+        assertTrue(locked.await(10, TimeUnit.SECONDS), "持锁事务已取得行锁");
+
+        // 真实授予在途：定位 G（读于合并提交前）后阻塞在 G 行锁上
+        CopyOnWriteArrayList<Integer> grantStatuses = new CopyOnWriteArrayList<>();
+        Thread granter = new Thread(() -> grantStatuses.add(status(post("/api/admin/grants",
+                Map.of("phone", "13900016202"), admin.token()))));
+        granter.start();
+        joinQuietly(holder.thread);    // 持锁事务等授予阻塞后提交（merge-commit-first）
+        joinQuietly(granter);          // 授予苏醒：锁内重验 MERGED → 拒绝
+        assertTrue(holder.failures.isEmpty(), "持锁事务无异常: " + holder.failures);
+
+        assertEquals(List.of(409), grantStatuses, "在途授予锁内重验见 MERGED → 拒绝（零 grant）");
+        assertEquals(List.of("MERGED"), queryStrings("SELECT status FROM identity WHERE id = " + G),
+                "合并先提交置 MERGED（持锁事务的 from→MERGED 写）");
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM platform_admin_grant WHERE grantee_identity_id = " + G),
+                "零 grant——不产生指向 MERGED 身份的僵尸授权");
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM admin_audit WHERE op_code = 'ADMIN_GRANT'"), "零授予审计");
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM session WHERE identity_id = " + G + " AND revoked = true"),
+                "零会话副作用——预置平台会话未被触碰");
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM identity WHERE phone = '13900016202' AND status = 'ACTIVE'"),
+                "被拒授予不建档新身份");
+        // 僵尸污染反证：MERGED 身份不贡献在位计数 → 停用最后一名真实管理员仍被拒绝
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM platform_admin_grant WHERE status = 'ACTIVE'"),
+                "在位计数仅含真实管理员（MERGED 身份零贡献）");
+        assertEquals(409, status(post("/api/admin/grants/" + grantIdOf(admin.identityId()) + "/revoke",
+                null, admin.token())), "拒绝停用最后一名真实管理员（僵尸 grant 未污染计数）");
+        assertEquals(List.of("ACTIVE"), queryStrings(
+                "SELECT status FROM platform_admin_grant WHERE grantee_identity_id = " + admin.identityId()),
+                "admin 的 grant 保持 ACTIVE");
+    }
+
+    /**
+     * 交错 B（P1 证据，合并侧收口）：grant-commit-first → 合并后续取锁（真实锁等待：持锁
+     * 事务锁 from 行——合并首锁位置——阻塞合并至释放）锁内见 from 持 active 管理授权 →
+     * 拒绝，零合并。断言：409、零 IDENTITY_MERGE 审计、from 不置 MERGED、keep 不受影响、
+     * 授予的 ACTIVE grant 保持。
+     */
+    @Test
+    void grantVsMergeGrantFirstMergeRejectsInLock() throws Exception {
+        AdminReady admin = adminReady("13900016301");
+        long G = insertIdentity("13900016302");   // from = 被授予身份（后建 → G.id > admin.id）
+        long K = insertIdentity("13900016303");   // keep（后建 → G.id < K.id → 合并首锁 G）
+
+        assertEquals(200, status(post("/api/admin/grants",
+                Map.of("phone", "13900016302"), admin.token())), "授予先提交（G 持 ACTIVE grant）");
+
+        // 持锁事务锁 G（合并首锁位置）→ 合并阻塞在 G 上，未及触碰其他行
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdLockThenRelease(
+                "SELECT status FROM identity WHERE id = " + G + " FOR UPDATE",
+                "UPDATE identity SET status = status WHERE id = " + G,
+                "identity", 1, locked, release);
+        assertTrue(locked.await(10, TimeUnit.SECONDS), "持锁事务已取得行锁");
+
+        CopyOnWriteArrayList<Integer> mergeStatuses = new CopyOnWriteArrayList<>();
+        Thread merger = new Thread(() -> mergeStatuses.add(status(post("/api/admin/identities/merge",
+                mergeBody("13900016302", "13900016303"), admin.token()))));
+        merger.start();
+        try (Connection probe = openConnection()) {
+            awaitTupleWaiters(probe, "identity", 1);   // 合并真实阻塞在 G 行锁上
+        }
+        release.countDown();                           // 释放 G → 合并苏醒
+        joinQuietly(holder.thread);
+        joinQuietly(merger);
+        assertTrue(holder.failures.isEmpty(), "持锁事务无异常: " + holder.failures);
+
+        assertEquals(List.of(409), mergeStatuses, "合并锁内见 from 持 active 管理授权 → 拒绝");
+        assertEquals(List.of("0"), queryStrings(
+                "SELECT count(*) FROM admin_audit WHERE op_code = 'IDENTITY_MERGE'"), "零合并审计");
+        assertEquals(List.of("ACTIVE"), queryStrings("SELECT status FROM identity WHERE id = " + G),
+                "from 不置 MERGED（零合并）");
+        assertEquals(List.of("ACTIVE"), queryStrings("SELECT status FROM identity WHERE id = " + K),
+                "keep 不受影响");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM platform_admin_grant WHERE grantee_identity_id = " + G
+                        + " AND status = 'ACTIVE'"),
+                "授予的 ACTIVE grant 保持");
     }
 
     // ---------------------------------------------------------- 并发模板（复用既有 IT 模板）
