@@ -114,6 +114,18 @@ public class SessionService {
         return new IssuedSession(token, expiresAt, row.getId());
     }
 
+    /** 撤销某身份全部 MINIAPP 通道会话（计划 T14 解绑裁决：凭证失效后小程序会话随身份凭证态收口）。
+     * 条件 UPDATE（revoked=false → true + revoked_at，幂等）；随调用方事务提交/回滚。 */
+    @Transactional
+    public void revokeMiniappForIdentity(Long identityId) {
+        sessionMapper.update(null, Wrappers.<Session>lambdaUpdate()
+                .eq(Session::getIdentityId, identityId)
+                .eq(Session::getChannel, SessionChannel.MINIAPP)
+                .eq(Session::getRevoked, false)
+                .set(Session::getRevoked, true)
+                .set(Session::getRevokedAt, OffsetDateTime.now()));
+    }
+
     /** 按 Bearer 明文 token 校验（token_hash 唯一索引定位）；无效一律 empty（不区分原因，防探测）。 */
     public Optional<SessionView> validate(String token) {
         Session row = sessionMapper.selectOne(Wrappers.<Session>lambdaQuery()

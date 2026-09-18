@@ -1,0 +1,256 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------< [0;36mcom.loopbase:loopbase-backend[0;1m >--------------------[m
+[[1;34mINFO[m] [1mBuilding loopbase-backend 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:resources[m [1m(default-resources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Copying 1 resource from src/main/resources to target/classes
+[[1;34mINFO[m] Copying 15 resources from src/main/resources to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:testResources[m [1m(default-testResources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m] Running com.loopbase.channel.admin.[1mCredentialUnbindIT[m
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-09-18T10:34:32.658+08:00  INFO 17041 --- [loopbase] [           main] c.l.channel.admin.CredentialUnbindIT     : Starting CredentialUnbindIT using Java 17.0.20 with PID 17041 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-09-18T10:34:32.662+08:00  INFO 17041 --- [loopbase] [           main] c.l.channel.admin.CredentialUnbindIT     : No active profile set, falling back to 1 default profile: "default"
+2026-09-18T10:34:37.184+08:00  INFO 17041 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-09-18T10:34:37.213+08:00  INFO 17041 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-18T10:34:37.214+08:00  INFO 17041 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-09-18T10:34:37.307+08:00  INFO 17041 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-09-18T10:34:37.308+08:00  INFO 17041 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 4587 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-09-18T10:34:38.037+08:00  INFO 17041 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-18T10:34:38.430+08:00  INFO 17041 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@76596288
+2026-09-18T10:34:38.438+08:00  INFO 17041 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-18T10:34:38.502+08:00  INFO 17041 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-18T10:34:38.692+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.128s)
+2026-09-18T10:34:38.713+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:34:38.718+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:34:41.719+08:00  INFO 17041 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 34525 (http) with context path '/'
+2026-09-18T10:34:41.730+08:00  INFO 17041 --- [loopbase] [           main] c.l.channel.admin.CredentialUnbindIT     : Started CredentialUnbindIT in 9.986 seconds (process running for 13.209)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-09-18T10:34:43.710+08:00  INFO 17041 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-18T10:34:43.747+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.030s)
+2026-09-18T10:34:43.760+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:34:43.761+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:34:44.480+08:00  INFO 17041 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-18T10:34:44.480+08:00  INFO 17041 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-18T10:34:44.481+08:00  INFO 17041 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-09-18T10:34:44.854+08:00  WARN 17041 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013802 openid=o-t14-race
+2026-09-18T10:34:45.125+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.031s)
+2026-09-18T10:34:45.141+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:34:45.142+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:34:55.107+08:00  WARN 17041 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013202 openid=o-t14-repeat
+2026-09-18T10:34:55.193+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.034s)
+2026-09-18T10:34:55.204+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:34:55.204+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:34:55.310+08:00  WARN 17041 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013702 openid=o-t14-claim-a
+2026-09-18T10:34:55.440+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.030s)
+2026-09-18T10:34:55.452+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:34:55.453+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:34:55.565+08:00  WARN 17041 --- [loopbase] [o-auto-1-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013302 openid=o-t14-evidence
+2026-09-18T10:34:55.648+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.033s)
+2026-09-18T10:34:55.661+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:34:55.661+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:34:55.759+08:00  WARN 17041 --- [loopbase] [-auto-1-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013102 openid=o-t14-happy
+2026-09-18T10:34:55.904+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.026s)
+2026-09-18T10:34:55.915+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:34:55.915+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:34:56.003+08:00  WARN 17041 --- [loopbase] [o-auto-1-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013902 openid=o-t14-reverify
+2026-09-18T10:35:06.122+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.029s)
+2026-09-18T10:35:06.132+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:35:06.132+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:35:06.220+08:00  WARN 17041 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013602 openid=o-t14-shared
+2026-09-18T10:35:06.257+08:00  WARN 17041 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=bind_rejected reason=OPENID_CONFLICT phone=13900013603 openid=<openid-withheld>
+2026-09-18T10:35:06.331+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.027s)
+2026-09-18T10:35:06.341+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:35:06.342+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:35:06.474+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.026s)
+2026-09-18T10:35:06.485+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:35:06.485+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:35:06.578+08:00  WARN 17041 --- [loopbase] [o-auto-1-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013502 openid=o-t14-rebind
+2026-09-18T10:35:06.711+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.028s)
+2026-09-18T10:35:06.722+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T10:35:06.723+08:00  INFO 17041 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T10:35:06.813+08:00  WARN 17041 --- [loopbase] [-auto-1-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900013402 openid=o-t14-session
+[[1;31mERROR[m] [1;31mTests [0;1mrun: [0;1m10[m, [1;31mFailures: [0;1;31m10[m, Errors: 0, Skipped: 0, Time elapsed: 37.11 s[1;31m <<< FAILURE![m -- in com.loopbase.channel.admin.[1mCredentialUnbindIT[m
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.concurrentUnbindSingleWinner -- Time elapsed: 3.319 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 并发双解绑至多一个成功（另一 409） ==> expected: <[200, 409]> but was: <[404, 404]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at com.loopbase.channel.admin.CredentialUnbindIT.concurrentUnbindSingleWinner(CredentialUnbindIT.java:472)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.nonActiveOrRepeatedUnbindRejected -- Time elapsed: 10.06 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 首次解绑成功 ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.CredentialUnbindIT.nonActiveOrRepeatedUnbindRejected(CredentialUnbindIT.java:270)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.claimWindowAnotherOpenidBindsSamePhone -- Time elapsed: 0.246 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 解绑 ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.CredentialUnbindIT.claimWindowAnotherOpenidBindsSamePhone(CredentialUnbindIT.java:425)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.evidenceContractRejected -- Time elapsed: 0.207 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 证据契约拒绝: {description=只有描述无类型} ==> expected: <400> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.CredentialUnbindIT.evidenceContractRejected(CredentialUnbindIT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.activeCredentialUnboundWithFullAudit -- Time elapsed: 0.260 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 按手机号查询身份及其凭证: <404 NOT_FOUND Not Found,{error=not_found, message=资源不存在},[Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", Transfer-Encoding:"chunked", Date:"Fri, 18 Sep 2026 02:34:55 GMT", Keep-Alive:"timeout=60", Connection:"keep-alive"]> ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.CredentialUnbindIT.activeCredentialUnboundWithFullAudit(CredentialUnbindIT.java:211)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.concurrentUnbindReVerifiesAfterConcurrentUnbind -- Time elapsed: 10.22 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 持锁事务无异常: [java.lang.AssertionError: 1 个被测事务 10s 内未阻塞在本事务锁上——交错未固定，本测试不得以未确认的时序出结果] ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.loopbase.channel.admin.CredentialUnbindIT.concurrentUnbindReVerifiesAfterConcurrentUnbind(CredentialUnbindIT.java:504)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.openidConflictResolvedByUnbind -- Time elapsed: 0.210 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 解绑冲突凭证 ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.CredentialUnbindIT.openidConflictResolvedByUnbind(CredentialUnbindIT.java:402)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.nonAdminSessionsRejected -- Time elapsed: 0.143 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 全权管理员查询可达服务层（无记录 400） ==> expected: <400> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.CredentialUnbindIT.nonAdminSessionsRejected(CredentialUnbindIT.java:159)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.rebindSameOpenidSucceedsKeepingRoles -- Time elapsed: 0.233 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 解绑成功 ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.CredentialUnbindIT.rebindSameOpenidSucceedsKeepingRoles(CredentialUnbindIT.java:369)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.CredentialUnbindIT.miniappSessionsRevokedAfterUnbind -- Time elapsed: 0.199 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 解绑成功 ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.CredentialUnbindIT.miniappSessionsRevokedAfterUnbind(CredentialUnbindIT.java:343)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;31mERROR[m] [1;31mFailures: [m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.activeCredentialUnboundWithFullAudit:211 按手机号查询身份及其凭证: <404 NOT_FOUND Not Found,{error=not_found, message=资源不存在},[Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", Transfer-Encoding:"chunked", Date:"Fri, 18 Sep 2026 02:34:55 GMT", Keep-Alive:"timeout=60", Connection:"keep-alive"]> ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.claimWindowAnotherOpenidBindsSamePhone:425 解绑 ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.concurrentUnbindReVerifiesAfterConcurrentUnbind:504 持锁事务无异常: [java.lang.AssertionError: 1 个被测事务 10s 内未阻塞在本事务锁上——交错未固定，本测试不得以未确认的时序出结果] ==> expected: <true> but was: <false>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.concurrentUnbindSingleWinner:472 并发双解绑至多一个成功（另一 409） ==> expected: <[200, 409]> but was: <[404, 404]>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.evidenceContractRejected:315 证据契约拒绝: {description=只有描述无类型} ==> expected: <400> but was: <404>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.miniappSessionsRevokedAfterUnbind:343 解绑成功 ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.nonActiveOrRepeatedUnbindRejected:270 首次解绑成功 ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.nonAdminSessionsRejected:159 全权管理员查询可达服务层（无记录 400） ==> expected: <400> but was: <404>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.openidConflictResolvedByUnbind:402 解绑冲突凭证 ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  CredentialUnbindIT.rebindSameOpenidSucceedsKeepingRoles:369 解绑成功 ==> expected: <200> but was: <404>[m
+[[1;34mINFO[m] 
+[[1;31mERROR[m] [1;31mTests run: 10, Failures: 10, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;31mBUILD FAILURE[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  42.954 s
+[[1;34mINFO[m] Finished at: 2026-09-18T10:35:07+08:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;31mERROR[m] Failed to execute goal [32morg.apache.maven.plugins:maven-surefire-plugin:3.2.5:test[m [1m(default-test)[m on project [36mloopbase-backend[m: [1;31mThere are test failures.[m
+[[1;31mERROR[m] [1;31m[m
+[[1;31mERROR[m] [1;31mPlease refer to /mnt/d/Project/LoopBase/backend/target/surefire-reports for the individual test results.[m
+[[1;31mERROR[m] [1;31mPlease refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.[m
+[[1;31mERROR[m] -> [1m[Help 1][m
+[[1;31mERROR[m] 
+[[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the [1m-e[m switch.
+[[1;31mERROR[m] Re-run Maven using the [1m-X[m switch to enable full debug logging.
+[[1;31mERROR[m] 
+[[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+[[1;31mERROR[m] [1m[Help 1][m http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,21 @@
+# T14 页面 harness RED（守卫前基线，node notes/t14-evidence/t14-adjudicate-check.js，exit 1）
+# 基线形态：无 owns 归属校验 / ownedAction 点击守卫 / logout 内联守卫 / 显式 token 锚定（Authorization 落共享存储当前值）/ 页内 401 收口（T14_ADJUDICATE_SRC 指向临时无守卫变体，仅反例判别、不随任务提交）
+# 失败反例集：C3、C4、C6、C7、C10、C11、C12、C13、C14（全部异步归属/守卫反例）；功能对照 C1、C2、C5、C8、C9 全过
+
+C1 OK  载入渲染会话信息（带会话不跳登录页）
+C2 OK  查询正向 → GET 携带本页 token、身份摘要/凭证行/解绑按钮渲染
+C3 FAIL  AssertionError [ERR_ASSERTION]: 旧页不得以换入的 B 会话发出查询（凭证明细随 token 错置） |  | 1 !== 0
+C4 FAIL  AssertionError [ERR_ASSERTION]: 迟到查询回包不得展开结果区 |  | false !== true
+C5 OK  解绑正向 → POST 携带本页 token、载荷正确、成功反馈、列表刷新为 UNBOUND
+C6 FAIL  AssertionError [ERR_ASSERTION]: 旧页只回登录页 |  | '' !== 'login.html'
+C7 FAIL  AssertionError [ERR_ASSERTION]: 迟到成功回包不写成功反馈（归属已失） | + actual - expected | 
+C8 OK  空证据描述 → 本地校验、零 POST
+C9 OK  解绑 409（凭证已解绑）→ 文案可见、刷新视图、不跳转
+C10 FAIL  AssertionError [ERR_ASSERTION]: 本会话失效 → 回登录页 |  | '' !== 'login.html'
+C11 FAIL  AssertionError [ERR_ASSERTION]: 本会话失效 → 回登录页 |  | '' !== 'login.html'
+C12 FAIL  AssertionError [ERR_ASSERTION]: 不得携带 B-token 注销（服务端会吊销别人会话） |  | 1 !== 0
+C13 FAIL  AssertionError [ERR_ASSERTION]: 事后 owns 失配（token 已变）→ 成功回包不落地 | + actual - expected | 
+C14 FAIL  AssertionError [ERR_ASSERTION]: 迟到 /api/me 不得覆盖新会话信息 | + actual - expected | 
+
+失败场景：C3、C4、C6、C7、C10、C11、C12、C13、C14
+T14 页面自检未通过（RED 或回归）

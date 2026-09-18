@@ -32,7 +32,8 @@ public class AuthTokenFilter implements Filter {
      * 根路径与 login.html/app.js/api.js/style.css/tenants.html/tenants.js/roles.html/roles.js
      * （T7 随 PC 页落地；M1 修复 Astra P1 补齐 api.js/tenants.html/tenants.js——
      * 登录页引用的共享封装与换发成功后的落地页须可匿名加载；T12 收口补齐
-     * roles.html/roles.js——租户管理页链接直达的角色管理页须可匿名加载）。 */
+     * roles.html/roles.js——租户管理页链接直达的角色管理页须可匿名加载；T14 补齐
+     * adjudicate.html/adjudicate.js——凭证解绑裁决页）。 */
     public static final Set<String> SESSION_FREE_WHITELIST = Set.of(
             "POST /api/auth/miniapp/session",
             "POST /api/auth/miniapp/bind",
@@ -50,7 +51,9 @@ public class AuthTokenFilter implements Filter {
             "GET /admins.html",
             "GET /admins.js",
             "GET /audit.html",
-            "GET /audit.js");
+            "GET /audit.js",
+            "GET /adjudicate.html",
+            "GET /adjudicate.js");
 
     /** 受限会话专属端点（登录确认 status/cancel/complete，端点本体 T6 落地）。 */
     public static final Set<String> RESTRICTED_ONLY_WHITELIST = Set.of(

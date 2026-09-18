@@ -1565,3 +1565,47 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **证据边界**：全量 PG 门控 `151/0/0/0`、RED 基线与 Sol 复审为继承证据；真实浏览器/DevTools 双标签、真机、从真实页面触发“至少一名在位”409 均未执行，作为外部未就绪项保留。T13 本地任务通过不代表 M4、GO 或生产完成。
 - **状态同步**：产品经理已依据本验收勾选 Task 13 四项计划步骤并刷新 dashboard；仅文档归档，未 push。下一最小任务为 T14，由 Claude Code 作为唯一写入者实施，独立复审与最终验收均应由未参与实现的 Codex/Astra 完成。
 - **交接**：归属 4 文件（roles.js、harness、RED、GREEN）+ 本记录；不 push。修复提交后停止写入，交产品经理安排 Sol 独立复核；复核通过后由 Astra 仅复验本 P1 与受影响页面路径。
+
+## Task 14：凭证解绑裁决（平台级第 2 项·解绑形态）与「裁决→重新绑定」闭环（2026-09-18，实现者）
+
+- **实现提交**：待归档时填写（HEAD 起点 `e65a04c`，T13 最终验收归档后）。按任务书以唯一写入者实施；既有脏文件 9 项（`.gitignore`、specs×2、`miniapp/pages/index/index.js`、`miniapp/project.config.json`、`notes/t10-evidence/t10-miniapp-page-state-check.js`、`docs/superpowers/plans/`×2 未跟踪、`miniapp/project.private.config.json`）全程原样保留未混入。
+
+### 交付面（严格 T14 范围：管理员解绑裁决形态；未实现 T15 身份合并/预检/凭证归并/裁决端点，未新增依赖、DDL、通用工作流、rebinding_confirmation、binding_token、换绑批准流程）
+
+- **CredentialUnbindService**（新，独立服务，见判断决定 1）：`viewByPhone(phone)` 查询 + `unbind(credentialId, evidenceType, description, operatorIdentityId)` 单事务写路径。
+- **写路径锁协议**（javadoc 锁序图，本轮重画未引旧论证）：advisory(920501) 域锁（`lockGrantDomain` + 锁内 `requireActiveOperator` 重验操作人 active grant）→ 目标 identity `lockStatusById` FOR UPDATE（先于任何 session row 触碰）→ 锁内重验凭证仍 ACTIVE 且 identityId 未漂移 → `CREDENTIAL_UNBIND` 审计 INSERT（FK KEY SHARE，目标 identity 行与受影响租户行已持锁）→ 与 revoke F3 反序的关键差异：本路径在 session sweep 前先取目标 identity FOR UPDATE，因此所有以该 identity 行锁为第一锁的路径只在该行串行化，审计 KEY SHARE 对 operator identity 只等待 operator 自身 rotation 路径（其 session CAS 位于 operator 自己的 session row，不属本路径 MINIAPP 扫描），operator==target 时两路径已在 identity 锁上串行化——无环。
+- **事务内步骤**：validateEvidence（`WRITTEN_RECORD`/`IN_PERSON_VERIFICATION` 白名单 + trim 后非空 + ≤500）→ 域锁 + 操作人重验 → 预定位凭证 → identity FOR UPDATE（null/非 ACTIVE → 409）→ 锁内重验（非 ACTIVE 或 identityId 漂移 → 409）→ 受影响租户（grantService.affectedTenantsOf 复用）→ CAS 更新（`eq id, eq status=ACTIVE, set UNBOUND + unbound_at`，0 行 → 409）→ 撤销该身份全部 MINIAPP 通道未撤销会话（SessionService.revokeMiniappForIdentity）→ 平台审计（PLATFORM 域、操作人、target identity、受影响租户清单、`credentialId=` 参数摘要、证据类型与描述）。
+- **端点**：`GET /api/admin/identities?phone=`（显式手机号定位身份+凭证+受影响租户，空白/未找到 → 400，**不落审计**——与既有 GET /api/admin/tenants 同型的支持性读取，判断决定 4）；`POST /api/admin/credentials/{id}/unbind`（200 `{ok:true}`；证据非法/缺失 → 400；非 ACTIVE/已 UNBOUND/凭证不存在/操作人无 active grant → 409；控制器层手动翻译 TenantOperationException→400、AdminGrantException/CredentialUnbindException→409，GlobalExceptionHandler 只兜 400/404/500）。
+- **AdminAuditService**：`record()` 委托带证据的 9 参重载（evidenceType/evidenceDescription 落列）；`AdminAuditOpCode` 新增 `CREDENTIAL_UNBIND`（注释引计划 T14 §4a 平台级第 2 项·解绑形态）。
+- **PC 页**：`adjudicate.html/adjudicate.js`——查询表单（手机号）→ 结果区（身份摘要 + 凭证表 7 列：编号/应用/openid/状态/绑定时间/解绑时间/操作；ACTIVE 行给「解绑」按钮，UNBOUND 行只展示留痕）→ 解绑区（证据类型 select + 描述 textarea maxlength=500）。守卫与 T13 audit.js 同型全套：pageToken 归属锚 / flowSeq+owns 每个 await 后复核 / ownedAction 点击守卫（查询与解绑 POST 均不发出——解绑落 CREDENTIAL_UNBIND 审计，操作人随 token 错置即审计错置）/ GET 查询与 POST 解绑均显式 `token: pageToken`（Authorization 与 401 清除锚定本页会话）/ 401 归属跳转 / beforeunload 代次+1 / 全 textContent 渲染无 innerHTML / 无 timer 面。**解绑 409 后自动刷新视图**（凭证已解绑/状态陈旧 → 可见 UNBOUND 留痕）。
+- **白名单**：`AuthTokenFilter` +`GET /adjudicate.html`、`GET /adjudicate.js`；`AuthTokenFilterWhitelistTest` 精确集合断言同步。
+
+### 判断决定（申报请复审裁断）
+
+1. **独立 CredentialUnbindService 而非 CredentialService.unbind**：`CredentialService → PlatformAdminGrantService → IdentityService → CredentialService` 构造循环使挂载既有服务不可行；新服务只依赖 Mapper/既有服务（无循环）。偏离计划命名，特此申报。
+2. **GET /api/admin/identities 不落 AUDIT_QUERY**：与 GET /api/admin/tenants 同型的支持性读取；解绑本身落 CREDENTIAL_UNBIND 审计，查询留痕不构成本任务要求。
+3. **撤销范围 = 该身份全部 MINIAPP 通道会话**（channel=MINIAPP 且未撤销）：PC 会话不受影响（PC 会话由 grant/kind 校验，管理员仍在位），与计划 §4a 最小范围一致。
+4. **affectedTenantsOf private → public 复用**：计划明确指定复用 grantService 内部计算，不复制实现。
+5. **页面解绑 409 自动刷新视图**：凭证已解绑（他处裁决）时留痕可见，避免管理员对着陈旧 ACTIVE 行重复操作。
+6. **页面无 timer 面**：查询与解绑均由用户点击驱动，无轮询/倒计时——harness 尾部断言零残留定时器。
+7. **HTML 五元素补 id**（harness 首轮暴露）：身份摘要/结果区/状态行/解绑区/目标提示原只有 data-* 属性，而页面按 getElementById 写入——真实浏览器会 null 崩溃；已补齐 id 且与 `el()` 调用逐一核对（本判断含修复动作，harness 判别面因此扩大）。
+
+### 验证（任务书逐项）
+
+- **IT 先红后绿**：RED `01-t14-it-red.txt`（10/10 失败，新端点全部 404；concurrentUnbindReVerifies 的 awaitNBlockedOnOurLock 10s 超时为预期副作用——请求 404 从未阻塞在 identity 锁上）→ GREEN `02-t14-it-green.txt`（10/10，`mvn clean test`，主源码签名变更后 clean 必需）。GREEN 期三处**测试自身修正**（非实现改动）：Jackson 数字反序列化为 Integer → `longSetOf` 精确断言 affectedTenantIds；并发重验证拒绝必须零副作用 → 断言改为 0 revoked + 1 保留；无排序查询 → 改 count 断言为 "1"。**覆盖 9 类契约**：非管理员拒绝四态、解绑+全量审计（UNBOUND/unbound_at/受影响租户清单/证据类型与描述）、非 ACTIVE 或重复解绑拒绝（单审计、单 revoke 幂等）、证据契约（5 个 400 用例 + IN_PERSON 有效）、MINIAPP 会话撤销（token 401 + revoked 行）、同 openid 重绑成功角色保留、OPENID_CONFLICT 处置出口、认领窗口另一 openid 同手机号 FIRST_BIND 成功、并发双赢一失败（holdLockThen 真锁等待）、并发锁内重验（holder 先行置 UNBOUND → 409 且零副作用）。
+- **页面 harness 先红后绿（同一 harness 两跑）**：`t14-adjudicate-check.js`（C1–C14 逐场景独立运行失败不中断）。RED `03-t14-harness-red.txt`（守卫前基线——无 owns/ownedAction/logout 内联守卫/显式 token 锚定/401 收口的同型形态，`T14_ADJUDICATE_SRC` 指向临时无守卫变体，仅反例判别、不随任务提交）：**9 反例失败**（C3 换入后查询、C4 查询在途迟到渲染、C6 换入后点解绑、C7 解绑在途迟到落地、C10/C11 401 收口缺失、C12 换入后退出、C13 守卫后变值、C14 迟到 /api/me），功能对照 C1/C2/C5/C8/C9 全过——判别面精确限定。GREEN `04-t14-harness-green.txt`：14 场景全过、零残留定时器、EXIT=0。
+- **harness 三轮修正后重跑 RED 确认**（初始变体剥除未生效两处 + mock 计数/断言读取两处 harness 缺陷）：最终 harness 对基线精确复现同一 9 反例集——RED 与 GREEN 证据同源同 harness；修正过程顺带暴露并修复判断决定 7 的 HTML id 缺陷。
+- **语法**：`node --check` adjudicate.js + harness 通过。
+- **全量门控（WSL）**：`./scripts/backend-pg-tests.sh` = **161/0/0/0**、BUILD SUCCESS（基线 151 + 本任务 10），预期 14 个集成测试类全部实际执行（含新增 CredentialUnbindIT 10/10；触碰白名单单测 7/7）。证据 `05-t14-pg-gate.txt`。
+- **`git diff --check`**：T14 归属文件全通过（仓库级报错仅来自脏文件 `miniapp/project.config.json` 的 CRLF，不属本任务、不提交）。
+
+### 未执行项（如实保留）
+
+- **真实浏览器 / DevTools 双标签现场、真机**：未执行——异步在途回包与身份切换归属由 node harness 判别（RED→GREEN），证据分级为「Node harness」，不以本地浏览器/DevTools 冒充。
+- **真实后端「换入后操作」现场**：守卫语义由 harness 钉死（C3/C6/C12/C13），未在真实双标签环境操作。
+- **T15 及之后（身份合并、预检、凭证归并、裁决端点）**：不在本任务范围，未实现。
+- 计划 checkbox 与 dashboard 未动；不宣称 M4、GO 或生产完成。
+
+### 交接
+
+- T14 归属文件：后端主 7（AdminIdentityController/AuthTokenFilter/AdminAuditOpCode/AdminAuditService/PlatformAdminGrantService/SessionService + 新 CredentialUnbindService/CredentialUnbindException 2）+ 测试 2（CredentialUnbindIT/AuthTokenFilterWhitelistTest）+ PC 静态 2（adjudicate.html/adjudicate.js）+ 证据/harness 6（01–05 五份日志 + t14-adjudicate-check.js）+ 本记录。不 push。提交后停止写入，交产品经理安排独立 Codex/Astra 复审与最终验收；不勾 Task 14 checkbox、不刷新 dashboard、不安排下一任务。

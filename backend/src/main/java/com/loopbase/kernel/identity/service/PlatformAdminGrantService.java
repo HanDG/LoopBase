@@ -191,8 +191,9 @@ public class PlatformAdminGrantService {
         return grant;
     }
 
-    /** 受影响租户清单 = 该身份全部商户角色关系所在租户（§4a；含停用留痕行，去重升序）。 */
-    private Long[] affectedTenantsOf(Long identityId) {
+    /** 受影响租户清单 = 该身份全部商户角色关系所在租户（§4a；含停用留痕行，去重升序）。
+     * T14 解绑裁决复用（与授予/停用同一计算，避免复制）。 */
+    public Long[] affectedTenantsOf(Long identityId) {
         List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
                 .eq(Role::getIdentityId, identityId));
         return roles.stream().map(Role::getTenantId).distinct().sorted().toArray(Long[]::new);

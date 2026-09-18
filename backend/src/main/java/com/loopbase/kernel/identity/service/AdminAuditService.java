@@ -61,6 +61,15 @@ public class AdminAuditService {
     public void record(AuditScope scope, AdminAuditOpCode opCode, AdminOperatorKind operatorKind,
                        Long operatorIdentityId, Long targetIdentityId,
                        Long[] affectedTenantIds, String paramsSummary) {
+        record(scope, opCode, operatorKind, operatorIdentityId, targetIdentityId,
+                affectedTenantIds, paramsSummary, null, null);
+    }
+
+    /** 带裁决证据的管理审计（计划 T14 解绑形态：evidence_type/evidence_description 落库）。 */
+    public void record(AuditScope scope, AdminAuditOpCode opCode, AdminOperatorKind operatorKind,
+                       Long operatorIdentityId, Long targetIdentityId,
+                       Long[] affectedTenantIds, String paramsSummary,
+                       String evidenceType, String evidenceDescription) {
         AdminAudit row = new AdminAudit();
         row.setScope(scope);
         row.setOpCode(opCode.name());
@@ -69,6 +78,8 @@ public class AdminAuditService {
         row.setTargetIdentityId(targetIdentityId);
         row.setAffectedTenantIds(affectedTenantIds == null ? new Long[0] : affectedTenantIds);
         row.setParamsSummary(paramsSummary);
+        row.setEvidenceType(evidenceType);
+        row.setEvidenceDescription(evidenceDescription);
         auditMapper.insert(row);
     }
 

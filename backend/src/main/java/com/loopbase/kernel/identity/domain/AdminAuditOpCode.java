@@ -33,5 +33,7 @@ public enum AdminAuditOpCode {
     /** 启用租户（§8 v4；不递增版本、不复活已撤销会话，幂等重启审计照落，T11）。 */
     TENANT_ENABLE,
     /** 管理员审计查询自身留痕（计划 T13 / §4a：查询先落审计后读数据）。 */
-    AUDIT_QUERY
+    AUDIT_QUERY,
+    /** 管理员解绑裁决（计划 T14 / §4a 平台级第 2 项·解绑形态；凭证置 UNBOUND + 撤 MINIAPP 会话，含证据类型与描述）。 */
+    CREDENTIAL_UNBIND
 }

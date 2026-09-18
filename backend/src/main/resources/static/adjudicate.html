@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoopBase 凭证解绑裁决</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="tenants-page">
+    <section class="tenants-page__card" aria-labelledby="adjudicate-page-title">
+      <header class="tenants-page__header">
+        <div>
+          <h1 id="adjudicate-page-title">LoopBase 凭证解绑裁决</h1>
+          <p class="tenants-page__hint">按手机号定位身份与凭证；选择凭证与证据类型执行解绑裁决（每次操作留管理审计）。</p>
+        </div>
+        <div class="tenants-page__session">
+          <p id="me" class="tenants-page__hint" aria-live="polite"></p>
+          <button id="btn-logout" class="tenants-page__button tenants-page__button--secondary" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <section class="tenants-page__section" aria-labelledby="adjudicate-query-title">
+        <h2 id="adjudicate-query-title">查询身份与凭证</h2>
+        <form id="adjudicate-query-form" class="tenants-page__form" data-adjudicate-query-form>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="adjudicate-phone">手机号</label>
+            <input id="adjudicate-phone" class="tenants-page__input" data-adjudicate-field="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-describedby="adjudicate-phone-error">
+            <p id="adjudicate-phone-error" class="tenants-page__field-error" data-adjudicate-field-error="phone" role="alert" hidden></p>
+          </div>
+          <div class="tenants-page__actions">
+            <button class="tenants-page__button" data-adjudicate-query-submit type="submit">查询</button>
+          </div>
+          <div class="tenants-page__feedback" data-adjudicate-feedback="query-error" id="adjudicate-query-error" role="alert" aria-live="assertive" hidden></div>
+        </form>
+      </section>
+
+      <section class="tenants-page__section" aria-labelledby="adjudicate-result-title" id="adjudicate-result-section" data-adjudicate-result-section hidden>
+        <h2 id="adjudicate-result-title">身份与凭证</h2>
+        <p class="tenants-page__hint" id="adjudicate-identity-summary" data-adjudicate-identity-summary aria-live="polite"></p>
+        <div class="tenants-page__table-wrap">
+          <table class="tenants-page__table" data-adjudicate-table>
+            <thead>
+              <tr>
+                <th>凭证编号</th>
+                <th>应用</th>
+                <th>微信标识（openid）</th>
+                <th>状态</th>
+                <th>绑定时间</th>
+                <th>解绑时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="adjudicate-credential-body" data-adjudicate-credential-body></tbody>
+          </table>
+        </div>
+        <p class="tenants-page__hint" id="adjudicate-result-status" data-adjudicate-result-status aria-live="polite"></p>
+      </section>
+
+      <section class="tenants-page__section" aria-labelledby="adjudicate-unbind-title" id="adjudicate-unbind-section" data-adjudicate-unbind-section hidden>
+        <h2 id="adjudicate-unbind-title">执行解绑裁决</h2>
+        <p class="tenants-page__hint" id="adjudicate-unbind-target" data-adjudicate-unbind-target aria-live="polite"></p>
+        <form id="adjudicate-unbind-form" class="tenants-page__form" data-adjudicate-unbind-form>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="adjudicate-evidence-type">证据类型</label>
+            <select id="adjudicate-evidence-type" class="tenants-page__input" data-adjudicate-field="evidenceType" name="evidenceType" required>
+              <option value="WRITTEN_RECORD">书面记录（WRITTEN_RECORD）</option>
+              <option value="IN_PERSON_VERIFICATION">面对面核验（IN_PERSON_VERIFICATION）</option>
+            </select>
+          </div>
+          <div class="tenants-page__field">
+            <label class="tenants-page__label" for="adjudicate-evidence-description">证据描述</label>
+            <textarea id="adjudicate-evidence-description" class="tenants-page__input" data-adjudicate-field="description" name="description" required aria-required="true" maxlength="500" rows="3" aria-describedby="adjudicate-evidence-description-error"></textarea>
+            <p id="adjudicate-evidence-description-error" class="tenants-page__field-error" data-adjudicate-field-error="description" role="alert" hidden></p>
+          </div>
+          <div class="tenants-page__actions">
+            <button class="tenants-page__button" data-adjudicate-unbind-submit type="submit">执行解绑裁决</button>
+          </div>
+          <div class="tenants-page__feedback" data-adjudicate-feedback="unbind-error" id="adjudicate-unbind-error" role="alert" aria-live="assertive" hidden></div>
+          <div class="tenants-page__feedback tenants-page__feedback--success" data-adjudicate-feedback="unbind-success" id="adjudicate-unbind-success" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="adjudicate.js"></script>
+</body>
+</html>
