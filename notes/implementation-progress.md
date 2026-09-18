@@ -1544,4 +1544,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **验证（先红后绿，同一最终版 harness 两跑）**：RED（守卫前 roles.js @ `4c8393f`）`04-m3-roles-red.txt` exit 1——反例集 R-V1/R-V2/R-V3/R-V4（换入后四动作各 POST=1，`1 !== 0`）+ R-W（`Bearer admin-B` !== `Bearer admin-A`），与 Astra 独立观察同形态；在途 R-U1-U4、退出 R-L、迟到 me R-I、正向 R-0/R-P1-P4 全过——判别面精确限定。GREEN `05-m3-roles-green.txt` exit 0——16 场景全过、零残留定时器；harness 一处 mock 物化修正（守卫生效时页面不再触碰反馈节点，断言目标先物化——与 T13 B3 同类）后以最终版 harness 重跑 RED 确认同一反例集，证据同源。`node --check` ×2 通过；`t7-pc-poll-check.js` 全家回归通过（PC 家族无跨页损伤）。
 - **门控**：本轮纯 JS 页面改动，无后端/DDL/API 面——未重跑 PG 门控，基线 **151/0/0/0**（T13 期）维持不变。
 - **未执行项（如实保留）**：真实浏览器双标签现场未执行，证据分级为「Node harness」；既有 9 个脏文件原样保留未纳入提交；计划 checkbox 与 dashboard 未动；不宣称 M3 通过或 M4/GO/生产放行。
+
+### Sol 独立复核（2026-09-18）：通过
+
+- **范围与结论**：`4c8393f...2a0de44` 仅含 `a3c1438` 与 `2a0de44` 的 5 个文件，T13 与既有脏文件未混入；Standards / Spec 均**通过（0 finding）**。
+- **独立证据**：最终 harness 加载 `4c8393f` roles/api Git 对象的 RED 精确失败 R-V1–V4（POST `1 !== 0`）及 R-W（Bearer B ≠ A），其余正向/R-U/R-L/R-I 通过、EXIT=1；GREEN 为 16/16、零残留 timer、EXIT=0，`node --check`×2、T7 PC T-A..T-W 回归及 `git diff --check` 均通过。
+- **复核结果**：三入口均在请求前验证 pageToken，失配零 POST、保留 B、只跳登录；POST 的显式 token 锚定 Authorization 与 401，回包 `owns` 锚 pageToken。可交 Astra 仅复验 M3 P1 与受影响 roles 页面路径；本结论不放行 M3，也不替代 PG、真实浏览器、DevTools 或真机。
 - **交接**：归属 4 文件（roles.js、harness、RED、GREEN）+ 本记录；不 push。修复提交后停止写入，交产品经理安排 Sol 独立复核；复核通过后由 Astra 仅复验本 P1 与受影响页面路径。
