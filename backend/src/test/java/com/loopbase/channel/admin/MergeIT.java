@@ -41,9 +41,11 @@ import org.springframework.http.ResponseEntity;
  * IDENTITY_MERGE_REJECTED 处置出口审计，随后 T14 解绑 → 重合并成功）、MERGED
  * 终态拒绝 login/session/bind、合并后手机号重声明 = 新身份、三个写点注入失败整体回滚、
  * 双合并单胜者、merge-vs-bind 两个真实交错（合并先提交 → 暂停的绑定锁内见 MERGED 拒绝、
- * 绑定先提交 → 合并锁内吸收其凭证）。P1 修复回归：grant-vs-merge 两个真实交错（合并先
+ * 绑定先提交 → 合并锁内吸收其凭证）。P1 修复回归：grant-vs-merge 三个真实交错（合并先
  * 提交 → 在途授予锁内重验见 MERGED 拒绝——零僵尸 grant / 零审计 / 零会话副作用、在位计数
- * 不被 MERGED 污染；授予先提交 → 合并锁内见 from 持 active 管理授权拒绝——零合并）。
+ * 不被 MERGED 污染；授予先提交 → 合并锁内见 from 持 active 管理授权拒绝——零合并；同一
+ * 管理员并发授予与合并 → 死锁回归：审计先行 + 仅 grantee 行锁使死锁边不可达，合并推进
+ * 完整、授予锁内重验 409）。
  *
  * <p>门控：仅 -Dloopbase.postgres.enabled=true（scripts/backend-pg-tests.sh 传入）时执行；
  * 条件注解必须标在本具体类（JUnit 不沿超类查找条件注解，见 AbstractPostgresIT javadoc）。
@@ -885,6 +887,89 @@ class MergeIT extends AbstractPostgresIT {
                 "SELECT count(*) FROM platform_admin_grant WHERE grantee_identity_id = " + G
                         + " AND status = 'ACTIVE'"),
                 "授予的 ACTIVE grant 保持");
+    }
+
+    /**
+     * 交错 C（P1 第二轮死锁回归——复审实证 40P01 边）：同一管理员 A 并发授予 F 与合并
+     * (from=F, keep=K≠A)，A.id &lt; F.id &lt; K.id。持锁事务锁 K（合并第二把行锁：合并获 F 后
+     * 阻塞于 K）→ 合并真实 API 持 F 阻塞 K；授予真实 API 随后发起：修复前（双行升序锁
+     * 形态）持操作人 A 后阻塞于 F × 合并苏醒后尾部审计对操作人 A 取 KEY SHARE 互等成环
+     * → PG 40P01 杀其一（500）。修复后（审计先行 + 仅 grantee 行锁）：授予对 A 至多持
+     * 审计 KEY SHARE——与合并审计的 operator KEY SHARE 兼容共享，环不复存在：释放 K 后
+     * 合并推进完整（F→MERGED），授予锁内重验 409（零 grant / 零 ADMIN_GRANT 审计）。
+     * 断言 = 恰一侧语义成功 + 终态与其一侧语义一致 + 授予锁内重验拒绝（鉴别断言：修复
+     * 前此断言必败——授予是死锁受害者 500 或赢家 200，绝非 409）。
+     */
+    @Test
+    void grantVsMergeSameOperatorDeadlockRegression() throws Exception {
+        AdminReady admin = adminReady("13900016401");   // A.id 最小
+        long F = insertIdentity("13900016402");         // A.id < F.id：授予升序首锁 = 操作人行
+        long K = insertIdentity("13900016403");         // F.id < K.id：合并首锁 = F
+
+        // 持锁事务锁 K（合并第二把行锁位置）→ 合并获 F 后真实阻塞于 K
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        LockTxn holder = holdLockThenRelease(
+                "SELECT status FROM identity WHERE id = " + K + " FOR UPDATE",
+                "UPDATE identity SET status = status WHERE id = " + K,
+                "identity", 1, locked, release);
+        assertTrue(locked.await(10, TimeUnit.SECONDS), "持锁事务已取得行锁");
+
+        CopyOnWriteArrayList<Integer> mergeStatuses = new CopyOnWriteArrayList<>();
+        Thread merger = new Thread(() -> mergeStatuses.add(status(post("/api/admin/identities/merge",
+                mergeBody("13900016402", "13900016403"), admin.token()))));
+        merger.start();
+        try (Connection probe = openConnection()) {
+            awaitTupleWaiters(probe, "identity", 1);   // 合并已持 F、阻塞于 K
+        }
+        // 授予在途：持操作人 A 后阻塞于 F（merge 持有）——死锁成形前提（修复前持 A FOR
+        // UPDATE；修复后持 A 审计 KEY SHARE，均阻塞于 F）
+        CopyOnWriteArrayList<Integer> grantStatuses = new CopyOnWriteArrayList<>();
+        Thread granter = new Thread(() -> grantStatuses.add(status(post("/api/admin/grants",
+                Map.of("phone", "13900016402"), admin.token()))));
+        granter.start();
+        try (Connection probe = openConnection()) {
+            awaitTupleWaiters(probe, "identity", 2);   // 授予亦真实阻塞于 F（合并持 F 等待 K）
+        }
+        release.countDown();                           // 释放 K → 合并苏醒
+        joinQuietly(holder.thread);
+        joinQuietly(merger);
+        joinQuietly(granter);
+        assertTrue(holder.failures.isEmpty(), "持锁事务无异常: " + holder.failures);
+
+        // 恰一侧语义成功（死锁形态：PG 杀其一 → 另一侧 500；修复后：合并 200、授予 409）
+        assertEquals(1, mergeStatuses.stream().filter(s -> s == 200).count()
+                        + grantStatuses.stream().filter(s -> s == 200).count(),
+                "恰一侧语义成功，另一侧收口（{500 死锁杀其一} 或 {409 锁内拒绝}）: "
+                        + "merge=" + mergeStatuses + " grant=" + grantStatuses);
+        // 终态与其一侧语义一致（死锁两分支均满足；修复后仅合并胜分支可达）
+        if (mergeStatuses.get(0) == 200) {
+            assertEquals(List.of("MERGED"), queryStrings("SELECT status FROM identity WHERE id = " + F),
+                    "合并胜：from 置 MERGED");
+            assertEquals(List.of("0"), queryStrings(
+                    "SELECT count(*) FROM platform_admin_grant WHERE grantee_identity_id = " + F),
+                    "合并胜：授予侧零 grant（不产生指向 MERGED 身份的僵尸授权）");
+            assertEquals(List.of("0"), queryStrings(
+                    "SELECT count(*) FROM admin_audit WHERE op_code = 'ADMIN_GRANT'"),
+                    "合并胜：零授予审计（被拒/被杀的授予同事务回滚）");
+            assertEquals(List.of("1"), queryStrings(
+                    "SELECT count(*) FROM admin_audit WHERE op_code = 'IDENTITY_MERGE'"),
+                    "合并胜：一条合并审计");
+        } else {
+            assertEquals(List.of("ACTIVE"), queryStrings("SELECT status FROM identity WHERE id = " + F),
+                    "授予胜：from 保持 ACTIVE（合并被死锁杀退，零合并）");
+            assertEquals(List.of("1"), queryStrings(
+                    "SELECT count(*) FROM platform_admin_grant WHERE grantee_identity_id = " + F
+                            + " AND status = 'ACTIVE'"),
+                    "授予胜：F 持 ACTIVE grant");
+            assertEquals(List.of("0"), queryStrings(
+                    "SELECT count(*) FROM admin_audit WHERE op_code = 'IDENTITY_MERGE'"),
+                    "授予胜：零合并审计");
+        }
+        // 鉴别断言（RED/GREEN 判别点）：修复后授予必然 409——审计先行 + 仅 grantee 行锁
+        // 使 40P01 死锁边不可达；修复前此断言必败（授予是死锁受害者 500 或赢家 200）
+        assertEquals(List.of(409), grantStatuses,
+                "授予锁内重验拒绝（40P01 死锁边在修复后不可达）: grant=" + grantStatuses);
     }
 
     // ---------------------------------------------------------- 并发模板（复用既有 IT 模板）
