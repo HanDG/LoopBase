@@ -1,0 +1,276 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------< [0;36mcom.loopbase:loopbase-backend[0;1m >--------------------[m
+[[1;34mINFO[m] [1mBuilding loopbase-backend 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-clean-plugin:3.3.2:clean[m [1m(default-clean)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Deleting /mnt/d/Project/LoopBase/backend/target
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:resources[m [1m(default-resources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Copying 1 resource from src/main/resources to target/classes
+[[1;34mINFO[m] Copying 17 resources from src/main/resources to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged source code[m.
+[[1;34mINFO[m] Compiling 77 source files with javac [debug parameters release 17] to target/classes
+[[1;34mINFO[m] /mnt/d/Project/LoopBase/backend/src/main/java/com/loopbase/kernel/identity/service/AdminAuditService.java: /mnt/d/Project/LoopBase/backend/src/main/java/com/loopbase/kernel/identity/service/AdminAuditService.java uses or overrides a deprecated API.
+[[1;34mINFO[m] /mnt/d/Project/LoopBase/backend/src/main/java/com/loopbase/kernel/identity/service/AdminAuditService.java: Recompile with -Xlint:deprecation for details.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:testResources[m [1m(default-testResources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged dependency[m.
+[[1;34mINFO[m] Compiling 21 source files with javac [debug parameters release 17] to target/test-classes
+[[1;34mINFO[m] /mnt/d/Project/LoopBase/backend/src/test/java/com/loopbase/channel/auth/MiniappAuthIT.java: /mnt/d/Project/LoopBase/backend/src/test/java/com/loopbase/channel/auth/MiniappAuthIT.java uses unchecked or unsafe operations.
+[[1;34mINFO[m] /mnt/d/Project/LoopBase/backend/src/test/java/com/loopbase/channel/auth/MiniappAuthIT.java: Recompile with -Xlint:unchecked for details.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m] Running com.loopbase.channel.admin.[1mMergeIT[m
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-09-18T14:15:59.283+08:00  INFO 83854 --- [loopbase] [           main] com.loopbase.channel.admin.MergeIT       : Starting MergeIT using Java 17.0.20 with PID 83854 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-09-18T14:15:59.286+08:00  INFO 83854 --- [loopbase] [           main] com.loopbase.channel.admin.MergeIT       : No active profile set, falling back to 1 default profile: "default"
+2026-09-18T14:16:03.631+08:00  INFO 83854 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-09-18T14:16:03.659+08:00  INFO 83854 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-18T14:16:03.659+08:00  INFO 83854 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-09-18T14:16:03.744+08:00  INFO 83854 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-09-18T14:16:03.745+08:00  INFO 83854 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 4411 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-09-18T14:16:04.387+08:00  INFO 83854 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-18T14:16:04.799+08:00  INFO 83854 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1d6713dd
+2026-09-18T14:16:04.807+08:00  INFO 83854 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-18T14:16:04.869+08:00  INFO 83854 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-18T14:16:05.057+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.132s)
+2026-09-18T14:16:05.081+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:05.085+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:08.045+08:00  INFO 83854 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 46447 (http) with context path '/'
+2026-09-18T14:16:08.054+08:00  INFO 83854 --- [loopbase] [           main] com.loopbase.channel.admin.MergeIT       : Started MergeIT in 9.624 seconds (process running for 12.792)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-09-18T14:16:09.698+08:00  INFO 83854 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-09-18T14:16:09.732+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.027s)
+2026-09-18T14:16:09.744+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:09.744+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:10.376+08:00  INFO 83854 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-18T14:16:10.377+08:00  INFO 83854 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-18T14:16:10.378+08:00  INFO 83854 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-09-18T14:16:10.671+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900015702 openid=o-m7-a
+2026-09-18T14:16:10.789+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13900015703 openid=o-m7-k
+2026-09-18T14:16:10.933+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.031s)
+2026-09-18T14:16:10.945+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:10.946+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:11.054+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900015402 openid=o-m4-a
+2026-09-18T14:16:11.150+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.028s)
+2026-09-18T14:16:11.162+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:11.162+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:11.263+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900015602 openid=o-m6-x
+2026-09-18T14:16:11.358+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.031s)
+2026-09-18T14:16:11.369+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:11.369+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:11.468+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900015902 openid=o-m9-a
+2026-09-18T14:16:11.581+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.028s)
+2026-09-18T14:16:11.592+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:11.592+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:11.686+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900015802 openid=o-m8-a
+2026-09-18T14:16:11.866+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.030s)
+2026-09-18T14:16:11.877+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:11.878+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:12.010+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.025s)
+2026-09-18T14:16:12.020+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:12.021+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:12.115+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900016002 openid=o-m10-a
+2026-09-18T14:16:12.205+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=bind_rejected reason=MERGED_IDENTITY phone=13900016002 openid=<openid-withheld>
+2026-09-18T14:16:12.281+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.023s)
+2026-09-18T14:16:12.291+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:12.292+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:12.419+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.025s)
+2026-09-18T14:16:12.429+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:12.430+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:12.536+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900015302 openid=o-m3-a
+2026-09-18T14:16:12.825+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.028s)
+2026-09-18T14:16:12.836+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:12.837+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:12.944+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13900016102 openid=o-m11-a
+2026-09-18T14:16:23.084+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.025s)
+2026-09-18T14:16:23.093+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+2026-09-18T14:16:23.093+08:00  INFO 83854 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-09-18T14:16:23.203+08:00  WARN 83854 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900015501 openid=o-m5-a
+[[1;31mERROR[m] [1;31mTests [0;1mrun: [0;1m11[m, [1;31mFailures: [0;1;31m10[m, Errors: 0, Skipped: 0, Time elapsed: 26.76 s[1;31m <<< FAILURE![m -- in com.loopbase.channel.admin.[1mMergeIT[m
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.credentialConflictRejectedThenUnbindThenRemerge -- Time elapsed: 2.810 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.loopbase.channel.admin.MergeIT.credentialConflictRejectedThenUnbindThenRemerge(MergeIT.java:514)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.mergedIdentityRejectsLoginSessionBind -- Time elapsed: 0.218 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 合并成功 ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.MergeIT.mergedIdentityRejectsLoginSessionBind(MergeIT.java:405)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.keepMergedRejected -- Time elapsed: 0.205 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 先把 K 合并为 MERGED 终态 ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.MergeIT.keepMergedRejected(MergeIT.java:470)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.concurrentDoubleMergeSingleWinner -- Time elapsed: 0.226 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 并发双合并至多一个成功（另一锁内见 MERGED → 409） ==> expected: <[200, 409]> but was: <[404, 404]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at com.loopbase.channel.admin.MergeIT.concurrentDoubleMergeSingleWinner(MergeIT.java:651)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.writeFailureAtEachStepRollsBackEntireMerge -- Time elapsed: 0.279 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 注入点 wechat_credential UPDATE → 500 ==> expected: <500> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.MergeIT.writeFailureAtEachStepRollsBackEntireMerge(MergeIT.java:590)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.nonAdminSessionsRejected -- Time elapsed: 0.151 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 全权管理员预检可达服务层（无记录 400） ==> expected: <400> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.MergeIT.nonAdminSessionsRejected(MergeIT.java:191)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.missingOrSameParamsRejected -- Time elapsed: 0.135 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 双缺 400 ==> expected: <400> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.MergeIT.missingOrSameParamsRejected(MergeIT.java:233)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.conflictFreeMergeSucceeds -- Time elapsed: 0.401 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 预检成功: <404 NOT_FOUND Not Found,{error=not_found, message=资源不存在},[Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", Transfer-Encoding:"chunked", Date:"Fri, 18 Sep 2026 06:16:12 GMT", Keep-Alive:"timeout=60", Connection:"keep-alive"]> ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.admin.MergeIT.conflictFreeMergeSucceeds(MergeIT.java:297)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.mergeVsBindBindFirstMergeAssimilates -- Time elapsed: 10.26 s <<< FAILURE!
+java.lang.AssertionError: 1 个阻塞事务 10s 内未出现——交错未固定，本测试不得以未确认的时序出结果
+	at com.loopbase.channel.admin.MergeIT.awaitTupleWaiters(MergeIT.java:864)
+	at com.loopbase.channel.admin.MergeIT.mergeVsBindBindFirstMergeAssimilates(MergeIT.java:737)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.admin.MergeIT.fromActiveGrantRejected -- Time elapsed: 0.203 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.loopbase.channel.admin.MergeIT.fromActiveGrantRejected(MergeIT.java:442)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;31mERROR[m] [1;31mFailures: [m
+[[1;31mERROR[m] [1;31m  MergeIT.concurrentDoubleMergeSingleWinner:651 并发双合并至多一个成功（另一锁内见 MERGED → 409） ==> expected: <[200, 409]> but was: <[404, 404]>[m
+[[1;31mERROR[m] [1;31m  MergeIT.conflictFreeMergeSucceeds:297 预检成功: <404 NOT_FOUND Not Found,{error=not_found, message=资源不存在},[Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", Transfer-Encoding:"chunked", Date:"Fri, 18 Sep 2026 06:16:12 GMT", Keep-Alive:"timeout=60", Connection:"keep-alive"]> ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  MergeIT.credentialConflictRejectedThenUnbindThenRemerge:514 expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  MergeIT.fromActiveGrantRejected:442 expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  MergeIT.keepMergedRejected:470 先把 K 合并为 MERGED 终态 ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  MergeIT.mergeVsBindBindFirstMergeAssimilates:737->awaitTupleWaiters:864 1 个阻塞事务 10s 内未出现——交错未固定，本测试不得以未确认的时序出结果[m
+[[1;31mERROR[m] [1;31m  MergeIT.mergedIdentityRejectsLoginSessionBind:405 合并成功 ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  MergeIT.missingOrSameParamsRejected:233 双缺 400 ==> expected: <400> but was: <404>[m
+[[1;31mERROR[m] [1;31m  MergeIT.nonAdminSessionsRejected:191 全权管理员预检可达服务层（无记录 400） ==> expected: <400> but was: <404>[m
+[[1;31mERROR[m] [1;31m  MergeIT.writeFailureAtEachStepRollsBackEntireMerge:590 注入点 wechat_credential UPDATE → 500 ==> expected: <500> but was: <404>[m
+[[1;34mINFO[m] 
+[[1;31mERROR[m] [1;31mTests run: 11, Failures: 10, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;31mBUILD FAILURE[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  44.015 s
+[[1;34mINFO[m] Finished at: 2026-09-18T14:16:23+08:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;31mERROR[m] Failed to execute goal [32morg.apache.maven.plugins:maven-surefire-plugin:3.2.5:test[m [1m(default-test)[m on project [36mloopbase-backend[m: [1;31mThere are test failures.[m
+[[1;31mERROR[m] [1;31m[m
+[[1;31mERROR[m] [1;31mPlease refer to /mnt/d/Project/LoopBase/backend/target/surefire-reports for the individual test results.[m
+[[1;31mERROR[m] [1;31mPlease refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.[m
+[[1;31mERROR[m] -> [1m[Help 1][m
+[[1;31mERROR[m] 
+[[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the [1m-e[m switch.
+[[1;31mERROR[m] Re-run Maven using the [1m-X[m switch to enable full debug logging.
+[[1;31mERROR[m] 
+[[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+[[1;31mERROR[m] [1m[Help 1][m http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+== 备注（RED 判别性） ==
+11 个用例中 10 个在未修复基线上失败（404——合并端点未实现），构成 RED 判别。
+mergeVsBindMergeFirstPausedBindRejectsInLock 在基线上通过：它用 surrogate-holder 提交
+merge 的 from→MERGED 状态写模拟"合并先提交"，验证的是 T14 已在 BindingService 实现的
+绑定侧锁内 MERGED 拒绝（身份行锁协议共享面），为守卫回归钉而非功能判别器——基线/修复
+后均绿；其真实-merge 侧交错由 mergeVsBindBindFirstMergeAssimilates（真实合并端点 + 行
+锁等待）覆盖。本文件即该次运行原始输出（mvn -ntp clean test -Dtest=MergeIT
+-Dloopbase.postgres.enabled=true，EXIT=1）。
