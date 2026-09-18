@@ -1617,3 +1617,44 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **验收结论**：解绑证据契约、grant 锁内重验、identity 行锁与凭证锁内重验、CAS UNBOUND、仅 MINIAPP 会话撤销、CREDENTIAL_UNBIND 平台审计、重绑/OPENID_CONFLICT 处置出口、认领窗口及 PC 页面会话归属守卫均符合 Task 14。目标 PC 会话未撤销由 `channel=MINIAPP` 条件保证；缺专门负向 IT 仅为后续维护建议，不阻断验收。
 - **证据边界**：真实浏览器/DevTools 双标签、真机与真实后端换入现场未执行，维持外部未就绪；本地 T14 通过不代表 M4、GO 或生产完成。
 - **状态同步**：产品经理已勾选 Task 14 四项计划步骤并刷新 dashboard；仅文档归档，未 push。T15 是下一最小任务，须由 Claude Code 作为唯一写入者实施，之后依序接受两位独立 Codex/Astra 的复审与最终验收。
+
+## Task 15：身份合并（平台级第 3 项·合并形态）与「凭证冲突→解绑→重合并」闭环（2026-09-18，实现者）
+
+- **实现提交**：`01d37c0`（代码 10 文件；测试 `d6bb6ce`；证据/harness `900b35c`；本记录为第四次提交）。RED 测试先行提交 `8e39426`。基线 `5668d67`（T14 最终任务验收归档后）。按任务书以唯一写入者实施；既有脏文件 9 项（`.gitignore`、specs×2、`miniapp/pages/index/index.js`、`miniapp/project.config.json`、`notes/t10-evidence/t10-miniapp-page-state-check.js`、`docs/superpowers/plans/`×2 未跟踪、`miniapp/project.private.config.json`）全程原样保留未混入。不 push。
+
+### 交付面（严格 T15 范围：管理员合并预检 + 单事务合并；未实现 T16/T17，未新增依赖、DDL、通用工作流、rebinding_confirmation、binding_token、SMS）
+
+- **MergeService**（新，独立服务，见判断决定 1）：`precheck(fromPhone, keepPhone)` 只读视图（双方身份引用 + 冲突清单 + mergeable + 受影响租户并集，不落审计）；`merge(fromPhone, keepPhone, operatorIdentityId)` 单事务。
+- **执行事务步骤**：定位（`IdentityService.locateAnyByPhone`，任意状态——MERGED 行给准确拒绝原因）→ 按 **id 升序** `lockStatusById` FOR UPDATE 双方身份行（与绑定/解绑/换手机号同一行锁协议 v3.1，双向交错均在此串行化）→ 锁内重验（keep/from 均 ACTIVE、from≠keep、from 无 active grant、无同应用双 ACTIVE 凭证）→ 凭证全迁（from 全部行 `identity_id→keep`，行 id 不变、零新增、零解绑；uk_credential_identity_app_active 结构性防重，DuplicateKey 防御收口整体回滚）→ 角色去重（keep 的 active 优先：from 重复 active 行置 DISABLED 保留在 from 下不删除，唯一 active 行迁 keep 行 id 不变，from 的 DISABLED 留痕行不动）→ from 置 MERGED（CAS）释放手机号（uk_identity_phone_active 部分索引口径）→ from 全部通道会话撤销（SessionService.revokeAllForIdentity）→ from 手机号全部 PENDING 邀请失效（INVALIDATED/MERGED，不迁移）→ `IDENTITY_MERGE` 双身份审计（target=keep、affectedTenantIds=双方并集、params 含 fromId/fromPhone/keepId/keepPhone）。任一步失败整体回滚。
+- **拒绝面**：keep 已 MERGED / from 已 MERGED / from 持 active 管理授权 → 409 零审计；同应用双 ACTIVE 凭证冲突 → 409 + **唯一** `IDENTITY_MERGE_REJECTED` 处置出口审计（target=keep、params 含双方 + `reason=SAME_APP_BOTH_ACTIVE:MINIAPP`——reason 按契约 app 限定）。参数缺失/相同/无平台身份 → 400。
+- **端点**：`GET /api/admin/identities/merge/precheck`（只读）、`POST /api/admin/identities/merge`（单事务；控制器 catch 顺序 TenantOperationException→400、CredentialConflictMergeException→**回滚后补写拒绝审计**再 409、MergeException→409）。
+- **PC 页**：`adjudicate.html/adjudicate.js` 增合并区（from/keep 手机号 → 预检渲染三行身份 + 冲突逐条 + 受影响租户 → mergeable 时放行「执行合并」→ 成功/失败反馈）。守卫与 T13/T14 全套同型：pageToken 归属锚 / flowSeq+owns 每个 await 后复核 / ownedAction 点击守卫（换入后预检/合并零请求、只回登录页）/ GET 预检与 POST 合并均显式 `token: pageToken` / 401 归属跳转 / beforeunload 代次+1 / 全 textContent 渲染 / 无 timer 面。合并 409 后自动重新预检刷新冲突视图（凭证冲突处置文案由冲突节点承载）。
+
+### 判断决定（申报请复审裁断）
+
+1. **独立 MergeService 而非挂载既有服务**：合并横跨凭证/角色/邀请/会话/审计，职责聚合到单一服务承载单事务边界；`IdentityService` 只补 `locateAnyByPhone`（任意状态定位，预检/执行共用，MERGED 行回退给准确拒绝原因）。
+2. **受影响租户并集含 DISABLED 留痕角色行**：复用 `grantService.affectedTenantsOf`（原实现即含全部角色行，去重升序），不复制实现——契约「全部商户角色关系」。
+3. **同应用双 ACTIVE 冲突 reason 按契约 app 限定**（`SAME_APP_BOTH_ACTIVE:MINIAPP`）：`PrecheckConflict` 增 application 字段（页面只消费 message，纯增量）；审计 reason = type + ":" + application。
+4. **MERGED 身份手机号重声明 = 全新身份**：绑定流的 `locateOrCreateByPhone` 走 `locateActiveByPhone`（排除 MERGED）→ 已释放号再次出现新建 ACTIVE 行，凭证/角色/授权不随号码转移（v19 重声明语义，测试钉死 `B != A`）。
+5. **grant 残差 race 申报（超出最小合并范围，不额外锁）**：`grant()` 不锁身份行（INSERT 仅 FK KEY SHARE）→ 并发授予可能在合并提交后向 MERGED 身份插入 ACTIVE grant；该 grant 不随合并变化，由会话校验（validateRow 对非 ACTIVE 身份 401）兜底为惰性失效——与 T14 解绑同类收口；合并明确不取 grant 域 advisory（计划冻结），不为此加锁。
+6. **拒绝审计移出合并事务（本任务最重要发现，当轮实测死锁）**：`recordRejected` REQUIRES_NEW 用独立连接、不继承外层事务的锁；合并仍持 keep 行 FOR UPDATE 时，REQUIRES_NEW 审计 INSERT 的 operator/target FK KEY SHARE 与已持 keep 行锁互等成僵局——且外层连接 idle-in-transaction（非等待中），PG 死锁检测器不可见，**静默挂死**（实测 40+ 分钟）。修复：`CredentialConflictMergeException` 携带审计字段，控制器在合并事务回滚（行锁已释放）后补写；`recordRejected` 唯一调用点 = 控制器（grep 核实）。
+7. **merge-vs-bind 并发探测双形态**：持锁事务 UPDATE 目标行后，等待方 `SELECT ... FOR UPDATE` 先等持有者 xid 决策（transactionid 锁），tuple 锁未取得——持锁侧/测试侧探测均须 tuple ∨ transactionid 双谓词（首轮 tuple-only 探测 10s 超时暴露，修正后两交错均钉死）。
+
+### 验证（任务书逐项）
+
+- **IT 先红后绿**：RED `01-t15-it-red.txt`（11/11 失败：10 败 404 + 1 守卫钉 `concurrentDoubleMergeSingleWinner` 在未实现基线即通过）→ GREEN `02-t15-it-green.txt`（11/11，BUILD SUCCESS）。GREEN 期**一处实现修正 + 五处测试自身修正**（含前轮遗留死锁修复的回归确认）：实现 = PrecheckConflict 携带 application、拒绝审计 reason 按契约 app 限定；测试 = conflictFreeMergeSucceeds 缺 `insertRole(A,t4)` 致 DISABLED 行从未创建（UPDATE 命中 0 行）、keepMergedRejected 首个 merge 方向反（合并置**来源**为 MERGED，须 from=K 使 K 成终态，且零审计断言排除初始合并的成功审计）、`identityIdByPhone` 助手缺 MERGED 过滤（同号并存两行时返回旧 MERGED 行）、`awaitTupleWaiters` 探测加 transactionid 谓词。**覆盖 11 类契约**：权限矩阵四态、参数契约（缺失/相同/不存在零审计）、无冲突合并全量（预检视图/凭证行 id 不变/from MERGED/手机号释放/角色去重三态/会话撤销 keep 保留/邀请失效三态/双身份审计）、MERGED 拒绝 login/session/bind + 重声明新身份、from 授权拒绝、keep 已合并拒绝、凭证冲突→409+拒绝审计→T14 解绑→重合并成功、三写点注入整体回滚（UPDATE credential/role、INSERT audit）、并发双合并单胜者、merge-vs-bind 双向真实交错（合并先提交→暂停绑定锁内见 MERGED 拒；绑定先提交→合并锁内吸收并发凭证）。
+- **页面 harness 先红后绿（同一 harness 两跑）**：`t15-adjudicate-merge-check.js`（M1–M14 + 回归 M-Q/M-U，逐场景独立运行失败不中断）。RED `03-t15-page-red.txt`（守卫前基线——无 owns/ownedAction/显式 token/401 收口/logout 内联守卫的临时无守卫变体，仅反例判别、不随任务提交）：**8 反例失败**（M2/M3/M7/M8/M10/M11/M12/M13），功能对照 M1/M4/M5/M6/M9/M14 全过——判别面精确限定。GREEN `04-t15-page-green.txt`：16/16 全过、零残留定时器。
+- **语法**：`node --check` adjudicate.js + harness 通过。
+- **全量门控（WSL）**：`./scripts/backend-pg-tests.sh` = **172/0/0/0**、BUILD SUCCESS（基线 161 + 本任务 11），预期 15 个集成测试类全部实际执行。证据 `05-t15-pg-gate.txt`。
+- **`git diff --check`**：提交区间 `5668d67...<HEAD>` 干净（提交后复测，覆盖新增文件；沿用 T14 Sol 复审纠正的区间式口径）。
+
+### 未执行项（如实保留）
+
+- **真实浏览器 / DevTools 双标签现场、真机**：未执行——异步在途回包与身份切换归属由 node harness 判别（RED→GREEN），证据分级为「Node harness」，不以本地浏览器/DevTools 冒充。
+- **真实后端「换入后操作」现场**：守卫语义由 harness 钉死（M2/M3/M7/M8/M10–M13），未在真实双标签环境操作。
+- **T16/T17 及之后**：不在本任务范围，未实现。
+- 计划 checkbox 与 dashboard 未动；不宣称 M4、GO 或生产完成。
+
+### 交接
+
+- T15 归属文件：后端主 10（AdminIdentityController/AdminAuditOpCode/AdminAuditService/IdentityService/SessionService + 新 MergeService/MergeException/CredentialConflictMergeException 3 + PC 静态 2 adjudicate.html/adjudicate.js）+ 测试 1（MergeIT）+ 证据/harness 5（01–05 五份日志 + t15-adjudicate-merge-check.js）+ 本记录。不 push。提交后停止写入，交产品经理安排两位独立 Codex/Astra 复审与最终验收；不勾 Task 15 checkbox、不刷新 dashboard、不安排下一任务。
