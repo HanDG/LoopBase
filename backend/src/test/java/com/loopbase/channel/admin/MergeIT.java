@@ -103,9 +103,11 @@ class MergeIT extends AbstractPostgresIT {
                 "SELECT id FROM identity WHERE phone = '" + phone + "'").get(0));
     }
 
+    /** 与 uk_identity_phone_active 同口径：定位该号非 MERGED 身份（合并后同号可并存
+     * MERGED 留痕行 + 新 ACTIVE 行——重声明必须取新行）。 */
     private long identityIdByPhone(String phone) throws SQLException {
         return Long.parseLong(queryStrings(
-                "SELECT id FROM identity WHERE phone = '" + phone + "'").get(0));
+                "SELECT id FROM identity WHERE phone = '" + phone + "' AND status <> 'MERGED'").get(0));
     }
 
     private void insertActiveGrant(long identityId) throws SQLException {
@@ -282,6 +284,7 @@ class MergeIT extends AbstractPostgresIT {
         insertRole(A, t1, "OWNER");          // 唯一 → 迁 keep
         insertRole(A, t2, "FRONTDESK");      // 唯一 → 迁 keep
         insertRole(A, t3, "OWNER");          // 与 keep 重复 → 停用保留在 from 下
+        insertRole(A, t4, "FRONTDESK");      // 先插 ACTIVE 再停用 = from 的 DISABLED 留痕行
         insertRole(K, t3, "OWNER");          // keep 的 active 优先
         insertRole(K, t5, "OWNER");          // keep 独有，不动
         exec("UPDATE role SET status = 'DISABLED' WHERE identity_id = " + A
@@ -458,17 +461,18 @@ class MergeIT extends AbstractPostgresIT {
                 "授权冲突拒绝零审计");
     }
 
-    /** keep 已 MERGED → 预检列冲突、执行 409（任意状态定位 + 锁内重验），零变化、零审计。 */
+    /** keep 已 MERGED → 预检列冲突、执行 409（任意状态定位 + 锁内重验），来源零变化；
+     * 拒绝本身零审计（仅初始合并建档 MERGED 终态的成功审计）。 */
     @Test
     void keepMergedRejected() throws SQLException {
         AdminReady admin = adminReady("13900015601");
         String token = admin.token();
-        // 先造一个普通身份 X（绑凭证、无授权）合并进 K，使 K 成为 MERGED 终态
+        // 先造一个普通身份 X（绑凭证、无授权），以 K 为来源合并进 X——合并置来源为
+        // MERGED，故 K 成为 MERGED 终态（X 保持 ACTIVE 并保留其凭证）
         assertEquals(200, status(bind("o-m6-x", "13900015602")), "X 绑定: ");
-        long X = identityIdByPhone("13900015602");
         long K = insertIdentity("13900015603");
         assertEquals(200, status(post("/api/admin/identities/merge",
-                mergeBody("13900015602", "13900015603"), token)), "先把 K 合并为 MERGED 终态");
+                mergeBody("13900015603", "13900015602"), token)), "先把 K 合并为 MERGED 终态");
 
         // 新来源身份 C（绑凭证、无授权）尝试并入已 MERGED 的 K
         assertEquals(200, status(bind("o-m6-c", "13900015604")), "第三身份绑定: ");
@@ -491,8 +495,11 @@ class MergeIT extends AbstractPostgresIT {
                 "SELECT count(*) FROM wechat_credential WHERE identity_id = " + fromC),
                 "来源凭证原样");
         assertEquals(List.of("0"), queryStrings(
-                "SELECT count(*) FROM admin_audit WHERE op_code IN ('IDENTITY_MERGE','IDENTITY_MERGE_REJECTED')"),
-                "keep 已合并拒绝零审计");
+                "SELECT count(*) FROM admin_audit WHERE op_code = 'IDENTITY_MERGE_REJECTED'"),
+                "keep 已合并拒绝零处置审计");
+        assertEquals(List.of("1"), queryStrings(
+                "SELECT count(*) FROM admin_audit WHERE op_code = 'IDENTITY_MERGE'"),
+                "仅初始合并（K→X 建档 MERGED 终态）的成功审计");
     }
 
     /** 凭证冲突处置闭环：同应用双 ACTIVE → 预检列冲突、执行 409 + IDENTITY_MERGE_REJECTED
@@ -709,14 +716,18 @@ class MergeIT extends AbstractPostgresIT {
 
     /** bind-commit-first → 合并锁内看到并发新增凭证并合法吸收（无同应用冲突时）：
      * K 行锁被持锁（合并第一把锁在 K，因 K.id < A.id）→ 合并阻塞期间真实绑定先行提交 →
-     * 释放 K 后合并锁内重验吸收两行凭证（含并发新增行），无 ACTIVE 凭证留在 MERGED 下。 */
+     * 释放 K 后合并锁内重验吸收两行凭证（并发新增的 ACTIVE MINIAPP + 既有的 UNBOUND
+     * 留痕行），无 ACTIVE 凭证留在 MERGED 下。素材口径：A 无 active 凭证（否则并发绑定
+     * 会被 classify 拒为 REPLACE/ADD——同应用双 ACTIVE 结构性不可达，测试 7 单独覆盖）。 */
     @Test
     void mergeVsBindBindFirstMergeAssimilates() throws Exception {
         AdminReady admin = adminReady("13900016101");
         String token = admin.token();
         long K = insertIdentity("13900016103");            // 先建 K → K.id < A.id → 合并先锁 K
-        assertEquals(200, status(bind("o-m11-a", "13900016102")), "from 绑定: ");
-        long A = identityIdByPhone("13900016102");
+        long A = insertIdentity("13900016102");            // SQL 建档，无 active 凭证
+        exec("INSERT INTO wechat_credential (identity_id, application, openid, status, unbound_at) VALUES ("
+                + A + ", 'OFFICE_ACCOUNT', 'o-m11-office', 'UNBOUND', now())",
+                "from 的 UNBOUND 留痕凭证");
 
         // 持锁事务锁 K（合并的第一把行锁位置）→ 合并阻塞在 K 上，未及触碰 A
         CountDownLatch locked = new CountDownLatch(1);
@@ -744,12 +755,13 @@ class MergeIT extends AbstractPostgresIT {
         assertTrue(holder.failures.isEmpty(), "持锁事务无异常: " + holder.failures);
 
         assertEquals(List.of(200), mergeStatuses, "合并锁内吸收并发绑定凭证");
-        long credA = credentialIdByOpenid("o-m11-a");
-        long credB = credentialIdByOpenid("o-m11-b");
+        long credOffice = credentialIdByOpenid("o-m11-office");
+        long credNew = credentialIdByOpenid("o-m11-b");
         assertEquals(List.of(String.valueOf(K)), queryStrings(
-                "SELECT identity_id FROM wechat_credential WHERE id = " + credA), "既有凭证迁 keep");
+                "SELECT identity_id FROM wechat_credential WHERE id = " + credOffice),
+                "既有 UNBOUND 留痕凭证迁 keep（行 id 不变）");
         assertEquals(List.of(String.valueOf(K)), queryStrings(
-                "SELECT identity_id FROM wechat_credential WHERE id = " + credB),
+                "SELECT identity_id FROM wechat_credential WHERE id = " + credNew),
                 "并发绑定新增凭证同样迁 keep（行 id 不变）");
         assertEquals(List.of("MERGED"), queryStrings("SELECT status FROM identity WHERE id = " + A));
         assertEquals(List.of("0"), queryStrings(
@@ -844,13 +856,16 @@ class MergeIT extends AbstractPostgresIT {
                 + "本测试不得以未确认的时序出结果");
     }
 
-    /** 测试侧探测：等待 ≥minWaiters 个会话阻塞在指定表的 tuple 锁上（本交错中仅被测
-     * 合并是并发者；50ms 轮询 / 10s 超时显式失败）。 */
+    /** 测试侧探测：等待 ≥minWaiters 个会话阻塞在 identity 行锁上（本交错中仅被测合并是
+     * 并发者；50ms 轮询 / 10s 超时显式失败）。tuple ∨ transactionid 双谓词：持锁事务已
+     * UPDATE 目标行时，等待方 SELECT ... FOR UPDATE 先等持有者 xid 决策（事务提交/中止前
+     * tuple 锁尚未取得）——与持锁侧 awaitNBlockedOnOurLock 同口径。 */
     private static void awaitTupleWaiters(Connection conn, String relation, long minWaiters)
             throws Exception {
         String sql = "SELECT count(DISTINCT l.pid) FROM pg_locks l"
                 + " WHERE NOT l.granted AND l.pid <> pg_backend_pid()"
-                + " AND l.locktype = 'tuple' AND l.relation = '" + relation + "'::regclass";
+                + " AND ( (l.locktype = 'tuple' AND l.relation = '" + relation + "'::regclass)"
+                + "    OR l.locktype = 'transactionid' )";
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (System.nanoTime() < deadline) {
             try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery(sql)) {
