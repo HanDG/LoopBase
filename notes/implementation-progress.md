@@ -1556,4 +1556,12 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **裁决**：roles 页 P1 已闭合，**M3 本地里程碑验收通过**。固定复验链为 `4c8393f → a3c1438 → 2a0de44 → c8dac97`；本轮只核验 roles 三写入口及受影响页面路径，未纳入 T13 或既有脏文件。
 - **独立实测**：WSL 直接加载 Git 对象、未落临时文件。同一最终 harness 对 `4c8393f` 精确 RED：R-V1–V4 为 POST `1 !== 0`，R-W 为 `Bearer admin-B ≠ admin-A`，其余 11 场景通过、EXIT=1；对 `c8dac97` GREEN 为 16/16、零残留 timer、EXIT=0。`node --check`×2、T7 PC 家族完整回归（含 T-U/T-V/T-W、无残留 timer）及固定范围 `git diff --check` 均通过。
 - **闭合与边界**：三入口请求前校验本页 pageToken；失配零 POST、保留 B、只回登录；匹配后的 Authorization、401 清除和回包 `owns` 均锚 pageToken，四种正向治理操作继续可用。在途成功/401 遇切身份或 logout 的既有保护未回归；转让字段校验先行仅给本地必填提示，无权限或审计副作用。M3 接受结合 `4c8393f` 已归档的其余 T11/T12 审查证据；本轮未重跑 PG，151/0/0/0 仍为既有开发者门控证据。真实浏览器双标签、DevTools、真实微信/真机均未执行，M5 外部项保持未完成；M4、GO 与生产均未放行。
+
+## Task 13 最终任务验收归档（2026-09-18，独立 Codex/Terra）
+
+- **裁决**：**T13 本地最终任务验收通过（Accept）**。固定范围 `16907a4...cfa4684` 仅含 `5b700ce` 与 `cfa4684`；验收在 `cfa4684` 的隔离快照完成，未将后续 M3 提交或既有 9 项脏文件纳入结论。
+- **独立实测**：`git diff --check` 通过；`admins.js`、`audit.js`、`api.js` 与 T13 PC harness 的 `node --check` 通过；PC harness A1–A9、B1–B9 与零残留 timer 均通过。WSL 独立执行 `AdminAuditQueryIT`、`AuthTokenFilterWhitelistTest`、`AuthTokenFilterIT`，合计 21 run、0 fail/error/skip。
+- **验收结论**：平台管理员门禁、显式 target、租户/平台审计查询路径分离、AUDIT_QUERY 自留痕与 append-only、`created_at DESC, id DESC` 排序、两页 pageToken/flowSeq 所有权守卫及 Authorization 显式锚定均符合 Task 13 与身份规格。查询自留痕导致 offset 页边界可能重复，但当前任务仅要求稳定排序且未规定快照式无重复翻页，不构成缺陷。
+- **证据边界**：全量 PG 门控 `151/0/0/0`、RED 基线与 Sol 复审为继承证据；真实浏览器/DevTools 双标签、真机、从真实页面触发“至少一名在位”409 均未执行，作为外部未就绪项保留。T13 本地任务通过不代表 M4、GO 或生产完成。
+- **状态同步**：产品经理已依据本验收勾选 Task 13 四项计划步骤并刷新 dashboard；仅文档归档，未 push。下一最小任务为 T14，由 Claude Code 作为唯一写入者实施，独立复审与最终验收均应由未参与实现的 Codex/Astra 完成。
 - **交接**：归属 4 文件（roles.js、harness、RED、GREEN）+ 本记录；不 push。修复提交后停止写入，交产品经理安排 Sol 独立复核；复核通过后由 Astra 仅复验本 P1 与受影响页面路径。
