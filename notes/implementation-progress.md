@@ -1550,4 +1550,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **范围与结论**：`4c8393f...2a0de44` 仅含 `a3c1438` 与 `2a0de44` 的 5 个文件，T13 与既有脏文件未混入；Standards / Spec 均**通过（0 finding）**。
 - **独立证据**：最终 harness 加载 `4c8393f` roles/api Git 对象的 RED 精确失败 R-V1–V4（POST `1 !== 0`）及 R-W（Bearer B ≠ A），其余正向/R-U/R-L/R-I 通过、EXIT=1；GREEN 为 16/16、零残留 timer、EXIT=0，`node --check`×2、T7 PC T-A..T-W 回归及 `git diff --check` 均通过。
 - **复核结果**：三入口均在请求前验证 pageToken，失配零 POST、保留 B、只跳登录；POST 的显式 token 锚定 Authorization 与 401，回包 `owns` 锚 pageToken。可交 Astra 仅复验 M3 P1 与受影响 roles 页面路径；本结论不放行 M3，也不替代 PG、真实浏览器、DevTools 或真机。
+
+### Astra M3 P1 复验与里程碑验收（2026-09-18）：通过
+
+- **裁决**：roles 页 P1 已闭合，**M3 本地里程碑验收通过**。固定复验链为 `4c8393f → a3c1438 → 2a0de44 → c8dac97`；本轮只核验 roles 三写入口及受影响页面路径，未纳入 T13 或既有脏文件。
+- **独立实测**：WSL 直接加载 Git 对象、未落临时文件。同一最终 harness 对 `4c8393f` 精确 RED：R-V1–V4 为 POST `1 !== 0`，R-W 为 `Bearer admin-B ≠ admin-A`，其余 11 场景通过、EXIT=1；对 `c8dac97` GREEN 为 16/16、零残留 timer、EXIT=0。`node --check`×2、T7 PC 家族完整回归（含 T-U/T-V/T-W、无残留 timer）及固定范围 `git diff --check` 均通过。
+- **闭合与边界**：三入口请求前校验本页 pageToken；失配零 POST、保留 B、只回登录；匹配后的 Authorization、401 清除和回包 `owns` 均锚 pageToken，四种正向治理操作继续可用。在途成功/401 遇切身份或 logout 的既有保护未回归；转让字段校验先行仅给本地必填提示，无权限或审计副作用。M3 接受结合 `4c8393f` 已归档的其余 T11/T12 审查证据；本轮未重跑 PG，151/0/0/0 仍为既有开发者门控证据。真实浏览器双标签、DevTools、真实微信/真机均未执行，M5 外部项保持未完成；M4、GO 与生产均未放行。
 - **交接**：归属 4 文件（roles.js、harness、RED、GREEN）+ 本记录；不 push。修复提交后停止写入，交产品经理安排 Sol 独立复核；复核通过后由 Astra 仅复验本 P1 与受影响页面路径。
