@@ -1690,3 +1690,31 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 ### 交接
 
 - 提交后停止写入，交独立 Codex/Astra 仅复验本 P1 与受影响 grant/merge 路径；通过后再由另一独立代理执行 T15 最终任务验收。
+
+### 第二轮（2026-09-18，复审「Needs fix」→ 审计先行 + 仅 grantee 行锁；上节判断决定 1–2 已被本节取代）
+
+独立复审实证本 P1 首轮修法（操作人 + grantee 双行 FOR UPDATE、id 升序）打开了新死锁边：同一管理员 A 并发授予 F 与合并 (from=F, keep=K≠A) 且 A.id < F.id 时，授予的升序首锁 = 操作人行 A（不在合并锁集 {F,K} 内）→ 授予持 A 等 F × 合并持 F/K 至尾部审计对操作人 A 取 KEY SHARE 互等成环 → PG 40P01 杀其一 → 500。首轮 javadoc「总图无环」的 (1) 分类只覆盖 from < min(操作人, keep)，未覆盖「合并操作人 = 授予操作人」重叠（[[lock-order-fk-insert-audit]] 同源形态，审计尾 KEY SHARE 点漏画）。
+
+### 判断决定（第二轮，按复审四步最小修法）
+
+1. **锁序（本轮画图，不引旧论证）**：grant 域 advisory → 操作人在位重验（域内）→ 定位 grantee → **ADMIN_GRANT 审计 INSERT 先行**（operator/target/tenant FK KEY SHARE，revoke F3 同型位置交换；参数不依赖锁后结果，重排零语义）→ **仅 grantee 身份行 FOR UPDATE**（v3.1 协议，锁内重验仍 ACTIVE）→ insert grant（FK KEY SHARE 自持）→ commit。操作人身份行不取 FOR UPDATE：requireActiveOperator 已在域 advisory 内闭合（并发 revoke 同域串行化；并发合并以操作人为 keep 不触碰其 grant、以操作人为 from 因持 active grant 被合并锁内拒绝）。
+2. **逐交错评估（含「合并操作人 = 授予操作人」重叠）**：① grantee 恰为合并 from → 授予对 from 行取审计 KEY SHARE 与随后的 FOR UPDATE，合并对 from 行取 FOR UPDATE——同点串行化，后得者锁内重验见新状态而拒（授予见 MERGED 拒 / 合并见 from 持 active grant 拒）；② 操作人恰为合并 keep → 授予的审计 KEY SHARE 排在 grantee 行锁之前，双方对 keep 行按序串行化、授予持 grantee 行锁时不再等 keep 行；③ 合并操作人恰为授予操作人（首轮实证死锁边）→ 授予对操作人行至多持审计 KEY SHARE，KEY SHARE × KEY SHARE 兼容共享、互不等待，独占足迹只剩 grantee 行（与合并 from 锁同点串行化）——**审计先行 + 仅 grantee 行锁唯一同时闭合僵尸 race、case-2、边 (b)**；④ 绑定/换手机号/登录确认/会话轮换等单身份行锁共享行串行化；全部取域 advisory 写路径（revoke / bootstrap / unbind CredentialUnbindService:122 / invitation InvitationService:65 / 登录确认换发 LoginConfirmationService:402 / 角色 RoleService:188,205,280 / 租户 TenantService:66,112,138）同域串行化。总图无环。
+3. **bootstrap 不修（维持首轮判断）**：表空时无在位管理员可授权合并，grantee 的并发 MERGED 不可达。
+4. **拒绝消息口径维持**：`"被授予身份已合并，不可授予管理授权"`（身份状态机仅 ACTIVE/MERGED，非 ACTIVE 即 MERGED）。
+
+### 验证（第二轮，任务书逐项）
+
+- **新增交错 C 死锁回归**（`grantVsMergeSameOperatorDeadlockRegression`）：同一管理员 A 并发授予 F 与合并 (from=F, keep=K)，A.id < F.id < K.id。持锁事务锁 K（合并第二把行锁）→ 合并真实 API 获 F 后阻塞于 K → 授予真实 API 持 A 后阻塞于 F → 释放 K → **RED（当前 HEAD 首轮修法，证据 `09-p1r2-red-c-deadlock.txt`）**：`deadlock detected`，Detail 完整互等环（"Process 55115 waits for ShareLock on transaction 47059; blocked by process 55114. Process 55114 waits for ShareLock on transaction 47060; blocked by process 55115. Where: while locking tuple (0,2) in relation \"identity\""），授予侧（lockStatusById:137）被 PG 杀退 → grant=[500]（鉴别断言 `expected: <[409]> but was: <[500]>` 失败；合并侧 200，终态一致分支通过）。
+- **GREEN（证据 `10-p1r2-green.txt`，`mvn clean test` 全量重编——含 compile/testCompile 段，闭合复审指出的编译证据缺口）**：交错 C 确定性通过——merge 200 / F MERGED / 零 grant / 零 ADMIN_GRANT 审计 / IDENTITY_MERGE 审计 1、grant 409；既有交错 A/B 原样通过（A 的同步点仍在 G：审计 target KEY SHARE 或 grantee FOR UPDATE 均阻塞于 G，双谓词探测同口径）。MergeIT 14/14 + AdminGrantIT 9/9 = 23/23 BUILD SUCCESS。
+- **全量门控（WSL）**：`./scripts/backend-pg-tests.sh` = **175/0/0/0**、BUILD SUCCESS（基线 172 + A/B 2 + C 1）。证据 `11-p1r2-gate.txt`。
+- **`git diff --check`**：`backend/` 变更文件干净（受保护脏文件未触碰）。
+
+### 未执行项（如实保留）
+
+- 既有僵尸授权（修复前已落库的 MERGED 身份 ACTIVE grant）不在本 P1 范围内清理——存量由复审裁断。
+- 交错 ②（操作人 = 合并 keep）无独立 IT：结构性不可达（审计 KEY SHARE 排前，无环可证），锁序图在 `grant()` javadoc 供复验。
+- 不勾 Task 15 checkbox、不刷新 dashboard、不宣称 T15/M4/GO/生产通过。
+
+### 交接（第二轮）
+
+- 提交后停止写入，再交独立 Codex/Astra 复验本 P1 第二轮修法（审计先行 + 仅 grantee 行锁）、既有交错 A/B/C 回归与受影响 grant/merge 路径；通过后再由另一独立代理执行 T15 最终任务验收。
