@@ -1658,3 +1658,35 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 ### 交接
 
 - T15 归属文件：后端主 10（AdminIdentityController/AdminAuditOpCode/AdminAuditService/IdentityService/SessionService + 新 MergeService/MergeException/CredentialConflictMergeException 3 + PC 静态 2 adjudicate.html/adjudicate.js）+ 测试 1（MergeIT）+ 证据/harness 5（01–05 五份日志 + t15-adjudicate-merge-check.js）+ 本记录。不 push。提交后停止写入，交产品经理安排两位独立 Codex/Astra 复审与最终验收；不勾 Task 15 checkbox、不刷新 dashboard、不安排下一任务。
+
+## Task 15 P1 修复：grant-under-MERGED 并发残差（2026-09-18，独立写入负责人，基线 e3b9c90）
+
+### 交付面（严格 P1 范围：`PlatformAdminGrantService.grant` 身份行锁 + 锁内重验；不重做 T15、不 push）
+
+- 修复 `grant()`：定位 grantee 后按 v3.1 协议取**操作人 + 被授予身份行 FOR UPDATE（id 升序）**，锁内重验 grantee 仍 ACTIVE；已 MERGED / 非 ACTIVE → `AdminGrantException`（同事务回滚：零 grant、零 ADMIN_GRANT 审计、零会话副作用）。既有 mapper 调用 `identityMapper.lockStatusById`（无新增 DDL/依赖/mapper 方法）。`MergeService` 类 javadoc 的残差 race 申报段落同步改为 P1 已闭合说明（仅文档）。
+- 文件：主 2（PlatformAdminGrantService + MergeService javadoc）+ 测试 1（MergeIT 增 2 交错测试 + grantIdOf 助手 + 类 javadoc）+ 证据 3（06/07/08）+ 本记录。
+
+### 判断决定（申报请复审裁断）
+
+1. **锁序（本轮画图，不引旧论证）**：grant 域 advisory → {操作人, grantee} 身份行 FOR UPDATE（id 升序，与合并 T15 双身份行锁同协议同序）→ insert grant / audit（FK KEY SHARE 全部自持）。逐交错评估：① grantee 恰为合并 from → 双方首锁同取较小 id 行，先得者推进完整、后得者锁内重验见对方提交新状态而拒（授予见 MERGED 拒 / 合并见 from 持 active grant 拒）——单向无环；② 操作人恰为合并 keep（操作人持 active grant，合并锁内已拒 from 持 active grant，不可能出现在 from 侧）→ 对 keep 行同序串行化无环；③ 绑定/换手机号/登录确认等单身份行锁共享行串行化；revoke/bootstrap 同域 advisory 串行化。总图无环。
+2. **操作人身份行锁是必要新增**：只锁 grantee 不锁操作人（任务书字面顺序）时，交错 ② 存在真实死锁——授予持 G 等审计 INSERT 的 operator FK KEY SHARE × 合并持 A(=keep) 等 G，双向互等，PG 死锁检测杀其一 → 500。操作人行锁（与 grantee 按 id 升序）即闭合此边；锁序仍保持任务书要求的「advisory 在最前、insert/audit 在身份行锁之后」链条。
+3. **bootstrap 不修**：表空时无在位管理员可授权合并，其 grantee 的并发 MERGED 不可达（reachability 论证，任务书最小范围只列 grant）。
+4. **拒绝消息口径**：`"被授予身份已合并，不可授予管理授权"`（只覆盖 MERGED 终端态；非 ACTIVE 非 MERGED 不存在——身份状态机仅 ACTIVE/MERGED，加宽松条件无实义，零防御性枚举）。
+
+### 验证（任务书逐项）
+
+- **IT 先红后绿（同一测试集两跑，固定基线 e3b9c90）**：RED `06-p1-red.txt`——交错 A `grantVsMergeMergeFirstPausedGrantRejectsInLock` 失败（`expected: <[409]> but was: <[200]>`：合并先提交 MERGED 后，在途授予对 MERGED 身份插入 ACTIVE grant 返回 200 = 僵尸授权残差真实复现）；交错 B `grantVsMergeGrantFirstMergeRejectsInLock` 通过（合并侧收口）。GREEN `07-p1-green.txt`：2/2 BUILD SUCCESS。两交错均真实锁等待/同步点（持锁事务 `FOR UPDATE` + 真实 UPDATE 分配 xid + `awaitNBlockedOnOurLock` / `awaitTupleWaiters` 钉阻塞，复用 MergeIT 既有模板）：A = 持锁事务以合并 from→MERGED 写先提交，在途授予阻塞于 G 行锁苏醒后锁内重验 409（修复前同一同步点阻塞于 insertGrant FK KEY SHARE）；B = 授予先提交 200，持锁事务锁 G（合并首锁位置）阻塞合并至释放，锁内见 from 持 active 管理授权 409。
+- **额外断言**（A 内）：零 grant、零 ADMIN_GRANT 审计、零会话副作用（预置平台会话未被触碰）、MERGED 身份不贡献在位计数（ACTIVE 计数恰 1）、停用最后一名真实管理员仍 409（僵尸 grant 未污染计数）。
+- **回归**：MergeIT 13/13 + AdminGrantIT 9/9 = 22/22。
+- **全量门控（WSL）**：`./scripts/backend-pg-tests.sh` = **174/0/0/0**、BUILD SUCCESS（基线 172 + 本任务 2）。证据 `08-p1-gate.txt`。
+- **`git diff --check`**：`backend/` 变更文件干净（受保护脏文件 miniapp/specs/.gitignore 为基线既有，未触碰）。
+
+### 未执行项（如实保留）
+
+- 既有僵尸授权（修复前已落库的 MERGED 身份 ACTIVE grant）不在本 P1 范围内清理——修复只闭合新授予路径；存量由复审裁断。
+- 交错 ②（操作人 = 合并 keep）无独立 IT：修复后结构性不可达（id 升序同协议，无环可证），锁序图在 `grant()` javadoc 供复验。
+- 不勾 Task 15 checkbox、不刷新 dashboard、不宣称 T15/M4/GO/生产通过。
+
+### 交接
+
+- 提交后停止写入，交独立 Codex/Astra 仅复验本 P1 与受影响 grant/merge 路径；通过后再由另一独立代理执行 T15 最终任务验收。

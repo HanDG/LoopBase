@@ -7,10 +7,12 @@ import com.loopbase.kernel.identity.domain.AuditScope;
 import com.loopbase.kernel.identity.domain.GrantorKind;
 import com.loopbase.kernel.identity.domain.GrantStatus;
 import com.loopbase.kernel.identity.domain.Identity;
+import com.loopbase.kernel.identity.domain.IdentityStatus;
 import com.loopbase.kernel.identity.domain.PlatformAdminGrant;
 import com.loopbase.kernel.identity.domain.Role;
 import com.loopbase.kernel.identity.domain.Session;
 import com.loopbase.kernel.identity.domain.SessionKind;
+import com.loopbase.kernel.identity.mapper.IdentityMapper;
 import com.loopbase.kernel.identity.mapper.PlatformAdminGrantMapper;
 import com.loopbase.kernel.identity.mapper.RoleMapper;
 import com.loopbase.kernel.identity.mapper.SessionMapper;
@@ -48,17 +50,20 @@ public class PlatformAdminGrantService {
     private final PlatformAdminGrantMapper grantMapper;
     private final RoleMapper roleMapper;
     private final SessionMapper sessionMapper;
+    private final IdentityMapper identityMapper;
     private final IdentityService identityService;
     private final AdminAuditService auditService;
     private final String bootstrapPhone;
 
     public PlatformAdminGrantService(PlatformAdminGrantMapper grantMapper, RoleMapper roleMapper,
-                                     SessionMapper sessionMapper, IdentityService identityService,
+                                     SessionMapper sessionMapper, IdentityMapper identityMapper,
+                                     IdentityService identityService,
                                      AdminAuditService auditService,
                                      @Value("${loopbase.admin.bootstrap-phone:}") String bootstrapPhone) {
         this.grantMapper = grantMapper;
         this.roleMapper = roleMapper;
         this.sessionMapper = sessionMapper;
+        this.identityMapper = identityMapper;
         this.identityService = identityService;
         this.auditService = auditService;
         this.bootstrapPhone = bootstrapPhone;
@@ -93,16 +98,50 @@ public class PlatformAdminGrantService {
         return new GrantView(grant.getId(), grantee.getId(), grantee.getPhone(), grant.getStatus());
     }
 
-    /** 既有管理员授予他人（被授予身份可无凭证——可认领状态，§3a）。 */
+    /**
+     * 既有管理员授予他人（被授予身份可无凭证——可认领状态，§3a）。
+     *
+     * <p>锁序（P1 修复，本轮画图）：grant 域 advisory → 操作人 + 被授予身份行 FOR UPDATE
+     * （v3.1 行锁协议，按 id 升序——与合并 T15 的双身份行锁同协议同序）→ insert grant /
+     * audit（FK KEY SHARE 全部自持）。锁内两个重验：操作人在位（TOCTOU 闭合）与 grantee
+     * 仍 ACTIVE（P1：并发合并提交后不得向 MERGED 身份插入 ACTIVE grant——僵尸 grant 污染
+     * 「至少一名在位」计数且 bootstrap 永久拒绝）。非 ACTIVE → 拒绝，同事务回滚：零 grant、
+     * 零 ADMIN_GRANT 审计、零会话副作用。
+     *
+     * <p>与合并逐交错评估（合并不取 grant 域 advisory——行锁是唯一互斥手段）：
+     * (1) grantee 恰为合并 from：双方首锁同取较小 id 行（授予的目标集 {操作人, grantee}
+     *     ∋ from）→ 先得者推进完整，后得者锁内重验见对方提交的新状态而拒绝（授予见
+     *     MERGED 拒；合并见 from 持 active grant 拒）——单向等待无环。
+     * (2) 操作人恰为合并 keep（操作人持 active grant，合并锁内已拒 from 持 active grant，
+     *     操作人不可能出现在 from 侧）：双方对 keep 行按同一 id 升序串行化，先得者推进，
+     *     后得者等待期间不持对方所需行——无环。若只锁 grantee 不锁操作人（既有形态），则
+     *     授予持 G 等审计 KEY SHARE × 合并持 A 等 G 互等成环（PG 死锁检测杀其一 → 500）
+     *     ——操作人行锁即闭合此边。
+     * (3) 与绑定 / 换手机号 / 登录确认等单身份行锁路径：共享行串行化，互持另一行不可能；
+     *     与 revoke / bootstrap 同域 advisory 串行化。总图无环。
+     */
     @Transactional
     public GrantView grant(String phone, Long operatorIdentityId) {
         grantMapper.advisoryXactLock(GRANT_DOMAIN_LOCK_KEY);
         // 锁内重校验操作人在位：Guard 事务外校验后操作人可能已被停用（TOCTOU 闭合点）
         requireActiveOperator(operatorIdentityId);
         Identity grantee = identityService.locateOrCreateByPhone(phone);
+        // v3.1 身份行锁（P1）：操作人 + grantee 按 id 升序 FOR UPDATE（与合并同协议——
+        // 交错单向串行化无环，锁序图见 javadoc）；grantee 锁内重验仍 ACTIVE，并发合并
+        // 已提交的 MERGED 必在此拒绝（零 grant / 零审计 / 零会话副作用——同事务回滚）。
+        long operatorId = operatorIdentityId;
+        long granteeId = grantee.getId();
+        long firstId = Math.min(operatorId, granteeId);
+        long secondId = Math.max(operatorId, granteeId);
+        String firstStatus = identityMapper.lockStatusById(firstId);
+        String secondStatus = identityMapper.lockStatusById(secondId);
+        String granteeStatus = granteeId == firstId ? firstStatus : secondStatus;
+        if (!IdentityStatus.ACTIVE.name().equals(granteeStatus)) {
+            throw new AdminGrantException("被授予身份已合并，不可授予管理授权");
+        }
         PlatformAdminGrant grant;
         try {
-            grant = insertGrant(grantee.getId(), GrantorKind.NATURAL_IDENTITY, operatorIdentityId);
+            grant = insertGrant(granteeId, GrantorKind.NATURAL_IDENTITY, operatorIdentityId);
         } catch (DuplicateKeyException e) {
             // uk_grant_grantee_active：该身份已有 active 行（重复授予）；locateOrCreate 未新建身份，回滚零损失
             throw new AdminGrantException("该身份已有在位管理授权");
@@ -110,8 +149,8 @@ public class PlatformAdminGrantService {
         auditService.record(AuditScope.PLATFORM,
                 AdminAuditOpCode.ADMIN_GRANT,
                 AdminOperatorKind.IDENTITY, operatorIdentityId,
-                grantee.getId(), affectedTenantsOf(grantee.getId()), "phone=" + phone);
-        return new GrantView(grant.getId(), grantee.getId(), grantee.getPhone(), grant.getStatus());
+                granteeId, affectedTenantsOf(granteeId), "phone=" + phone);
+        return new GrantView(grant.getId(), granteeId, grantee.getPhone(), grant.getStatus());
     }
 
     /**
