@@ -1,0 +1,19 @@
+M1 OK  预检正向 → GET 携带本页 token、三行结果渲染、执行按钮可见、零 merge POST
+M2 FAIL  AssertionError [ERR_ASSERTION]: 旧页不得以换入的 B 会话发出预检（视图随 token 错置） |  | 1 !== 0
+M3 FAIL  AssertionError [ERR_ASSERTION]: 迟到预检回包不得展开结果区 |  | false !== true
+M4 OK  预检不满足（keep 已合并）→ 冲突逐条渲染、「执行合并」隐藏
+M5 OK  预检 400 → 错误反馈可见、执行按钮隐藏、不跳转
+M6 OK  执行正向 → POST 携带本页 token、载荷正确、成功反馈、执行按钮收起
+M7 FAIL  AssertionError [ERR_ASSERTION]: 换入后点执行不得发出合并 POST（审计随 token 错置即错置） |  | 1 !== 0
+M8 FAIL  AssertionError [ERR_ASSERTION]: 迟到成功回包不写成功反馈（归属已失） | + actual - expected |
+M9 OK  执行 409（凭证冲突处置提示）→ 重新预检刷新冲突视图、处置文案由冲突节点承载、不跳转
+M10 FAIL  AssertionError [ERR_ASSERTION]: 本会话失效 → 回登录页 |  | '' !== 'login.html'
+M11 FAIL  AssertionError [ERR_ASSERTION]: 本会话失效 → 回登录页 |  | '' !== 'login.html'
+M12 FAIL  AssertionError [ERR_ASSERTION]: 卸载后迟到回包不写成功反馈 | + actual - expected |
+M13 FAIL  AssertionError [ERR_ASSERTION]: 事后 owns 失配（token 已变）→ 成功回包不落地 | + actual - expected |
+M14 OK  空手机号点预检 → 本地字段校验、零请求
+M-Q OK  回归：查询正向仍携带本页 token、身份摘要/凭证行渲染
+M-U OK  回归：解绑正向仍 POST 携带本页 token、成功反馈
+
+失败场景：M2、M3、M7、M8、M10、M11、M12、M13
+T15 页面自检未通过（RED 或回归）
