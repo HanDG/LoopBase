@@ -1747,3 +1747,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 ### 交接（第三轮）
 
 - 提交后停止写入，再交独立 Codex/Astra 复验本 P1 第三轮修法（Option B：操作人 NOKU + grantee FU id 升序 + 审计尾置）、既有交错 A/B/C/D 回归与受影响 grant/merge 路径；通过后再由另一独立代理执行 T15 最终任务验收。
+
+## Task 15 最终任务验收归档（2026-09-19，独立 Codex/Astra）
+
+- **裁决**：**T15 本地最终任务验收通过（Accept）**。固定范围 `5668d67...1e363b8` 覆盖 T15 实现、证据卫生及 P1 三轮 RED→GREEN 修复；未纳入 T16/T17 或既有 9 项脏文件。
+- **独立实测**：范围 `git diff --check` 通过；页面 harness 16/16、零残留 timer 与 JS 语法检查通过；WSL 定向 IT 48/48、全量 PG 门控 176/0/0/0（15 个集成测试类）均独立复现。
+- **验收结论**：合并原子性、双 identity 行锁、凭证/角色/会话/邀请归并、双身份审计、凭证冲突后的 T14 处置出口、绑定交错均符合 Task 15。P1 最终 Option B（操作人 NOKU、grantee FU、id 升序、审计尾置）已通过 grant-vs-merge A/B/C/D 真实 PostgreSQL 交错；不再产生僵尸授权或死锁。当前 `loopbase` 与 `loopbase_test` 均实测 `MERGED + ACTIVE grant = 0`，无本地存量清理项；若其他环境曾运行修复前并发路径，上线前仍须执行同一核查。
+- **证据边界**：真实浏览器/DevTools 双标签、真机与真实后端换入现场未执行，维持外部未就绪；本地 T15 通过不代表 M4、GO 或生产完成。
+- **状态同步**：产品经理已勾选 Task 15 五项计划步骤并刷新 dashboard；仅文档归档，未 push。T13–T15 已具备发起 M4 Astra 里程碑验收的任务级本地前置，下一步为独立 Astra 的 M4 里程碑复审与验收。
