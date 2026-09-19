@@ -25,4 +25,15 @@ public interface IdentityMapper extends BaseMapper<Identity> {
      */
     @Select("SELECT status FROM identity WHERE id = #{id} FOR UPDATE")
     String lockStatusById(@Param("id") long id);
+
+    /**
+     * 行锁取状态（P1 第三轮定稿）：SELECT … FOR NO KEY UPDATE——操作人身份行专用档位。
+     * 与 FOR KEY SHARE 兼容、与 FOR UPDATE / FOR NO KEY UPDATE 冲突（PG 行锁兼容矩阵：
+     * KEY SHARE 仅与 FOR UPDATE 冲突）：grant 对操作人行持 NOKU 时，合并尾部审计 INSERT
+     * 的 operator FK KEY SHARE 不受阻（边 (b) 闭合），同时操作人=合并 keep 时与合并的
+     * keep FOR UPDATE 仍构成同点串行化（case-2 闭合）。锁内重验语义同
+     * {@link #lockStatusById}。
+     */
+    @Select("SELECT status FROM identity WHERE id = #{id} FOR NO KEY UPDATE")
+    String lockStatusByIdNoKeyUpdate(@Param("id") long id);
 }

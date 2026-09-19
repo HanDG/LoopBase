@@ -55,12 +55,11 @@ import org.springframework.transaction.annotation.Transactional;
  * （当轮实测死锁，见 CredentialConflictMergeException javadoc）——改为合并事务回滚
  * （行锁已释放）后由控制器补写。
  *
- * <p>grant-vs-merge 并发（P1 修复）：grant() 审计先行（ADMIN_GRANT 审计的 operator/target
- * FK KEY SHARE 排在被授予身份行 FOR UPDATE 之前）+ 仅被授予身份行 FOR UPDATE，锁内重验
- * grantee 仍 ACTIVE——合并提交后授予锁内见 MERGED 拒绝，不再向 MERGED 身份插入 ACTIVE
- * grant（原「grant 不锁身份行 → 僵尸授权 + 惰性 401 兜底」残差 race 闭合；操作人身份行不
- * 取 FOR UPDATE，其独占足迹只剩 grantee 行——与合并 from 锁同点串行化，锁序图见
- * PlatformAdminGrantService.grant javadoc）。
+ * <p>grant-vs-merge 并发（P1 修复）：grant() 按 id 升序取操作人 + 被授予身份行锁——操作人
+ * 行 FOR NO KEY UPDATE（与合并尾部审计的 operator KEY SHARE 兼容共享）、grantee 行 FOR
+ * UPDATE（与合并 from/keep 锁同点串行化），锁内重验双方仍 ACTIVE——合并提交后授予锁内见
+ * MERGED 拒绝，不再向 MERGED 身份插入 ACTIVE grant（原「grant 不锁身份行 → 僵尸授权 +
+ * 惰性 401 兜底」残差 race 闭合，锁序图见 PlatformAdminGrantService.grant javadoc）。
  */
 @Service
 public class MergeService {

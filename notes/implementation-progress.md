@@ -1718,3 +1718,32 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 ### 交接（第二轮）
 
 - 提交后停止写入，再交独立 Codex/Astra 复验本 P1 第二轮修法（审计先行 + 仅 grantee 行锁）、既有交错 A/B/C 回归与受影响 grant/merge 路径；通过后再由另一独立代理执行 T15 最终任务验收。
+
+### 第三轮（2026-09-19，复审「Needs fix」→ (α) 边实证，Option B 定稿；上节判断决定 1–2 再次被取代）
+
+独立复审实证第二轮修法（审计先行 + 仅 grantee 行锁）打开了 case-2 反序向死锁边 (α)：操作人 = 合并 keep、grantee = 合并 from、from.id < keep.id 时——合并持 from-G FOR UPDATE 等 keep-A（升序第二锁）；授予审计先行：operator FK KEY SHARE 先落 keep-A（A 空闲——合并仅等待未持有）、target FK KEY SHARE 阻塞于 G——授予持 A-KS 等 G × 合并持 G 等 A-FU 互等成环 → 40P01 杀其一。复审方明确承担本轮责任：第二轮推荐（审计先行 + 仅 grantee 锁）为其给出且不完整（只分析了 operator ∉ 合并行集与 case-2 端点态，漏掉「持首锁等次锁」中间态），实现方忠实执行。复审穷举三配置后给出 Option B：双行 id 升序 + 操作人行 FOR NO KEY UPDATE、grantee 行 FOR UPDATE、审计回尾部——单一定点必顾此失彼（case-2 要同 id 升序触行；config (i) 要操作人触 ≤ NO KEY UPDATE 与 KEY SHARE 兼容），PG 恰有 FOR NO KEY UPDATE 这一中间档同时满足两者。
+
+### 判断决定（第三轮，按复审 Option B 最小修法）
+
+1. **锁序（本轮画图，不引旧论证）**：grant 域 advisory → 操作人在位重验（域内）→ 定位 grantee → **操作人 / grantee 按 id 升序取行锁——操作人行 FOR NO KEY UPDATE、grantee 行 FOR UPDATE**（新增 mapper `lockStatusByIdNoKeyUpdate`，v3.1 协议扩展档位）→ 锁内重验双方仍 ACTIVE → insert grant → **审计尾置**（F3 先例位置——行锁之后，audit INSERT 的 operator/target FK KEY SHARE 全部落在自持行上，无新等待点）→ commit。**审计必须尾置**：若保持第二轮审计先行，审计的 operator KEY SHARE 仍会在合并 keep-FU 请求前先落 keep 行——(α) 环在 Option B 下行锁下同样复发。
+2. **三配置矩阵（复审穷举，本轮实证核验）**：行锁兼容矩阵（PG 文档）——KEY SHARE 仅与 FOR UPDATE 冲突；FOR NO KEY UPDATE 与 FOR UPDATE / FOR NO KEY UPDATE 冲突、与 KEY SHARE 兼容。grant 触 {操作人, grantee}，合并触 {from, keep}：① 操作人 ∉ {from, keep}（含操作人 = 合并操作人）→ 操作人 NOKU 与合并尾部审计 operator KEY SHARE 兼容共享，grantee FU 与合并 from/keep FU 共享行串行化——无环（首轮双 FOR UPDATE 形态在此配置实证 40P01 边 (b)，NOKU 即闭合）；② 操作人 = keep、grantee = from（case-2 两序向）→ 双方行集同为 {操作人, grantee} = {from, keep}、均按 id 升序，共享最小行串行化，持首锁等次锁的中间态互持对方所需行不可能——无环（第二轮审计先行形态在此配置、from.id < keep.id 时实证 40P01 边 (α)）；③ grantee = keep → 共享 keep 行串行化——无环。
+3. **操作人锁内重验**：新增对称检查（与 grantee 同协议），非 ACTIVE → 拒绝。可达路径 = 存量僵尸操作人（MERGED 身份持 ACTIVE grant 行——requireActiveOperator 按 grant 表放行，锁内重验捕获 MERGED 拒绝）；正常操作人持 active grant，合并锁内已拒其作 from，不可达。
+4. **bootstrap 不修（维持前两轮判断）**；**拒绝消息**：操作人 / 被授予身份各自独立消息（`"操作人身份已合并，不可授予管理授权"` / `"被授予身份已合并，不可授予管理授权"`）。
+
+### 验证（第三轮，任务书逐项）
+
+- **新增交错 D 死锁回归**（`grantVsMergeOperatorKeepFromSmallerIdDeadlockRegression`）：操作人 = keep、grantee = from、from.id < keep.id（G 先建 → G.id 最小）。持锁事务锁 G（合并首锁位置）→ 合并真实 API 阻塞于 G → 授予真实 API 审计持 A-KS 后阻塞于 G → 释放 → **RED（当前 HEAD 第二轮修法，证据 `12-p1r3-red-d.txt`）**：`deadlock detected`，Detail 双向 ShareLock 环（"Process 66730 waits for ShareLock on transaction 48757; blocked by 66729. 66729 waits … 48756; blocked by 66730. Where: while locking updated version (0,3) of tuple in relation \"identity\"; SQL statement SELECT 1 FROM ONLY public.identity x WHERE id = $1 FOR KEY SHARE OF x"——授予审计 FK 语句），授予侧被杀退 → grant=[500]（鉴别断言 `expected: <[409]> but was: <[500]>` 失败；合并侧 200，终态一致分支通过）。
+- **钉点修正（如实申报）**：复审建议持锁事务钉 keep-A；实测该钉法在 HEAD 上**不触发死锁**（`merge=[200] grant=[409]` 全绿——释放后 A 按 FIFO 先授予先排队的合并 FU，合并推进完整，授予随后 409，非 RED）。(α) 成环要求授予在合并的 keep-FU 请求**之前**已持 operator-KS；钉 from-G 使授予审计持 A-KS 后确定性阻塞于 G（合并持 G 等待释放），释放后合并先得 G 再请求 A 即触环。RED/GREEN 均以 from-G 钉法为准。
+- **GREEN（证据 `13-p1r3-green.txt`，`mvn clean test` 含编译段）**：交错 D 确定性通过——merge 200 / G MERGED / 零 grant / 零 ADMIN_GRANT 审计 / IDENTITY_MERGE 审计 1、grant 409；连跑 3/3。交错 A/B/C 原样回归。MergeIT 15/15 + AdminGrantIT 9/9 = 24/24 BUILD SUCCESS。
+- **全量门控（WSL）**：`./scripts/backend-pg-tests.sh` = **176/0/0/0**、BUILD SUCCESS（基线 172 + A/B 2 + C 1 + D 1）。证据 `14-p1r3-gate.txt`。
+- **`git diff --check`**：`backend/` 变更文件干净（受保护脏文件未触碰）。
+
+### 未执行项（如实保留）
+
+- 既有僵尸授权（修复前已落库的 MERGED 身份 ACTIVE grant）不在本 P1 范围内清理——存量由复审裁断。
+- 交错 ② 的 keep.id < from.id 序向无独立 IT：与 from.id < keep.id 序向同构（共享最小行同点串行化，锁序图在 `grant()` javadoc 供复验）。
+- 不勾 Task 15 checkbox、不刷新 dashboard、不宣称 T15/M4/GO/生产通过。
+
+### 交接（第三轮）
+
+- 提交后停止写入，再交独立 Codex/Astra 复验本 P1 第三轮修法（Option B：操作人 NOKU + grantee FU id 升序 + 审计尾置）、既有交错 A/B/C/D 回归与受影响 grant/merge 路径；通过后再由另一独立代理执行 T15 最终任务验收。

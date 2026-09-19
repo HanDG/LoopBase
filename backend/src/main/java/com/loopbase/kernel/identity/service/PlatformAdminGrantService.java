@@ -101,40 +101,42 @@ public class PlatformAdminGrantService {
     /**
      * 既有管理员授予他人（被授予身份可无凭证——可认领状态，§3a）。
      *
-     * <p>锁序（P1 第二轮修复——复审实证 40P01 后定稿，本轮画图）：grant 域 advisory →
-     * 操作人在位重验（域内）→ 定位被授予身份 → ADMIN_GRANT 审计 INSERT（operator /
-     * target / tenant FK 对被授予身份、操作人、受影响租户取 FOR KEY SHARE——审计先行，
-     * revoke F3 同型位置交换；参数不依赖锁后结果，重排零语义）→ 被授予身份行 FOR UPDATE
-     * （v3.1 协议）→ insert grant（FK KEY SHARE 自持）→ commit。锁内重验：grantee 仍
-     * ACTIVE（P1：并发合并提交后不得向 MERGED 身份插入 ACTIVE grant——僵尸 grant 污染
-     * 「至少一名在位」计数且 bootstrap 永久拒绝）。非 ACTIVE → 拒绝，同事务回滚：零
-     * grant、零 ADMIN_GRANT 审计、零会话副作用。操作人在位由 requireActiveOperator 在
-     * 域 advisory 内闭合（并发 revoke 同域串行化；并发合并以操作人为 keep 不触碰其
-     * grant、以操作人为 from 因持 active grant 被合并锁内拒绝）——操作人身份行不取
-     * FOR UPDATE。
+     * <p>锁序（P1 第三轮定稿——两轮修法均被复审实证拒绝后穷举定形，本轮画图）：grant 域
+     * advisory → 操作人在位重验（域内）→ 定位被授予身份 → 操作人 / 被授予身份行按 id 升序
+     * 取行锁——操作人行 FOR NO KEY UPDATE、grantee 行 FOR UPDATE（v3.1 协议扩展档位）→
+     * 锁内重验双方仍 ACTIVE → insert grant → ADMIN_GRANT 审计 INSERT（尾置，FK KEY SHARE
+     * 全部落在自持行上，无新等待点）→ commit。非 ACTIVE（含并发合并已提交的 MERGED）→
+     * 拒绝，同事务回滚：零 grant、零 ADMIN_GRANT 审计、零会话副作用。操作人在位由
+     * requireActiveOperator 在域 advisory 内闭合（并发 revoke 同域串行化；并发合并以
+     * 操作人为 keep 不触碰其 grant、以操作人为 from 因持 active grant 被合并锁内拒绝）
+     * ——操作人行锁是锁序需要，非在位性来源。
      *
-     * <p>与合并逐交错评估（合并不取 grant 域 advisory——行锁是唯一互斥手段；「同一管理员
-     * 并发授予与合并」是必须覆盖的重叠，P1 第二轮实证边）：
-     * (1) grantee 恰为合并 from：授予对 from 行取审计 KEY SHARE 与随后的 FOR UPDATE，
-     *     合并对 from 行取 FOR UPDATE——同点串行化：先得者推进完整，后得者锁内重验见
-     *     对方提交的新状态而拒绝（授予见 MERGED 拒；合并见 from 持 active grant 拒）
-     *     ——单向等待无环。
-     * (2) 操作人恰为合并 keep（keep 可为在位管理员；操作人持 active grant，合并锁内已
-     *     拒 from 持 active grant，操作人不可能出现在 from 侧）：授予的审计 KEY SHARE
-     *     排在 grantee 行锁之前 → 双方对 keep 行按序串行化，授予持 grantee 行锁时不
-     *     再等 keep 行——无环。
-     * (3) 合并操作人恰为授予操作人（第二轮实证死锁边）：合并尾部审计对操作人行取
-     *     KEY SHARE——授予对操作人行至多持审计 KEY SHARE，KEY SHARE × KEY SHARE 兼容
-     *     共享、互不等待；授予独占足迹只剩 grantee 行 FOR UPDATE，与合并 from 锁同点
-     *     串行化——无环。首轮修法（操作人 + grantee 双行 FOR UPDATE、id 升序）在此重叠
-     *     上实证 40P01：授予持操作人行等 grantee 行 × 合并持 from/keep 至尾部审计对
-     *     操作人行 KEY SHARE 互等成环（PG 杀其一 → 500）——审计先行 + 仅 grantee 行锁
-     *     即闭合此边（双行锁回退为单锁，操作人行降至兼容的 KEY SHARE）。
-     * (4) 与绑定 / 换手机号 / 登录确认 / 会话轮换等单身份行锁路径：共享行串行化，互持
-     *     另一行不可能；与全部取域 advisory 的授权域写路径（revoke / bootstrap /
-     *     unbind CredentialUnbindService:122 / invitation 失效 InvitationService:65 /
-     *     登录确认换发 LoginConfirmationService:402 / 角色撤权转让 RoleService:188,205,280 /
-     *     租户开通停用 TenantService:66,112,138）同域串行化。总图无环。
+     * <p>与合并逐配置评估（合并不取 grant 域 advisory——行锁是唯一互斥手段；「同一管理员
+     * 并发授予与合并」是必须覆盖的重叠）。行锁兼容矩阵（PG 文档）：FOR KEY SHARE 仅与
+     * FOR UPDATE 冲突；FOR NO KEY UPDATE 与 FOR UPDATE / FOR NO KEY UPDATE 冲突、与
+     * FOR KEY SHARE 兼容。grant 触 {操作人行, grantee 行}，合并触 {from, keep}（双行
+     * FOR UPDATE id 升序，尾部审计对操作人行 KEY SHARE）：
+     * (i) 操作人 ∉ {from, keep}（含操作人 = 合并操作人）：授予的操作人 NOKU 与合并尾部
+     *     审计 operator KEY SHARE 兼容共享、互不等待；grantee FOR UPDATE 与合并
+     *     from/keep FOR UPDATE 共享行串行化（grantee ∉ {from, keep} 时无共享行，双向无
+     *     等待）——无环。（首轮双 FOR UPDATE 形态在此配置、操作人 &lt; from 时实证 40P01：
+     *     操作人 FOR UPDATE 堵合并尾部审计 KEY SHARE——b9176e1 交错 C。）
+     * (ii) 操作人 = keep、grantee = from（case-2，两序向）：双方行集同为
+     *     {操作人, grantee} = {from, keep}、均按 id 升序取行锁（授予的 grantee FOR
+     *     UPDATE × 合并的 from/keep FOR UPDATE 冲突档、授予的操作人 NOKU × 合并的
+     *     keep FOR UPDATE 冲突档）——共享最小行串行化：先得者推进完整，后得者锁内重验
+     *     见对方提交的新状态而拒绝（授予见 MERGED 拒；合并见 from 持 active grant 拒）；
+     *     持首锁等次锁的中间态下互持对方所需行不可能——无环。（第二轮审计先行 + 仅
+     *     grantee 行锁形态在此配置、from.id &lt; keep.id 时实证 40P01：授予审计 operator
+     *     KEY SHARE 先落 keep 行、target KEY SHARE 阻塞于 from × 合并持 from 等 keep
+     *     FOR UPDATE 互等成环——(α) 边，第三轮测试 D。）
+     * (iii) grantee = keep：共享 keep 行串行化（grantee FOR UPDATE × 合并 keep FOR
+     *     UPDATE），其余行各自持有互不等待——无环。
+     * 与绑定 / 换手机号 / 登录确认 / 会话轮换等单身份行锁路径：共享行串行化，互持另一行
+     * 不可能；与全部取域 advisory 的授权域写路径（revoke / bootstrap / unbind
+     * CredentialUnbindService:122 / invitation 失效 InvitationService:65 / 登录确认换发
+     * LoginConfirmationService:402 / 角色撤权转让 RoleService:188,205,280 / 租户开通停用
+     * TenantService:66,112,138）同域串行化。总图无环。
      */
     @Transactional
     public GrantView grant(String phone, Long operatorIdentityId) {
@@ -142,19 +144,25 @@ public class PlatformAdminGrantService {
         // 锁内重校验操作人在位：Guard 事务外校验后操作人可能已被停用（TOCTOU 闭合点）
         requireActiveOperator(operatorIdentityId);
         Identity grantee = identityService.locateOrCreateByPhone(phone);
+        long operatorId = operatorIdentityId;
         long granteeId = grantee.getId();
-        // 审计先行（revoke F3 同型位置交换，锁序图见 javadoc）：ADMIN_GRANT 审计 INSERT
-        // 的 operator/target FK KEY SHARE 排到 grantee 行锁之前——授予对操作人行至多持
-        // KEY SHARE（与合并审计的 operator KEY SHARE 兼容共享，40P01 边不可达），独占
-        // 足迹只剩 grantee 行 FOR UPDATE（与合并 from 锁同点串行化）。参数不依赖锁后
-        // 结果，重排零语义；拒绝 / 重复授予时同事务回滚 → 零审计原样。
-        auditService.record(AuditScope.PLATFORM,
-                AdminAuditOpCode.ADMIN_GRANT,
-                AdminOperatorKind.IDENTITY, operatorIdentityId,
-                granteeId, affectedTenantsOf(granteeId), "phone=" + phone);
-        // v3.1 身份行锁（P1）：grantee 行 FOR UPDATE，锁内重验仍 ACTIVE——并发合并已提交
-        // 的 MERGED 必在此拒绝（零 grant / 零审计 / 零会话副作用——同事务回滚）
-        String granteeStatus = identityMapper.lockStatusById(granteeId);
+        // v3.1 身份行锁（P1 第三轮定稿，锁序图见 javadoc）：操作人 / grantee 按 id 升序取
+        // 行锁——操作人行 FOR NO KEY UPDATE（与合并尾部审计 operator KEY SHARE 兼容，
+        // 边 (b) 不复发）、grantee 行 FOR UPDATE（与合并 from/keep 锁同点串行化）。
+        // 锁内重验双方仍 ACTIVE：并发合并已提交的 MERGED 必在此拒绝（零 grant / 零审计 /
+        // 零会话副作用——同事务回滚）。
+        String operatorStatus;
+        String granteeStatus;
+        if (operatorId < granteeId) {
+            operatorStatus = identityMapper.lockStatusByIdNoKeyUpdate(operatorId);
+            granteeStatus = identityMapper.lockStatusById(granteeId);
+        } else {
+            granteeStatus = identityMapper.lockStatusById(granteeId);
+            operatorStatus = identityMapper.lockStatusByIdNoKeyUpdate(operatorId);
+        }
+        if (!IdentityStatus.ACTIVE.name().equals(operatorStatus)) {
+            throw new AdminGrantException("操作人身份已合并，不可授予管理授权");
+        }
         if (!IdentityStatus.ACTIVE.name().equals(granteeStatus)) {
             throw new AdminGrantException("被授予身份已合并，不可授予管理授权");
         }
@@ -165,6 +173,12 @@ public class PlatformAdminGrantService {
             // uk_grant_grantee_active：该身份已有 active 行（重复授予）；locateOrCreate 未新建身份，回滚零损失
             throw new AdminGrantException("该身份已有在位管理授权");
         }
+        // 审计尾置（F3 先例位置——行锁之后）：audit INSERT 的 operator/target FK KEY
+        // SHARE 全部落在自持行上（操作人 NOKU、grantee FU 自兼容），无新等待点
+        auditService.record(AuditScope.PLATFORM,
+                AdminAuditOpCode.ADMIN_GRANT,
+                AdminOperatorKind.IDENTITY, operatorIdentityId,
+                granteeId, affectedTenantsOf(granteeId), "phone=" + phone);
         return new GrantView(grant.getId(), granteeId, grantee.getPhone(), grant.getStatus());
     }
 
