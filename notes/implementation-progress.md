@@ -1755,3 +1755,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **验收结论**：合并原子性、双 identity 行锁、凭证/角色/会话/邀请归并、双身份审计、凭证冲突后的 T14 处置出口、绑定交错均符合 Task 15。P1 最终 Option B（操作人 NOKU、grantee FU、id 升序、审计尾置）已通过 grant-vs-merge A/B/C/D 真实 PostgreSQL 交错；不再产生僵尸授权或死锁。当前 `loopbase` 与 `loopbase_test` 均实测 `MERGED + ACTIVE grant = 0`，无本地存量清理项；若其他环境曾运行修复前并发路径，上线前仍须执行同一核查。
 - **证据边界**：真实浏览器/DevTools 双标签、真机与真实后端换入现场未执行，维持外部未就绪；本地 T15 通过不代表 M4、GO 或生产完成。
 - **状态同步**：产品经理已勾选 Task 15 五项计划步骤并刷新 dashboard；仅文档归档，未 push。T13–T15 已具备发起 M4 Astra 里程碑验收的任务级本地前置，下一步为独立 Astra 的 M4 里程碑复审与验收。
+
+## M4 本地里程碑验收归档（2026-09-20，独立 Codex/Astra）
+
+- **裁决**：**M4 本地里程碑验收通过（Accept）**。T13（授权与审计）、T14（解绑裁决与重绑）及 T15（合并与手机号释放，含 P1 三轮修复）在权限、事务、审计、并发和页面归属上共同闭合。
+- **独立实测**：三段固定范围 `git diff --check`、三套 PC harness（18/14/16 场景与零残留 timer）、五类定向 IT 48/48 均通过；WSL 隔离测试库 `loopbase_test` 的全量 PG 门控为 176/0/0/0、15 个集成测试类实际执行。开发库未用于测试写入。
+- **关键裁决**：grant × merge A/B/C/D 真实 PostgreSQL 交错已闭合，Option B 无僵尸 grant 或 40P01；本地 `loopbase` 与 `loopbase_test` 实测 `MERGED + ACTIVE grant = 0`。审计追溯覆盖授权、查询、解绑、合并拒绝与处置出口链。
+- **边界与后续**：真实浏览器/DevTools 双标签、真实微信、真机和真实后端换入现场仍为 M5 外部未就绪项。其他曾运行修复前代码的环境，上线前须查询 `MERGED + ACTIVE grant` 并清零。M4 本地通过不代表 GO 或生产完成；下一阶段为 M5 用户现场验收（T16/T17）。
+- **状态同步**：dashboard 已刷新；仅文档归档，未 push。
