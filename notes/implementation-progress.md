@@ -1763,3 +1763,61 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **关键裁决**：grant × merge A/B/C/D 真实 PostgreSQL 交错已闭合，Option B 无僵尸 grant 或 40P01；本地 `loopbase` 与 `loopbase_test` 实测 `MERGED + ACTIVE grant = 0`。审计追溯覆盖授权、查询、解绑、合并拒绝与处置出口链。
 - **边界与后续**：真实浏览器/DevTools 双标签、真实微信、真机和真实后端换入现场仍为 M5 外部未就绪项。其他曾运行修复前代码的环境，上线前须查询 `MERGED + ACTIVE grant` 并清零。M4 本地通过不代表 GO 或生产完成；下一阶段为 M5 用户现场验收（T16/T17）。
 - **状态同步**：dashboard 已刷新；仅文档归档，未 push。
+## Task 15 P1 修复：adjudicate 合并页静态 DOM 绑定缺陷（2026-09-20，唯一写入负责人，基线 57768c7）
+
+### 浏览器现场（真实 DevTools 确认的 P1）
+
+- `adjudicate.js:248` 顶层执行 `el('adjudicate-merge-precheck').addEventListener(...)` 抛
+  `TypeError: Cannot read properties of null (reading 'addEventListener')`：`el()` =
+  `document.getElementById()`，而 `adjudicate.html` 该按钮只有 `data-adjudicate-merge-precheck`
+  无 `id`。顶层同步异常使脚本在 248 行中止——后续 263 行合并 submit、269 行 logout、
+  303 行 beforeunload、304 行 `loadPage()` 均不注册：页面加载即确定性全功能失效。
+
+### 交付面（严格本 P1 范围：静态前端 DOM 绑定，零后端/API/锁序/会话语义改动，不 push）
+
+- **完整扫描（要求 3，非只修已知点）**：`el('...')` 全部 21 个唯一目标 × 真实 HTML id 逐项核对，
+  同型缺失共 **6 处**（全在 T15 合并区，T14 区全部健全）：`adjudicate-merge-precheck`（248）、
+  `adjudicate-merge-submit`（148/170/187）、`adjudicate-merge-result`（136/169）、
+  `adjudicate-merge-summary`（138）、`adjudicate-merge-conflicts`（142）、
+  `adjudicate-merge-tenants`（145）。只补 precheck 按钮后点击预检仍会在 `renderMergePrecheck`
+  首行二次崩溃——一次闭合全部 6 点。`setFeedback`/`setFieldError` 的
+  `querySelector('[data-adjudicate-…]')` 目标已核对全部存在。
+- **最小修复**：`adjudicate.html` 合并区 6 个元素补与 JS 逐字一致的 `id`（沿用文件既有
+  `id` + `data-*` 双属性模式，如查询表单）。其余 15 行零改动。
+
+### 验证（要求 4–7 逐项）
+
+- **静态 id 契约（要求 4，加入既有 harness）**：S1 步骤直接 `fs.readFileSync` 真实
+  `adjudicate.html`，正则提取真实 `adjudicate.js` 全部 `el('...')` 目标，逐项断言 HTML 含
+  `id="<目标>"`——零 mock DOM、零手工 id 清单。mock DOM 按需物化 id 无法暴露此缺陷
+  （基线 16 场景全过），S1 是唯一判别面。
+- **RED（要求 5，基线真实 HTML）**：`node notes/t15-evidence/t15-adjudicate-merge-check.js`
+  → 证据 `15-static-id-red.txt`：S1 FAIL，缺失清单 =
+  `adjudicate-merge-result、adjudicate-merge-summary、adjudicate-merge-conflicts、
+  adjudicate-merge-tenants、adjudicate-merge-submit、adjudicate-merge-precheck`；
+  M1–M14、M-Q、M-U 16 场景全过（mock 判别面不受影响）。退出码 1。
+- **GREEN（要求 6，补 id 后）**：同一命令 → 证据 `16-static-id-green.txt`：S1 + 16 场景
+  **17/17 全过、零残留定时器**，退出码 0。
+- **语法（要求 7）**：`node --check backend/src/main/resources/static/adjudicate.js` 与
+  `node --check notes/t15-evidence/t15-adjudicate-merge-check.js` 均通过。
+- **`git diff --check`（要求 7）**：本 P1 改动文件（adjudicate.html / harness / 证据）干净；
+  基线既有 9 项脏文件原样保留未触碰（`miniapp/project.config.json` 的既有 trailing
+  whitespace 属受保护脏文件，不在本 P1 范围内）。
+- **PG 门控（要求 8，如实）**：**未跑**——纯静态前端资源修复，无 PG/锁序/事务变更，未虚构门控。
+
+### 复验提示（要求 9，现场事实）
+
+- 静态资源由 Spring Boot 同源托管，服务端需**重新构建/重启**后用户**硬刷新**（缓存）
+  方可复验；修复前环境遗留仅此前端资源，无数据侧清理项。
+
+### 未执行项与边界
+
+- 真实浏览器硬刷新复验、真实后端换入现场未执行（本轮为 Node harness + DevTools 已确认
+  现场报错证据）。
+- 不勾 Task 15 checkbox、不刷新 dashboard、不宣称 T15/M4/GO/生产通过。
+
+### 交接
+
+- 归属文件：代码 1（`backend/src/main/resources/static/adjudicate.html`）+ harness 1
+  （`notes/t15-evidence/t15-adjudicate-merge-check.js`）+ 证据 2（15/16）+ 本记录，四次独立
+  提交（代码 → harness → 证据 → 记录）。不 push。提交后停止写入，交独立复审。
