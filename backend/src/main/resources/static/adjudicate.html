@@ -96,15 +96,15 @@
             <p id="adjudicate-merge-keep-error" class="tenants-page__field-error" data-adjudicate-field-error="mergeKeep" role="alert" hidden></p>
           </div>
           <div class="tenants-page__actions">
-            <button class="tenants-page__button tenants-page__button--secondary" data-adjudicate-merge-precheck type="button">预检合并条件</button>
-            <button class="tenants-page__button" data-adjudicate-merge-submit type="submit" hidden>执行合并</button>
+            <button id="adjudicate-merge-precheck" class="tenants-page__button tenants-page__button--secondary" data-adjudicate-merge-precheck type="button">预检合并条件</button>
+            <button id="adjudicate-merge-submit" class="tenants-page__button" data-adjudicate-merge-submit type="submit" hidden>执行合并</button>
           </div>
           <div class="tenants-page__feedback" data-adjudicate-feedback="merge-error" id="adjudicate-merge-error" role="alert" aria-live="assertive" hidden></div>
           <div class="tenants-page__feedback tenants-page__feedback--success" data-adjudicate-feedback="merge-success" id="adjudicate-merge-success" role="status" aria-live="polite" hidden></div>
-          <div class="tenants-page__merge-result" data-adjudicate-merge-result hidden>
-            <p class="tenants-page__hint" data-adjudicate-merge-summary aria-live="polite"></p>
-            <p class="tenants-page__hint" data-adjudicate-merge-conflicts aria-live="polite"></p>
-            <p class="tenants-page__hint" data-adjudicate-merge-tenants aria-live="polite"></p>
+          <div id="adjudicate-merge-result" class="tenants-page__merge-result" data-adjudicate-merge-result hidden>
+            <p id="adjudicate-merge-summary" class="tenants-page__hint" data-adjudicate-merge-summary aria-live="polite"></p>
+            <p id="adjudicate-merge-conflicts" class="tenants-page__hint" data-adjudicate-merge-conflicts aria-live="polite"></p>
+            <p id="adjudicate-merge-tenants" class="tenants-page__hint" data-adjudicate-merge-tenants aria-live="polite"></p>
           </div>
         </form>
       </section>
