@@ -1775,7 +1775,7 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 
 ### 交付面（严格本 P1 范围：静态前端 DOM 绑定，零后端/API/锁序/会话语义改动，不 push）
 
-- **完整扫描（要求 3，非只修已知点）**：`el('...')` 全部 21 个唯一目标 × 真实 HTML id 逐项核对，
+- **完整扫描（要求 3，非只修已知点）**：`el('...')` 全部 22 个唯一目标 × 真实 HTML id 逐项核对，
   同型缺失共 **6 处**（全在 T15 合并区，T14 区全部健全）：`adjudicate-merge-precheck`（248）、
   `adjudicate-merge-submit`（148/170/187）、`adjudicate-merge-result`（136/169）、
   `adjudicate-merge-summary`（138）、`adjudicate-merge-conflicts`（142）、
@@ -1821,3 +1821,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 归属文件：代码 1（`backend/src/main/resources/static/adjudicate.html`）+ harness 1
   （`notes/t15-evidence/t15-adjudicate-merge-check.js`）+ 证据 2（15/16）+ 本记录，四次独立
   提交（代码 → harness → 证据 → 记录）。不 push。提交后停止写入，交独立复审。
+
+## Task 15 页面 P1 定向最终验收归档（2026-09-20，独立 Codex/Terra）
+
+- **裁决**：**Accept**。固定范围 `57768c7...32dee55` 仅含合并页静态 DOM 绑定的六个 id 修复、S1 静态契约、RED/GREEN 证据、进度记录及证据空白卫生；无后端、API、权限、锁序或会话语义变更，既有 9 项脏文件原样保留。
+- **独立实测**：区间 `git diff --check` 无输出；真实 HTML 的 22 个唯一 `el('...')` 目标均有对应 id；RED 在基线精确列出六项缺失 id 且仅 S1 失败；HEAD 的 S1 与 M1–M14、M-Q、M-U 共 17/17 通过、零残留 timer、两项 Node 语法检查通过。32dee55 仅清理 RED 证据首行尾随空格。
+- **现场证据**：独立验收与用户均在重建/重启后端后硬刷新 `/adjudicate.html`；无 `adjudicate.js:248` TypeError，页面 banner 渲染且预检按钮可用。favicon 401 是不影响本路径的独立观察项。
+- **边界**：本 Accept 仅闭合 T15 合并页面现场 P1，不重宣 T15/M4，不代表 M5、GO 或生产完成。真实微信、真机与双标签会话归属仍为 M5 外部未就绪项；纯静态修复未跑 PG 门控。
+- **状态同步**：本轮未新增或重勾计划步骤；dashboard 仅重新生成以保持汇总与主记录一致，M5 状态不变；仅文档归档，未 push。
