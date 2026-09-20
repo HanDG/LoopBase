@@ -1,4 +1,4 @@
-S1 FAIL  AssertionError [ERR_ASSERTION]: 真实 HTML 缺失的 id（getElementById 返回 null → 顶层/交互崩溃）: adjudicate-merge-result、adjudicate-merge-summary、adjudicate-merge-conflicts、adjudicate-merge-tenants、adjudicate-merge-submit、adjudicate-merge-precheck | + actual - expected | 
+S1 FAIL  AssertionError [ERR_ASSERTION]: 真实 HTML 缺失的 id（getElementById 返回 null → 顶层/交互崩溃）: adjudicate-merge-result、adjudicate-merge-summary、adjudicate-merge-conflicts、adjudicate-merge-tenants、adjudicate-merge-submit、adjudicate-merge-precheck | + actual - expected |
 M1 OK  预检正向 → GET 携带本页 token、三行结果渲染、执行按钮可见、零 merge POST
 M2 OK  换入后点预检 → 零请求、B-token 保留、只回登录页（T-V 型）
 M3 OK  预检在途换入 → 迟到成功回包不渲染、执行按钮不现、B-token 保留（T-I 型变体）
