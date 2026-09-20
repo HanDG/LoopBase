@@ -144,6 +144,25 @@ const submitForm = (page, formId, values) => {
 };
 
 (async () => {
+  /* ================= S1：静态 id 契约（直接读真实 HTML，不依赖 mock DOM） =================
+   * P1（2026-09-20 现场）：adjudicate.js 全部 el('...') 目标必须在真实 adjudicate.html 中
+   * 存在对应 id。T15 合并区只写 data-* 属性漏写 id → el() = getElementById 返回 null →
+   * 页面加载顶层 addEventListener 抛 TypeError，后续 submit/logout/beforeunload/loadPage
+   * 全不注册（DevTools 确认）。mock DOM 按需物化 id 无法暴露此缺陷——本契约逐字读真实
+   * HTML/JS 源核对，不维护手工 id 清单。 */
+
+  await step('S1', '静态契约：adjudicate.js 每个 el(\'...\') 目标在真实 adjudicate.html 中都有对应 id', async () => {
+    const htmlSrc = fs.readFileSync(path.join(staticDir, 'adjudicate.html'), 'utf8');
+    // adjudicateSrc 默认即真实 adjudicate.js（T15_ADJUDICATE_SRC 仅历史 RED 变体复现用，本契约不依赖它）
+    const elTargets = [...new Set(
+      [...adjudicateSrc.matchAll(/el\('([^']+)'\)/g)].map(m => m[1])
+    )];
+    assert.ok(elTargets.length > 0, 'adjudicate.js 至少含一个 el() 调用（契约非空）');
+    const missing = elTargets.filter(id => !htmlSrc.includes('id="' + id + '"'));
+    assert.deepStrictEqual(missing, [],
+      '真实 HTML 缺失的 id（getElementById 返回 null → 顶层/交互崩溃）: ' + missing.join('、'));
+  });
+
   /* ================= M 组：adjudicate.js 合并区 ================= */
 
   await step('M1', '预检正向 → GET 携带本页 token、三行结果渲染、执行按钮可见、零 merge POST', async () => {
