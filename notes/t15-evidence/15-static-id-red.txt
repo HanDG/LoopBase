@@ -1,0 +1,20 @@
+S1 FAIL  AssertionError [ERR_ASSERTION]: 真实 HTML 缺失的 id（getElementById 返回 null → 顶层/交互崩溃）: adjudicate-merge-result、adjudicate-merge-summary、adjudicate-merge-conflicts、adjudicate-merge-tenants、adjudicate-merge-submit、adjudicate-merge-precheck | + actual - expected | 
+M1 OK  预检正向 → GET 携带本页 token、三行结果渲染、执行按钮可见、零 merge POST
+M2 OK  换入后点预检 → 零请求、B-token 保留、只回登录页（T-V 型）
+M3 OK  预检在途换入 → 迟到成功回包不渲染、执行按钮不现、B-token 保留（T-I 型变体）
+M4 OK  预检不满足（keep 已合并）→ 冲突逐条渲染、「执行合并」隐藏
+M5 OK  预检 400 → 错误反馈可见、执行按钮隐藏、不跳转
+M6 OK  执行正向 → POST 携带本页 token、载荷正确、成功反馈、执行按钮收起
+M7 OK  换入后点执行 → 零请求、B-token 保留、只回登录页（T-V 型）
+M8 OK  执行在途换入 → 迟到成功回包不落地（不写成功反馈、执行按钮保留）
+M9 OK  执行 409（凭证冲突处置提示）→ 重新预检刷新冲突视图、处置文案由冲突节点承载、不跳转
+M10 OK  预检 401（本会话失效）→ token 清除、回登录页
+M11 OK  执行 401（本会话失效）→ token 清除、回登录页
+M12 OK  执行在途 beforeunload → 页面已卸载（flowSeq 递增）→ 迟到回包不落地
+M13 OK  守卫后中途变值 → POST Authorization 仍锚定 pageToken；回包不落地（T-W 型）
+M14 OK  空手机号点预检 → 本地字段校验、零请求
+M-Q OK  回归：查询正向仍携带本页 token、身份摘要/凭证行渲染
+M-U OK  回归：解绑正向仍 POST 携带本页 token、成功反馈
+
+失败场景：S1
+T15 页面自检未通过（RED 或回归）
