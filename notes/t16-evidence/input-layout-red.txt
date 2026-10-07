@@ -1,0 +1,1 @@
+INPUT_CLIPS: selector=#profile-new-phone, box=22.3984375, padding=9/9, textLine=21, availableMax=4.3984375
