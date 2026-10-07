@@ -1876,3 +1876,12 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - **逐类门控**：用仅位于证据目录的 [Windows 原生报告检查](t16-evidence/check-windows-pg-reports.ps1)复用现有门控口径：javap 排除抽象/接口/内部类，具体类必须新报告、非零执行、非全跳过且无失败；**15 个具体 IT 类全部通过**。见 [GREEN](t16-evidence/windows-pg-gate-green.txt)。以未来起点运行同一检查，正确拒绝失效报告，见 [反例](t16-evidence/windows-pg-gate-stale-rejected.txt)。检查器初版将 javap 输出管道提前截断导致其退出码非零，已先完整收集再取声明，复验通过；此为证据检查器适配，不是业务回归失败。
 - **数据与现场保留**：开发库 identity/credential/tenant/role/grant/invitation 联合数据指纹前后均为 `819770e4c65ee63f4ab2c6d452bf0730`，invitation=4 仍 PENDING，原 real 模式 Windows 后端 PID 60824 仍监听 8090。测试未重置用户绑定、测试商户或邀请；不归档原始系统属性/凭据日志，仅保留计数与无密钥报告。
 - **交接边界**：本轮自动复核闭合，真实前台/冲突拒绝/真机/管理员旅程和既有 T7/M1 归档仍为后续缺口。不勾 T16/T17、不更新 dashboard、不宣称 M5/GO/生产；后续优先商户/用户权限与业务，平台管理员功能保留冻结，未 push。
+
+### 两个小程序页面功能补齐（2026-10-07，Windows）
+
+- **授权与归属**：用户明确要求补齐“我的”退出登录及老板员工管理撤销前台权限。Codex 当前主代理为唯一写入负责人（本会话未显式指定执行模型）；独立 Standards/Spec 代理只读复核。代码区间 `fc67c24...2f7cd6f`，详见 [页面补齐与复核记录](t16-evidence/2026-10-07-page-closeout.md)。
+- **结果**：profile 调用既有 logout 端点，200/当前 401 后回主动登录的签出页；网络失败保留会话可重试。staff 仅已加入 FRONTDESK 行显示撤权按钮，原生确认后使用服务端 roleId 调用既有老板撤权接口并重新加载列表。员工 DTO 仅增量补 roleId，没有新增端点、DDL 或平台管理功能。
+- **异步与测试**：共享 request 在 401 清 token 之前核对调用页面归属；profile/staff 请求覆盖同 token 不同代次及隐藏/重新显示的迟到回包。新增检查 RED 18 项失败 → GREEN 18/18；后端员工编号断言 RED `[null, null]` → GREEN；全部 9 个页面检查脚本通过；Windows 独立 `loopbase_test` 全量 **178/178、零跳过**，15 个具体 IT 本次新报告通过门控。证据及实际测试命令见链接记录。
+- **独立复核**：Standards 0 findings、Spec 0 findings。Standards 另以固定提交快照独立运行 18/18，未使用 dirty index 或 dirty T10 harness；仅回退共享 request 时 3 项迟到 401 反例失败，证明新检查能够暴露旧实现问题。此为独立技术复核，不替代阶段最终裁决。
+- **本机更新与边界**：新包构建并更新已核对归属的 Windows 本机后端，PID=25460、8090、real 模式；无会话 `/api/me` 为预期 401。更新服务前后开发库 6 组业务数据摘要一致（本次算法 `e21af40ce6f2010c892229796954ed7c`），tenant=3 仍只有 identity=11 的 ACTIVE OWNER，invitation=4 仍 PENDING。未伪造前台加入，撤权按钮等待实际已加入前台。
+- **交接**：仅提交明确归属变更，index.js 原有未选择 fake 身份保护及其他 unknown dirty 均保留未提交；AppSecret/env 未进入提交，未 push。用户重新编译即可检查新增退出入口；前台撤权现场、真机、管理员流程与 T7/M1 最终归档仍待补。不勾 T16/T17、不刷新 dashboard、不宣称整片、M5/GO/生产已完成。
