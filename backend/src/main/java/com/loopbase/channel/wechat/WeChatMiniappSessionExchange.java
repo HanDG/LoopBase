@@ -2,9 +2,12 @@ package com.loopbase.channel.wechat;
 
 import com.loopbase.kernel.identity.port.MiniappExchangeException;
 import com.loopbase.kernel.identity.port.MiniappSessionExchange;
+import java.util.ArrayList;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -23,7 +26,13 @@ public class WeChatMiniappSessionExchange implements MiniappSessionExchange {
     public WeChatMiniappSessionExchange(RestClient.Builder builder,
                                         @Value("${loopbase.wechat.appid:}") String appid,
                                         @Value("${loopbase.wechat.secret:}") String secret) {
-        this.restClient = builder.build();
+        // 微信现场返回 JSON 内容但 Content-Type 为 text/plain；仅本适配器接受该类型。
+        var jsonConverter = new MappingJackson2HttpMessageConverter();
+        var mediaTypes = new ArrayList<>(jsonConverter.getSupportedMediaTypes());
+        mediaTypes.add(MediaType.TEXT_PLAIN);
+        jsonConverter.setSupportedMediaTypes(mediaTypes);
+        this.restClient = builder.clone()
+                .messageConverters(converters -> converters.add(0, jsonConverter)).build();
         this.appid = appid;
         this.secret = secret;
     }

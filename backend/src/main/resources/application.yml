@@ -1,6 +1,8 @@
 spring:
   application:
     name: loopbase
+  config:
+    import: "optional:file:./loopbase-local.env[.properties]"
   datasource:
     url: jdbc:postgresql://localhost:55432/loopbase
     username: loopbase
@@ -20,7 +22,7 @@ server:
 loopbase:
   wechat:
     mode: fake
-    appid: ""             # 空占位：真实凭证经环境变量注入，不入仓库（T16 接真）
+    appid: ""             # 空占位：本机 loopbase-local.env 或环境变量覆盖（T16 接真）
     secret: ""
   admin:
     bootstrap-phone: ""   # 空占位：部署时经环境变量注入（真实凭证纪律：密钥不入仓库）
