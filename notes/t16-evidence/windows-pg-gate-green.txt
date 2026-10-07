@@ -1,0 +1,16 @@
+com.loopbase.channel.admin.AdminAuditQueryIT: tests=7, skipped=0
+com.loopbase.channel.admin.AdminGrantIT: tests=9, skipped=0
+com.loopbase.channel.admin.AdminTenantIT: tests=9, skipped=0
+com.loopbase.channel.admin.AdminTenantRolesIT: tests=3, skipped=0
+com.loopbase.channel.admin.CredentialUnbindIT: tests=10, skipped=0
+com.loopbase.channel.admin.MergeIT: tests=15, skipped=0
+com.loopbase.channel.admin.TenantGovernanceIT: tests=16, skipped=0
+com.loopbase.channel.auth.IdentityPhoneIT: tests=10, skipped=0
+com.loopbase.channel.auth.InvitationConsumptionIT: tests=3, skipped=0
+com.loopbase.channel.auth.LoginConfirmationIT: tests=22, skipped=0
+com.loopbase.channel.auth.MiniappAuthIT: tests=14, skipped=0
+com.loopbase.channel.auth.TenantSessionIT: tests=15, skipped=0
+com.loopbase.channel.shared.AuthTokenFilterIT: tests=7, skipped=0
+com.loopbase.kernel.identity.IdentityCredentialServiceIT: tests=4, skipped=0
+com.loopbase.kernel.identity.IdentityMigrationIT: tests=9, skipped=0
+WINDOWS_PG_GATE_PASS: concrete_IT=15, tests=178, skipped=0

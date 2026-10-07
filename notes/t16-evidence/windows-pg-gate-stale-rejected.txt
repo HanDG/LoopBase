@@ -1,0 +1,2 @@
+STALE_REPORT_REJECTED
+Stale report: com.loopbase.channel.admin.AdminAuditQueryIT
