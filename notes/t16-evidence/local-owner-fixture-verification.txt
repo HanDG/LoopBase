@@ -1,0 +1,18 @@
+2026-10-07 Windows / Docker CLI / loopbase-pg / database loopbase
+User decision: no real platform-admin account; prepare local merchant test data.
+
+setup-local-owner-fixture.sql: BEGIN, assertions passed, tenant_id=3, identity_id=11, COMMIT.
+Database readback: 3|T16 本地测试诊所|ACTIVE|11|OWNER|ACTIVE
+Active platform-admin grants for identity 11: 0
+
+Existing data fingerprints before and after (new tenant/role excluded):
+tenant: e0e9707b4d796b79f0196ebbbce154fa
+role: 599211eed925250988bc39ad5b99de13
+platform_admin_grant: b996539d884724e14123e94c969e3a38
+All three unchanged.
+
+Second setup invocation: ERROR Fixture already exists: stop instead of creating a duplicate.
+Transaction aborted; no duplicate fixture created.
+
+This is fixture initialization, not real administrator opening-flow evidence.
+Real WeChat owner workbench and staff-management UI still await user verification.

@@ -1,0 +1,30 @@
+-------------------------------------------------------------------------------
+Test set: com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 0.440 s <<< FAILURE! -- in com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest
+com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest.textPlainWechatErrorRemainsRejected -- Time elapsed: 0.396 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <code2session 失败: errcode=40029, errmsg=invalid code> but was: <code2session 传输失败: Could not extract response: no suitable HttpMessageConverter found for response type [class com.loopbase.channel.wechat.WeChatMiniappSessionExchange$Code2SessionResponse] and content type [text/plain]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest.textPlainWechatErrorRemainsRejected(WeChatMiniappSessionExchangeTest.java:54)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest.textPlainJsonExchangesSession -- Time elapsed: 0.007 s <<< ERROR!
+com.loopbase.kernel.identity.port.MiniappExchangeException: code2session 传输失败: Could not extract response: no suitable HttpMessageConverter found for response type [class com.loopbase.channel.wechat.WeChatMiniappSessionExchange$Code2SessionResponse] and content type [text/plain]
+	at com.loopbase.channel.wechat.WeChatMiniappSessionExchange.exchange(WeChatMiniappSessionExchange.java:43)
+	at com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest.textPlainJsonExchangesSession(WeChatMiniappSessionExchangeTest.java:36)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: org.springframework.web.client.UnknownContentTypeException: Could not extract response: no suitable HttpMessageConverter found for response type [class com.loopbase.channel.wechat.WeChatMiniappSessionExchange$Code2SessionResponse] and content type [text/plain]
+	at org.springframework.web.client.DefaultRestClient.readWithMessageConverters(DefaultRestClient.java:227)
+	at org.springframework.web.client.DefaultRestClient$DefaultResponseSpec.readBody(DefaultRestClient.java:696)
+	at org.springframework.web.client.DefaultRestClient$DefaultResponseSpec.body(DefaultRestClient.java:642)
+	at com.loopbase.channel.wechat.WeChatMiniappSessionExchange.exchange(WeChatMiniappSessionExchange.java:39)
+	... 4 more
