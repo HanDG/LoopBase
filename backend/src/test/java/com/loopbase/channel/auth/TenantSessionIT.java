@@ -530,6 +530,10 @@ class TenantSessionIT extends AbstractPostgresIT {
         assertEquals("OWNER", staff.get(0).get("roleType"));
         assertEquals("13800008203", staff.get(1).get("phone"));
         assertEquals("FRONTDESK", staff.get(1).get("roleType"));
+        assertEquals(queryStrings("SELECT id FROM role WHERE tenant_id = " + tenantId
+                        + " AND role_type IN ('OWNER', 'FRONTDESK') ORDER BY id"),
+                staff.stream().map(item -> String.valueOf(item.get("roleId"))).toList(),
+                "老板撤权必须使用服务端返回的角色编号");
         List<Map<String, Object>> pending = (List<Map<String, Object>>) body.get("pendingInvitations");
         assertEquals(List.of("13800008205"), pending.stream().map(item -> item.get("phone")).toList());
         assertEquals(List.of("FRONTDESK"), pending.stream().map(item -> item.get("roleType")).toList());

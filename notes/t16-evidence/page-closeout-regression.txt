@@ -1,0 +1,18 @@
+PASS notes\t7-evidence\t7-pc-poll-check.js
+全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询 + T-S 发起免鉴权 + T-U 同 token 开通接管在途退出 + T-V 换入后开通提交归属守卫 + T-W 守卫后中途变值 POST 归属锚不漂移；无残留定时器）
+PASS notes\t7-evidence\t7-miniapp-state-check.js
+全部通过：T7 修复轮 miniapp 状态机自检 OK（S1..S10 + S11 绑定互斥组）
+PASS notes\t16-evidence\t16-page-closeout-check.js
+PAGE_CLOSEOUT: checks=18, failures=0
+PASS notes\t15-evidence\t15-adjudicate-merge-check.js
+全部通过：T15 页面自检 OK（M 组合并 M1-M14 + 回归 M-Q/M-U；零残留定时器）
+PASS notes\t14-evidence\t14-adjudicate-check.js
+全部通过：T14 页面自检 OK（C 组 adjudicate：C1-C14；零残留定时器）
+PASS notes\t13-evidence\t13-pc-pages-check.js
+全部通过：T13 页面自检 OK（A 组 admins：A1-A9；B 组 audit：B1-B9；零残留定时器）
+PASS notes\t10-evidence\t10-miniapp-page-state-check.js
+S11 OK 当前失败才恢复，迟到 401 不影响新会话
+PASS notes\t12-evidence\t12-roles-ownership-check.js
+全部通过：M3 roles 页归属自检 OK（R-0 / R-P1-P4 / R-V1-V4 / R-U1-U4 / R-W / R-L / R-I；零残留定时器）
+PASS notes\t12-evidence\t12-miniapp-profile-state-check.js
+T12 profile 页异步归属自检全部通过

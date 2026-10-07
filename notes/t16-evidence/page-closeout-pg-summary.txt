@@ -1,0 +1,22 @@
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.285 s -- in com.loopbase.architecture.ArchitectureWallTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.58 s -- in com.loopbase.channel.admin.AdminAuditQueryIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.044 s -- in com.loopbase.channel.admin.AdminGrantIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.843 s -- in com.loopbase.channel.admin.AdminTenantIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.652 s -- in com.loopbase.channel.admin.AdminTenantRolesIT
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.807 s -- in com.loopbase.channel.admin.CredentialUnbindIT
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.335 s -- in com.loopbase.channel.admin.MergeIT
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.925 s -- in com.loopbase.channel.admin.TenantGovernanceIT
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.981 s -- in com.loopbase.channel.auth.IdentityPhoneIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.659 s -- in com.loopbase.channel.auth.InvitationConsumptionIT
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.42 s -- in com.loopbase.channel.auth.LoginConfirmationIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.311 s -- in com.loopbase.channel.auth.MiniappAuthControllerTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.014 s -- in com.loopbase.channel.auth.MiniappAuthIT
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.977 s -- in com.loopbase.channel.auth.TenantSessionIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.411 s -- in com.loopbase.channel.shared.AuthTokenFilterIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.loopbase.channel.shared.AuthTokenFilterWhitelistTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.987 s -- in com.loopbase.kernel.identity.IdentityCredentialServiceIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.325 s -- in com.loopbase.kernel.identity.IdentityMigrationIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.loopbase.kernel.identity.service.BindingServiceClassifyTest
+[INFO] Tests run: 178, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

@@ -1,0 +1,77 @@
+FAIL WXML exposes logout and FRONTDESK revoke with roleId The input did not match the regular expression /bindtap="logout"/. Input:
+
+'<view class="profile-page">\n' +
+  '  <view class="profile-page__card profile-page__header">\n' +
+  '    <view class="profile-page__title">我的</view>\n' +
+  '  </view>\n' +
+  '\n' +
+  '  <!-- 加载态 -->\n' +
+  `  <view class="profile-page__card profile-page__message-card" wx:if="{{state === 'loading'}}" aria-live="polite">\n` +
+  '    <view class="profile-page__message">正在加载账号信息…</view>\n' +
+  '  </view>\n' +
+  '\n' +
+  '  <!-- 错误态 -->\n' +
+  `  <view class="profile-page__card profile-page__message-card" wx:elif="{{state === 'error'}}" aria-live="assertive">\n` +
+  `    <view class="profile-page__message profile-page__message--error">{{errorMessage || '账号信息加载失败，请重试'}}</view>\n` +
+  '    <button class="profile-page__button" bindtap="retry">重试</button>\n' +
+  '  </view>\n' +
+  '\n' +
+  '  <!-- 账号信息与换手机号 -->\n' +
+  `  <view wx:elif="{{state === 'ready'}}">\n` +
+  '    <view class="profile-page__card profile-page__section">\n' +
+  '      <view class="profile-page__section-title">账号信息</view>\n' +
+  '      <view class="profile-page__row">\n' +
+  '        <text class="profile-page__label">手机号</text>\n' +
+  '        <text class="profile-page__phone">****{{phoneTail}}</text>\n' +
+  '      </view>\n' +
+  '    </view>\n' +
+  '\n' +
+  '    <view class="profile-page__card profile-page__section">\n' +
+  '      <view class="profile-page__section-title">修改手机号</view>\n' +
+  '      <view class="profile-page__hint">换号后原手机号上的待加入邀请将自动作废；若新号码已被其他账号使用，请联系平台处理。</view>\n' +
+  '      <form class="profile-page__form" bindsubmit="submitChangePhone">\n' +
+  '        <label class="profile-page__label" for="profile-new-phone">新手机号</label>\n' +
+  '        <input\n' +
+  '          id="profile-new-phone"\n' +
+  '          class="profile-page__input"\n' +
+  '          name="newPhone"\n' +
+  '          type="number"\n' +
+  '          inputmode="numeric"\n' +
+  '          maxlength="20"\n' +
+  '          placeholder="请输入新手机号"\n' +
+  '          value="{{newPhone}}"\n' +
+  '          bindinput="onNewPhoneInput" />\n' +
+  '        <button\n' +
+  '          class="profile-page__button profile-page__button--primary"\n' +
+  '          formType="submit"\n' +
+  `          disabled="{{submitting}}">{{submitting ? '提交中…' : '更新手机号'}}</button>\n` +
+  '      </form>\n' +
+  '      <view class="profile-page__feedback profile-page__feedback--error" wx:if="{{errorMessage}}" aria-live="assertive">{{errorMessage}}</view>\n' +
+  '      <view class="profile-page__feedback profile-page__feedback--success" wx:if="{{successMessage}}" aria-live="polite">{{successMessage}}</view>\n' +
+  '    </view>\n' +
+  '  </view>\n' +
+  '</view>\n'
+
+FAIL logout 200 clears token and lands signed out p.logout is not a function
+FAIL logout 401 clears token and lands signed out p.logout is not a function
+FAIL signed-out landing waits for deliberate login Expected values to be strictly equal:
++ actual - expected
+
++ 'loading'
+- 'signed-out'
+
+FAIL logout transport failure retains session and allows retry p.logout is not a function
+FAIL logout invalidates in-flight profile/change callbacks before their 401 cleanup p.logout is not a function
+FAIL late logout 200 cannot affect resumed flow with tenant-A p.logout is not a function
+FAIL late logout 200 cannot affect resumed flow with tenant-B p.logout is not a function
+FAIL late logout 401 cannot affect resumed flow with tenant-A p.logout is not a function
+FAIL late logout 401 cannot affect resumed flow with tenant-B p.logout is not a function
+FAIL revoke only current FRONTDESK; cancel and duplicate clicks do not POST p.revokeFrontdesk is not a function
+FAIL confirmed revoke POSTs roleId then reloads authoritative staff p.revokeFrontdesk is not a function
+FAIL hidden-page confirmation cannot submit revoke p.revokeFrontdesk is not a function
+FAIL confirmation after identity switch cannot submit revoke p.revokeFrontdesk is not a function
+FAIL late revoke 200 leaves resumed same-token flow untouched p.revokeFrontdesk is not a function
+FAIL late revoke 401 leaves resumed same-token flow untouched p.revokeFrontdesk is not a function
+FAIL revoke rejection shows error; current 401 returns to login p.revokeFrontdesk is not a function
+FAIL confirmation failure allows another operation p.revokeFrontdesk is not a function
+PAGE_CLOSEOUT: checks=18, failures=18

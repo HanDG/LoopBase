@@ -13,8 +13,13 @@
     <view class="sim-tip">当前：{{simIdentity || '未选择（真实微信授权）'}}；切换将清除本地会话</view>
   </view>
 
+  <view class="card" wx:if="{{state === 'signed-out'}}">
+    <view class="title">已退出登录</view>
+    <button class="primary" bindtap="retry">登录</button>
+  </view>
+
   <!-- 自动登录中 -->
-  <view class="card" wx:if="{{state === 'loading'}}">
+  <view class="card" wx:elif="{{state === 'loading'}}">
     <view class="loading">登录中…</view>
   </view>
 

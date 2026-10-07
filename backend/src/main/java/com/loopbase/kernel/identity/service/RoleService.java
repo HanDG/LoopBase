@@ -49,7 +49,7 @@ public class RoleService {
     }
 
     /** 在职员工条目（T10 员工页；仅老板与前台，不包含会员角色）。 */
-    public record StaffEntry(String phone, RoleType roleType) {
+    public record StaffEntry(Long roleId, String phone, RoleType roleType) {
     }
 
     /** 管理端角色条目（T12 roles 页；roleId 供撤前台权入口）。 */
@@ -136,7 +136,7 @@ public class RoleService {
         for (Role role : roles) {
             var identity = identityMapper.selectById(role.getIdentityId());
             if (identity != null) {
-                entries.add(new StaffEntry(identity.getPhone(), role.getRoleType()));
+                entries.add(new StaffEntry(role.getId(), identity.getPhone(), role.getRoleType()));
             }
         }
         return entries;

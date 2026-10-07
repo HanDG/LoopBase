@@ -20,6 +20,8 @@ function request(options) {
     data: options.data,
     header,
     success(res) {
+      // 页面流程已结束时，连 401 的本地清理也不得影响同 token 的新流程。
+      if (options.isCurrent && !options.isCurrent()) return;
       if (auth && res.statusCode === 401) {
         // 只清本请求实际使用的 token：旧请求（身份已切换）迟到的 401 不得清掉新身份 token
         if (wx.getStorageSync(config.storage.token) === token) {
@@ -33,6 +35,7 @@ function request(options) {
       }
     },
     fail(err) {
+      if (options.isCurrent && !options.isCurrent()) return;
       (options.fail || defaultFail)({ statusCode: 0, data: null, errMsg: err.errMsg });
     }
   });

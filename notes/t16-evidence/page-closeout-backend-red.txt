@@ -1,0 +1,5 @@
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 5.769 s <<< FAILURE! -- in com.loopbase.channel.auth.TenantSessionIT
+roleId assertion expected: <[1, 2]> but was: <[null, null]>
+roleId assertion expected: <[1, 2]> but was: <[null, null]>
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

@@ -11,7 +11,7 @@
   <!-- 错误态 -->
   <view class="profile-page__card profile-page__message-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
     <view class="profile-page__message profile-page__message--error">{{errorMessage || '账号信息加载失败，请重试'}}</view>
-    <button class="profile-page__button" bindtap="retry">重试</button>
+    <button class="profile-page__button" disabled="{{loggingOut}}" bindtap="retry">重试</button>
   </view>
 
   <!-- 账号信息与换手机号 -->
@@ -42,10 +42,13 @@
         <button
           class="profile-page__button profile-page__button--primary"
           formType="submit"
-          disabled="{{submitting}}">{{submitting ? '提交中…' : '更新手机号'}}</button>
+          disabled="{{submitting || loggingOut}}">{{submitting ? '提交中…' : '更新手机号'}}</button>
       </form>
       <view class="profile-page__feedback profile-page__feedback--error" wx:if="{{errorMessage}}" aria-live="assertive">{{errorMessage}}</view>
       <view class="profile-page__feedback profile-page__feedback--success" wx:if="{{successMessage}}" aria-live="polite">{{successMessage}}</view>
     </view>
+  </view>
+  <view class="profile-page__card profile-page__section">
+    <button class="profile-page__button" disabled="{{loggingOut}}" bindtap="logout">{{loggingOut ? '退出中…' : '退出登录'}}</button>
   </view>
 </view>

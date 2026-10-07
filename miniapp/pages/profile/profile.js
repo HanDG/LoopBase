@@ -8,6 +8,7 @@ Page({
     phoneTail: '',
     newPhone: '',
     submitting: false,
+    loggingOut: false,
     errorMessage: '',
     successMessage: ''
   },
@@ -17,7 +18,7 @@ Page({
 
   onShow() {
     this._visible = true;
-    this.setData({ submitting: false });
+    this.setData({ submitting: false, loggingOut: false });
     this.loadProfile();
   },
 
@@ -45,6 +46,7 @@ Page({
   },
 
   loadProfile(preserveFeedback) {
+    if (this.data.loggingOut) return;
     const token = wx.getStorageSync(config.storage.token);
     const gen = ++this._flowGen;
     if (!token) {
@@ -54,6 +56,7 @@ Page({
     this.setData({ state: 'loading', errorMessage: '', successMessage: preserveFeedback ? this.data.successMessage : '' });
     request({
       url: '/api/me',
+      isCurrent: () => this._isCurrent(gen, token),
       success: me => {
         if (!this._isCurrent(gen, token)) return;
         this.setData({ state: 'ready', phoneTail: me.phoneTail || '' });
@@ -80,7 +83,7 @@ Page({
   },
 
   submitChangePhone(e) {
-    if (this.data.submitting) return;
+    if (this.data.submitting || this.data.loggingOut) return;
     const phone = ((e.detail.value && e.detail.value.newPhone) || this.data.newPhone || '').trim();
     if (!PHONE_RE.test(phone)) {
       this.setData({ errorMessage: '请输入正确的手机号', successMessage: '' });
@@ -94,6 +97,7 @@ Page({
       url: '/api/identity/phone',
       method: 'POST',
       data: { newPhone: phone },
+      isCurrent: () => this._isCurrent(gen, token),
       success: () => {
         if (!this._isCurrent(gen, token)) return;
         this.setData({ newPhone: '', submitting: false, successMessage: '手机号已更新' });
@@ -108,6 +112,37 @@ Page({
         this.setData({
           submitting: false,
           errorMessage: (res.data && res.data.message) || '更新失败，请重试'
+        });
+      }
+    });
+  },
+
+  logout() {
+    if (!this._visible || this.data.loggingOut) return;
+    const token = wx.getStorageSync(config.storage.token);
+    const gen = ++this._flowGen;
+    if (!token) {
+      wx.reLaunch({ url: '/pages/index/index?loggedOut=1' });
+      return;
+    }
+    this.setData({ loggingOut: true, submitting: false, errorMessage: '', successMessage: '' });
+    const finish = res => {
+      if (!this._canHandleFailure(res || {}, gen, token)) return;
+      if (wx.getStorageSync(config.storage.token) === token) wx.removeStorageSync(config.storage.token);
+      wx.reLaunch({ url: '/pages/index/index?loggedOut=1' });
+    };
+    request({
+      url: '/api/session/logout',
+      method: 'POST',
+      isCurrent: () => this._isCurrent(gen, token),
+      success: () => finish(),
+      fail: res => {
+        if (!this._canHandleFailure(res, gen, token)) return;
+        if (res.statusCode === 401) { finish(res); return; }
+        this.setData({
+          loggingOut: false,
+          state: this.data.state === 'loading' ? 'error' : this.data.state,
+          errorMessage: '退出失败，请重试'
         });
       }
     });

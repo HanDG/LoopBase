@@ -135,6 +135,13 @@
   flex-shrink: 0;
 }
 
+.staff-page__button--revoke {
+  margin: 0;
+  font-size: 24rpx;
+  color: #d93026;
+  flex-shrink: 0;
+}
+
 .staff-page__feedback {
   font-size: 26rpx;
   line-height: 1.6;

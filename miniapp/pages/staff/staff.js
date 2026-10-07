@@ -55,6 +55,7 @@ Page({
     this.setData({ state: 'loading', errorMessage: '', successMessage: preserveFeedback ? this.data.successMessage : '' });
     request({
       url: '/api/me',
+      isCurrent: () => this._isCurrent(gen, token),
       success: me => {
         if (!this._isCurrent(gen, token)) return;
         if (me.kind !== 'TENANT' || me.roleType !== 'OWNER') {
@@ -63,6 +64,7 @@ Page({
         }
         request({
           url: '/api/tenant/staff',
+          isCurrent: () => this._isCurrent(gen, token),
           success: staff => {
             if (!this._isCurrent(gen, token)) return;
             this.setData({
@@ -110,6 +112,7 @@ Page({
       url: '/api/tenant/staff/invite',
       method: 'POST',
       data: { phone },
+      isCurrent: () => this._isCurrent(gen, token),
       success: () => {
         if (!this._isCurrent(gen, token)) return;
         this.setData({ phone: '', submitting: false, successMessage: '邀请已发送' });
@@ -125,6 +128,48 @@ Page({
           submitting: false,
           errorMessage: (res.data && res.data.message) || '邀请失败，请重试'
         });
+      }
+    });
+  },
+
+  revokeFrontdesk(e) {
+    if (this.data.submitting || this.data.state !== 'ready') return;
+    const employee = this.data.staff.find(item => String(item.roleId) === String(e.currentTarget.dataset.roleId));
+    if (!employee || employee.roleType !== 'FRONTDESK' || !Number.isSafeInteger(employee.roleId) || employee.roleId <= 0) return;
+    const token = wx.getStorageSync(config.storage.token);
+    const gen = ++this._flowGen;
+    if (!token || !this._isCurrent(gen, token)) return;
+    this.setData({ submitting: true, errorMessage: '', successMessage: '' });
+    wx.showModal({
+      title: '撤销前台权限',
+      content: `确认撤销 ${employee.phone} 的前台权限？该员工将无法继续访问本商户。`,
+      confirmText: '确认撤销',
+      success: result => {
+        if (!this._isCurrent(gen, token)) return;
+        if (!result.confirm) { this.setData({ submitting: false }); return; }
+        request({
+          url: '/api/tenant/staff/revoke',
+          method: 'POST',
+          data: { roleId: employee.roleId },
+          isCurrent: () => this._isCurrent(gen, token),
+          success: () => {
+            if (!this._isCurrent(gen, token)) return;
+            this.setData({ submitting: false, successMessage: '已撤销前台权限' });
+            this.loadStaff(true);
+          },
+          fail: res => {
+            if (!this._canHandleFailure(res, gen, token)) return;
+            if (res.statusCode === 401 && !wx.getStorageSync(config.storage.token)) {
+              wx.reLaunch({ url: '/pages/index/index' });
+              return;
+            }
+            this.setData({ submitting: false, errorMessage: (res.data && res.data.message) || '撤销失败，请重试' });
+          }
+        });
+      },
+      fail: () => {
+        if (!this._isCurrent(gen, token)) return;
+        this.setData({ submitting: false, errorMessage: '确认窗口打开失败，请重试' });
       }
     });
   },

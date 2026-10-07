@@ -15,7 +15,7 @@ Page({
     fakeIdentity: config.fakeIdentity,
     simIdentities: config.simIdentities,
     simIdentity: '',
-    state: 'loading',   // loading | unbound | failed | bound
+    state: 'loading',   // loading | unbound | failed | bound | signed-out
     phone: '',
     binding: false,
     errorMessage: '',
@@ -31,11 +31,13 @@ Page({
   _loginInFlight: false,
   loginGen: 0,
 
-  onLoad() {
+  onLoad(options) {
     this.setData({ simIdentity: wx.getStorageSync(config.storage.simIdentity) || '' });
+    if (options && options.loggedOut === '1') this.setData({ state: 'signed-out' });
   },
 
   onShow() {
+    if (this.data.state === 'signed-out') return;
     // 从登录确认页返回时重新走自动登录，保持会话新鲜
     this.autoLogin();
   },
