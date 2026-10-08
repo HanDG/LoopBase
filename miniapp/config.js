@@ -1,7 +1,8 @@
 /**
  * 小程序全局配置（计划 T7 / D13、§6.6 v3.1）。
  *
- * baseUrl：后端跑在 WSL2，微信开发者工具（Windows）经 localhost 转发访问，
+ * baseUrl：Windows 本机后端，开发者工具与手机共用电脑的局域网地址。
+ * 手机与电脑需在同一局域网；电脑 IP 变化时更新此值。
  * 需勾选「不校验合法域名」（调研 §1.6 补 2 等级 A）。
  *
  * fakeIdentity：仅 fake 联调构建置 true——
@@ -12,7 +13,7 @@
  *   默认 false：面板不渲染、不接管 wx.login（真实模式只接受真实微信授权）。
  */
 module.exports = {
-  baseUrl: 'http://localhost:8090',
+  baseUrl: 'http://192.168.88.61:8090',
   fakeIdentity: false,
   simIdentities: ['sim-admin', 'sim-boss', 'sim-frontdesk'],
   storage: {
