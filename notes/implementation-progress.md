@@ -2018,3 +2018,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - Windows Docker 只读核对末态：老板 9001 身份及 tenant=3 的 OWNER ACTIVE 均为真；9002 ACTIVE 身份及 MINIAPP 绑定各 1，ACTIVE FRONTDESK 0、DISABLED FRONTDESK 1；invitation=4 CONSUMED、9002 PENDING 邀请 0。未代用户修改数据，不恢复邀请，保留已撤权末态。
 - 已复制三张用户原图，SHA256 均与源图一致；同步收尾记录和三端校准中的历史待补文案。前台直接调用老板 API 的服务器拒绝实录、多商户、真实管理员、公众号真实入口及最终复审/T7-M1 归档仍待补，不宣称完整 T16/T17/M5/GO，不扩平台功能或业务。
 - 起点 `6407912`，当前 Codex 主代理单写；仅归档原图并更新三份归属文档，差异/归档检查，无代码、配置、数据库写入或既有未知改动，不勾计划、不刷新 dashboard、不 push；无代码变更，不重跑既有后端测试。
+
+### 第二微信占用号码修改拒绝通过（2026-10-08）
+
+- 用户提供两张现场截图：[修改号码拒绝](t16-evidence/second-wechat-phone-change-occupied-rejected-2026-10-08.png)中尾号为 9002，新号码为 `13800009001`，提示“新手机号已被其他账号使用，如属同一人请联系平台处理”；[无商户页面](t16-evidence/second-wechat-phone-change-empty-tenants-2026-10-08.png)仍为暂无可用商户。已在 [验收记录](t16-evidence/2026-10-07-windows-local-acceptance.md)补记占用号码修改拒绝及状态保持，移除该待验项。截图不单独证明本次退出重登或老板员工页操作，不扩大过程证据。
+- Windows Docker 只读事务核对八项末态，与前一轮撤权后相同：老板 9001 / identity=11 ACTIVE、tenant=3 OWNER ACTIVE；9002 ACTIVE 身份及 MINIAPP 绑定各 1，ACTIVE FRONTDESK 0、DISABLED FRONTDESK 1；invitation=4 CONSUMED，9002 PENDING 邀请 0。拒绝未抢占老板号码或恢复前台角色，未代用户写数据库。
+- 两张原图复制归档，SHA256 与源图一致。起点 `da57ec5`，当前 Codex 主代理单写；仅两份归属文档与截图，无代码、配置、权限或既有未知改动；差异/归档核对，不重跑无关后端测试，不重复邀请，不勾计划、不刷新 dashboard、不 push，第一阶段整体缺口保持。
