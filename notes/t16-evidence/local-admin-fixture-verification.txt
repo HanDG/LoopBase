@@ -94,3 +94,15 @@ Original A/B roles unchanged: A/11 OWNER ACTIVE; A/12 FRONTDESK DISABLED;
 B/11 FRONTDESK ACTIVE; B/12 OWNER ACTIVE. Temporary grant=3 ACTIVE.
 No database mutation by the agent and no raw-token replay in this check.
 Next field test: transfer C owner from 9002 to 9001; pending user execution.
+
+Subsequent C owner-transfer field evidence / 2026-10-08:
+User reported all prescribed 9002-to-9001 transfer steps matched expectations.
+No new screenshot. Read-only check: tenant=5 ACTIVE/version=1;
+old OWNER role=12 / identity=12 DISABLED/version=1;
+new OWNER role=13 / identity=11 ACTIVE/version=0.
+C session 196 / identity=12 is now revoked; new session 199 / identity=11
+is not revoked. Older C sessions 188 and 192 remain revoked.
+OWNER_TRANSFER audit count=1, operator_identity=11, target_identity=11, tenant=5.
+Original A/B roles unchanged; temporary grant=3 ACTIVE.
+No database mutation or raw-token replay by the agent.
+Next user action: transfer C back to 9002, then verify both phones; pending.

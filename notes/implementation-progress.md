@@ -2096,3 +2096,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户对 C 停用后旧页面请求、商户消失及启用后重新进入老板/员工页回复“都符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)按用户确认归档，无新截图或代理原始 token 重放。
 - Windows Docker [只读回读](t16-evidence/local-admin-fixture-verification.txt)：C ACTIVE/version=1、identity=12 OWNER ACTIVE，停用/启用审计各 1、操作人 11；C 会话 192 revoked、196 新会话有效，188 此前已撤销不计本次因果证据。原 A/B 角色和 grant=3 ACTIVE 保持。下一项仅 C 老板 9002 转 9001，检查旧老板失去 C、新老板进入，再核对后安排转回；转让仍待现场执行。
 - 起点 `ab55b42`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加认证费用或平台功能，不宣布完整 T7/M1/M5/GO 或已清理临时授权。
+
+### C 老板转让现场通过（2026-10-08）
+
+- 用户对 C 老板 9002 → 9001、旧老板失去 C、新老板进入及员工页步骤回复“全符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)按用户确认归档，无新截图或代理原始 token 重放。
+- Windows Docker [只读核对](t16-evidence/local-admin-fixture-verification.txt)：旧 OWNER role=12 DISABLED/version=1、新 OWNER role=13 ACTIVE/version=0，C 原会话 196 revoked、新身份会话 199 有效；OWNER_TRANSFER 审计 1、操作人/目标身份 11、商户 5。C ACTIVE/version=1，原 A/B 角色和 grant=3 ACTIVE 不变。下一项通过已有页面转回 9002 并检查两端，尚未恢复、不删除历史证据。
+- 起点 `4ce4d06`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加认证费用或平台功能，不宣布完整 T7/M1/M5/GO 或已清理临时授权。
