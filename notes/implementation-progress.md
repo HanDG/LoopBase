@@ -2064,5 +2064,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 ### 真实微信管理员登录确认现场准备（2026-10-08）
 
 - 用户确认临时授权方案，主代理在 Windows Docker 的专用开发库执行[一次性准备脚本](t16-evidence/setup-local-admin-fixture.sql)：为已有真实微信老板 identity=11 / 9001 新增 ACTIVE 管理员授权 grant=3，复用现有模拟管理员 identity=1 为 fixture 的 grantor 元数据。直接初始化不是实际授予/空库 bootstrap/首次绑定，没有插入假审计事件。[执行及只读回读](t16-evidence/local-admin-fixture-verification.txt)已归档，九表全部既有行指纹一致；原 A/B 角色、绑定、邀请及两条管理员授权保持。
-- 后端 8090 仍由既有进程 25460 提供；real 模式小程序配置不变。已给出[具体现场步骤](t16-evidence/2026-10-07-windows-local-acceptance.md#管理员现场测试准备2026-10-08用户操作待执行)：老板微信退出重登露出确认入口，PC 发起，微信输入当次确认码，核对 PC 自动进入租户管理。用户尚未回报现场结果，不记通过，不重跑既有测试。
+- 后端 8090 仍由既有进程 25460 提供；real 模式小程序配置不变。已给出[具体现场步骤](t16-evidence/2026-10-07-windows-local-acceptance.md)：老板微信退出重登露出确认入口，PC 发起，微信输入当次确认码，核对 PC 自动进入租户管理。准备时用户尚未回报现场结果，不记通过，不重跑既有测试；后续实际结果见下节。
 - 临时授权 **3 当前 ACTIVE，待现场测试结束后撤销**，不是已完成清理。后续只通过既有管理员授权页面停用该编号；原 grant=1/2 和商户角色不动。起点 `753976b`，主代理唯一写入，仅本次脚本/证据及两份归属记录；11 个未知文件排除，不改产品、配置、计划/dashboard，不 push、不增加认证费用或平台开发，不宣布完整 T7/M1/M5/GO。
+
+### 管理员真实微信确认与 PC 自动登录通过（2026-10-08）
+
+- 用户提供[租户管理原图](t16-evidence/real-admin-pc-login-success-2026-10-08.png)，显示 PLATFORM_ADMIN / 尾号 9001；对是否由手机确认后自动进入单独答“是，电脑自动进入”。[现场记录及下一项步骤](t16-evidence/2026-10-07-windows-local-acceptance.md)据此归档本次 PC 发起、微信确认、自动完成登录，不计为空库 bootstrap/首次绑定或整段管理员验收。
+- Windows Docker [只读回读](t16-evidence/local-admin-fixture-verification.txt)：确认行 id=24 / identity=11 CONFIRMED、错码 0、确认时间及发起会话绑定存在，近期发起/确认/换发审计各 1；临时 grant=3 ACTIVE、A OWNER/B FRONTDESK ACTIVE。截图复制 SHA256 一致。服务端末态不冒充手机操作实测，当前无数据库写入。
+- 下一项仅小程序拒绝后 PC 失效收口，现场待执行；临时授权继续保留至测试结束，不提前声称已撤销。起点 `a11f503`，主代理单写，仅归档原图和同步本轮记录；11 个未知文件排除，无代码/配置/数据改动或测试重跑，不勾计划/dashboard、不 push、不宣称完整 T7/M1/M5/GO。

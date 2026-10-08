@@ -23,3 +23,19 @@ Field login confirmation has not yet been performed by the user.
 Temporary authorization is ACTIVE until explicitly revoked after testing.
 Use the existing admins.html authorization page to revoke grant 3 after testing;
 do not revoke original grants 1/2 or any merchant role. Do not delete fixture history.
+
+Subsequent field evidence / 2026-10-08:
+User supplied the PC tenant-management screenshot, showing PLATFORM_ADMIN / tail 9001.
+User explicitly confirmed PC navigation was automatic after confirming on the phone.
+Screenshot archive: real-admin-pc-login-success-2026-10-08.png
+SHA256: 4CE9A0BDF09EB5431EE1A59D25C26E7798710BB3B74E71321178366F620E6457
+Archive bytes match the user source image; no image editing.
+
+Read-only database check:
+login_confirmation id=24, admin_identity_id=11, created_local=2026-10-08 14:03:40.673904,
+status=CONFIRMED, fail_count=0, confirmed_at present, restricted_session_id present.
+Recent identity=11 audits: LOGIN_CONFIRM_INITIATED=1,
+LOGIN_CONFIRM_CONFIRMED=1, LOGIN_CONFIRM_COMPLETED=1.
+Temporary grant=3 remains ACTIVE; tenant=3 OWNER ACTIVE / tenant=4 FRONTDESK ACTIVE.
+Database results support server completion, not agent observation of the phone UI.
+Success field path is confirmed. Rejection and other administrator field paths remain pending.
