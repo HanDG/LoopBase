@@ -65,3 +65,18 @@ Temporary grant=3 ACTIVE; tenant=3 OWNER ACTIVE / tenant=4 FRONTDESK ACTIVE unch
 Proposed tenant name 'T16 管理员现场测试诊所 C' currently has count 0.
 Next clinic creation is to be performed by the user via the existing logged-in B page;
 no clinic or role was created by the agent in this check.
+
+Subsequent clinic-opening field evidence / 2026-10-08:
+User reported all PC opening and second-WeChat owner-entry steps matched expectations.
+No new screenshot. Agent read-only verification:
+tenant id=5, name='T16 管理员现场测试诊所 C', business_type=牙科,
+status=ACTIVE, version=0.
+Exactly one role: id=12, tenant_id=5, identity_id=12, OWNER ACTIVE.
+TENANT_CREATE audit count=1, operator_identity_id=11, target_identity_id=12,
+target_tenant_id=5. Invitation rows for C=0.
+Original A/B roles unchanged: A/11 OWNER ACTIVE; A/12 FRONTDESK DISABLED;
+B/11 FRONTDESK ACTIVE; B/12 OWNER ACTIVE. Temporary grant=3 ACTIVE.
+At subsequent read, C session id=188 / identity=12 was already revoked;
+this snapshot is not proof of a not-yet-executed disable operation.
+No database mutation by the agent; C was created through the user field flow.
+Disable/enable field test is pending and must target only tenant=5.

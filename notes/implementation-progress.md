@@ -2084,3 +2084,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户对 A/B 独立存储窗口及微信新请求确认步骤回复“全部符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)归档 A 失效、B 等待及完成登录、A 不恢复；无新截图或代理网络抓包，不声称直接观测服务端 401。
 - Windows Docker [只读回读](t16-evidence/local-admin-fixture-verification.txt)：确认行 27 VOIDED/未确认，28 CONFIRMED/错码 0，两个源受限会话均撤销；近期完成审计 2、作废审计 1。grant=3 ACTIVE，原 A OWNER/B FRONTDESK 不变。当前一小时 5 次发起，下一项复用 B 已登录会话，通过既有页面开通 C（老板 9002）并由第二微信检查老板角色；名称未存在，代理未代建数据。
 - 起点 `3e85b86`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不改限流、不勾计划/dashboard、不 push、不增加费用或平台开发。三次错码/自然过期及其余明确缺口保持，不宣布完整 T7/M1/M5/GO 或已清理临时授权。
+
+### 管理员实际开通 C 及第二微信老板进入通过（2026-10-08）
+
+- 用户对 PC 开通 C、第二微信 B/C 商户列表及 C 老板/员工页步骤回复“全部符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)按用户确认归档，无新截图；[只读核对](t16-evidence/local-admin-fixture-verification.txt)确认 tenant=5 ACTIVE/version=0、唯一 identity=12 OWNER ACTIVE、邀请 0，以及 operator=11/target identity=12/tenant=5 的 TENANT_CREATE 审计 1。实际开通由用户页面完成，代理未写数据；不计老板首绑/空库 bootstrap。
+- 原 A/B 角色及临时 grant=3 保持。下一项只对 C 做停用后旧会话新请求、C 消失及启用后重新选择进入；先让 9002 重新进入 C 保留会话，避免把原已撤销的 session=188 冒充本次停用结果。现场仍待执行，旧 token 安全与画面结果分开记录。
+- 起点 `6d4146e`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加认证费用或平台功能，不宣布完整 T7/M1/M5/GO 或已撤销临时授权。
