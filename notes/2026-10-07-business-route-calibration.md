@@ -10,7 +10,7 @@
 - [协作规则](../docs/superpowers/plans/2026-09-07-agent-development-workflow.md) §1、§6：校准版本、实际接口、待决业务规则；WP0 为创始人 + AI 的设计级推演。
 - 当前已批准工作树基线：[内核 v19](../docs/superpowers/specs/2026-09-04-loopbase-kernel-design.md)、[身份 v19.1](../docs/superpowers/specs/2026-09-04-identity-tenancy-design.md)、[身份计划 v3.1](../docs/superpowers/plans/2026-09-06-identity-tenancy-slice-v2.md)。按协作规则，文件头“待复审”不重开已通过基线；不使用 HEAD 中较旧规格替代当前基线。
 - 用户授权“进行 No2”：业务准备与 WP0；不包含 WP1 编码、数据库写入、平台管理员扩建、远端推送或发布。环境按本会话用户明确要求使用 Windows，不运行 WSL。
-- 身份现场缺口沿用[已有收尾记录](t16-evidence/2026-10-07-windows-local-acceptance.md)：2026-10-08 老板基础真机路径、第二微信绑定冲突、前台加入/撤权、占用手机号修改拒绝及双商户切换/页面读取隔离已补证；服务端权限拒绝的既有 HTTP 集成用例定向回归 7/7，通过。真实管理员及其生命周期抽查、公众号实际入口、最终复审/归档仍待补，不因局部结果自动通过 M5，不另加真人手工伪造接口请求的人工门槛。
+- 身份现场缺口沿用[已有收尾记录](t16-evidence/2026-10-07-windows-local-acceptance.md)：2026-10-08 老板基础真机路径、第二微信绑定冲突、前台加入/撤权、占用手机号修改拒绝及双商户切换/页面读取隔离已补证；服务端权限拒绝的既有 HTTP 集成用例定向回归 7/7，通过。[本轮固定范围独立技术终审](t16-evidence/2026-10-08-local-closeout-final-review.md) Standards/Spec 均 0 个发现。真实管理员及其生命周期抽查、公众号实际入口、历史 T7/M1 归档及完整阶段最终裁决仍待补，不因局部结果自动通过 M5，不另加真人手工伪造接口请求的人工门槛。
 
 ## 旧路线与当前入口的差异
 
