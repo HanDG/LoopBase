@@ -2039,3 +2039,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - Windows Docker 只读事务复核八项末态：9001 在 A 的 OWNER ACTIVE、在 B 的 FRONTDESK ACTIVE；9002 在 A 的 ACTIVE 角色 0、在 B 的 OWNER ACTIVE；ACTIVE MINIAPP 绑定共 2；原 invitation=4 CONSUMED，A 的 9002 PENDING 邀请 0，两测试账号 ACTIVE 管理员授权 0。与准备矩阵一致，未代写数据或改变邀请/授权。
 - 本轮老板/前台基础人工步骤可以收尾，无需重复；服务器拒绝前台调用老板 API/伪造跨租户请求的现场实录、真实管理员、公众号真实入口及最终复审/T7-M1 归档仍待补。页面读取隔离不等同于全部跨租户/旧 token/异步竞态验证，不扩大为完整 T16/T17/M5/GO，不进入业务或平台扩建。
 - 起点 `a0956f7`，当前 Codex 主代理单写；仅三份归属文档，无代码、配置、数据库写入或既有未知改动，差异/状态核对，不重跑无关后端测试，不勾计划、不刷新 dashboard、不 push。
+
+### 服务端权限证据补齐与本轮收尾交接（2026-10-08）
+
+- 用户指示继续。Codex 主代理单写、沿当前身份计划 T9/T11 的接口边界与 T16/T17 真实验收清单核对；复用现有 TenantSessionIT 六个方法和 TenantGovernanceIT 一个方法，不增加测试/产品代码、不要求真人手工伪造请求。
+- Windows / `D:\Project\LoopBase\backend` 实际运行：`mvn.cmd -ntp test -Dtest=TenantSessionIT#myTenantsListsOnlyActiveRolesOnActiveTenants+platformSessionBoundaryOnlyMyTenants+selectTenantRejectionsHaveZeroSideEffects+switchLoopBetweenTwoTenantsRevokesEachPreviousSession+ownerTenantSessionReadsStaffAndPendingInvitations+staffInviteRejections,TenantGovernanceIT#ownerSideRevokeTakesEffectWithoutAdminAudit -Dloopbase.postgres.enabled=true -Dloopbase.wechat.mode=fake -Dspring.config.import= -DargLine=-Djdk.net.unixdomain.tmpdir=D:\Project\LoopBase\backend\target\windows-real-run\socket-tmp`。仅隔离库 loopbase_test、随机 HTTP 端口；无本机 env 导入，不改变开发后端 real 模式。[逐方法汇总](t16-evidence/windows-permissions-closeout-2026-10-08.txt)：7/7、0 failure/error/skipped，报告新鲜度与预期方法集合核对通过，原日志在忽略的 backend/target 下。
+- 确认前台读员工/邀请/撤权 403、平台会话租户请求 403、A 会话携 B tenantId/roleId 403 且无 B 角色/邀请副作用、切换及撤权后旧 token 401。新回归是 HTTP/PostgreSQL 自动证据，未执行真实微信攻击请求，未重新全跑 178 项。开发库九表指纹前后相同：`72c4c00f731725272cffc6bcf97d382e`，真实账号和两个商户保持。
+- [收尾交接](t16-evidence/2026-10-07-windows-local-acceptance.md)明确分级：老板/前台人工基础路径与双商户页面隔离已验；对应服务端拒绝已由既有接口用例验证。对照计划 §9/§10.1 与 T16/T17，之前额外列出的“真人手工伪造接口请求实录”人工待办并非独立门槛，已收敛；真实管理员及停启用/转让/解绑重绑现场、公众号实际入口、阶段终审/T7-M1 归档仍待补，完整 M5/GO 未放行。
+- 起点 `dda2456`，仅三份归属文档及一份结果汇总；未改代码、配置、开发库或既有未知文件，不创建管理权限、不扩平台、不新增认证/费用、不进入业务，不勾计划、不刷新 dashboard、不 push。独立终审尚未执行，本代理交接材料不代表独立批准。

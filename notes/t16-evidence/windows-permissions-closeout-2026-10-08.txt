@@ -1,0 +1,14 @@
+2026-10-08 Windows / dedicated loopbase_test / targeted existing HTTP integration tests
+Freshness anchor: 2026-10-08T05:19:15.8330994Z
+com.loopbase.channel.admin.TenantGovernanceIT: tests=1, failures=0, errors=0, skipped=0
+PASS ownerSideRevokeTakesEffectWithoutAdminAudit
+com.loopbase.channel.auth.TenantSessionIT: tests=6, failures=0, errors=0, skipped=0
+PASS ownerTenantSessionReadsStaffAndPendingInvitations
+PASS myTenantsListsOnlyActiveRolesOnActiveTenants
+PASS platformSessionBoundaryOnlyMyTenants
+PASS selectTenantRejectionsHaveZeroSideEffects
+PASS switchLoopBetweenTwoTenantsRevokesEachPreviousSession
+PASS staffInviteRejections
+TOTAL: 7 tests, 0 failures, 0 errors, 0 skipped. Targeted method set and report freshness verified.
+Development database loopbase nine-table fingerprint before and after: 72c4c00f731725272cffc6bcf97d382e (unchanged).
+This is HTTP/PostgreSQL regression with fake WeChat exchange in an isolated test process, not live WeChat adversarial requests or full-suite rerun.
