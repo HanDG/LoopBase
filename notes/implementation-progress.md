@@ -2090,3 +2090,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户对 PC 开通 C、第二微信 B/C 商户列表及 C 老板/员工页步骤回复“全部符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)按用户确认归档，无新截图；[只读核对](t16-evidence/local-admin-fixture-verification.txt)确认 tenant=5 ACTIVE/version=0、唯一 identity=12 OWNER ACTIVE、邀请 0，以及 operator=11/target identity=12/tenant=5 的 TENANT_CREATE 审计 1。实际开通由用户页面完成，代理未写数据；不计老板首绑/空库 bootstrap。
 - 原 A/B 角色及临时 grant=3 保持。下一项只对 C 做停用后旧会话新请求、C 消失及启用后重新选择进入；先让 9002 重新进入 C 保留会话，避免把原已撤销的 session=188 冒充本次停用结果。现场仍待执行，旧 token 安全与画面结果分开记录。
 - 起点 `6d4146e`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加认证费用或平台功能，不宣布完整 T7/M1/M5/GO 或已撤销临时授权。
+
+### C 停用与启用现场通过（2026-10-08）
+
+- 用户对 C 停用后旧页面请求、商户消失及启用后重新进入老板/员工页回复“都符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)按用户确认归档，无新截图或代理原始 token 重放。
+- Windows Docker [只读回读](t16-evidence/local-admin-fixture-verification.txt)：C ACTIVE/version=1、identity=12 OWNER ACTIVE，停用/启用审计各 1、操作人 11；C 会话 192 revoked、196 新会话有效，188 此前已撤销不计本次因果证据。原 A/B 角色和 grant=3 ACTIVE 保持。下一项仅 C 老板 9002 转 9001，检查旧老板失去 C、新老板进入，再核对后安排转回；转让仍待现场执行。
+- 起点 `ab55b42`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加认证费用或平台功能，不宣布完整 T7/M1/M5/GO 或已清理临时授权。
