@@ -51,3 +51,17 @@ The two database rejection records are not two separately attested UI journeys.
 Attempts in the last hour=3; existing limit=5 per identity per hour.
 Temporary grant=3 remains ACTIVE; tenant=3 OWNER ACTIVE / tenant=4 FRONTDESK ACTIVE.
 No database mutation by the agent. Rejection UI outcome is user-reported.
+
+Subsequent replacement field evidence / 2026-10-08:
+User reported all A/B replacement and new-B confirmation steps matched expectations.
+No new screenshot; independent-browser operation is based on the prescribed steps
+and user confirmation, not direct agent observation of browser storage/network traffic.
+Read-only check: row 27 created_local=14:12:22.099237, VOIDED, fail_count=0,
+confirmed_at absent; row 28 created_local=14:12:41.360695, CONFIRMED,
+fail_count=0, confirmed_at present. Both originating restricted sessions are revoked.
+Recent audit totals: INITIATED=5, CONFIRMED=2, COMPLETED=2, REJECTED=2, VOIDED=1.
+Attempts in last hour=5. Do not initiate more PC logins until the existing limit permits.
+Temporary grant=3 ACTIVE; tenant=3 OWNER ACTIVE / tenant=4 FRONTDESK ACTIVE unchanged.
+Proposed tenant name 'T16 管理员现场测试诊所 C' currently has count 0.
+Next clinic creation is to be performed by the user via the existing logged-in B page;
+no clinic or role was created by the agent in this check.
