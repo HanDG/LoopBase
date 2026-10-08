@@ -2024,3 +2024,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户提供两张现场截图：[修改号码拒绝](t16-evidence/second-wechat-phone-change-occupied-rejected-2026-10-08.png)中尾号为 9002，新号码为 `13800009001`，提示“新手机号已被其他账号使用，如属同一人请联系平台处理”；[无商户页面](t16-evidence/second-wechat-phone-change-empty-tenants-2026-10-08.png)仍为暂无可用商户。已在 [验收记录](t16-evidence/2026-10-07-windows-local-acceptance.md)补记占用号码修改拒绝及状态保持，移除该待验项。截图不单独证明本次退出重登或老板员工页操作，不扩大过程证据。
 - Windows Docker 只读事务核对八项末态，与前一轮撤权后相同：老板 9001 / identity=11 ACTIVE、tenant=3 OWNER ACTIVE；9002 ACTIVE 身份及 MINIAPP 绑定各 1，ACTIVE FRONTDESK 0、DISABLED FRONTDESK 1；invitation=4 CONSUMED，9002 PENDING 邀请 0。拒绝未抢占老板号码或恢复前台角色，未代用户写数据库。
 - 两张原图复制归档，SHA256 与源图一致。起点 `da57ec5`，当前 Codex 主代理单写；仅两份归属文档与截图，无代码、配置、权限或既有未知改动；差异/归档核对，不重跑无关后端测试，不重复邀请，不勾计划、不刷新 dashboard、不 push，第一阶段整体缺口保持。
+
+### 多商户切换/隔离本地测试数据准备（2026-10-08；现场待执行）
+
+- 用户在下一项“多商户切换与权限隔离，需要先准备第二个本地测试商户”后指示继续。范围沿用身份计划 T9/T16 的商户 A → 平台选择 → B 路径，Codex 主代理单写；读取对应角色/会话契约和现有 tenants/workbench 页面，无产品功能改动，用户现场工具为小程序，未代为执行现场切换。
+- Windows Docker 在专用开发库 `loopbase` 执行 [带事务及断言的初始化脚本](t16-evidence/setup-local-multitenant-fixture.sql)：新增“T16 本地测试诊所 B” tenant=4，9002 / identity=12 为 OWNER、9001 / identity=11 为 FRONTDESK。不新增身份/凭证/邀请/管理员授权，A 的原老板保持 ACTIVE，9002 在 A 保持 DISABLED，原邀请保持 CONSUMED。新 B 老板及前台为直接测试数据，不伪称管理员开通或真实邀请旅程。
+- [执行及只读回读](t16-evidence/local-multitenant-fixture-verification.txt)确认新商户 1、ACTIVE 角色 2、A 的 9002 ACTIVE 角色 0、两测试账号 ACTIVE 管理员授权 0。事务内比较九表既有行指纹（排除新增 B 及其角色），全部相同；完整事务 COMMIT。脚本禁止同名重复创建，后续不反复初始化，不恢复 A 前台邀请。
+- [现场操作说明](t16-evidence/2026-10-07-windows-local-acceptance.md)要求 9001 切换 A 老板 → B 前台 → A 老板及双商户重登；9002 重登进入 B 老板、员工只属 B、商户列表无 A。9002 从“无可用商户”变为可进入 B 是新增 B 授权，不是 A 角色恢复。现场结果仍待用户回报，按钮显隐不能替代服务器拒绝跨租户请求实录。
+- 起点 `3c79cef`，仅本任务 SQL/执行记录及两份归属文档；无业务或平台开发、无需认证/费用/新配置，未动既有未知文件，不勾计划、不刷新 dashboard、不 push。初始化 ASSERT 和只读回读通过，无代码变化，不重跑既有后端测试。

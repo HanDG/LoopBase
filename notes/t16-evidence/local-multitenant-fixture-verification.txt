@@ -1,0 +1,22 @@
+BEGIN
+SET
+CREATE TABLE
+NOTICE:  Existing identity rows unchanged
+NOTICE:  Existing wechat_credential rows unchanged
+NOTICE:  Existing tenant rows unchanged
+NOTICE:  Existing role rows unchanged
+NOTICE:  Existing invitation rows unchanged
+NOTICE:  Existing platform_admin_grant rows unchanged
+NOTICE:  Existing login_confirmation rows unchanged
+NOTICE:  Existing session rows unchanged
+NOTICE:  Existing admin_audit rows unchanged
+NOTICE:  Local multitenant fixture ready: tenant_id=4, owner_identity=12, frontdesk_identity=11
+DO
+COMMIT
+BEGIN
+3|T16 本地测试诊所|13800009001|OWNER|ACTIVE
+3|T16 本地测试诊所|13800009002|FRONTDESK|DISABLED
+4|T16 本地测试诊所 B|13800009001|FRONTDESK|ACTIVE
+4|T16 本地测试诊所 B|13800009002|OWNER|ACTIVE
+{"new_tenant_count" : 1, "new_tenant_active_roles" : 2, "original_frontdesk_active_roles" : 0, "original_invitation_status" : "CONSUMED", "test_admin_grants" : 0}
+COMMIT
