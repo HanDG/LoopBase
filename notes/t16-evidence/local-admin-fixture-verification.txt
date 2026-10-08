@@ -118,3 +118,21 @@ both operator_identity=11 / tenant=5. TENANT_CREATE/DISABLE/ENABLE remain one ea
 Original A/B roles unchanged. Grants 1 / 2 / 3 all ACTIVE; grant 3 belongs to identity=11.
 No database mutation or raw-token replay by the agent.
 Next field cleanup: user revokes only temporary grant 3 through admins.html; pending.
+
+Temporary platform-admin cleanup field evidence / 2026-10-08:
+User reported PC step 3 returned login.html, then both phones matched expectations.
+No new screenshot and no separate verbatim report of the step-2 success message.
+Read-only check: grant=3 / grantee_identity=11 REVOKED, revoked_at present;
+grants 1 and 2 remain ACTIVE.
+ADMIN_REVOKE count=1 for target identity=11, operator=11,
+affected_tenant_ids={3,4,5}, params_summary=grantId=3.
+All identity=11 PC PLATFORM sessions (5) and PLATFORM_ADMIN sessions (2)
+are revoked; MINIAPP PLATFORM_ADMIN sessions (3) are revoked.
+One ordinary MINIAPP PLATFORM session is now active after phone re-login;
+this does not restore an administrator grant. No raw-token replay was performed.
+Original A/B roles unchanged; C role=14 / identity=12 OWNER ACTIVE,
+old C OWNER roles 12/13 remain DISABLED. Tenants 3/4/5 remain ACTIVE.
+Active MINIAPP credential count for identities 11/12=2; bindings preserved.
+Cleanup was performed by the user through the existing page; no agent DB mutation.
+This field round is archived. Untested first-bind/bootstrap, wrong-code/expiry,
+credential unbind/rebind, official-account entry and milestone approval remain open.

@@ -2108,3 +2108,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户对转回 9002、9001 失去 C、两微信原商户角色步骤回复“都符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)按用户确认归档，无新截图或原始 token 重放。
 - Windows Docker [只读核对](t16-evidence/local-admin-fixture-verification.txt)：C 新 role=14、identity=12 OWNER ACTIVE，旧 role=12/13 DISABLED；9001 C 会话 199 撤销、9002 新会话 202 有效；两次 OWNER_TRANSFER 分别目标身份 11/12，原 A/B 角色不变。临时 grant=3 仍 ACTIVE，下一项由用户在已有 admins.html 只停用 3，检查 PC 失去后台权限及小程序原商户角色。未测的管理员/解绑路径保留，不为清理而宣称已完成。
 - 起点 `26f11c9`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加费用或功能，不宣布完整 T7/M1/M5/GO 或临时授权已清理。
+
+### 临时平台管理员授权清理及本轮现场收尾（2026-10-08）
+
+- 用户回报第 3 步 PC 返回 login.html，随后确认手机两端符合；[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)归档平台权限撤销与原商户权限保留。无新截图，未单独复述第 2 步成功文案，不补造实录。
+- Windows Docker [只读核对](t16-evidence/local-admin-fixture-verification.txt)：grant=3 REVOKED、授权 1/2 ACTIVE，ADMIN_REVOKE 审计 1 / 操作人和目标 11 / grantId=3；9001 PC 平台会话与小程序管理员会话均 revoked，重登有普通小程序平台会话。A/B 原角色、C 老板 9002 和双方绑定保留。本轮现场与临时授权清理已收尾；bootstrap/首次绑定、错码/过期、解绑重绑、公众号入口及独立阶段结论仍未完成，不安排新增平台开发或重新授权。
+- 起点 `d744dfb`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加认证费用，不宣布完整身份切片、T7/M1/M5/GO 或生产通过。
