@@ -106,3 +106,15 @@ OWNER_TRANSFER audit count=1, operator_identity=11, target_identity=11, tenant=5
 Original A/B roles unchanged; temporary grant=3 ACTIVE.
 No database mutation or raw-token replay by the agent.
 Next user action: transfer C back to 9002, then verify both phones; pending.
+
+Subsequent C owner restoration field evidence / 2026-10-08:
+User reported all prescribed transfer-back and both-phone checks matched expectations.
+No new screenshot. Read-only check: tenant=5 ACTIVE/version=1;
+roles 12 (identity=12) and 13 (identity=11) OWNER DISABLED/version=1;
+new role 14 / identity=12 OWNER ACTIVE/version=0. No old role resurrection.
+C session 199 / identity=11 revoked; new session 202 / identity=12 not revoked.
+OWNER_TRANSFER audits: one target identity=11 and one target identity=12,
+both operator_identity=11 / tenant=5. TENANT_CREATE/DISABLE/ENABLE remain one each.
+Original A/B roles unchanged. Grants 1 / 2 / 3 all ACTIVE; grant 3 belongs to identity=11.
+No database mutation or raw-token replay by the agent.
+Next field cleanup: user revokes only temporary grant 3 through admins.html; pending.

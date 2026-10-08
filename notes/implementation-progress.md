@@ -2102,3 +2102,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户对 C 老板 9002 → 9001、旧老板失去 C、新老板进入及员工页步骤回复“全符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)按用户确认归档，无新截图或代理原始 token 重放。
 - Windows Docker [只读核对](t16-evidence/local-admin-fixture-verification.txt)：旧 OWNER role=12 DISABLED/version=1、新 OWNER role=13 ACTIVE/version=0，C 原会话 196 revoked、新身份会话 199 有效；OWNER_TRANSFER 审计 1、操作人/目标身份 11、商户 5。C ACTIVE/version=1，原 A/B 角色和 grant=3 ACTIVE 不变。下一项通过已有页面转回 9002 并检查两端，尚未恢复、不删除历史证据。
 - 起点 `4ce4d06`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加认证费用或平台功能，不宣布完整 T7/M1/M5/GO 或已清理临时授权。
+
+### C 老板转回与原商户角色现场通过（2026-10-08）
+
+- 用户对转回 9002、9001 失去 C、两微信原商户角色步骤回复“都符合”。[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)按用户确认归档，无新截图或原始 token 重放。
+- Windows Docker [只读核对](t16-evidence/local-admin-fixture-verification.txt)：C 新 role=14、identity=12 OWNER ACTIVE，旧 role=12/13 DISABLED；9001 C 会话 199 撤销、9002 新会话 202 有效；两次 OWNER_TRANSFER 分别目标身份 11/12，原 A/B 角色不变。临时 grant=3 仍 ACTIVE，下一项由用户在已有 admins.html 只停用 3，检查 PC 失去后台权限及小程序原商户角色。未测的管理员/解绑路径保留，不为清理而宣称已完成。
+- 起点 `26f11c9`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不修改计划/dashboard、不 push、不增加费用或功能，不宣布完整 T7/M1/M5/GO 或临时授权已清理。
