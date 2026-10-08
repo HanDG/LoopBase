@@ -1,0 +1,25 @@
+2026-10-08 / Windows Docker / dedicated development database loopbase
+User explicitly confirmed continuation after the temporary owner-admin grant proposal.
+Preparation script: setup-local-admin-fixture.sql
+BEGIN -> advisory grant-domain lock -> asserted preparation -> DO -> COMMIT, exit 0.
+
+Only new row: platform_admin_grant id=3, grantee_identity_id=11, status=ACTIVE.
+Fixture grantor metadata: NATURAL_IDENTITY / identity=1 (existing simulated administrator).
+This is direct local fixture preparation, not a real grantor operation, bootstrap,
+first binding or administrator UI acceptance. No synthetic admin_audit was inserted.
+
+Transaction fingerprint assertions passed for all nine existing table row sets:
+identity, wechat_credential, tenant, role, invitation, platform_admin_grant
+(excluding the one newly inserted row), login_confirmation, session, admin_audit.
+
+Post-commit read-only checks:
+temporary grant id=3 -> identity=11 ACTIVE
+original active admin grants id=1/2 -> count 2, unchanged
+identity=11 active MINIAPP bindings -> count 1
+identity=11 tenant=3 OWNER ACTIVE, tenant=4 FRONTDESK ACTIVE
+identity=11 nonexpired PENDING login confirmations -> count 0
+
+Field login confirmation has not yet been performed by the user.
+Temporary authorization is ACTIVE until explicitly revoked after testing.
+Use the existing admins.html authorization page to revoke grant 3 after testing;
+do not revoke original grants 1/2 or any merchant role. Do not delete fixture history.
