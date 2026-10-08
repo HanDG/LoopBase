@@ -39,3 +39,15 @@ LOGIN_CONFIRM_CONFIRMED=1, LOGIN_CONFIRM_COMPLETED=1.
 Temporary grant=3 remains ACTIVE; tenant=3 OWNER ACTIVE / tenant=4 FRONTDESK ACTIVE.
 Database results support server completion, not agent observation of the phone UI.
 Success field path is confirmed. Rejection and other administrator field paths remain pending.
+
+Subsequent rejection field evidence / 2026-10-08:
+User explicitly reported both phone and PC matched the rejection test expectations.
+No new screenshot. Read-only check returned confirmation rows 25 and 26:
+both identity=11, status=VOIDED, fail_count=0, confirmed_at absent.
+Created local: row 25 at 14:07:52.569104; row 26 at 14:08:53.944482.
+Recent audit totals: INITIATED=3, CONFIRMED=1, COMPLETED=1, REJECTED=2.
+Thus no additional confirmation/completion was recorded after rejection.
+The two database rejection records are not two separately attested UI journeys.
+Attempts in the last hour=3; existing limit=5 per identity per hour.
+Temporary grant=3 remains ACTIVE; tenant=3 OWNER ACTIVE / tenant=4 FRONTDESK ACTIVE.
+No database mutation by the agent. Rejection UI outcome is user-reported.

@@ -2072,3 +2072,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户提供[租户管理原图](t16-evidence/real-admin-pc-login-success-2026-10-08.png)，显示 PLATFORM_ADMIN / 尾号 9001；对是否由手机确认后自动进入单独答“是，电脑自动进入”。[现场记录及下一项步骤](t16-evidence/2026-10-07-windows-local-acceptance.md)据此归档本次 PC 发起、微信确认、自动完成登录，不计为空库 bootstrap/首次绑定或整段管理员验收。
 - Windows Docker [只读回读](t16-evidence/local-admin-fixture-verification.txt)：确认行 id=24 / identity=11 CONFIRMED、错码 0、确认时间及发起会话绑定存在，近期发起/确认/换发审计各 1；临时 grant=3 ACTIVE、A OWNER/B FRONTDESK ACTIVE。截图复制 SHA256 一致。服务端末态不冒充手机操作实测，当前无数据库写入。
 - 下一项仅小程序拒绝后 PC 失效收口，现场待执行；临时授权继续保留至测试结束，不提前声称已撤销。起点 `a11f503`，主代理单写，仅归档原图和同步本轮记录；11 个未知文件排除，无代码/配置/数据改动或测试重跑，不勾计划/dashboard、不 push、不宣称完整 T7/M1/M5/GO。
+
+### 管理员微信拒绝与 PC 失效现场通过（2026-10-08）
+
+- 用户对上轮拒绝步骤明确回复“两端都符合”，[现场记录](t16-evidence/2026-10-07-windows-local-acceptance.md)归档手机拒绝、PC 失效收口且不进入后台。无新增截图，依据用户确认；[只读核对](t16-evidence/local-admin-fixture-verification.txt)中确认行 25/26 VOIDED、错码 0、未确认，拒绝审计 2、完成审计仍 1，不将两条数据库记录写成两个独立现场实录。
+- 临时 grant=3 ACTIVE、A 老板/B 前台保持。近一小时已有 3 次发起，下一项独立存储的 A/B 浏览器替代旧请求只再发起两次；最新 B 确认成功后 A 应仍失效，现场待执行。原限流保持，不添加配置或绕过；其余错码、过期、开通/生命周期及最终验收仍待补。
+- 起点 `448d9d8`，主代理单写，仅同步四份归属记录；11 个未知文件排除，无产品/配置/数据库写入或测试重跑，不勾计划/dashboard、不 push、不增加认证费用，不宣称已清理临时授权或完整 T7/M1/M5/GO。
