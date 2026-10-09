@@ -12,6 +12,7 @@ const requests = [];
 const launches = [];
 const navigations = [];
 let pageDef;
+let loginCalls = 0;
 global.Page = def => { pageDef = def; };
 global.wx = {
   getStorageSync: key => store[key] || '',
@@ -21,7 +22,7 @@ global.wx = {
   reLaunch: options => launches.push(options.url),
   navigateTo: options => navigations.push(options.url),
   navigateBack: () => {},
-  login: () => {},
+  login: () => { loginCalls++; },
   showToast: () => {}
 };
 
@@ -44,6 +45,23 @@ function page(def) {
 function reply(index, statusCode, data) {
   requests[index].success({ statusCode, data });
 }
+
+// fake 联调未选身份时只能等待用户选择，绝不能回退 wx.login 的默认 fake 身份并跳走。
+const originalFakeIdentity = config.fakeIdentity;
+config.fakeIdentity = true;
+delete store[config.storage.simIdentity];
+const fakeChooser = page(index);
+fakeChooser.onLoad();
+fakeChooser.onShow();
+assert.equal(loginCalls, 0, '未选模拟身份不得调用 wx.login');
+assert.equal(requests.length, 0, '未选模拟身份不得发起 session 请求');
+assert.equal(fakeChooser._loginInFlight, false, '未选模拟身份不得留下登录处理中标志');
+fakeChooser.onSelectIdentity({ currentTarget: { dataset: { id: 'sim-frontdesk' } } });
+assert.equal(requests.length, 1);
+assert.equal(requests[0].data.code, 'dev:openid:sim-frontdesk');
+config.fakeIdentity = originalFakeIdentity;
+requests.length = 0;
+console.log('S0 OK fake 未选身份停在选择面板，选择后才以指定身份登录');
 
 // 登录成功必须进入服务端商户选择路径（修复前仍停留 index 的 bound 占位）。
 const login = page(index);

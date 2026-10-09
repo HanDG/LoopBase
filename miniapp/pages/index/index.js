@@ -64,6 +64,10 @@ Page({
 
   /** 自动登录。force=true（身份切换）时即使旧请求在途也立即以新代次发起。 */
   autoLogin(force) {
+    if (config.fakeIdentity && !this.data.simIdentity) {
+      this._loginInFlight = false;
+      return;
+    }
     if (!force && this._loginInFlight) {
       return;   // 防重入（onShow 与 onLoad 顺序无关：请求在途不重复发起）
     }
