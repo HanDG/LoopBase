@@ -1,0 +1,9 @@
+Local in-memory prototype checks. No production, WeChat delivery, persistence or device acceptance.
+
+node notes/ui-prototype-evidence/2026-10-09-design-completion-check.cjs
+PASS: G1/G3/G4/G5 accepted boundaries, template snapshots, individual changes preserve appointments, opening scope, onboarding, redemption history, duplicate protection, failed notification follow-up, referral dates and role boundary.
+Exit: 0
+
+node notes/ui-prototype-evidence/2026-10-09-information-layout-check.cjs
+PASS: G2/G4 same-source read-only entries and audit privacy, script syntax, section switching preserves records, doctor permissions, patient privacy.
+Exit: 0

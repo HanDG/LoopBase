@@ -12,3 +12,11 @@
 
 # 本地密钥/环境文件（真实凭证纪律：AppSecret 等一律不进仓库）
 *.env
+
+# Local agent instructions.
+/AGENTS.md
+/CLAUDE.md
+
+# WeChat DevTools per-user preferences; shared project.config.json stays tracked.
+/project.private.config.json
+/miniapp/project.private.config.json
