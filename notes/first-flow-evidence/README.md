@@ -2,11 +2,15 @@
 
 日期：2026-10-20；起点 `c3cb8b4`。Task：WP1.1 当前消费部分、WP2.1、WP3.1。
 
-2026-10-21 补充：[开发者工具原生实操](native/README.md)已完成，原工具连接缺口已解决；最终本地 Task 结论交独立验收者裁定。下文 2026-10-20 的未就绪记录按历史保留。
+2026-10-21 最新结论：**独立本地 Task 验收通过，范围为 WP1.1 当前首流消费部分及 WP2.1 / WP3.1。** 非实现者 `/root/first_flow_backend_review`（Codex `gpt-6-astra` / `xhigh`）核对原生证据，并在 `192aa35` 的跨诊所组合场景补证后关闭唯一剩余缺口。详见[独立验收报告](../2026-10-21-dental-first-flow-acceptance.md)。[开发者工具原生实操](native/README.md)缺口已解决；真实微信、真机、完整 WP1、M5 与生产不在本次结论内。
+
+下文 2026-10-20 的未就绪记录按历史保留，不再表示当前本地 Task 状态。既有 199 项全量门禁与本轮 22 项首流整类结果分别记录，不相加或宣称重跑全量。
 
 依据：[首流子计划 v0.3](../../docs/superpowers/plans/2026-10-09-dental-first-flow.md)、[一期补充契约 v0.3](../../docs/superpowers/specs/2026-10-09-dental-business-contract.md)。主记录为 [implementation-progress.md](../implementation-progress.md)，本文仅附测试与复审证据，不另立进度或放行源。
 
 ## 交付与状态
+
+本节至“交接后待做”为 2026-10-20 交接记录；最新独立验收结论见文首及报告。
 
 唯一实现写入者：当前 Codex 根会话，GPT-6。后端独立复审：`/root/first_flow_backend_review`，Codex `gpt-6-astra` / `xhigh`；前端独立复审：`/root/first_flow_ui_review`，Codex `gpt-6-sol` / `high`。两位未参与实现，只有读取权限；所有后端/DB测试由根串行执行。复审者分别读取源码、反例与结果；前端复审者另在 WSL 执行了页面自检。
 
@@ -69,6 +73,8 @@ Windows 官方独立编译器执行成功：开发者工具安装目录内 `wcc-
 
 ## 续轮补证：打包服务重启与原生验收准备
 
+以下为 2026-10-20 续轮历史；当时尚未取得原生实操，之后已由 [2026-10-21 原生证据](native/README.md)及[独立验收](../2026-10-21-dental-first-flow-acceptance.md)补齐。
+
 以 `e2919e5` 为本轮起点，产品源码未改，仅补可复跑的测试与证据。上轮已产生实现、测试和提交，按 goal 规则属于实际进展。当前仍未证明整条流完成，不能因新增后端证据抹掉原生页面缺口。
 
 - WSL 执行 `mvn -f backend/pom.xml -ntp -DskipTests package`，退出 0，[打包输出](package.log)。这里明确跳过测试，199 项证据仍引用上轮全量门禁，不把打包算成重新跑过测试。
@@ -94,3 +100,5 @@ Windows 官方独立编译器执行成功：开发者工具安装目录内 `wcc-
 用例先建立一个平台身份，再由甲诊所老板和乙诊所牙医使用同一手机号分别建档：断言身份总数不增加、两份资料对应原身份且患者 ID 不同、各自姓名/原话独立；修改甲的联系情况后，乙的完整详情及历史逐值保持不变；两方搜索各只有自己的资料，跨诊所读取对方详情/历史均为 404。
 
 WSL Ubuntu-Hermes 在既有专用 `loopbase-pg` / `loopbase_test` 运行 `cd backend && mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=ClinicPatientIT`，退出 0：**22 项、失败/错误/跳过均 0**，含新增组合场景及原首流 21 项。[完整输出](cross-clinic-pg.log)。未运行新的全量门禁，原 199 项证据仍单列；没有操作原生演示隔离库或改其数据。本补证提交后停止写入，交原独立代理只复核缺口闭合并完成最终验收文档。
+
+独立定向复核已完成：新增断言和实际 PG 输出闭合上述缺口，产品源码未变。验收者未重跑测试或操作 DB/UI，结合此前已独立核对的全量、反例、重启和原生证据，给出[本地 Task 最终通过结论](../2026-10-21-dental-first-flow-acceptance.md)；没有代替真实微信/真机或生产验收。
