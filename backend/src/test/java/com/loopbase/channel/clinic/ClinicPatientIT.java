@@ -137,6 +137,51 @@ class ClinicPatientIT extends AbstractPostgresIT {
     }
 
     @Test
+    void existingIdentityIsReusedAcrossClinicsWhileProfilesAndHistoryStayIndependent() throws Exception {
+        String first = staff("13800001001", "甲诊所", RoleType.OWNER);
+        String second = staff("13800001002", "乙诊所", RoleType.FRONTDESK);
+        exec("INSERT INTO identity(phone,status) VALUES ('13800002001','ACTIVE')");
+        var identityCount = queryStrings("SELECT count(*) FROM identity");
+        var identityId = queryStrings("SELECT id FROM identity WHERE phone='13800002001'");
+        var firstForm = new java.util.HashMap<String, Object>(patient("甲诊所姓名", "13800002001"));
+        firstForm.put("note", "甲诊所接待原话。");
+        var secondForm = new java.util.HashMap<String, Object>(patient("乙诊所姓名", "13800002001"));
+        secondForm.put("note", "乙诊所接待原话。");
+        var firstSaved = call(HttpMethod.POST, "", first, firstForm);
+        var secondSaved = call(HttpMethod.POST, "", second, secondForm);
+        assertEquals(200, firstSaved.getStatusCode().value());
+        assertEquals(200, secondSaved.getStatusCode().value());
+        long a = firstSaved.getBody().path("id").asLong();
+        long b = secondSaved.getBody().path("id").asLong();
+        assertNotEquals(a, b);
+        assertEquals(identityCount, queryStrings("SELECT count(*) FROM identity"));
+        assertEquals(List.of(identityId.get(0), identityId.get(0)),
+                queryStrings("SELECT identity_id FROM clinic_patient ORDER BY id"));
+        var secondBefore = call(HttpMethod.GET, "/" + b, second, null).getBody();
+        var secondHistory = call(HttpMethod.GET, "/" + b + "/history", second, null).getBody();
+        assertEquals("乙诊所姓名", secondBefore.path("name").asText());
+        assertEquals("乙诊所接待原话。", secondBefore.path("note").asText());
+        assertEquals(1, secondHistory.size());
+        assertEquals("FRONTDESK", secondHistory.get(0).path("actorRole").asText());
+        assertEquals(200, call(HttpMethod.PUT, "/" + a + "/contact", first,
+                Map.of("operationId", UUID.randomUUID().toString(), "note", "只更新甲诊所。",
+                        "contactDate", "2026-11-01")).getStatusCode().value());
+        var firstAfter = call(HttpMethod.GET, "/" + a, first, null).getBody();
+        assertEquals("甲诊所姓名", firstAfter.path("name").asText());
+        assertEquals("只更新甲诊所。", firstAfter.path("note").asText());
+        assertEquals("2026-11-01", firstAfter.path("contactDate").asText());
+        assertEquals(2, call(HttpMethod.GET, "/" + a + "/history", first, null).getBody().size());
+        assertEquals(secondBefore, call(HttpMethod.GET, "/" + b, second, null).getBody());
+        assertEquals(secondHistory, call(HttpMethod.GET, "/" + b + "/history", second, null).getBody());
+        assertEquals(1, call(HttpMethod.GET, "?query=13800002001", first, null).getBody().path("patients").size());
+        assertEquals(1, call(HttpMethod.GET, "?query=13800002001", second, null).getBody().path("patients").size());
+        for (String suffix : List.of("", "/history")) {
+            assertEquals(404, call(HttpMethod.GET, "/" + a + suffix, second, null).getStatusCode().value());
+            assertEquals(404, call(HttpMethod.GET, "/" + b + suffix, first, null).getStatusCode().value());
+        }
+    }
+
+    @Test
     void retriesDuplicatesAndNameConflictNeverOverwriteOriginalRecord() throws Exception {
         String token = staff("13800001001", "首流诊所", RoleType.OWNER);
         var form = patient("李四", "13800002001");
