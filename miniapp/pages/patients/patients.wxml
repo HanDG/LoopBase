@@ -18,8 +18,8 @@
       <view class="card"><view class="title">{{patient.name}}</view><text class="hint">{{patient.phone}}</text></view>
       <view class="tabs"><button class="{{tab === 'overview' ? 'selected' : ''}}" data-tab="overview" bindtap="switchTab">概览</button><button class="{{tab === 'history' ? 'selected' : ''}}" data-tab="history" bindtap="switchTab">登记经过</button></view>
       <block wx:if="{{tab === 'overview'}}">
-        <view class="card"><view class="section-heading"><text class="title">联系情况</text><button class="text-button" bindtap="editContact">记一句</button></view><text class="body">{{patient.note || '没有填写情况。'}}</text><text class="hint">{{patient.contactDate ? '约定联系：' + patient.contactDate : '未设置联系日期'}}</text></view>
-        <view class="card"><view class="section-heading"><text class="title">推荐关系</text><button class="text-button" bindtap="editReferral">修改</button></view><text class="body">{{patient.referrerName ? patient.referrerName + ' · 尾号 ' + patient.referrerPhoneTail : '未登记直接推荐人'}}</text><text wx:if="{{patient.referrerId}}" class="hint">{{patient.referralDate ? '实际推荐日期：' + patient.referralDate : '实际推荐日期未知'}}</text></view>
+        <view class="card"><view class="section-heading"><text class="title">联系情况</text><button class="text-button" aria-label="记录联系情况" bindtap="editContact">记一句</button></view><text class="body">{{patient.note || '没有填写情况。'}}</text><text class="hint">{{patient.contactDate ? '约定联系：' + patient.contactDate : '未设置联系日期'}}</text></view>
+        <view class="card"><view class="section-heading"><text class="title">推荐关系</text><button class="text-button" aria-label="修改推荐关系" bindtap="editReferral">修改</button></view><text class="body">{{patient.referrerName ? patient.referrerName + ' · 尾号 ' + patient.referrerPhoneTail : '未登记直接推荐人'}}</text><text wx:if="{{patient.referrerId}}" class="hint">{{patient.referralDate ? '实际推荐日期：' + patient.referralDate : '实际推荐日期未知'}}</text></view>
         <view class="card"><view class="title">登记依据</view><text class="hint">{{patient.createdAt}} · {{patient.createdRoleLabel}}</text><text class="hint">登记时手机号：{{patient.registeredPhone}}</text><text class="hint">查看“登记经过”可回看原表单及修改前后内容。</text></view>
       </block>
       <block wx:else>
@@ -47,7 +47,7 @@
       <view class="title">{{mode === 'create' ? '登记患者' : mode === 'referral' ? '修改推荐关系' : '记一句情况'}}</view><text class="hint">{{mode === 'create' ? '只建立基本资料；推荐人和情况都可稍后补充。' : '保存后可回看修改前后的内容。'}}</text>
       <block wx:if="{{mode === 'create'}}"><label>姓名 · 必填<input aria-label="姓名" data-field="name" value="{{form.name}}" bindinput="onField" maxlength="80" disabled="{{busy || unknown}}"/></label><label>手机号 · 必填<input aria-label="手机号" data-field="phone" value="{{form.phone}}" bindinput="onField" type="number" maxlength="20" disabled="{{busy || unknown}}"/></label></block>
       <block wx:if="{{mode !== 'contact'}}">
-        <label>直接推荐人 · 选填<input aria-label="查找推荐人" placeholder="姓名或手机号" value="{{referrerQuery}}" bindinput="onReferrerQuery" disabled="{{busy || unknown}}"/></label><button bindtap="findReferrer" disabled="{{busy || unknown}}">查找推荐人</button>
+        <label>直接推荐人 · 选填<input aria-label="查找推荐人" placeholder="姓名或手机号" value="{{referrerQuery}}" bindinput="onReferrerQuery" disabled="{{busy || unknown}}"/></label><button aria-label="查找推荐人" bindtap="findReferrer" disabled="{{busy || unknown}}">查找推荐人</button>
         <picker range="{{referrerOptions}}" range-key="label" value="{{referrerIndex}}" bindchange="chooseReferrer" disabled="{{busy || unknown}}"><view class="picker">{{referrerOptions[referrerIndex].label}} ▾</view></picker>
         <view class="switch"><text>历史补录</text><switch checked="{{form.historical}}" bindchange="onHistorical" disabled="{{busy || unknown}}" color="#246b59"/></view>
         <text class="hint">历史日期未知可以留空；新推荐未填写日期时按登记当天记录。纠正关系不自动重置原日期。</text>

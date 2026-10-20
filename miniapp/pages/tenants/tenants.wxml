@@ -20,7 +20,7 @@
         <view class="tenants-page__merchant-main">
           <text class="tenants-page__merchant-name">{{item.name}}</text>
           <text class="tenants-page__merchant-role" wx:if="{{item.roleType === 'OWNER'}}">老板</text>
-          <text class="tenants-page__merchant-role" wx:elif="{{item.roleType === 'FRONTDESK'}}">前台</text>
+          <text class="tenants-page__merchant-role" wx:elif="{{item.roleType === 'FRONTDESK'}}">牙医</text>
         </view>
         <text class="tenants-page__merchant-arrow" aria-hidden="true">›</text>
       </button>

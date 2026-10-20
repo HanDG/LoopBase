@@ -2,7 +2,7 @@ const config = require('../../config.js');
 const request = require('../../utils/request.js');
 const emptyForm = () => ({ name: '', phone: '', note: '', contactDate: '', referrerId: null,
   referralDate: '', historical: false, reason: '', dateSpecified: false });
-const roles = { OWNER: '老板', FRONTDESK: '诊所工作人员' };
+const roles = { OWNER: '老板', FRONTDESK: '牙医' };
 
 Page({
   data: { state: 'loading', view: 'list', tab: 'overview', query: '', patients: [], patient: null,

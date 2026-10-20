@@ -3,7 +3,7 @@
     <view class="workbench-page__identity">
       <view class="workbench-page__tenant-name">{{tenantName || '未选择商户'}}</view>
       <view class="workbench-page__role" wx:if="{{roleType === 'OWNER'}}">老板</view>
-      <view class="workbench-page__role" wx:elif="{{roleType === 'FRONTDESK'}}">前台</view>
+      <view class="workbench-page__role" wx:elif="{{roleType === 'FRONTDESK'}}">牙医</view>
     </view>
     <button class="workbench-page__button workbench-page__button--secondary" disabled="{{returning}}" bindtap="backToTenants">{{returning ? '返回中…' : '返回商户选择'}}</button>
   </view>
@@ -27,8 +27,8 @@
   <view class="workbench-page__card" wx:elif="{{state === 'ready'}}">
     <view class="workbench-page__title">工作台</view>
     <view class="workbench-page__placeholder">患者资料与推荐登记</view>
-    <button class="workbench-page__button workbench-page__button--primary" bindtap="registerPatient">＋ 登记患者</button>
-    <button class="workbench-page__button" bindtap="openPatients">查找患者</button>
+    <button class="workbench-page__button workbench-page__button--primary" aria-label="登记患者" bindtap="registerPatient">＋ 登记患者</button>
+    <button class="workbench-page__button" aria-label="查找患者" bindtap="openPatients">查找患者</button>
 
     <button
       wx:if="{{isOwner}}"
@@ -40,6 +40,6 @@
       bindtap="goLoginConfirm">前往登录确认</button>
     <button
       class="workbench-page__button"
-      bindtap="openProfile">我的</button>
+      aria-label="我的账号" bindtap="openProfile">我的</button>
   </view>
 </view>

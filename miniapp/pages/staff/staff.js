@@ -141,8 +141,8 @@ Page({
     if (!token || !this._isCurrent(gen, token)) return;
     this.setData({ submitting: true, errorMessage: '', successMessage: '' });
     wx.showModal({
-      title: '撤销前台权限',
-      content: `确认撤销 ${employee.phone} 的前台权限？该员工将无法继续访问本商户。`,
+      title: '撤销牙医权限',
+      content: `确认撤销 ${employee.phone} 的牙医权限？该员工将无法继续访问本商户。`,
       confirmText: '确认撤销',
       success: result => {
         if (!this._isCurrent(gen, token)) return;
@@ -154,7 +154,7 @@ Page({
           isCurrent: () => this._isCurrent(gen, token),
           success: () => {
             if (!this._isCurrent(gen, token)) return;
-            this.setData({ submitting: false, successMessage: '已撤销前台权限' });
+            this.setData({ submitting: false, successMessage: '已撤销牙医权限' });
             this.loadStaff(true);
           },
           fail: res => {

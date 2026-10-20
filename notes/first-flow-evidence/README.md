@@ -2,6 +2,8 @@
 
 日期：2026-10-20；起点 `c3cb8b4`。Task：WP1.1 当前消费部分、WP2.1、WP3.1。
 
+2026-10-21 补充：[开发者工具原生实操](native/README.md)已完成，原工具连接缺口已解决；最终本地 Task 结论交独立验收者裁定。下文 2026-10-20 的未就绪记录按历史保留。
+
 依据：[首流子计划 v0.3](../../docs/superpowers/plans/2026-10-09-dental-first-flow.md)、[一期补充契约 v0.3](../../docs/superpowers/specs/2026-10-09-dental-business-contract.md)。主记录为 [implementation-progress.md](../implementation-progress.md)，本文仅附测试与复审证据，不另立进度或放行源。
 
 ## 交付与状态

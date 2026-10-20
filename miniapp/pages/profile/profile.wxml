@@ -49,6 +49,6 @@
     </view>
   </view>
   <view class="profile-page__card profile-page__section">
-    <button class="profile-page__button" disabled="{{loggingOut}}" bindtap="logout">{{loggingOut ? '退出中…' : '退出登录'}}</button>
+    <button class="profile-page__button" aria-label="退出登录" disabled="{{loggingOut}}" bindtap="logout">{{loggingOut ? '退出中…' : '退出登录'}}</button>
   </view>
 </view>

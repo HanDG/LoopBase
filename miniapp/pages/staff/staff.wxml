@@ -23,11 +23,11 @@
         <view class="staff-page__person" wx:for="{{staff}}" wx:key="roleId">
           <text class="staff-page__phone">{{item.phone}}</text>
           <text class="staff-page__role" wx:if="{{item.roleType === 'OWNER'}}">老板</text>
-          <text class="staff-page__role" wx:elif="{{item.roleType === 'FRONTDESK'}}">前台</text>
+          <text class="staff-page__role" wx:elif="{{item.roleType === 'FRONTDESK'}}">牙医</text>
           <button wx:if="{{item.roleType === 'FRONTDESK'}}"
                   class="staff-page__button staff-page__button--revoke"
                   data-role-id="{{item.roleId}}" bindtap="revokeFrontdesk"
-                  disabled="{{submitting}}" aria-label="撤销 {{item.phone}} 的前台权限">撤销权限</button>
+                  disabled="{{submitting}}" aria-label="撤销 {{item.phone}} 的牙医权限">撤销权限</button>
         </view>
       </view>
       <view class="staff-page__empty" wx:else>暂无在职员工。</view>
@@ -35,11 +35,11 @@
 
     <view class="staff-page__card staff-page__section">
       <view class="staff-page__section-title">待加入</view>
-      <view class="staff-page__hint">待加入的前台邀请</view>
+      <view class="staff-page__hint">待加入的牙医邀请</view>
       <view class="staff-page__list" wx:if="{{pendingInvitations.length}}" aria-label="待加入员工邀请列表">
         <view class="staff-page__person" wx:for="{{pendingInvitations}}" wx:key="phone">
           <text class="staff-page__phone">{{item.phone}}</text>
-          <text class="staff-page__role" wx:if="{{item.roleType === 'FRONTDESK'}}">前台</text>
+          <text class="staff-page__role" wx:if="{{item.roleType === 'FRONTDESK'}}">牙医</text>
         </view>
       </view>
       <view class="staff-page__empty" wx:else>暂无待加入的员工邀请。</view>
