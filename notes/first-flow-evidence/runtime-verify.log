@@ -1,0 +1,2 @@
+PASS: after service restart and fresh login, OWNER reads identical persisted patients, referrals, notes, dates, original forms and audit history.
+PASS: after service restart and fresh login, FRONTDESK reads identical persisted patients, referrals, notes, dates, original forms and audit history.

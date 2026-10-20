@@ -1,0 +1,262 @@
+{
+  "tenantId": 1,
+  "records": [
+    {
+      "patient": {
+        "id": 3,
+        "identityId": 6,
+        "name": "王五",
+        "phone": "13900009103",
+        "note": "另一名牙医接待登记。",
+        "createdAt": "2026-10-20 22:55:02.450509+08",
+        "createdBy": 5,
+        "createdRole": "FRONTDESK",
+        "registeredPhone": "13900009103",
+        "contactDate": null,
+        "referralDate": "2026-10-19",
+        "historical": true,
+        "referrerId": 1,
+        "referrerName": "张三",
+        "referrerPhoneTail": "9101"
+      },
+      "history": [
+        {
+          "id": 5,
+          "action": "REFERRAL",
+          "actorId": 5,
+          "actorRole": "FRONTDESK",
+          "actorPhone": "13900009003",
+          "recordedAt": "2026-10-20 22:55:02.487084+08",
+          "form": {
+            "reason": "核对本人说明后更正推荐人。",
+            "referrerId": 1,
+            "operationId": "runtime_correct_wang"
+          },
+          "before": {
+            "id": 3,
+            "name": "王五",
+            "note": "另一名牙医接待登记。",
+            "phone": "13900009103",
+            "createdAt": "2026-10-20 22:55:02.450509+08",
+            "createdBy": 5,
+            "historical": true,
+            "identityId": 6,
+            "referrerId": 2,
+            "contactDate": null,
+            "createdRole": "FRONTDESK",
+            "referralDate": "2026-10-19",
+            "referrerName": "李四",
+            "registeredPhone": "13900009103",
+            "referrerPhoneTail": "9102"
+          },
+          "after": {
+            "id": 3,
+            "name": "王五",
+            "note": "另一名牙医接待登记。",
+            "phone": "13900009103",
+            "createdAt": "2026-10-20 22:55:02.450509+08",
+            "createdBy": 5,
+            "historical": true,
+            "identityId": 6,
+            "referrerId": 1,
+            "contactDate": null,
+            "createdRole": "FRONTDESK",
+            "referralDate": "2026-10-19",
+            "referrerName": "张三",
+            "registeredPhone": "13900009103",
+            "referrerPhoneTail": "9101"
+          }
+        },
+        {
+          "id": 4,
+          "action": "REGISTER",
+          "actorId": 5,
+          "actorRole": "FRONTDESK",
+          "actorPhone": "13900009003",
+          "recordedAt": "2026-10-20 22:55:02.456391+08",
+          "form": {
+            "name": "王五",
+            "note": "另一名牙医接待登记。",
+            "phone": "13900009103",
+            "historical": true,
+            "referrerId": 2,
+            "operationId": "runtime_create_wang",
+            "referralDate": "2026-10-19"
+          },
+          "before": null,
+          "after": {
+            "id": 3,
+            "name": "王五",
+            "note": "另一名牙医接待登记。",
+            "phone": "13900009103",
+            "createdAt": "2026-10-20 22:55:02.450509+08",
+            "createdBy": 5,
+            "historical": true,
+            "identityId": 6,
+            "referrerId": 2,
+            "contactDate": null,
+            "createdRole": "FRONTDESK",
+            "referralDate": "2026-10-19",
+            "referrerName": "李四",
+            "registeredPhone": "13900009103",
+            "referrerPhoneTail": "9102"
+          }
+        }
+      ]
+    },
+    {
+      "patient": {
+        "id": 2,
+        "identityId": 4,
+        "name": "李四",
+        "phone": "13900009102",
+        "note": "约好周末再联系，先保留原推荐关系。",
+        "createdAt": "2026-10-20 22:55:02.235959+08",
+        "createdBy": 2,
+        "createdRole": "OWNER",
+        "registeredPhone": "13900009102",
+        "contactDate": "2026-10-24",
+        "referralDate": null,
+        "historical": true,
+        "referrerId": 1,
+        "referrerName": "张三",
+        "referrerPhoneTail": "9101"
+      },
+      "history": [
+        {
+          "id": 3,
+          "action": "CONTACT",
+          "actorId": 2,
+          "actorRole": "OWNER",
+          "actorPhone": "13900009002",
+          "recordedAt": "2026-10-20 22:55:02.351026+08",
+          "form": {
+            "note": "约好周末再联系，先保留原推荐关系。",
+            "contactDate": "2026-10-24",
+            "operationId": "runtime_contact_li"
+          },
+          "before": {
+            "id": 2,
+            "name": "李四",
+            "note": "接待时说由张三介绍。",
+            "phone": "13900009102",
+            "createdAt": "2026-10-20 22:55:02.235959+08",
+            "createdBy": 2,
+            "historical": true,
+            "identityId": 4,
+            "referrerId": 1,
+            "contactDate": null,
+            "createdRole": "OWNER",
+            "referralDate": null,
+            "referrerName": "张三",
+            "registeredPhone": "13900009102",
+            "referrerPhoneTail": "9101"
+          },
+          "after": {
+            "id": 2,
+            "name": "李四",
+            "note": "约好周末再联系，先保留原推荐关系。",
+            "phone": "13900009102",
+            "createdAt": "2026-10-20 22:55:02.235959+08",
+            "createdBy": 2,
+            "historical": true,
+            "identityId": 4,
+            "referrerId": 1,
+            "contactDate": "2026-10-24",
+            "createdRole": "OWNER",
+            "referralDate": null,
+            "referrerName": "张三",
+            "registeredPhone": "13900009102",
+            "referrerPhoneTail": "9101"
+          }
+        },
+        {
+          "id": 2,
+          "action": "REGISTER",
+          "actorId": 2,
+          "actorRole": "OWNER",
+          "actorPhone": "13900009002",
+          "recordedAt": "2026-10-20 22:55:02.241155+08",
+          "form": {
+            "name": "李四",
+            "note": "接待时说由张三介绍。",
+            "phone": "13900009102",
+            "historical": true,
+            "referrerId": 1,
+            "operationId": "runtime_create_li"
+          },
+          "before": null,
+          "after": {
+            "id": 2,
+            "name": "李四",
+            "note": "接待时说由张三介绍。",
+            "phone": "13900009102",
+            "createdAt": "2026-10-20 22:55:02.235959+08",
+            "createdBy": 2,
+            "historical": true,
+            "identityId": 4,
+            "referrerId": 1,
+            "contactDate": null,
+            "createdRole": "OWNER",
+            "referralDate": null,
+            "referrerName": "张三",
+            "registeredPhone": "13900009102",
+            "referrerPhoneTail": "9101"
+          }
+        }
+      ]
+    },
+    {
+      "patient": {
+        "id": 1,
+        "identityId": 3,
+        "name": "张三",
+        "phone": "13900009101",
+        "note": "",
+        "createdAt": "2026-10-20 22:55:02.182561+08",
+        "createdBy": 2,
+        "createdRole": "OWNER",
+        "registeredPhone": "13900009101",
+        "contactDate": null,
+        "referralDate": null,
+        "historical": false,
+        "referrerId": null,
+        "referrerName": null,
+        "referrerPhoneTail": null
+      },
+      "history": [
+        {
+          "id": 1,
+          "action": "REGISTER",
+          "actorId": 2,
+          "actorRole": "OWNER",
+          "actorPhone": "13900009002",
+          "recordedAt": "2026-10-20 22:55:02.192052+08",
+          "form": {
+            "name": "张三",
+            "phone": "13900009101",
+            "operationId": "runtime_create_zhang"
+          },
+          "before": null,
+          "after": {
+            "id": 1,
+            "name": "张三",
+            "note": "",
+            "phone": "13900009101",
+            "createdAt": "2026-10-20 22:55:02.182561+08",
+            "createdBy": 2,
+            "historical": false,
+            "identityId": 3,
+            "referrerId": null,
+            "contactDate": null,
+            "createdRole": "OWNER",
+            "referralDate": null,
+            "referrerName": null,
+            "registeredPhone": "13900009101",
+            "referrerPhoneTail": null
+          }
+        }
+      ]
+    }
+  ]
+}
