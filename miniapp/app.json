@@ -4,6 +4,7 @@
     "pages/login-confirm/login-confirm",
     "pages/tenants/tenants",
     "pages/workbench/workbench",
+    "pages/patients/patients",
     "pages/staff/staff",
     "pages/profile/profile"
   ],

@@ -148,6 +148,12 @@ public class SessionService {
         return validateRow(row);
     }
 
+    /** Recheck the authenticated source inside a business transaction, after its ordered locks. */
+    public Optional<SessionView> validateById(Long sessionId) {
+        Session row = sessionMapper.selectCurrentById(sessionId);
+        return row == null ? Optional.empty() : validateRow(row);
+    }
+
     /**
      * 续期（计划 §6.3）：单条 CAS UPDATE 承载完整有效性（撤销/过期/身份状态/kind 对应校验
      * 全部并入 WHERE 谓词），不存在「先校验后延展」的间隙；影响 0 行 = 已失效 → null（401）。

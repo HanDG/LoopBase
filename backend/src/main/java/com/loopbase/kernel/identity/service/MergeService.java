@@ -18,6 +18,7 @@ import com.loopbase.kernel.identity.mapper.IdentityMapper;
 import com.loopbase.kernel.identity.mapper.InvitationMapper;
 import com.loopbase.kernel.identity.mapper.RoleMapper;
 import com.loopbase.kernel.identity.mapper.WechatCredentialMapper;
+import com.loopbase.kernel.identity.port.IdentityMergeGuard;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -87,11 +88,13 @@ public class MergeService {
     private final SessionService sessionService;
     private final PlatformAdminGrantService grantService;
     private final AdminAuditService auditService;
+    private final List<IdentityMergeGuard> businessGuards;
 
     public MergeService(IdentityMapper identityMapper, IdentityService identityService,
                         WechatCredentialMapper credentialMapper, RoleMapper roleMapper,
                         InvitationMapper invitationMapper, SessionService sessionService,
-                        PlatformAdminGrantService grantService, AdminAuditService auditService) {
+                        PlatformAdminGrantService grantService, AdminAuditService auditService,
+                        List<IdentityMergeGuard> businessGuards) {
         this.identityMapper = identityMapper;
         this.identityService = identityService;
         this.credentialMapper = credentialMapper;
@@ -100,6 +103,7 @@ public class MergeService {
         this.sessionService = sessionService;
         this.grantService = grantService;
         this.auditService = auditService;
+        this.businessGuards = businessGuards;
     }
 
     /** 参数校验（缺失 / 相同 / 无平台身份 → 400）。 */
@@ -129,6 +133,9 @@ public class MergeService {
         Identity keep = identityService.locateAnyByPhone(keepPhone).orElseThrow(() -> noIdentity(keepPhone));
 
         List<PrecheckConflict> conflicts = new ArrayList<>();
+        if (hasBusinessData(from.getId(), keep.getId())) {
+            conflicts.add(new PrecheckConflict("BUSINESS_DATA", "身份已有诊所业务资料，本期不支持合并，请保留原资料", null));
+        }
         if (keep.getStatus() == IdentityStatus.MERGED) {
             conflicts.add(new PrecheckConflict("KEEP_MERGED", "保留身份已合并（终态），不可重复合并", null));
         }
@@ -150,6 +157,10 @@ public class MergeService {
     }
 
     /** 同应用双 ACTIVE 凭证冲突探测（双方 id 集合查询后按应用分组；仅双方同应用均 ACTIVE 时列冲突）。 */
+    private boolean hasBusinessData(long from, long keep) {
+        return businessGuards.stream().anyMatch(guard -> guard.hasBusinessData(from) || guard.hasBusinessData(keep));
+    }
+
     private Optional<PrecheckConflict> sameApplicationActiveConflict(Long fromId, Long keepId) {
         Map<WechatApplication, List<WechatCredential>> byApp = new EnumMap<>(WechatApplication.class);
         for (WechatCredential credential : credentialMapper.selectList(
@@ -201,6 +212,10 @@ public class MergeService {
         }
         if (fromStatus == null || !IdentityStatus.ACTIVE.name().equals(fromStatus)) {
             throw new MergeException("来源身份已合并（终态），无需再次合并");
+        }
+        // Both identity locks are held; registration holds the same target lock through commit.
+        if (hasBusinessData(from.getId(), keep.getId())) {
+            throw new MergeException("身份已有诊所业务资料，本期不支持合并，请保留原资料");
         }
         if (grantService.hasActiveGrant(from.getId())) {
             throw new MergeException("来源身份持有平台管理员授权，请先停用其授权后合并");

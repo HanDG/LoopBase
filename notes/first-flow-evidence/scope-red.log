@@ -1,0 +1,31 @@
+PASS: actual miniapp handlers create, keep unknown-result form, retry same operation, and read saved patient.
+PASS: starting another registration does not exclude the previously viewed patient as referrer.
+PASS: invalid input, repeated clicks, same-token late 401 and re-entering an unresolved save.
+PASS: another identity/clinic sees no prior draft and late save does not update the new session.
+PASS: successful PUT plus failed detail read retries only GET, never a new write.
+PASS: direct entry with a single page returns to workbench.
+PASS: clearing a referrer clears its old date without a confusing rejected save.
+PASS: old clinic name and role are hidden during new-session load and failure.
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: Retry after failed scope revalidation must revalidate, never replay the old write
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/first-flow-evidence/patient-page-check.cjs:126:8)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

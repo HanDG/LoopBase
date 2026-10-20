@@ -41,6 +41,7 @@ public class SessionController {
     public Map<String, Object> me(HttpServletRequest request) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("kind", request.getAttribute(AuthTokenFilter.ATTR_KIND));
+        body.put("identityId", request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID));
         body.put("restricted", request.getAttribute(AuthTokenFilter.ATTR_RESTRICTED));
         body.put("phoneTail", phoneTail((String) request.getAttribute(AuthTokenFilter.ATTR_PHONE)));
         body.put("canConfirmLogin", grantService.hasActiveGrant(

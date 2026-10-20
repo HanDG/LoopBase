@@ -43,20 +43,20 @@ class IdentityMigrationIT extends AbstractPostgresIT {
     void migrationReplaysOnEmptyDatabase() throws SQLException {
         FLYWAY.clean();
         var first = FLYWAY.migrate();
-        assertEquals(3, first.migrationsExecuted, "clean 后首轮应执行 V1 + V2 + V3");
-        assertEquals(List.of("1", "2", "3"), queryStrings(
+        assertEquals(4, first.migrationsExecuted, "clean 后首轮应执行 V1–V4");
+        assertEquals(List.of("1", "2", "3", "4"), queryStrings(
                 "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank"),
-                "schema history 应恰有三条版本迁移 V1 + V2 + V3");
+                "schema history 应恰有 V1–V4 四条迁移");
 
         var rerun = FLYWAY.migrate();
         assertEquals(0, rerun.migrationsExecuted, "已迁移库再次 migrate 应为 no-op（幂等）");
-        assertEquals(List.of("3"), queryStrings(
+        assertEquals(List.of("4"), queryStrings(
                 "SELECT count(*) FROM flyway_schema_history WHERE version IS NOT NULL"),
                 "幂等重跑不得新增 schema history 行");
 
         FLYWAY.clean();
         var replay = FLYWAY.migrate();
-        assertEquals(3, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1 + V2 + V3");
+        assertEquals(4, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1–V4");
     }
 
     // ---- 验收：9 表与全部指定索引/check 存在 ----
@@ -68,9 +68,9 @@ class IdentityMigrationIT extends AbstractPostgresIT {
                         + "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' "
                         + "AND table_name <> 'flyway_schema_history' ORDER BY table_name");
         assertEquals(List.of(
-                "admin_audit", "identity", "invitation", "login_confirmation",
-                "platform_admin_grant", "role", "session", "tenant", "wechat_credential"),
-                tables, "应恰为计划的 9 表（无 sms_code、无 c 阶段表）");
+                "admin_audit", "clinic_patient", "identity", "invitation", "login_confirmation",
+                "patient_history", "patient_operation", "platform_admin_grant", "role", "session", "tenant", "wechat_credential"),
+                tables, "原身份九表及本期患者/来源/幂等三表，无 SMS 或未来空表");
 
         List<String> indexes = queryStrings(
                 "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'");

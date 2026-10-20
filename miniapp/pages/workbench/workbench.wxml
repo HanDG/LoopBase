@@ -23,10 +23,12 @@
     <view class="workbench-page__message">暂无商户信息，请返回商户选择。</view>
   </view>
 
-  <!-- 工作台占位：后续任务再接入业务模块 -->
+  <!-- 当前首流：只展示已接通的患者资料入口。 -->
   <view class="workbench-page__card" wx:elif="{{state === 'ready'}}">
     <view class="workbench-page__title">工作台</view>
-    <view class="workbench-page__placeholder">后续业务功能将在后续任务实现。</view>
+    <view class="workbench-page__placeholder">患者资料与推荐登记</view>
+    <button class="workbench-page__button workbench-page__button--primary" bindtap="registerPatient">＋ 登记患者</button>
+    <button class="workbench-page__button" bindtap="openPatients">查找患者</button>
 
     <button
       wx:if="{{isOwner}}"

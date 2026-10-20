@@ -51,9 +51,11 @@ Page({
       wx.reLaunch({ url: '/pages/index/index' });
       return;
     }
-    this.setData({ state: 'loading', errorMessage: '' });
+    this.setData({ state: 'loading', errorMessage: '', tenantName: '', roleType: '',
+      isOwner: false, canConfirmLogin: false });
     request({
       url: '/api/me',
+      isCurrent: () => this._isCurrent(gen, token),
       success: me => {
         if (!this._isCurrent(gen, token)) return;
         if (me.kind !== 'TENANT') {
@@ -88,6 +90,7 @@ Page({
     request({
       url: '/api/session/back-to-platform',
       method: 'POST',
+      isCurrent: () => this._isCurrent(gen, token),
       success: issued => {
         if (!this._isCurrent(gen, token)) return;
         wx.setStorageSync(config.storage.token, issued.token);
@@ -111,6 +114,14 @@ Page({
 
   openStaff() {
     if (this.data.isOwner) wx.navigateTo({ url: '/pages/staff/staff' });
+  },
+
+  openPatients() {
+    if (this.data.state === 'ready') wx.navigateTo({ url: '/pages/patients/patients' });
+  },
+
+  registerPatient() {
+    if (this.data.state === 'ready') wx.navigateTo({ url: '/pages/patients/patients?action=new' });
   },
 
   goLoginConfirm() {

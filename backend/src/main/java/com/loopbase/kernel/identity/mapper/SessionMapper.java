@@ -5,8 +5,15 @@ import com.loopbase.kernel.identity.domain.Session;
 import java.time.OffsetDateTime;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Options;
 
 public interface SessionMapper extends BaseMapper<Session> {
+
+    /** Business lock waits must not reuse MyBatis' earlier authorization snapshot. */
+    @Select("SELECT * FROM session WHERE id = #{id}")
+    @Options(useCache = false, flushCache = Options.FlushCachePolicy.TRUE)
+    Session selectCurrentById(@Param("id") Long id);
 
     /**
      * 续期 CAS（规格 §8「触发的失效不可续」的构造性满足，计划 §6.3）：

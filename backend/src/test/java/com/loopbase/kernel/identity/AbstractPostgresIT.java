@@ -45,7 +45,7 @@ public abstract class AbstractPostgresIT {
 
     /** FK 安全序清库：子表在前；九表同属一条 TRUNCATE（引用表全部在内，无悬挂引用）。 */
     private void truncateAllInFkSafeOrder() throws SQLException {
-        exec("TRUNCATE TABLE session, admin_audit, login_confirmation, platform_admin_grant, "
+        exec("TRUNCATE TABLE patient_operation, patient_history, clinic_patient, session, admin_audit, login_confirmation, platform_admin_grant, "
                 + "invitation, role, wechat_credential, tenant, identity RESTART IDENTITY");
     }
 
