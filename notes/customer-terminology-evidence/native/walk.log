@@ -1,0 +1,240 @@
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Normal owner session is ready
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Owner workbench renders customer terminology
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Registration heading uses customer terminology
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Empty registration rejects without saving
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Invalid phone rejects and preserves input
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Duplicate phone offers existing customer without overwriting name
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Existing customer opens with original name
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Top return cancels the unsaved registration and opens customer list
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Search heading uses customer terminology
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Cancelled registration leaves no customer record
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Found exactly one patient 13900009609
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Customer detail uses current labels
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Source account uses customer wording
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Reward form names the source customer
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Decimal reward remains invalid
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Cancelling reward preserves one original reward
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Reward detail shows source customer
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Exact original reward opens in recipient context
+PASS: Original reward preserves its linked adjustment
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Original entry also uses source customer wording
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Adjustment reads unchanged balance and original reference
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Adjustment cancellation returns to original reward
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Return restores the same source customer reward
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Normal logout completes
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Normal login reaches FRONTDESK
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Dentist workbench uses customer terminology
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Found exactly one patient 13900009608
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Dentist Point access remains denied by owner setting
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Denied view has no Point records or write capability
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Normal logout completes
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Normal login reaches OWNER
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+PASS: customer terminology native walkthrough completed; only validation and cancellation, no Point writes or permission changes.

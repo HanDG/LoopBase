@@ -1,0 +1,36 @@
+{
+  "sourceCommit": "de84ea5a1374117b530e9be3eefbea611f022c68",
+  "finalNativeFiles": 38,
+  "hashesMatch": true,
+  "officialResponses": 245,
+  "officialSuccesses": 241,
+  "officialFailures": 4,
+  "failedTools": [
+    {
+      "tool": "automation_runtime_info",
+      "message": "cant find runtimeid by projectpath C:\\Users\\HanDianGuang\\AppData\\Local\\Temp\\loopbase-wp51-listfix-20261022-3975db0b"
+    },
+    {
+      "tool": "automation_page_action",
+      "message": "timeout waiting for automator response"
+    },
+    {
+      "tool": "automation_page_action",
+      "message": "timeout waiting for automator response"
+    },
+    {
+      "tool": "automation_element_action",
+      "message": "waitForSelector timeout: button[bindtap='submit']"
+    }
+  ],
+  "databaseEqualsPreservedSnapshot": true,
+  "patientCount": 9,
+  "rewardCount": 5,
+  "adjustmentCount": 4,
+  "entryCount": 11,
+  "settingCount": 2,
+  "setting": false,
+  "conservationViolations": 0,
+  "sourceJarSHA256": "266A1047FCB3EE53648D3B3E1398A60B8414589C85B83F9B292284142C894834",
+  "walkPassAssertions": 32
+}
