@@ -1,5 +1,7 @@
 # WP5.1 实施与验收证据（2026-10-22）
 
+**当前证据：实现 `603357e`，Sol/high 第二路两轴独立复核通过，两项 P2 均关闭。** 作者全量244项（Point44）、Point页13组及新入口原生实操通过；独立者分别通过Point44和页面回归，见[第二路报告](../2026-10-22-wp5-1-sol-review.md)与本页末节。下文243/43/11、旧哈希和Astra结论为前轮历史证据，不代表当前计数或当前源码哈希。
+
 基线 `41af202`；依据 [WP5.1 v0.2](../../docs/superpowers/plans/2026-10-22-dental-point-rewards.md) 和 [业务契约 v0.3](../../docs/superpowers/specs/2026-10-09-dental-business-contract.md)。根 Codex/GPT-6 是本批唯一实现、测试及取证作者，未兼任产品经理。本文件是实施证据，最终结论须由非实现者独立验收；主记录为 [implementation-progress](../implementation-progress.md)。提交号见 Git，未推送或发布。
 
 ## 交付范围与实际门禁
@@ -87,3 +89,13 @@ node notes/t7-evidence/t7-miniapp-state-check.js
 验收者实际 WSL 重跑 Point 整类 43 项，失败/错误/跳过均 0；独立内存缺保护迟到 401 反例实际失败，正式版本通过；最终重新跑 Point 11 组、患者 11 组、T10/T7 均通过。后端自首轮未改，243 项全量引用作者原最终日志，不声称重跑或累加。初轮和最终的 `independent-*` 日志分别保留；最终源码、副本 38 个运行文件、804 个原始响应和只读数据库回读核对见 [independent-final-artifact-audit.json](independent-final-artifact-audit.json)。
 
 验收者未操作 UI、重启服务或改演示数据；原生实操由作者完成，验收者检查原始响应、实际截图和独立 SQL 回读。计划 checkbox/dashboard、真实微信/真机/M5/生产状态不因本报告自动改变。
+
+## Sol/high 第二路复审闭合（2026-10-22）
+
+- 当前修复提交 `603357eff21ae249e3168c25aed0532fd1292669`。SOL-S1/P2 有效字段幂等比较及 SOL-F1/P2 精确原奖导航，均有真实修复前失败与修复后通过日志：`sol-review-idempotency-{red,green}.log`、`sol-review-ui-{red,green}.log`。
+- 作者 WSL 全量 [sol-review-full-gate.log](sol-review-full-gate.log)：**244项/17个具体IT，0失败/错误/跳过，Point44**；页面13组、患者11组/T10/T7见 `sol-review-ui-green.log`、`sol-review-{patient,t10,t7}.log`。`sol-review-package.log` 只证明打包；`sol-review-pg-unavailable.log` 是初次PG未运行的环境错误，非业务反例。内存去掉归属守卫的迟到401实际失败见 `sol-review-unsafe-page.log`。
+- 非实现者 Standards 独立 [Point44](sol-independent-standards-point.log) 通过、SOL-S1关闭；Spec 独立 [Point页13组](sol-independent-spec-point.log)、[患者页11组](sol-independent-spec-patient.log)、[T10](sol-independent-spec-t10.log)、[T7](sol-independent-spec-t7.log) 通过、SOL-F1关闭，并核对原生截图33/34/35。两轴均为 `gpt-6-sol/high`，完整范围和方法见第二路报告。独立44与作者244不累加；独立者未重复全量或操作DevTools。
+- 当前 PointService SHA256：`F7A9805635BF68282E006686387DBB4A0453534867909969A295DCCC945DB77C`；旧732b哈希仅属于前轮。当前fake JVM启动记录为PID2829、原18911/原演示库；[sol-review-runtime-verify.log](sol-review-runtime-verify.log) 新会话深比较旧快照一致，无新增账目。PID仅表示当次启动证据，不保证之后仍存活。
+- 当前原生源/副本对照为 [native/sol-review-manifest.json](native/sol-review-manifest.json)，独立67个成功官方响应见 `native/sol-review-session.jsonl`，非67项测试；旧804与旧manifest保持历史原样。最新走查见[原生说明](native/README.md)，未重做整个D01–D05或真机测试。
+
+两位独立审查者结束后由根同步本轮归档，不自称Astra再审，不修改计划checkbox/dashboard或生产状态。

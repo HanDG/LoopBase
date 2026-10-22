@@ -1,6 +1,6 @@
 # WP5.1 第二路独立代码复审：Sol / high
 
-日期：2026-10-22。用户明确要求使用 Sol/high 对 WP5.1 做第二路独立代码复审，发现问题修复并复核后同步验收记录、提交。首轮发现两项 P2；根已补出真实失败回归并修复，最终独立定向复核尚待完成，本文不提前宣称通过。
+日期：2026-10-22。用户明确要求使用 Sol/high 对 WP5.1 做第二路独立代码复审，发现问题修复并复核后同步验收记录、提交。首轮两轴各发现一项 P2；根补出真实失败回归并修复后，两位原独立审查者已分别定向复核 **PASS**，SOL-S1、SOL-F1 均关闭。当前复核实现提交为 `603357eff21ae249e3168c25aed0532fd1292669`。
 
 ## 对象与职责
 
@@ -31,4 +31,15 @@
 
 最终源码的官方 DevTools 实操见 [native/sol-review-walk.log](wp5-1-evidence/native/sol-review-walk.log)。原 D02 消费者 9→本次奖励→精确原奖 8（领取人患者 8，标题也一致）→已有 -5 关联调整；打开扣减表单读到领取人当前 55，输入 3 后取消→原奖→原消费者同一奖励事项→工作台。全程未新增账目。作者实际查看截图 33/34；截图 35/36 保留返回路径。独立 `sol-review-session.jsonl` 共 67 个官方响应，均成功，**不是 67 项测试**；38 个运行文件当前源/副本相同，见 `sol-review-manifest.json`。原 804 个响应和旧 manifest 均保留不改。
 
-根将修复、回归及取证单独提交后停止写入，再交原两位 Sol/high 定向复核。原 Astra 报告的结论范围仍是 `2d36556`，不能自动延伸为它复核了本次修复；新的验收状态以本报告和主记录为准。真实微信、真机及生产不在本次复审放行范围。当前独立定向复核仍待完成。
+根将修复、回归及取证单独提交为 `603357e` 后停止写入，再交原两位 Sol/high 定向复核。原 Astra 报告的结论范围仍是 `2d36556`，不能自动延伸为它复核了本次修复；新的验收状态以本报告和主记录为准。
+
+## 独立定向复核结论
+
+两位审查者均对 `179f004..603357e` 只读复核，确认 HEAD 为上述完整提交、工作区干净，没有参与修复或写入演示库。共享 PG 测试仅由 Standards 执行；Spec 的 Node 回归不写数据库。
+
+- **Standards：PASS，SOL-S1 / P2 关闭。** 独立检查双方有效字段规范化、原始 payload/result 保留、旧格式兼容、真实不同原因仍 409；重放的权限及会话校验未改变。实际在 WSL 专用 `loopbase_test` 运行 `mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=ClinicPointIT`：**44 项，失败/错误/跳过均 0**，退出 0。见 [sol-independent-standards-point.log](wp5-1-evidence/sol-independent-standards-point.log)。未重跑 244 项全量，未操作演示库。
+- **Spec：PASS，SOL-F1 / P2 关闭。** 独立核对每个真实 entry 的 patientId/id 路由、子页精确读取、患者不匹配拒显、pending 恢复优先及父页返回同次奖励。实际 WSL 运行 [Point 页 13 组](wp5-1-evidence/sol-independent-spec-point.log)、[患者页 11 组](wp5-1-evidence/sol-independent-spec-patient.log)、[T10](wp5-1-evidence/sol-independent-spec-t10.log)、[T7](wp5-1-evidence/sol-independent-spec-t7.log)，全部通过；查看截图 33/34/35 并核对原生点击记录，确认源码与证据一致。未运行 PG 或重新操作 DevTools。
+
+本次第二路代码复审及修复复核通过，无未关闭实际发现；全量 244 项和 DevTools 走查来自修复作者，独立 44 项及页面回归来自上述审查者，不相加、不混称。现有 ID 沿用项目 JS Number 处理是继承的实现边界，不因本轮提及而扩大为全项目 ID 改造。
+
+双方停止后，根仅接回本次文档与独立日志归档写入权；归档提交以 Git 为准。未修改计划 checkbox/dashboard，未 push、发布、部署或开始下一任务。真实微信、真机及生产不在本次复审放行范围。

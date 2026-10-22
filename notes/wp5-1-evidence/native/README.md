@@ -1,5 +1,7 @@
 # WP5.1 开发者工具实操证据
 
+**最新实现为 `603357e`。** 当前s4副本对应 [sol-review-manifest.json](sol-review-manifest.json)，本轮独立工具记录为 `sol-review-session.jsonl`（67条成功，非测试数），新截图33–36。下文 `source-manifest.json`、804条及Astra复核描述保留为 `2d36556` 的历史证据，不能视为当前副本仍匹配旧manifest。最新Sol/high独立复核见末节。
+
 这是 Windows 官方微信开发者工具的真实小程序页面实操，后端是 WSL 中本批隔离 fake 服务，非 HTML 原型。作者 root Codex/GPT-6，独立验收另行裁定。
 
 ## 环境与证据入口
@@ -54,3 +56,11 @@
 `/root/wp51_acceptance` 对最终 `2d36556` 复核通过；[正式本地 Task 验收报告](../../2026-10-22-wp5-1-acceptance.md)已落盘。验收者未重新操作 UI，实际检查首轮关键截图 05/07/12/15/18/21/25/26 和最终 30/31/32，核对渲染文字及原始响应：758/759 行两张卡片分别显示张三20/王五10，760 行四个领取人元素；783/784 行单级张三20及一个元素，与当前源码一致。
 
 最终 38 个运行文件源/实际 s4 副本/manifest 哈希匹配；804 个官方响应为 791 成功、13 校准失败，首 713 条原记录完整保留。验收者两轮 WSL 只读 SQL 回读均与本目录 `db-readback.json` 完全一致，未改账务或设置；详见 [independent-final-artifact-audit.json](../independent-final-artifact-audit.json)。原生 P2 已关闭，HTTP/PG/Node 与 DevTools 的已测及未测边界仍按上文保留。
+
+## Sol/high 第二路修复后的原生走查与独立复核
+
+作者将当前points.js/wxml复制到同一s4隔离项目，核对38个运行文件源/副本哈希一致，记录于 [sol-review-manifest.json](sol-review-manifest.json)。使用官方工具正常老板登录，完成消费者9→同次奖励→领取人8的精确原奖8（20 Point）及已有-5关联调整→关联扣减表单显示余额55、填3后取消→原奖→原消费者同次奖励→工作台；无新账目或权限变更。实操脚本/断言见 [sol-review-walk.ps1](sol-review-walk.ps1) / [sol-review-walk.log](sol-review-walk.log)。
+
+截图：[33消费者精确原奖入口](33-sol-source-entry-link.png)、[34领取人原奖及调整](34-sol-exact-entry-and-adjustment.png)、[35返回同次奖励](35-sol-back-to-source-reward.png)、[36工作台](36-sol-final-workbench.png)。作者实际查看33/34，Spec审查者独立查看33/34/35并核对原生记录。新 [sol-review-session.jsonl](sol-review-session.jsonl) 67个官方响应全部成功，与旧804分文件保留，不累加为测试数。新会话 [sol-review-runtime-verify.log](../sol-review-runtime-verify.log) 深比较原快照一致。
+
+非实现者 `/root/wp51_sol_spec`（gpt-6-sol/high）对固定 `603357e` 的源代码、上述证据及独立Node回归复核PASS，SOL-F1关闭；没有自己重跑UI。Standards独立PG44项通过、SOL-S1关闭。完整结论见[第二路报告](../../2026-10-22-wp5-1-sol-review.md)。本轮只定向重走新入口，未重跑全部D01–D05，未验证真实微信、真机或生产；旧未覆盖边界继续保留。
