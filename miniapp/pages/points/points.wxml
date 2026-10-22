@@ -19,7 +19,7 @@
       <button wx:for="{{items}}" wx:key="id" class="card record" data-id="{{item.id}}" bindtap="openItem" disabled="{{busy}}">
         <view class="title">{{tab === 'source' ? '一次奖励登记' : item.kind === 'REWARD' ? item.rewardName : item.kindLabel}}{{tab !== 'source' ? ' · ' + item.delta + ' Point' : ''}}</view>
         <text class="hint">{{item.recordedAt}} · {{item.actorLabel}}</text>
-        <text wx:if="{{tab === 'source'}}" class="hint">{{item.source.direct ? '当时直接推荐人：' + item.source.direct.name : ''}}{{item.source.indirect ? '；二级推荐人：' + item.source.indirect.name : ''}}</text>
+        <block wx:if="{{tab === 'source'}}"><text wx:for="{{item.recordedRecipients}}" wx:for-item="recipient" wx:key="id" class="hint recorded-recipient">{{recipient.name}} · {{recipient.rewardName}}：{{recipient.points}} Point</text></block>
         <text wx:else class="hint">本次登记后余额 {{item.balanceAfter}} Point</text><text class="hint">查看来源与经过 ›</text>
       </button>
       <button wx:if="{{hasMore}}" aria-label="查看更多记录" bindtap="loadMore" disabled="{{busy}}">查看更多记录</button>

@@ -1,0 +1,11 @@
+PASS U02/U03: invalid values retained, single in-flight save, same operation retry, GET-only detail recovery.
+PASS U04: same-scope unsent form recovers on resume.
+PASS U03: pending write is always restored under its original patient.
+PASS U04: old-flow same-token 401 and switched-identity success cannot clear or repaint the current flow.
+PASS U05: dentist is read-only; disabling access clears cached Point, source and form data on resume.
+PASS U01/U02: exact adjustment preview, required reason, original reward link and source-aware back navigation.
+PASS U03: permission writes preserve and recover the exact original operation after a lost result.
+PASS: integer strings remain exact at 64-bit limits; no whole-balance floating conversion.
+PASS U01: repeated new rewards do not accumulate unreturnable intermediate result routes.
+PASS U02/U04: resuming an unsent adjustment preserves inputs and refreshes the balance and preview.
+PASS U01: source reward list identifies actual one-level/two-level recipients and exact Point quantities.

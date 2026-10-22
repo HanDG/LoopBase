@@ -133,3 +133,18 @@ assert.equal(resumedAdjustment.data.balance, '30');assert.equal(resumedAdjustmen
 assert.equal(resumedAdjustment.data.form.points, '5');assert.equal(resumedAdjustment.data.form.reason, '保留未提交输入');
 assert.equal(resumedAdjustment.data.originalEntryId, 8);assert.equal(resumedAdjustment.data.unknown, false);
 console.log('PASS U02/U04: resuming an unsent adjustment preserves inputs and refreshes the balance and preview.');
+
+storage.clear();storage.set(config.storage.token, 'owner-A');
+const sourceList = page();enter(sourceList);
+sourceList.loadAccount();reply(ctx);
+reply({ ...empty, items: [
+  { ...saved, id: 21, entries: [{ id: 31, level: 'DIRECT', delta: '20' }] },
+  { ...saved, id: 22, entries: [{ id: 32, level: 'INDIRECT', delta: '10' }] },
+  { ...saved, id: 23, entries: [{ id: 33, level: 'DIRECT', delta: '9223372036854775807' }, { id: 34, level: 'INDIRECT', delta: '10' }] }
+] });
+assert.deepEqual(sourceList.data.items.map(x => x.recordedRecipients), [
+  [{ id: 31, name: '张三', points: '20', rewardName: '推荐奖励' }],
+  [{ id: 32, name: '王五', points: '10', rewardName: '推荐带来的额外奖励' }],
+  [{ id: 33, name: '张三', points: '9223372036854775807', rewardName: '推荐奖励' }, { id: 34, name: '王五', points: '10', rewardName: '推荐带来的额外奖励' }]
+], 'Each source list item must identify only its actual reward recipients and exact integer quantities');
+console.log('PASS U01: source reward list identifies actual one-level/two-level recipients and exact Point quantities.');

@@ -118,6 +118,9 @@ Page({
   _decorate(item) {
     const operation = item.operation || item;
     return { ...item, kindLabel: kindLabel[item.kind] || 'Point 记录', recordedAt: operation.recordedAt,
+      recordedRecipients: (item.kind === 'REWARD' ? item.entries || [] : []).map(entry => ({ id: entry.id,
+        name: entry.level === 'DIRECT' ? operation.source.direct.name : operation.source.indirect.name,
+        points: entry.delta, rewardName: entry.level === 'INDIRECT' ? '推荐带来的额外奖励' : '推荐奖励' })),
       actorLabel: (operation.actorRole === 'OWNER' ? '老板' : '诊所工作人员') + (operation.source && operation.source.actorPhoneTail ? ' · 尾号 ' + operation.source.actorPhoneTail : ''),
       rewardName: item.level === 'INDIRECT' ? '推荐带来的额外奖励' : '推荐奖励' };
   },

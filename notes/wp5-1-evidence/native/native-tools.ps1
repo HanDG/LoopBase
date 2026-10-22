@@ -9,7 +9,7 @@ function Invoke-Native([string]$Tool, [string[]]$Options) {
     if ($jsonStart -lt 0) { throw "No structured result for $Tool" }
     $response = $raw.Substring($jsonStart) | ConvertFrom-Json -Depth 60
     # Only fake-project UI facts are queried; never read token storage or login user details.
-    $entry = [ordered]@{ at = [DateTime]::UtcNow.ToString('o'); tool = $Tool; options = $Options; response = $response }
+    $entry = [ordered]@{ at = [DateTime]::UtcNow.ToString('o'); project = $NativeProject; tool = $Tool; options = $Options; response = $response }
     [System.IO.File]::AppendAllText($NativeAudit, ($entry | ConvertTo-Json -Depth 65 -Compress) + "`n", [System.Text.UTF8Encoding]::new($false))
     if (-not $response.ok) { throw "$Tool failed: $($response.message)" }
     return $response.result

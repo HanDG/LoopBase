@@ -7,7 +7,7 @@
 - 四张最小表、人工奖励/调整/冻结来源/同次幂等、老板设置牙医只读开关；Point 为整数字符串，存储为 BIGINT，不记录金额、比例或消费。两级同事务，补加扣减追加记录，旧奖不迁移。
 - 原生小程序按消费者进入奖励，领取人区分 Point 明细与带来的奖励；补加/扣减/历史未兑现补录、原因与操作人时间、原奖互查、筛选、返回与未知提交恢复。患者原有接口调用序列未改，只增加入口。
 - WSL `Ubuntu-Hermes`，Java 17、Node 22，既有 `loopbase-pg` 的专用 `loopbase_test`。最终 [full-gate-final.log](full-gate-final.log)：**243 项，0 失败/错误/跳过，17 个具体 IT 类实际执行**；含 `ClinicPointIT` 43 项、`ClinicPatientIT` 22 项、身份和架构墙。命令退出 0，完成时间 14:02:28 +08。本轮补齐了同一身份在两诊所分别获奖和双向来源拒读的组合断言。
-- 前一批 [full-gate.log](full-gate.log) 也是 243 项通过，但尚未补上述组合断言；更早 241 项和 31 项仅为阶段日志，不能相加。最终 Page handler **10 组**通过，[page-check.log](page-check.log)；患者页 11 组、T10/T7 回归见同目录日志。最终 UI 修复后重新运行以上四个脚本。
+- 前一批 [full-gate.log](full-gate.log) 也是 243 项通过，但尚未补上述组合断言；更早 241 项和 31 项仅为阶段日志，不能相加。首次送审 Page handler **10 组**通过，[page-check.log](page-check.log)；独立复审 P2 修复后新增来源列表实际领取人/数量断言，**11 组**通过 [source-list-green.log](source-list-green.log)，患者页 11 组、T10/T7 受影响回归见 `source-list-{patient,t10,t7}.log`。
 - [native/compile.log](native/compile.log) 为官方 WXML/WXSS 独立语法编译成功，不能代替原生实操。[原生逐页记录](native/README.md) 单列老板/牙医、D01–D05、截图、工具响应和 SQL 回读。
 - 实际重启隔离服务：旧 PID **15421** 已验证命令、数据库及监听端口后正常停止，新 PID **19052**，仍连接同一 `loopbase_wp51_20261022`。全新老板/牙医会话验证全部事实与快照相同、关闭权限仍生效，见 `runtime-stop.log`、`runtime-new-pid.log`、`runtime-before-restart.log`、`runtime-after-restart.log`、[runtime-verify.log](runtime-verify.log)。
 
@@ -60,7 +60,7 @@ node notes/t7-evidence/t7-miniapp-state-check.js
 
 | 用例 | 实际证据 |
 |---|---|
-| U01 | 调整/原奖/来源返回、重复“新增另一笔”后可返回原患者；D01/D05 原生明细、筛选、底部保存取消截图 |
+| U01 | 调整/原奖/来源返回、重复“新增另一笔”后可返回原患者；来源列表按实际条目显示单独一级/单独二级/两级领取人和精确数量；D01/D05 原生明细、筛选、底部保存取消截图 |
 | U02 | 非法输入/必填原因不发请求、服务错误保留；H/C 推荐变化拒绝；D02 实际错误与取消零记录 |
 | U03 | 保存防重、丢回包同 ID/原载荷、成功后详情失败只 GET、跨患者进入时恢复原患者、设置提交恢复 |
 | U04 | 旧代次同 token 401、换身份迟到成功、返回/隐藏/新流程使旧回包无效；未提交调整恢复重新读余额并重算预览 |
@@ -73,6 +73,8 @@ node notes/t7-evidence/t7-miniapp-state-check.js
 先失败再修复还包括：`initial-red.log` 奖励 404、`adjustment-red.log` 调整 404；`schema-red.log` 缺层级约束；`page-red.log` 未知提交患者抬头错位；`page-navigation-red.log` 连续新奖返回困住；`page-resume-red.log` 未提交调整恢复没有读余额。对应修复均进入当前源码，页面最终 10 组绿灯。
 
 必须区分的校准：早期 `point-suite.log` / `point-suite-green.log` 为测试新老板缺凭证或错误凭证列名，`full-gate-inventory-red.log` 是旧迁移 inventory 未同步；不是业务反例。V5 尚未提交、未部署时补约束，仅对无其他连接的 `loopbase_test` 执行受保护 schema reset，见 `reset-test-schema.sql` / `test-schema-reset.log`；开发库和演示库均未重置。
+
+独立首轮审查发现消费者奖励列表未展示实际领取人和数量，见计划第 29 行及原生旧截图 07。补充 `source-list-red.log` 后，现按事项 `entries` 生成实际领取人/数量，模板逐条显示，不将完整推荐链等同本次奖励。该回归同时覆盖只奖一级、只奖二级、两级和 64 位整数原值。首次映射误作用于调整结果被既有 handler 立即拦截（`source-list-fix-calibration.log`），已限定奖励事项后全部 11 组通过。未改后端/数据库，未重跑未变化的 243 项；独立验收续轮检查最终 UI 证据。
 
 ## 结论边界
 

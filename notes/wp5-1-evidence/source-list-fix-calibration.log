@@ -1,0 +1,22 @@
+PASS U02/U03: invalid values retained, single in-flight save, same operation retry, GET-only detail recovery.
+PASS U04: same-scope unsent form recovers on resume.
+PASS U03: pending write is always restored under its original patient.
+PASS U04: old-flow same-token 401 and switched-identity success cannot clear or repaint the current flow.
+PASS U05: dentist is read-only; disabling access clears cached Point, source and form data on resume.
+/mnt/d/Project/LoopBase/miniapp/pages/points/points.js:122
+        name: entry.level === 'DIRECT' ? operation.source.direct.name : operation.source.indirect.name,
+                                                                                                  ^
+
+TypeError: Cannot read properties of undefined (reading 'name')
+    at /mnt/d/Project/LoopBase/miniapp/pages/points/points.js:122:99
+    at Array.map (<anonymous>)
+    at Object._decorate (/mnt/d/Project/LoopBase/miniapp/pages/points/points.js:121:48)
+    at _api.unknown (/mnt/d/Project/LoopBase/miniapp/pages/points/points.js:212:27)
+    at Object.success (/mnt/d/Project/LoopBase/miniapp/pages/points/points.js:75:55)
+    at Object.success (/mnt/d/Project/LoopBase/miniapp/utils/request.js:32:17)
+    at reply (/mnt/d/Project/LoopBase/notes/wp5-1-evidence/point-page-check.cjs:23:53)
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp5-1-evidence/point-page-check.cjs:92:1)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+
+Node.js v22.22.2
