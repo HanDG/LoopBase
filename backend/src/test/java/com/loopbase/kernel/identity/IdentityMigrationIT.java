@@ -11,7 +11,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 /**
  * V1__identity_tenancy 迁移断言与库级不变量（实施计划 v3.1 T1 验收）：
- * 空库迁移可重放（flyway clean→migrate 幂等）、身份/患者/Point 当前表与指定索引/check 存在、
+ * 空库迁移可重放（flyway clean→migrate 幂等）、身份/客户/Point 当前表与指定索引/check 存在、
  * 两类凭证 active 冲突被部分唯一索引拒绝、UNBOUND 留痕不阻塞重绑（active 口径）、
  * MERGED 身份手机号可被新身份占用、重复 (租户, 手机号) PENDING 邀请被拒、
  * grantor 表示空间分离 check 生效。
@@ -70,7 +70,7 @@ class IdentityMigrationIT extends AbstractPostgresIT {
         assertEquals(List.of(
                 "admin_audit", "clinic_patient", "clinic_point_setting", "identity", "invitation", "login_confirmation",
                 "patient_history", "patient_operation", "platform_admin_grant", "point_account", "point_entry", "point_operation", "role", "session", "tenant", "wechat_credential"),
-                tables, "身份九表、患者三表及 WP5.1 四表；无 SMS 或未来申请/兑现/消息空表");
+                tables, "身份九表、客户三表及 WP5.1 四表；无 SMS 或未来申请/兑现/消息空表");
 
         List<String> indexes = queryStrings(
                 "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'");

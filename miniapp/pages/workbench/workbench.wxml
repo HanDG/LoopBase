@@ -23,12 +23,12 @@
     <view class="workbench-page__message">暂无商户信息，请返回商户选择。</view>
   </view>
 
-  <!-- 当前首流：只展示已接通的患者资料入口。 -->
+  <!-- 当前首流：只展示已接通的客户资料入口。 -->
   <view class="workbench-page__card" wx:elif="{{state === 'ready'}}">
     <view class="workbench-page__title">工作台</view>
-    <view class="workbench-page__placeholder">患者资料与推荐登记</view>
-    <button class="workbench-page__button workbench-page__button--primary" aria-label="登记患者" bindtap="registerPatient">＋ 登记患者</button>
-    <button class="workbench-page__button" aria-label="查找患者" bindtap="openPatients">查找患者</button>
+    <view class="workbench-page__placeholder">客户资料与推荐登记</view>
+    <button class="workbench-page__button workbench-page__button--primary" aria-label="登记客户" bindtap="registerPatient">＋ 登记客户</button>
+    <button class="workbench-page__button" aria-label="查找客户" bindtap="openPatients">查找客户</button>
 
     <button
       wx:if="{{isOwner}}"

@@ -23,14 +23,14 @@ function Relogin([string]$Identity,[string]$Role) {
 }
 Relogin 'sim-boss' 'OWNER'
 Native-Find '13900009606'
-Native-Tap 'button[aria-label="患者 Point"]'
+Native-Tap 'button[aria-label="客户 Point"]'
 Native-Ready
 Native-Assert ((Native-Data 'balance') -eq '1' -and ((Native-Data 'items').Count) -eq 1) 'New owner session reads exactly the one D04 reward after service restart'
 Native-Screen '25-post-restart-owner.png'
 Relogin 'sim-frontdesk' 'FRONTDESK'
 Native-Find '13900009608'
 Native-Assert ((Native-Data 'patient').phone -eq '13900009608') 'New dentist session still reads patient after restart'
-Native-Tap 'button[aria-label="患者 Point"]'
+Native-Tap 'button[aria-label="客户 Point"]'
 for ($denyIndex=0; $denyIndex -lt 6; $denyIndex++) {
     $denyState=(Invoke-Native 'automation_page_action' @('--action','getData','--data-path','state','--wait','1')).data
     if ($denyState -eq 'error') { break }

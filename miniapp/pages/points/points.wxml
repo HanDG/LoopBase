@@ -14,7 +14,7 @@
         <view wx:if="{{canWrite}}" class="card"><view class="title">调整 Point</view><text class="hint">原记录保留，补加和扣减都需要填写原因。</text><view class="actions"><button aria-label="补加 Point" data-direction="ADD" bindtap="startAdjustment" disabled="{{busy}}">补加</button><button aria-label="扣减 Point" data-direction="DEDUCT" bindtap="startAdjustment" disabled="{{busy}}">扣减</button></view><button aria-label="补录历史未兑现奖励" data-direction="ADD" data-historical="{{true}}" bindtap="startAdjustment" disabled="{{busy}}">补录历史未兑现奖励</button></view>
         <view class="filters"><button class="{{filter === '' ? 'active' : ''}}" data-kind="" bindtap="chooseFilter">全部</button><button class="{{filter === 'REWARD' ? 'active' : ''}}" data-kind="REWARD" bindtap="chooseFilter">奖励</button><button class="{{filter === 'ADJUSTMENT' ? 'active' : ''}}" data-kind="ADJUSTMENT" bindtap="chooseFilter">调整</button></view>
       </block>
-      <view wx:else class="card"><view class="title">由这位患者带来的奖励</view><text class="hint">{{context.direct ? '直接推荐人：' + context.direct.name + ' · 尾号 ' + context.direct.phoneTail : '未登记直接推荐人'}}</text><text class="hint">{{context.indirect ? '二级推荐人：' + context.indirect.name + ' · 尾号 ' + context.indirect.phoneTail : '未登记二级推荐人'}}</text><text class="hint">以下为已登记奖励，不代表消费记录；是否再给、给多少由老板核对后决定。</text><button wx:if="{{canWrite}}" class="primary" aria-label="新增本次奖励" bindtap="startReward" disabled="{{busy || !context.direct}}">＋ 新增本次奖励</button></view>
+      <view wx:else class="card"><view class="title">由这位客户带来的奖励</view><text class="hint">{{context.direct ? '直接推荐人：' + context.direct.name + ' · 尾号 ' + context.direct.phoneTail : '未登记直接推荐人'}}</text><text class="hint">{{context.indirect ? '二级推荐人：' + context.indirect.name + ' · 尾号 ' + context.indirect.phoneTail : '未登记二级推荐人'}}</text><text class="hint">以下为已登记奖励，不代表消费记录；是否再给、给多少由老板核对后决定。</text><button wx:if="{{canWrite}}" class="primary" aria-label="新增本次奖励" bindtap="startReward" disabled="{{busy || !context.direct}}">＋ 新增本次奖励</button></view>
       <view wx:if="{{!items.length && !busy}}" class="card">暂无已登记{{tab === 'source' ? '奖励' : 'Point 记录'}}。</view>
       <button wx:for="{{items}}" wx:key="id" class="card record" data-id="{{item.id}}" bindtap="openItem" disabled="{{busy}}">
         <view class="title">{{tab === 'source' ? '一次奖励登记' : item.kind === 'REWARD' ? item.rewardName : item.kindLabel}}{{tab !== 'source' ? ' · ' + item.delta + ' Point' : ''}}</view>
@@ -29,7 +29,7 @@
     <view wx:elif="{{view === 'form'}}" class="card">
       <view class="title">{{formKind === 'REWARD' ? '登记本次奖励' : form.historicalOutstanding ? '历史未兑现奖励补录' : form.direction === 'ADD' ? '补加 Point' : '扣减 Point'}}</view>
       <block wx:if="{{formKind === 'REWARD'}}">
-        <text class="hint">来源患者：{{context.consumer.name}}。两笔可只填一笔，留空表示本次不登记该级奖励。</text>
+        <text class="hint">来源客户：{{context.consumer.name}}。两笔可只填一笔，留空表示本次不登记该级奖励。</text>
         <label wx:if="{{context.direct}}">{{context.direct.name}} · 直接推荐人 · 尾号 {{context.direct.phoneTail}}<input aria-label="直接推荐奖励 Point" type="digit" data-field="directPoints" value="{{form.directPoints}}" bindinput="onField" disabled="{{busy || unknown}}" maxlength="19" placeholder="本次 Point，可留空"/></label>
         <label wx:if="{{context.indirect}}">{{context.indirect.name}} · 二级推荐人 · 尾号 {{context.indirect.phoneTail}}<input aria-label="额外推荐奖励 Point" type="digit" data-field="indirectPoints" value="{{form.indirectPoints}}" bindinput="onField" disabled="{{busy || unknown}}" maxlength="19" placeholder="本次 Point，可留空"/></label>
         <label>说明 · 选填<textarea aria-label="奖励说明" data-field="note" value="{{form.note}}" bindinput="onField" maxlength="2000" disabled="{{busy || unknown}}"/></label>
@@ -52,14 +52,14 @@
     </view>
 
     <view wx:elif="{{view === 'reward' && detail}}" class="card">
-      <view class="title">本次奖励登记</view><text class="hint">{{detail.recordedAt}} · {{detail.actorLabel}}</text><text class="body">来源患者：{{detail.source.consumer.name}}</text><text class="hint">以下为登记时核对的来源，之后修改关系不会转移这笔奖励。</text>
+      <view class="title">本次奖励登记</view><text class="hint">{{detail.recordedAt}} · {{detail.actorLabel}}</text><text class="body">来源客户：{{detail.source.consumer.name}}</text><text class="hint">以下为登记时核对的来源，之后修改关系不会转移这笔奖励。</text>
       <view wx:for="{{detail.entries}}" wx:key="id" class="saved-entry"><text class="body">{{item.level === 'DIRECT' ? detail.source.direct.name : detail.source.indirect.name}} · {{item.level === 'DIRECT' ? '推荐奖励' : '推荐带来的额外奖励'}}：{{item.delta}} Point</text><text class="hint">本次登记后余额 {{item.balanceAfter}} Point</text><button aria-label="查看这笔原奖与调整" data-patient="{{item.patientId}}" data-entry="{{item.id}}" bindtap="openRecipient">查看这笔原奖与调整</button><button data-patient="{{item.patientId}}" bindtap="openRecipient">查看领取人 Point</button></view>
       <text class="body">说明：{{detail.source.note || '未填写说明'}}</text>
     </view>
 
     <view wx:elif="{{view === 'entry' && detail}}" class="card">
       <view class="title">{{detail.kind === 'REWARD' ? detail.rewardName : detail.kindLabel}} · {{detail.delta}} Point</view><text class="hint">{{detail.recordedAt}} · {{detail.actorLabel}}</text><text class="body">当时余额：{{detail.balanceBefore}} → {{detail.balanceAfter}} Point</text>
-      <block wx:if="{{detail.kind === 'REWARD'}}"><text class="body">来源患者：{{detail.operation.source.consumer.name}}</text><text class="body">当时直接推荐人：{{detail.operation.source.direct.name}}</text><text wx:if="{{detail.operation.source.indirect}}" class="body">当时二级推荐人：{{detail.operation.source.indirect.name}}</text><text class="body">说明：{{detail.operation.source.note || '未填写说明'}}</text>
+      <block wx:if="{{detail.kind === 'REWARD'}}"><text class="body">来源客户：{{detail.operation.source.consumer.name}}</text><text class="body">当时直接推荐人：{{detail.operation.source.direct.name}}</text><text wx:if="{{detail.operation.source.indirect}}" class="body">当时二级推荐人：{{detail.operation.source.indirect.name}}</text><text class="body">说明：{{detail.operation.source.note || '未填写说明'}}</text>
         <view wx:if="{{canWrite}}" class="actions"><button aria-label="关联原奖补加" data-direction="ADD" data-original="{{detail.id}}" bindtap="startAdjustment">补加并关联原奖</button><button aria-label="关联原奖扣减" data-direction="DEDUCT" data-original="{{detail.id}}" bindtap="startAdjustment">扣减并关联原奖</button></view>
       </block>
       <block wx:else><text wx:if="{{detail.operation.source.historicalOutstanding}}" class="body">历史未兑现奖励补录</text><text class="body">原因：{{detail.operation.source.reason}}</text><button wx:if="{{detail.originalRewardEntryId}}" aria-label="查看原奖励" bindtap="openOriginal">查看关联原奖励</button></block>

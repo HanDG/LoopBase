@@ -47,7 +47,7 @@ public class PatientService {
         if (s.kind() != SessionKind.TENANT || s.restricted() || s.identityId() != c.actorId()
                 || s.tenantId() == null || s.tenantId() != c.tenantId()
                 || (s.roleType() != RoleType.OWNER && s.roleType() != RoleType.FRONTDESK)) {
-            throw new PatientException(403, "仅诊所老板或工作人员可操作患者资料");
+            throw new PatientException(403, "仅诊所老板或工作人员可操作客户资料");
         }
         return s.roleType();
     }
@@ -87,7 +87,7 @@ public class PatientService {
     public ObjectNode get(Context c, long id) { authorize(c); return read(c.tenantId(), id); }
     private ObjectNode read(long tenant, long id) {
         var rows = db.query(VIEW + "AND p.id=?", this::view, tenant, id);
-        if (rows.isEmpty()) throw new PatientException(404, "未找到本诊所患者资料");
+        if (rows.isEmpty()) throw new PatientException(404, "未找到本诊所客户资料");
         return rows.get(0);
     }
 

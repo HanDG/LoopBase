@@ -10,14 +10,14 @@ run({type:'plan.add',patient:'p2',template:'tpl1',title:'新选用安排',steps:
 const newPlan=s.plans.at(-1);assert.equal(newPlan.steps[1].days,10);
 run({type:'book',patient:'p2',plan:newPlan.id,date:'2026-10-12',time:'09:00'});
 const original=JSON.stringify(s.appointments.at(-1));
-run({type:'plan.edit',plan:newPlan.id,title:'个人修改',reason:'患者希望延后',steps:newPlan.steps.map((x,i)=>({...x,days:i===1?12:x.days,duration:40}))});
+run({type:'plan.edit',plan:newPlan.id,title:'个人修改',reason:'客户希望延后',steps:newPlan.steps.map((x,i)=>({...x,days:i===1?12:x.days,duration:40}))});
 assert.equal(JSON.stringify(s.appointments.at(-1)),original);
 run({type:'opening.save',days:[0,1,2,3,4,5,6],start:'09:00',finish:'17:00',closed:'2026-10-12'});
 assert.equal(JSON.stringify(s.appointments.at(-1)),original);
 assert.throws(()=>run({type:'book',patient:'p1',date:'2026-10-12',time:'10:00'}),/未开放/);
 const n=s.patients.length;const match=run({type:'patient.self',phone:'13800000002',name:'李四'},'patient');assert.equal(s.patients.length,n);assert.equal(match.patient,'p2');
-const created=run({type:'patient.self',phone:'13800000009',name:'新患者'},'patient');assert.equal(s.plans.filter(p=>p.patient===created.patient).length,0);
-assert.throws(()=>run({type:'patient.self',phone:'13800000009',name:'新患者'},'doctor'),/授权/);
+const created=run({type:'patient.self',phone:'13800000009',name:'新客户'},'patient');assert.equal(s.plans.filter(p=>p.patient===created.patient).length,0);
+assert.throws(()=>run({type:'patient.self',phone:'13800000009',name:'新客户'},'doctor'),/授权/);
 s=Flow.initial();run({type:'request',patient:'p1',points:60},'patient');const req=s.requests[0].id;
 assert.throws(()=>run({type:'redeem',patient:'p1',points:60,request:'missing',confirmed:true}),/不存在/);
 run({type:'redeem',patient:'p1',points:30,request:req,confirmed:true,operation:'once'});run({type:'redeem',patient:'p1',points:30,request:req,confirmed:true,operation:'once'});
@@ -29,7 +29,7 @@ assert.throws(()=>run({type:'message.contact',message:msg.id}),/确认/);run({ty
 const ui=scripts[1].slice(0,scripts[1].indexOf('const walkthroughs='));
 const demo=new Function(scripts[0]+ui+`;return {count:referralCount,add(a){state=Flow.apply(state,a).state;},show(r,v,p='p1'){role=r;view=v;person=p;target=p;return renderScreen();},tab(k,v){uiTabs[k]=v;}};`)();
 assert.deepEqual(demo.count('p1'),{direct:1,secondary:1});
-demo.add({type:'patient.add',name:'历史患者',phone:'13800000008',ref:'p1',historical:true});assert.equal(demo.count('p1').direct,2);assert.equal(demo.count('p1','month').direct,0);
+demo.add({type:'patient.add',name:'历史客户',phone:'13800000008',ref:'p1',historical:true});assert.equal(demo.count('p1').direct,2);assert.equal(demo.count('p1','month').direct,0);
 assert.throws(()=>demo.add({type:'referral.set',patient:'p2',ref:'p3'}),/循环/);
 demo.add({type:'referral.set',patient:'p3',ref:'p1'});assert.deepEqual(demo.count('p1'),{direct:3,secondary:0});assert.equal(demo.count('p2').direct,0);
 assert.ok(!demo.show('doctor','stats').includes('张三'));
@@ -52,7 +52,7 @@ assert.equal(s.history.findLast(h=>h.type==='联系情况更新').fromNote,oldNo
 assert.equal(s.patients[0].note,'下午联系');
 s=Flow.initial();
 const auditTime='2026-10-09 10:01:02（演示时间）';
-run({type:'patient.add',name:'验收患者',phone:'13800000007',ref:'p1',refDate:'2026-09-01',note:'接待时说明由张三推荐',recordedAt:auditTime},'doctor');
+run({type:'patient.add',name:'验收客户',phone:'13800000007',ref:'p1',refDate:'2026-09-01',note:'接待时说明由张三推荐',recordedAt:auditTime},'doctor');
 const audited=s.patients.at(-1);
 assert.equal(audited.created.actor,'doctor');assert.equal(audited.created.at,auditTime);
 assert.equal(audited.refDate,'2026-09-01');

@@ -243,7 +243,7 @@ Page({
     this._entryId = id;this.setData({ view: 'entry', state: 'loading', detail: null });
     this._api('/api/clinic/point-entries/' + id, 'GET', null, raw => {
       if (raw.patientId !== this._patientId) {
-        this.setData({ state: 'error', detail: null, busy: false, errorMessage: '这笔记录与当前患者不一致，请返回后重新打开。' });return;
+        this.setData({ state: 'error', detail: null, busy: false, errorMessage: '这笔记录与当前客户不一致，请返回后重新打开。' });return;
       }
       const detail = this._decorate(raw);detail.operation = raw.operation;
       detail.adjustments = raw.adjustments.map(x => this._decorate(x));

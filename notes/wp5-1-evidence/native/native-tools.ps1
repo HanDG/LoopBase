@@ -55,8 +55,8 @@ function Native-Screen([string]$Name) {
     Invoke-Native 'simulator_screenshot' @('--path',(Join-Path $PSScriptRoot $Name),'--optimize','false') | Out-Null
 }
 function Native-Find([string]$Phone) {
-    Native-Tap 'button[aria-label="查找患者"]'
-    Native-Input 'input[aria-label="患者姓名或手机号"]' $Phone
+    Native-Tap 'button[aria-label="查找客户"]'
+    Native-Input 'input[aria-label="客户姓名或手机号"]' $Phone
     Native-Tap '.card > button.primary'
     Native-Ready
     $found=Native-Data 'patients'

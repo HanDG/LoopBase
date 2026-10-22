@@ -74,12 +74,12 @@ const other = page(); other.onLoad({}); other.onShow();
 reply(requests.length - 1, { identityId: 2, tenantId: 8, tenantName: '乙诊所', kind: 'TENANT', roleType: 'FRONTDESK' });
 reply(requests.length - 1, { patients: [], hasMore: false, coverageText: '仅乙诊所' });
 assert.equal(other.data.view, 'list'); assert.equal(other.data.form.name, ''); assert.equal(other.data.unknown, false);
-oldSave.success({ statusCode: 200, data: { id: 99, name: '旧患者' } });
+oldSave.success({ statusCode: 200, data: { id: 99, name: '旧客户' } });
 assert.equal(other.data.patient, null); assert.equal(storage.get(config.storage.token), 'clinic-B');
 console.log('PASS: another identity/clinic sees no prior draft and late save does not update the new session.');
 
 other.openPatient({ currentTarget: { dataset: { id: 7 } } });
-reply(requests.length - 1, { id: 7, name: '乙诊所患者', phone: '13800000007', referrerId: null, note: '原情况' });
+reply(requests.length - 1, { id: 7, name: '乙诊所客户', phone: '13800000007', referrerId: null, note: '原情况' });
 other.editContact(); field(other, 'note', '已保存的新情况'); other.submit();
 const writesBeforeReadFailure = requests.filter(r => r.method === 'PUT').length;
 reply(requests.length - 1, { id: 7, note: '已保存的新情况' });
@@ -89,7 +89,7 @@ other.retry();
 assert.ok(requests.at(-1).url.endsWith('/api/clinic/patients/7'));
 assert.equal(requests.at(-1).method, 'GET');
 assert.equal(requests.filter(r => r.method === 'PUT').length, writesBeforeReadFailure);
-reply(requests.length - 1, { id: 7, name: '乙诊所患者', phone: '13800000007', referrerId: null, note: '已保存的新情况' });
+reply(requests.length - 1, { id: 7, name: '乙诊所客户', phone: '13800000007', referrerId: null, note: '已保存的新情况' });
 assert.equal(other.data.patient.note, '已保存的新情况');
 console.log('PASS: successful PUT plus failed detail read retries only GET, never a new write.');
 
@@ -99,13 +99,13 @@ assert.equal(navigation.at(-1), '/pages/workbench/workbench', 'A directly opened
 console.log('PASS: direct entry with a single page returns to workbench.');
 
 other.openPatient({ currentTarget: { dataset: { id: 7 } } });
-reply(requests.length - 1, { id: 7, name: '乙诊所患者', phone: '13800000007', referrerId: 25,
+reply(requests.length - 1, { id: 7, name: '乙诊所客户', phone: '13800000007', referrerId: 25,
   referrerName: '推荐人', referrerPhoneTail: '0002', referralDate: '2026-10-01' });
 other.editReferral(); other.chooseReferrer({ detail: { value: 0 } }); other.submit();
 assert.equal(requests.at(-1).data.referrerId, null);
 assert.equal(requests.at(-1).data.referralDate, null, 'Clearing the referrer must clear its old date in the same form');
 reply(requests.length - 1, { id: 7 });
-reply(requests.length - 1, { id: 7, name: '乙诊所患者', phone: '13800000007', referrerId: null });
+reply(requests.length - 1, { id: 7, name: '乙诊所客户', phone: '13800000007', referrerId: null });
 console.log('PASS: clearing a referrer clears its old date without a confusing rejected save.');
 
 other.onHide(); storage.set(config.storage.token, 'clinic-C'); other.onShow();

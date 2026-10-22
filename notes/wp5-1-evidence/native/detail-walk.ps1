@@ -7,7 +7,7 @@ for ($navigationIndex=0; $navigationIndex -lt 10; $navigationIndex++) {
     else { throw "Unexpected page $page" }
 }
 Native-Find '13900009608'
-Native-Tap 'button[aria-label="患者 Point"]'
+Native-Tap 'button[aria-label="客户 Point"]'
 Native-Ready
 $fixture=Get-Content (Join-Path $PSScriptRoot '../runtime-fixture.json') -Raw | ConvertFrom-Json
 $originalId=$fixture.correctionEntryId

@@ -218,7 +218,7 @@ public class PointService {
         var p=patient(c,patientId);lock(c,List.of(p));
         if(original!=null) {
             var entry=entryRow(c,original);
-            if(entry.path("patientId").asLong()!=patientId||!entry.path("kind").asText().equals("REWARD"))throw reject(404,"point_not_found","未找到该患者的原奖励");
+            if(entry.path("patientId").asLong()!=patientId||!entry.path("kind").asText().equals("REWARD"))throw reject(404,"point_not_found","未找到该客户的原奖励");
         }
         accounts(c,new TreeSet<>(Set.of(patientId)));
         var source=json.createObjectNode().put("reason",reason).put("historicalOutstanding",historical);source.set("patient",patient(c,patientId));

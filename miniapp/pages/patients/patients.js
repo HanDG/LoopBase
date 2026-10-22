@@ -25,7 +25,7 @@ Page({
       history: [], tenantName: '', actorLabel: '' });
     this._api('/api/me', 'GET', null, me => {
       if (me.kind !== 'TENANT' || !['OWNER', 'FRONTDESK'].includes(me.roleType) || !me.identityId) {
-        this.setData({ state: 'error', errorMessage: '请从诊所工作台进入患者资料。' }); return;
+        this.setData({ state: 'error', errorMessage: '请从诊所工作台进入客户资料。' }); return;
       }
       const scope = 'loopbase_patient_pending_' + me.identityId + '_' + me.tenantId;
       const same = scope === this._scope;

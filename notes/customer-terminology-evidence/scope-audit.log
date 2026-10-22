@@ -1,0 +1,4 @@
+PASS: 27 changed files after line-ending normalization; 18 source/test/script files contain only approved Chinese replacements. Technical names, routes and fields unchanged.
+PASS: historical roadmap and recorded prototype acceptance sections unchanged.
+PASS: existing acceptance reports, raw logs, screenshots, manifests, snapshots and migrations unchanged.
+PASS: changed product source has no old Chinese terminology.

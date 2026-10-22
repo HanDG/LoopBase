@@ -72,7 +72,7 @@ r.submit();const interrupted = requests.at(-1);r.onHide();storage.set(config.sto
 assert.equal(r.data.patient, null);assert.equal(r.data.form.directPoints, '');
 interrupted.success({ statusCode: 200, data: saved });assert.equal(storage.get(config.storage.token), 'owner-B');assert.equal(r.data.result, null);
 reply({ ...me, identityId: 9, tenantId: 2, tenantName: '乙诊所' });reply(capability);
-assert.equal(r._pending, null, 'Another actor/clinic never recovers the old write');reply({ message: '未找到本诊所患者' }, 404);
+assert.equal(r._pending, null, 'Another actor/clinic never recovers the old write');reply({ message: '未找到本诊所客户' }, 404);
 assert.equal(r.data.patient, null);assert.equal(r.data.form.directPoints, '');
 console.log('PASS U04: old-flow same-token 401 and switched-identity success cannot clear or repaint the current flow.');
 
@@ -171,5 +171,5 @@ console.log('PASS U01/U02: reward detail opens the exact recipient entry; adjust
 const mismatchedEntry = page();mismatchedEntry.onLoad({ patientId: '2', entryId: '8' });mismatchedEntry.onShow();reply(me);reply(capability);reply({ id: 2, name: '张三' });
 reply({ ...recipientEntry, patientId: 3 });
 assert.equal(mismatchedEntry.data.state, 'error');assert.equal(mismatchedEntry.data.detail, null);
-assert.match(mismatchedEntry.data.errorMessage, /当前患者不一致/);
+assert.match(mismatchedEntry.data.errorMessage, /当前客户不一致/);
 console.log('PASS U01/U04: direct entry routes reject mismatched patient context instead of displaying another patient record.');

@@ -24,7 +24,7 @@ function Switch-Role([string]$Identity,[string]$ExpectedRole) {
 }
 function Open-DentistPoint([bool]$Allowed,[string]$Screenshot) {
     Native-Find '13900009608'
-    Native-Tap 'button[aria-label="患者 Point"]'
+    Native-Tap 'button[aria-label="客户 Point"]'
     if ($Allowed) {
         Native-Ready
         Native-Assert ((Native-Data 'balance') -eq '55') 'Dentist sees current balance 55 after owner allows read'
