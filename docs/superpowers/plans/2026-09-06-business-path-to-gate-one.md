@@ -4,7 +4,7 @@
 
 日期：2026-10-09；修订：2026-10-10。版本：校准 v0.3。状态：WP0.1 独立定向设计复核通过；开发未派发、未编码、实现未验收。保留既有 WP 编号和历史任务作为追溯，**本期执行使用以下校准任务，不能照下方旧 T0–T25 清单直接编码或勾选**。
 
-2026-10-22 进度入口：上述状态为校准时快照；首流WP1.1当前消费部分及WP2.1/WP3.1已有[独立本地验收](../../../notes/2026-10-21-dental-first-flow-acceptance.md)，WP5.1已有[Astra本地验收](../../../notes/2026-10-22-wp5-1-acceptance.md)及[Sol第二路复审闭合](../../../notes/2026-10-22-wp5-1-sol-review.md)，当前称呼已统一为客户并完成[DevTools定向实操](../../../notes/customer-terminology-evidence/native/README.md)。下一任务展开为[WP2.2客户身份与本人权限子计划v0.1](2026-10-22-dental-member-access.md)，当前待计划级独立复审，未编码；实际状态以[主记录](../../../notes/implementation-progress.md)为准，不扩大为真实微信/真机或生产放行。
+2026-10-22 进度入口：上述状态为校准时快照；首流WP1.1当前消费部分及WP2.1/WP3.1已有[独立本地验收](../../../notes/2026-10-21-dental-first-flow-acceptance.md)，WP5.1已有[Astra本地验收](../../../notes/2026-10-22-wp5-1-acceptance.md)及[Sol第二路复审闭合](../../../notes/2026-10-22-wp5-1-sol-review.md)，当前称呼已统一为客户并完成[DevTools定向实操](../../../notes/customer-terminology-evidence/native/README.md)。下一任务展开为[WP2.2客户身份与本人权限子计划v0.2](2026-10-22-dental-member-access.md)，[首轮独立复审](../../../notes/2026-10-22-wp2-2-plan-independent-review.md)两项P2已修订、待定向复核，未编码；实际状态以[主记录](../../../notes/implementation-progress.md)为准，不扩大为真实微信/真机或生产放行。
 
 ## C1. 依据、实际状态与变更作用域
 
