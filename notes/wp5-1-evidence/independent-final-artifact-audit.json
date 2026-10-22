@@ -1,0 +1,39 @@
+{
+  "head": "2d3655636cef650cccf2982b931bc45d8330a6e8",
+  "backendUnchangedSinceIndependent43Tests": true,
+  "pointSourceSHA256": "732B55904074B734B082247DA2B3A6EFD6C5AEFA746E6A72EB66422E899B884A",
+  "nativeProject": "C:\\Users\\HanDianGuang\\AppData\\Local\\Temp\\loopbase-wp51-listfix-20261022-3975db0b",
+  "matchedRuntimeFiles": 38,
+  "nativeResponses": 804,
+  "nativeSuccessfulResponses": 791,
+  "initial713RawResponsesUnchanged": true,
+  "databaseFactsStillMatchInitialArchive": true,
+  "pageChecks": [
+    {
+      "script": "notes/wp5-1-evidence/point-page-check.cjs",
+      "exit": 0,
+      "lastLine": "PASS U01: source reward list identifies actual one-level/two-level recipients and exact Point quantities."
+    },
+    {
+      "script": "notes/first-flow-evidence/patient-page-check.cjs",
+      "exit": 0,
+      "lastLine": "PASS: late same-token 401 from old workbench reads and returns cannot cancel the new flow."
+    },
+    {
+      "script": "notes/t10-evidence/t10-miniapp-page-state-check.js",
+      "exit": 0,
+      "lastLine": "S11 OK 当前失败才恢复，迟到 401 不影响新会话"
+    },
+    {
+      "script": "notes/t7-evidence/t7-miniapp-state-check.js",
+      "exit": 0,
+      "lastLine": "全部通过：T7 修复轮 miniapp 状态机自检 OK（S1..S10 + S11 绑定互斥组）"
+    }
+  ],
+  "newFailureLines": [
+    716,
+    718,
+    724,
+    727
+  ]
+}

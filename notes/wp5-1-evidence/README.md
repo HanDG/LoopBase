@@ -70,7 +70,7 @@ node notes/t7-evidence/t7-miniapp-state-check.js
 
 有效缺保护反例：`negative-controls.py` 的四次真实断言失败分别去掉幂等、余额保护、奖励事务、推荐核对；见 `negative-controls.log` 和 `unsafe-{replay,insufficient,atomicity,relation}.log`。生产文件逐字节还原 SHA256 **732b55904074b734b082247da2b3a6efd6c5aefa746e6a72eb66422e899b884a**，之后最终门禁重新编译且通过。`POINT_UNSAFE_FLOW=1` 只在内存去掉 Page `_owns`，`unsafe-page.log` 在迟到 401 清当前 token 的断言失败，磁盘源码不修改。
 
-先失败再修复还包括：`initial-red.log` 奖励 404、`adjustment-red.log` 调整 404；`schema-red.log` 缺层级约束；`page-red.log` 未知提交患者抬头错位；`page-navigation-red.log` 连续新奖返回困住；`page-resume-red.log` 未提交调整恢复没有读余额。对应修复均进入当前源码，页面最终 10 组绿灯。
+先失败再修复还包括：`initial-red.log` 奖励 404、`adjustment-red.log` 调整 404；`schema-red.log` 缺层级约束；`page-red.log` 未知提交患者抬头错位；`page-navigation-red.log` 连续新奖返回困住；`page-resume-red.log` 未提交调整恢复没有读余额。对应修复均进入当前源码，首轮页面 10 组绿灯；P2 修复后最终为下述 11 组。
 
 必须区分的校准：早期 `point-suite.log` / `point-suite-green.log` 为测试新老板缺凭证或错误凭证列名，`full-gate-inventory-red.log` 是旧迁移 inventory 未同步；不是业务反例。V5 尚未提交、未部署时补约束，仅对无其他连接的 `loopbase_test` 执行受保护 schema reset，见 `reset-test-schema.sql` / `test-schema-reset.log`；开发库和演示库均未重置。
 
@@ -79,3 +79,11 @@ node notes/t7-evidence/t7-miniapp-state-check.js
 ## 结论边界
 
 实施作者依据上述结果申请独立本地 Task 验收，不自批 PASS、不更新计划 checkbox/dashboard。原生关系变更冲突、网络丢回包恢复没有在 SDK 实际注入，使用明确标出的 HTTP/PG/Node 证据。没有真实微信患者授权、真机、公众号通知或生产验收；不把 fake 登录等同真实授权。WP2.2、WP5.2/5.3、预约、消费同步和通用 CRM 未实施。
+
+## 独立最终验收（2026-10-22）
+
+非实现者 `/root/wp51_acceptance`（Codex/Astra，xhigh，非产品经理）对 `41af202 → c741174` 完成完整复审，对 `c741174 → 2d36556` 定向复核，**本地 Task 验收通过，唯一 P2 已关闭**。正式结论见[验收报告](../2026-10-22-wp5-1-acceptance.md)。
+
+验收者实际 WSL 重跑 Point 整类 43 项，失败/错误/跳过均 0；独立内存缺保护迟到 401 反例实际失败，正式版本通过；最终重新跑 Point 11 组、患者 11 组、T10/T7 均通过。后端自首轮未改，243 项全量引用作者原最终日志，不声称重跑或累加。初轮和最终的 `independent-*` 日志分别保留；最终源码、副本 38 个运行文件、804 个原始响应和只读数据库回读核对见 [independent-final-artifact-audit.json](independent-final-artifact-audit.json)。
+
+验收者未操作 UI、重启服务或改演示数据；原生实操由作者完成，验收者检查原始响应、实际截图和独立 SQL 回读。计划 checkbox/dashboard、真实微信/真机/M5/生产状态不因本报告自动改变。

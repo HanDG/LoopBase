@@ -48,3 +48,9 @@
 实际断言与过程见 [source-list-walk.log](source-list-walk.log) / [脚本](source-list-walk.ps1)；最终截图 [30 双级两笔](30-fixed-source-two-rewards.png)、[31 单级一笔](31-fixed-source-single-reward.png)、[32 返回工作台](32-fix-final-workbench.png)。作者实际查看 30/31 像素，列表数量可见。`../source-list-persistence.log` 全新会话再深比较原重启快照一致，证明定向只读走查没有新增奖励、改余额或权限。最终 38 文件 manifest 对应 source-list-project.json 的 s4 副本。
 
 原生没有实际注入关系变更冲突、网络断回包或未知保存恢复；这些在真实 HTTP/PG 与正式 Page handler 中测试并标注，原生不冒称覆盖。真实微信授权、患者本人入口、真机、公众号推送、兑现/申请及生产不在本轮范围。
+
+## 独立复核结论（2026-10-22）
+
+`/root/wp51_acceptance` 对最终 `2d36556` 复核通过；[正式本地 Task 验收报告](../../2026-10-22-wp5-1-acceptance.md)已落盘。验收者未重新操作 UI，实际检查首轮关键截图 05/07/12/15/18/21/25/26 和最终 30/31/32，核对渲染文字及原始响应：758/759 行两张卡片分别显示张三20/王五10，760 行四个领取人元素；783/784 行单级张三20及一个元素，与当前源码一致。
+
+最终 38 个运行文件源/实际 s4 副本/manifest 哈希匹配；804 个官方响应为 791 成功、13 校准失败，首 713 条原记录完整保留。验收者两轮 WSL 只读 SQL 回读均与本目录 `db-readback.json` 完全一致，未改账务或设置；详见 [independent-final-artifact-audit.json](../independent-final-artifact-audit.json)。原生 P2 已关闭，HTTP/PG/Node 与 DevTools 的已测及未测边界仍按上文保留。

@@ -1,0 +1,2294 @@
+{
+  "head": "c7411745a49cd126f43cde17c8c27ed585c36301",
+  "pointSourceSHA256": "732B55904074B734B082247DA2B3A6EFD6C5AEFA746E6A72EB66422E899B884A",
+  "miniappSourceAndNativeHashes": 38,
+  "hashScope": "Runtime .js/.json/.wxml/.wxss excluding config.js; business-flow.prototype.html is not a miniapp runtime file.",
+  "nativeResponses": 713,
+  "nativeSuccess": 704,
+  "nativeFailures": [
+    {
+      "line": 2,
+      "tool": "automation_runtime_info",
+      "reason": "timeout waiting for automator response"
+    },
+    {
+      "line": 7,
+      "tool": "automation_runtime_info",
+      "reason": "cant find runtimeid by projectpath C:\\Users\\HanDianGuang\\AppData\\Local\\Temp\\loopbase-wp51-20261022-090d9be8"
+    },
+    {
+      "line": 8,
+      "tool": "automation_runtime_info",
+      "reason": "cant find runtimeid by projectpath C:\\Users\\HanDianGuang\\AppData\\Local\\Temp\\loopbase-wp51-20261022-090d9be8"
+    },
+    {
+      "line": 11,
+      "tool": "automation_runtime_info",
+      "reason": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+    },
+    {
+      "line": 38,
+      "tool": "automation_element_action",
+      "reason": "waitForSelector timeout: button[bindtap=loadList]"
+    },
+    {
+      "line": 55,
+      "tool": "automation_element_action",
+      "reason": "waitForSelector timeout: input[aria-label=直接推荐奖励 Point]: timeout waiting for automator response"
+    },
+    {
+      "line": 96,
+      "tool": "automation_runtime_info",
+      "reason": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+    },
+    {
+      "line": 141,
+      "tool": "automation_element_action",
+      "reason": "waitForSelector timeout: button[aria-label=患者 Point]"
+    },
+    {
+      "line": 547,
+      "tool": "automation_page_action",
+      "reason": "timeout waiting for automator response"
+    }
+  ],
+  "nativeTools": {
+    "open_project_window": 5,
+    "automation_runtime_info": 85,
+    "simulator_screenshot": 29,
+    "get_simulator_console": 1,
+    "close_project_window": 3,
+    "automation_page_action": 386,
+    "automation_element_action": 202,
+    "automation_viewport_action": 1,
+    "simulator_refresh": 1
+  },
+  "demoDatabaseReadbackMatchesArchive": true,
+  "keyRawData": [
+    {
+      "line": 12,
+      "at": "2026-10-22T02:02:58.5269024Z",
+      "key": "state",
+      "data": "loading"
+    },
+    {
+      "line": 16,
+      "at": "2026-10-22T02:03:36.2877431Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 17,
+      "at": "2026-10-22T02:03:37.2148640Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 18,
+      "at": "2026-10-22T02:03:39.1379875Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 19,
+      "at": "2026-10-22T02:03:40.0625110Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 20,
+      "at": "2026-10-22T02:03:41.8817061Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 21,
+      "at": "2026-10-22T02:03:42.6973800Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 22,
+      "at": "2026-10-22T02:03:44.5150559Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 23,
+      "at": "2026-10-22T02:03:45.4189345Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 24,
+      "at": "2026-10-22T02:03:47.3072489Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 25,
+      "at": "2026-10-22T02:03:48.1064303Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 26,
+      "at": "2026-10-22T02:03:49.9696319Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 27,
+      "at": "2026-10-22T02:03:50.9463842Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 28,
+      "at": "2026-10-22T02:03:52.8743755Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 29,
+      "at": "2026-10-22T02:03:53.7807673Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 30,
+      "at": "2026-10-22T02:03:55.7989504Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 31,
+      "at": "2026-10-22T02:03:56.7082052Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 32,
+      "at": "2026-10-22T02:04:17.0179211Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 33,
+      "at": "2026-10-22T02:04:17.7750503Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 42,
+      "at": "2026-10-22T02:05:21.4764517Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 43,
+      "at": "2026-10-22T02:05:22.2409410Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 46,
+      "at": "2026-10-22T02:05:25.8982016Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 47,
+      "at": "2026-10-22T02:05:26.6957609Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 50,
+      "at": "2026-10-22T02:05:30.3063357Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 51,
+      "at": "2026-10-22T02:05:31.2194544Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 52,
+      "at": "2026-10-22T02:05:32.0899329Z",
+      "key": "items",
+      "data": []
+    },
+    {
+      "line": 58,
+      "at": "2026-10-22T02:06:49.2979627Z",
+      "key": "errorMessage",
+      "data": ""
+    },
+    {
+      "line": 64,
+      "at": "2026-10-22T02:07:34.4857621Z",
+      "key": "errorMessage",
+      "data": "请核对推荐人，至少填写一项正整数 Point，不接受小数或零。"
+    },
+    {
+      "line": 69,
+      "at": "2026-10-22T02:07:40.7866629Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 70,
+      "at": "2026-10-22T02:07:41.7586429Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 71,
+      "at": "2026-10-22T02:07:42.6517468Z",
+      "key": "result",
+      "data": {
+        "id": 2,
+        "kind": "REWARD",
+        "entries": [
+          {
+            "id": 2,
+            "patientId": 2,
+            "kind": "REWARD",
+            "delta": "20",
+            "balanceBefore": "0",
+            "balanceAfter": "20",
+            "level": "DIRECT",
+            "originalRewardEntryId": null,
+            "name": "张三"
+          },
+          {
+            "id": 3,
+            "patientId": 1,
+            "kind": "REWARD",
+            "delta": "10",
+            "balanceBefore": "0",
+            "balanceAfter": "10",
+            "level": "INDIRECT",
+            "originalRewardEntryId": null,
+            "name": "王五"
+          }
+        ]
+      }
+    },
+    {
+      "line": 78,
+      "at": "2026-10-22T02:08:17.2878423Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 79,
+      "at": "2026-10-22T02:08:18.1791762Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 80,
+      "at": "2026-10-22T02:08:18.9901795Z",
+      "key": "result",
+      "data": {
+        "id": 3,
+        "kind": "REWARD",
+        "entries": [
+          {
+            "id": 4,
+            "patientId": 2,
+            "kind": "REWARD",
+            "delta": "20",
+            "balanceBefore": "20",
+            "balanceAfter": "40",
+            "level": "DIRECT",
+            "originalRewardEntryId": null,
+            "name": "张三"
+          },
+          {
+            "id": 5,
+            "patientId": 1,
+            "kind": "REWARD",
+            "delta": "10",
+            "balanceBefore": "10",
+            "balanceAfter": "20",
+            "level": "INDIRECT",
+            "originalRewardEntryId": null,
+            "name": "王五"
+          }
+        ]
+      }
+    },
+    {
+      "line": 82,
+      "at": "2026-10-22T02:08:21.9156767Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 83,
+      "at": "2026-10-22T02:08:22.7534218Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 87,
+      "at": "2026-10-22T02:08:27.8063986Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 88,
+      "at": "2026-10-22T02:08:28.6399965Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 89,
+      "at": "2026-10-22T02:08:29.4517726Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 3,
+          "kind": "REWARD"
+        },
+        {
+          "id": 2,
+          "kind": "REWARD"
+        }
+      ]
+    },
+    {
+      "line": 97,
+      "at": "2026-10-22T02:10:49.3669853Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 100,
+      "at": "2026-10-22T02:11:03.6407760Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 101,
+      "at": "2026-10-22T02:11:04.4311797Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 105,
+      "at": "2026-10-22T02:11:08.8740012Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 106,
+      "at": "2026-10-22T02:11:09.7024978Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 109,
+      "at": "2026-10-22T02:11:13.0881452Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 110,
+      "at": "2026-10-22T02:11:13.8796209Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 113,
+      "at": "2026-10-22T02:11:17.5295547Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 114,
+      "at": "2026-10-22T02:11:18.2646568Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 115,
+      "at": "2026-10-22T02:11:19.1868465Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 3,
+          "kind": "REWARD"
+        },
+        {
+          "id": 2,
+          "kind": "REWARD"
+        }
+      ]
+    },
+    {
+      "line": 117,
+      "at": "2026-10-22T02:11:21.7799014Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 118,
+      "at": "2026-10-22T02:11:22.8055448Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 120,
+      "at": "2026-10-22T02:11:25.6336530Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 121,
+      "at": "2026-10-22T02:11:26.5843041Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 124,
+      "at": "2026-10-22T02:11:30.1021398Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 125,
+      "at": "2026-10-22T02:11:30.9371219Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 128,
+      "at": "2026-10-22T02:11:34.3921223Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 129,
+      "at": "2026-10-22T02:11:35.1494987Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 135,
+      "at": "2026-10-22T02:12:34.8247521Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 136,
+      "at": "2026-10-22T02:12:35.6125425Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 139,
+      "at": "2026-10-22T02:12:39.4569508Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 140,
+      "at": "2026-10-22T02:12:40.2913487Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 144,
+      "at": "2026-10-22T02:13:58.2221249Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 145,
+      "at": "2026-10-22T02:13:59.1327339Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 146,
+      "at": "2026-10-22T02:14:00.2317813Z",
+      "key": "balance",
+      "data": "20"
+    },
+    {
+      "line": 147,
+      "at": "2026-10-22T02:14:01.3156233Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 1,
+          "kind": "REWARD",
+          "delta": "20",
+          "balanceAfter": "20"
+        }
+      ]
+    },
+    {
+      "line": 149,
+      "at": "2026-10-22T02:14:04.1275125Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 150,
+      "at": "2026-10-22T02:14:04.9405088Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 152,
+      "at": "2026-10-22T02:14:07.8953850Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 153,
+      "at": "2026-10-22T02:14:08.7284936Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 157,
+      "at": "2026-10-22T02:14:13.4120799Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 158,
+      "at": "2026-10-22T02:14:14.2666492Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 159,
+      "at": "2026-10-22T02:14:15.2014757Z",
+      "key": "result",
+      "data": {
+        "id": 4,
+        "kind": "DEDUCT",
+        "entries": [
+          {
+            "id": 6,
+            "patientId": 4,
+            "kind": "DEDUCT",
+            "delta": "-5",
+            "balanceBefore": "20",
+            "balanceAfter": "15",
+            "level": null,
+            "originalRewardEntryId": 1,
+            "name": "张三（调整演练）"
+          }
+        ]
+      }
+    },
+    {
+      "line": 161,
+      "at": "2026-10-22T02:14:17.7993967Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 162,
+      "at": "2026-10-22T02:14:18.6548964Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 165,
+      "at": "2026-10-22T02:14:22.4104115Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 166,
+      "at": "2026-10-22T02:14:23.1313191Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 171,
+      "at": "2026-10-22T02:16:01.4449102Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 172,
+      "at": "2026-10-22T02:16:02.2988234Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 176,
+      "at": "2026-10-22T02:16:05.6490815Z",
+      "key": "errorMessage",
+      "data": "请填写正整数 Point 和调整原因。"
+    },
+    {
+      "line": 180,
+      "at": "2026-10-22T02:16:08.4842393Z",
+      "key": "errorMessage",
+      "data": ""
+    },
+    {
+      "line": 183,
+      "at": "2026-10-22T02:17:01.8975951Z",
+      "key": "result",
+      "data": {
+        "id": 5,
+        "kind": "DEDUCT",
+        "entries": [
+          {
+            "id": 7,
+            "patientId": 4,
+            "kind": "DEDUCT",
+            "delta": "-5",
+            "balanceBefore": "15",
+            "balanceAfter": "10",
+            "level": null,
+            "originalRewardEntryId": 1,
+            "name": "张三（调整演练）"
+          }
+        ]
+      }
+    },
+    {
+      "line": 184,
+      "at": "2026-10-22T02:17:02.8269266Z",
+      "key": "errorMessage",
+      "data": ""
+    },
+    {
+      "line": 188,
+      "at": "2026-10-22T02:18:34.0689638Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 189,
+      "at": "2026-10-22T02:18:34.8406404Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 192,
+      "at": "2026-10-22T02:18:38.3758874Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 193,
+      "at": "2026-10-22T02:18:39.1027208Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 196,
+      "at": "2026-10-22T02:18:42.5664369Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 197,
+      "at": "2026-10-22T02:18:43.3680501Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 200,
+      "at": "2026-10-22T02:18:47.1976069Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 201,
+      "at": "2026-10-22T02:18:47.9714421Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 205,
+      "at": "2026-10-22T02:18:52.6105023Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 206,
+      "at": "2026-10-22T02:18:53.3957523Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 208,
+      "at": "2026-10-22T02:18:56.0552598Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 209,
+      "at": "2026-10-22T02:18:56.8580981Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 215,
+      "at": "2026-10-22T02:19:02.9220460Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 216,
+      "at": "2026-10-22T02:19:03.8451358Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 219,
+      "at": "2026-10-22T02:19:07.2990424Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 220,
+      "at": "2026-10-22T02:19:08.0099321Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 223,
+      "at": "2026-10-22T02:19:11.6213460Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 224,
+      "at": "2026-10-22T02:19:12.3706229Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 225,
+      "at": "2026-10-22T02:19:13.2021617Z",
+      "key": "balance",
+      "data": "20"
+    },
+    {
+      "line": 226,
+      "at": "2026-10-22T02:19:14.0318693Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 8,
+          "kind": "REWARD",
+          "delta": "20",
+          "balanceAfter": "20"
+        }
+      ]
+    },
+    {
+      "line": 228,
+      "at": "2026-10-22T02:19:16.7366615Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 229,
+      "at": "2026-10-22T02:19:17.6026061Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 231,
+      "at": "2026-10-22T02:19:20.2323086Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 232,
+      "at": "2026-10-22T02:19:21.0842591Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 236,
+      "at": "2026-10-22T02:19:25.4849507Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 237,
+      "at": "2026-10-22T02:19:26.3236998Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 238,
+      "at": "2026-10-22T02:19:27.2434278Z",
+      "key": "result",
+      "data": {
+        "id": 7,
+        "kind": "DEDUCT",
+        "entries": [
+          {
+            "id": 9,
+            "patientId": 8,
+            "kind": "DEDUCT",
+            "delta": "-5",
+            "balanceBefore": "20",
+            "balanceAfter": "15",
+            "level": null,
+            "originalRewardEntryId": 8,
+            "name": "张三（调整验收）"
+          }
+        ]
+      }
+    },
+    {
+      "line": 240,
+      "at": "2026-10-22T02:19:29.9804980Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 241,
+      "at": "2026-10-22T02:19:30.7744538Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 244,
+      "at": "2026-10-22T02:19:34.1857579Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 245,
+      "at": "2026-10-22T02:19:34.9765832Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 249,
+      "at": "2026-10-22T02:19:38.3040322Z",
+      "key": "errorMessage",
+      "data": "请填写正整数 Point 和调整原因。"
+    },
+    {
+      "line": 254,
+      "at": "2026-10-22T02:19:42.5853198Z",
+      "key": "errorMessage",
+      "data": "请填写正整数 Point 和调整原因。"
+    },
+    {
+      "line": 257,
+      "at": "2026-10-22T05:52:38.3152767Z",
+      "key": "errorMessage",
+      "data": "请填写正整数 Point 和调整原因。"
+    },
+    {
+      "line": 260,
+      "at": "2026-10-22T05:56:18.6889089Z",
+      "key": "balance",
+      "data": "15"
+    },
+    {
+      "line": 264,
+      "at": "2026-10-22T05:56:23.4989404Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 265,
+      "at": "2026-10-22T05:56:24.2174299Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 266,
+      "at": "2026-10-22T05:56:25.0912944Z",
+      "key": "errorMessage",
+      "data": "当前 Point 余额不足，本次未保存，请另行处理"
+    },
+    {
+      "line": 270,
+      "at": "2026-10-22T05:56:39.0957328Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 271,
+      "at": "2026-10-22T05:56:39.8814968Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 273,
+      "at": "2026-10-22T05:56:42.7869804Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 274,
+      "at": "2026-10-22T05:56:43.5742032Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 278,
+      "at": "2026-10-22T05:56:48.0786172Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 279,
+      "at": "2026-10-22T05:56:48.9161152Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 282,
+      "at": "2026-10-22T05:56:52.6401947Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 283,
+      "at": "2026-10-22T05:56:53.4582586Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 285,
+      "at": "2026-10-22T05:56:55.1162966Z",
+      "key": "balance",
+      "data": "15"
+    },
+    {
+      "line": 287,
+      "at": "2026-10-22T05:56:57.7152118Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 288,
+      "at": "2026-10-22T05:56:58.6450123Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 292,
+      "at": "2026-10-22T05:57:03.5630556Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 293,
+      "at": "2026-10-22T05:57:04.3705371Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 294,
+      "at": "2026-10-22T05:57:05.2563249Z",
+      "key": "balance",
+      "data": "15"
+    },
+    {
+      "line": 296,
+      "at": "2026-10-22T05:57:14.0896696Z",
+      "key": "balance",
+      "data": "15"
+    },
+    {
+      "line": 297,
+      "at": "2026-10-22T05:57:14.7954164Z",
+      "key": "result",
+      "data": {
+        "id": 9,
+        "kind": "ADD",
+        "entries": [
+          {
+            "id": 10,
+            "patientId": 8,
+            "kind": "ADD",
+            "delta": "40",
+            "balanceBefore": "15",
+            "balanceAfter": "55",
+            "level": null,
+            "originalRewardEntryId": null,
+            "name": "张三（调整验收）"
+          }
+        ]
+      }
+    },
+    {
+      "line": 298,
+      "at": "2026-10-22T05:57:15.7762479Z",
+      "key": "errorMessage",
+      "data": ""
+    },
+    {
+      "line": 300,
+      "at": "2026-10-22T05:57:18.6937766Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 301,
+      "at": "2026-10-22T05:57:19.8040311Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 302,
+      "at": "2026-10-22T05:57:20.6966345Z",
+      "key": "balance",
+      "data": "55"
+    },
+    {
+      "line": 303,
+      "at": "2026-10-22T05:57:21.6301371Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 10,
+          "kind": "ADD",
+          "delta": "40",
+          "balanceAfter": "55"
+        },
+        {
+          "id": 9,
+          "kind": "DEDUCT",
+          "delta": "-5",
+          "balanceAfter": "15"
+        },
+        {
+          "id": 8,
+          "kind": "REWARD",
+          "delta": "20",
+          "balanceAfter": "20"
+        }
+      ]
+    },
+    {
+      "line": 312,
+      "at": "2026-10-22T05:58:01.0807433Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 313,
+      "at": "2026-10-22T05:58:01.9534180Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 315,
+      "at": "2026-10-22T05:58:04.6802248Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 316,
+      "at": "2026-10-22T05:58:05.5618336Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 319,
+      "at": "2026-10-22T05:58:09.0453047Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 323,
+      "at": "2026-10-22T05:58:14.0472552Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 324,
+      "at": "2026-10-22T05:58:14.9450342Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 325,
+      "at": "2026-10-22T05:58:15.8450079Z",
+      "key": "roleType",
+      "data": "FRONTDESK"
+    },
+    {
+      "line": 329,
+      "at": "2026-10-22T05:58:20.3161404Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 330,
+      "at": "2026-10-22T05:58:21.1343121Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 333,
+      "at": "2026-10-22T05:58:24.8553896Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 334,
+      "at": "2026-10-22T05:58:25.6543515Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 336,
+      "at": "2026-10-22T05:58:29.0768875Z",
+      "key": "state",
+      "data": "error"
+    },
+    {
+      "line": 337,
+      "at": "2026-10-22T05:58:29.9984465Z",
+      "key": "errorMessage",
+      "data": "老板尚未开放 Point 查看权限。"
+    },
+    {
+      "line": 339,
+      "at": "2026-10-22T05:58:31.7667988Z",
+      "key": "items",
+      "data": []
+    },
+    {
+      "line": 348,
+      "at": "2026-10-22T05:58:45.7406894Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 349,
+      "at": "2026-10-22T05:58:46.9693804Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 351,
+      "at": "2026-10-22T05:58:49.7644358Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 352,
+      "at": "2026-10-22T05:58:50.8143370Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 355,
+      "at": "2026-10-22T05:58:53.7016587Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 360,
+      "at": "2026-10-22T05:58:59.5251349Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 361,
+      "at": "2026-10-22T05:59:00.3831710Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 362,
+      "at": "2026-10-22T05:59:01.2724420Z",
+      "key": "roleType",
+      "data": "OWNER"
+    },
+    {
+      "line": 364,
+      "at": "2026-10-22T05:59:04.6643552Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 365,
+      "at": "2026-10-22T05:59:05.6391554Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 369,
+      "at": "2026-10-22T05:59:10.5392894Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 370,
+      "at": "2026-10-22T05:59:11.3432370Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 371,
+      "at": "2026-10-22T05:59:12.3648947Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 10,
+          "kind": "SETTING"
+        }
+      ]
+    },
+    {
+      "line": 376,
+      "at": "2026-10-22T05:59:22.9811233Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 377,
+      "at": "2026-10-22T05:59:23.8725200Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 379,
+      "at": "2026-10-22T05:59:27.1725455Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 380,
+      "at": "2026-10-22T05:59:28.1044201Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 383,
+      "at": "2026-10-22T05:59:31.1072963Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 388,
+      "at": "2026-10-22T05:59:36.7595601Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 389,
+      "at": "2026-10-22T05:59:37.5534354Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 390,
+      "at": "2026-10-22T05:59:38.4455981Z",
+      "key": "roleType",
+      "data": "FRONTDESK"
+    },
+    {
+      "line": 394,
+      "at": "2026-10-22T05:59:43.0067582Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 395,
+      "at": "2026-10-22T05:59:43.7450133Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 398,
+      "at": "2026-10-22T05:59:47.3341642Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 399,
+      "at": "2026-10-22T05:59:48.1272683Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 401,
+      "at": "2026-10-22T05:59:51.4135724Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 402,
+      "at": "2026-10-22T05:59:52.5253546Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 403,
+      "at": "2026-10-22T05:59:53.4064126Z",
+      "key": "balance",
+      "data": "55"
+    },
+    {
+      "line": 405,
+      "at": "2026-10-22T05:59:55.1805774Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 10,
+          "kind": "ADD",
+          "delta": "40",
+          "balanceAfter": "55"
+        },
+        {
+          "id": 9,
+          "kind": "DEDUCT",
+          "delta": "-5",
+          "balanceAfter": "15"
+        },
+        {
+          "id": 8,
+          "kind": "REWARD",
+          "delta": "20",
+          "balanceAfter": "20"
+        }
+      ]
+    },
+    {
+      "line": 414,
+      "at": "2026-10-22T06:00:09.5748634Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 415,
+      "at": "2026-10-22T06:00:10.6554288Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 417,
+      "at": "2026-10-22T06:00:13.5398521Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 418,
+      "at": "2026-10-22T06:00:14.9263496Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 421,
+      "at": "2026-10-22T06:00:18.2106113Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 426,
+      "at": "2026-10-22T06:00:24.3561763Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 427,
+      "at": "2026-10-22T06:00:25.2321038Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 428,
+      "at": "2026-10-22T06:00:25.9237178Z",
+      "key": "roleType",
+      "data": "OWNER"
+    },
+    {
+      "line": 430,
+      "at": "2026-10-22T06:00:28.6247459Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 431,
+      "at": "2026-10-22T06:00:30.0279082Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 435,
+      "at": "2026-10-22T06:00:34.5172608Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 436,
+      "at": "2026-10-22T06:00:35.3762740Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 437,
+      "at": "2026-10-22T06:00:36.2585681Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 11,
+          "kind": "SETTING"
+        },
+        {
+          "id": 10,
+          "kind": "SETTING"
+        }
+      ]
+    },
+    {
+      "line": 442,
+      "at": "2026-10-22T06:00:45.8233068Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 443,
+      "at": "2026-10-22T06:00:46.6334082Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 445,
+      "at": "2026-10-22T06:00:49.5760816Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 446,
+      "at": "2026-10-22T06:00:50.6878476Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 449,
+      "at": "2026-10-22T06:00:53.8104019Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 454,
+      "at": "2026-10-22T06:00:59.7351004Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 455,
+      "at": "2026-10-22T06:01:00.6242557Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 456,
+      "at": "2026-10-22T06:01:01.5526518Z",
+      "key": "roleType",
+      "data": "FRONTDESK"
+    },
+    {
+      "line": 460,
+      "at": "2026-10-22T06:01:06.3795527Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 461,
+      "at": "2026-10-22T06:01:07.1974773Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 464,
+      "at": "2026-10-22T06:01:10.9386142Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 465,
+      "at": "2026-10-22T06:01:11.9710087Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 467,
+      "at": "2026-10-22T06:01:14.6806230Z",
+      "key": "state",
+      "data": "error"
+    },
+    {
+      "line": 468,
+      "at": "2026-10-22T06:01:15.5387029Z",
+      "key": "errorMessage",
+      "data": "老板尚未开放 Point 查看权限。"
+    },
+    {
+      "line": 470,
+      "at": "2026-10-22T06:01:17.2119330Z",
+      "key": "items",
+      "data": []
+    },
+    {
+      "line": 479,
+      "at": "2026-10-22T06:01:30.7967846Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 480,
+      "at": "2026-10-22T06:01:31.6429991Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 484,
+      "at": "2026-10-22T06:01:36.3306830Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 485,
+      "at": "2026-10-22T06:01:37.3055141Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 488,
+      "at": "2026-10-22T06:01:41.2493486Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 489,
+      "at": "2026-10-22T06:01:42.1797412Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 496,
+      "at": "2026-10-22T06:01:49.4003304Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 497,
+      "at": "2026-10-22T06:01:50.3534631Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 499,
+      "at": "2026-10-22T06:01:53.1204746Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 500,
+      "at": "2026-10-22T06:01:54.2251348Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 503,
+      "at": "2026-10-22T06:01:57.0184805Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 508,
+      "at": "2026-10-22T06:02:02.8312962Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 509,
+      "at": "2026-10-22T06:02:03.7491282Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 510,
+      "at": "2026-10-22T06:02:04.6243217Z",
+      "key": "roleType",
+      "data": "OWNER"
+    },
+    {
+      "line": 514,
+      "at": "2026-10-22T06:02:27.5942128Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 515,
+      "at": "2026-10-22T06:02:28.5075936Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 518,
+      "at": "2026-10-22T06:02:32.2926828Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 519,
+      "at": "2026-10-22T06:02:33.1766635Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 521,
+      "at": "2026-10-22T06:02:36.6901604Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 522,
+      "at": "2026-10-22T06:02:37.7201605Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 523,
+      "at": "2026-10-22T06:02:38.5691194Z",
+      "key": "items",
+      "data": []
+    },
+    {
+      "line": 525,
+      "at": "2026-10-22T06:02:41.3056156Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 526,
+      "at": "2026-10-22T06:02:42.1963354Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 531,
+      "at": "2026-10-22T06:02:51.4263076Z",
+      "key": "busy",
+      "data": true
+    },
+    {
+      "line": 533,
+      "at": "2026-10-22T06:02:54.2144221Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 534,
+      "at": "2026-10-22T06:02:55.4860933Z",
+      "key": "busy",
+      "data": true
+    },
+    {
+      "line": 535,
+      "at": "2026-10-22T06:02:57.4681906Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 536,
+      "at": "2026-10-22T06:02:58.3034065Z",
+      "key": "busy",
+      "data": true
+    },
+    {
+      "line": 537,
+      "at": "2026-10-22T06:03:00.1294087Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 538,
+      "at": "2026-10-22T06:03:01.0090203Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 539,
+      "at": "2026-10-22T06:03:01.8553690Z",
+      "key": "result",
+      "data": {
+        "id": 12,
+        "kind": "REWARD",
+        "entries": [
+          {
+            "id": 11,
+            "patientId": 6,
+            "kind": "REWARD",
+            "delta": "1",
+            "balanceBefore": "0",
+            "balanceAfter": "1",
+            "level": "DIRECT",
+            "originalRewardEntryId": null,
+            "name": "胡八"
+          }
+        ]
+      }
+    },
+    {
+      "line": 542,
+      "at": "2026-10-22T06:03:10.9608318Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 543,
+      "at": "2026-10-22T06:03:11.7504138Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 544,
+      "at": "2026-10-22T06:03:12.5315520Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 12,
+          "kind": "REWARD"
+        }
+      ]
+    },
+    {
+      "line": 547,
+      "at": "2026-10-22T06:04:31.3381986Z",
+      "key": "state",
+      "data": null
+    },
+    {
+      "line": 550,
+      "at": "2026-10-22T06:05:35.6263464Z",
+      "key": "state",
+      "data": "loading"
+    },
+    {
+      "line": 552,
+      "at": "2026-10-22T06:05:57.1002942Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 555,
+      "at": "2026-10-22T06:06:00.8170817Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 556,
+      "at": "2026-10-22T06:06:01.7568901Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 560,
+      "at": "2026-10-22T06:06:06.1343755Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 561,
+      "at": "2026-10-22T06:06:06.9707725Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 564,
+      "at": "2026-10-22T06:06:10.5903728Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 565,
+      "at": "2026-10-22T06:06:11.3513626Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 567,
+      "at": "2026-10-22T06:06:13.9595364Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 568,
+      "at": "2026-10-22T06:06:14.8106652Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 570,
+      "at": "2026-10-22T06:06:17.5424497Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 571,
+      "at": "2026-10-22T06:06:18.3900609Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 575,
+      "at": "2026-10-22T06:06:23.7643682Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 576,
+      "at": "2026-10-22T06:06:24.8869749Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 579,
+      "at": "2026-10-22T06:06:29.1257965Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 580,
+      "at": "2026-10-22T06:06:30.0533872Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 584,
+      "at": "2026-10-22T06:06:34.2452509Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 585,
+      "at": "2026-10-22T06:06:35.2163627Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 588,
+      "at": "2026-10-22T06:06:39.4027916Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 589,
+      "at": "2026-10-22T06:06:40.2939466Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 592,
+      "at": "2026-10-22T06:06:44.0265209Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 593,
+      "at": "2026-10-22T06:06:44.8149003Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 595,
+      "at": "2026-10-22T06:06:46.6401136Z",
+      "key": "balance",
+      "data": "55"
+    },
+    {
+      "line": 596,
+      "at": "2026-10-22T06:06:47.4358043Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 10,
+          "kind": "ADD",
+          "delta": "40",
+          "balanceAfter": "55"
+        },
+        {
+          "id": 9,
+          "kind": "DEDUCT",
+          "delta": "-5",
+          "balanceAfter": "15"
+        },
+        {
+          "id": 8,
+          "kind": "REWARD",
+          "delta": "20",
+          "balanceAfter": "20"
+        }
+      ]
+    },
+    {
+      "line": 598,
+      "at": "2026-10-22T06:06:50.1644896Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 599,
+      "at": "2026-10-22T06:06:50.9901865Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 603,
+      "at": "2026-10-22T06:06:56.5512555Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 604,
+      "at": "2026-10-22T06:06:57.3765317Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 606,
+      "at": "2026-10-22T06:07:00.1059245Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 607,
+      "at": "2026-10-22T06:07:00.9114572Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 608,
+      "at": "2026-10-22T06:07:01.7956044Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 10,
+          "kind": "ADD",
+          "delta": "40",
+          "balanceAfter": "55"
+        },
+        {
+          "id": 9,
+          "kind": "DEDUCT",
+          "delta": "-5",
+          "balanceAfter": "15"
+        }
+      ]
+    },
+    {
+      "line": 610,
+      "at": "2026-10-22T06:07:04.5014584Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 611,
+      "at": "2026-10-22T06:07:05.3959901Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 612,
+      "at": "2026-10-22T06:07:06.2388656Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 8,
+          "kind": "REWARD",
+          "delta": "20",
+          "balanceAfter": "20"
+        }
+      ]
+    },
+    {
+      "line": 615,
+      "at": "2026-10-22T06:07:10.6576104Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 616,
+      "at": "2026-10-22T06:07:11.7011477Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 619,
+      "at": "2026-10-22T06:07:15.4481256Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 620,
+      "at": "2026-10-22T06:07:16.3031617Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 622,
+      "at": "2026-10-22T06:07:18.9805523Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 623,
+      "at": "2026-10-22T06:07:19.7901408Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 627,
+      "at": "2026-10-22T06:07:37.3465182Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 628,
+      "at": "2026-10-22T06:07:38.1870607Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 630,
+      "at": "2026-10-22T06:07:40.8806337Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 631,
+      "at": "2026-10-22T06:07:41.9221948Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 634,
+      "at": "2026-10-22T06:07:44.6646951Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 638,
+      "at": "2026-10-22T06:07:49.7894556Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 639,
+      "at": "2026-10-22T06:07:50.5914419Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 640,
+      "at": "2026-10-22T06:07:51.3547517Z",
+      "key": "roleType",
+      "data": "OWNER"
+    },
+    {
+      "line": 644,
+      "at": "2026-10-22T06:07:55.9467563Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 645,
+      "at": "2026-10-22T06:07:56.8130714Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 648,
+      "at": "2026-10-22T06:08:00.5543388Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 649,
+      "at": "2026-10-22T06:08:01.3440185Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 651,
+      "at": "2026-10-22T06:08:04.0336581Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 652,
+      "at": "2026-10-22T06:08:04.7286392Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 653,
+      "at": "2026-10-22T06:08:05.5152651Z",
+      "key": "balance",
+      "data": "1"
+    },
+    {
+      "line": 654,
+      "at": "2026-10-22T06:08:06.2727564Z",
+      "key": "items",
+      "data": [
+        {
+          "id": 11,
+          "kind": "REWARD",
+          "delta": "1",
+          "balanceAfter": "1"
+        }
+      ]
+    },
+    {
+      "line": 663,
+      "at": "2026-10-22T06:08:15.6681583Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 664,
+      "at": "2026-10-22T06:08:16.4635185Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 666,
+      "at": "2026-10-22T06:08:19.0964107Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 667,
+      "at": "2026-10-22T06:08:19.8612447Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 670,
+      "at": "2026-10-22T06:08:22.3465081Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 674,
+      "at": "2026-10-22T06:08:26.8278672Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 675,
+      "at": "2026-10-22T06:08:27.7000164Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 676,
+      "at": "2026-10-22T06:08:28.6382534Z",
+      "key": "roleType",
+      "data": "FRONTDESK"
+    },
+    {
+      "line": 680,
+      "at": "2026-10-22T06:08:32.9550047Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 681,
+      "at": "2026-10-22T06:08:33.7120685Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 684,
+      "at": "2026-10-22T06:08:37.3284495Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 685,
+      "at": "2026-10-22T06:08:37.9864923Z",
+      "key": "busy",
+      "data": false
+    },
+    {
+      "line": 688,
+      "at": "2026-10-22T06:08:41.4660290Z",
+      "key": "state",
+      "data": "error"
+    },
+    {
+      "line": 689,
+      "at": "2026-10-22T06:08:42.3016608Z",
+      "key": "items",
+      "data": []
+    },
+    {
+      "line": 699,
+      "at": "2026-10-22T06:08:52.6866834Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 700,
+      "at": "2026-10-22T06:08:53.4080654Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 702,
+      "at": "2026-10-22T06:08:56.1480499Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 703,
+      "at": "2026-10-22T06:08:56.9673800Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 706,
+      "at": "2026-10-22T06:08:59.5480406Z",
+      "key": "state",
+      "data": "signed-out"
+    },
+    {
+      "line": 710,
+      "at": "2026-10-22T06:09:04.2768628Z",
+      "key": "state",
+      "data": "ready"
+    },
+    {
+      "line": 711,
+      "at": "2026-10-22T06:09:05.0728794Z",
+      "key": "busy",
+      "data": {}
+    },
+    {
+      "line": 712,
+      "at": "2026-10-22T06:09:05.9095572Z",
+      "key": "roleType",
+      "data": "OWNER"
+    }
+  ]
+}
