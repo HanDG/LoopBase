@@ -73,6 +73,10 @@ Page({
   },
   openPatient(e) { this.loadDetail(Number(e.currentTarget.dataset.id)); },
   openExisting() { if (this.data.existingId) this.loadDetail(this.data.existingId); },
+  openPoints(e) {
+    if (!this._hasScope() || this.data.busy || !this._patientId) return;
+    wx.navigateTo({ url: '/pages/points/points?patientId=' + this._patientId + (e.currentTarget.dataset.source ? '&tab=source' : '') });
+  },
   loadDetail(id) {
     if (!this._hasScope()) return;
     this._patientId = id;

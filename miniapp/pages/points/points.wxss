@@ -1,0 +1,13 @@
+@import "../patients/patients.wxss";
+.points-page { min-height: 100vh; box-sizing: border-box; padding: 24rpx; background: #f3f5f2; color: #213c35; }
+.balance { font-size: 64rpx; font-weight: 600; padding: 22rpx 0; overflow-wrap: anywhere; }
+.tabs button { width: auto; flex: 1; border-radius: 0; border-bottom: 4rpx solid transparent; }
+.tabs .selected { color: #246b59; background: #fff; border-bottom-color: #246b59; }
+.actions, .filters { display: flex; gap: 16rpx; flex-wrap: wrap; }
+.actions button { flex: 1; min-width: 200rpx; }
+.filters { margin-bottom: 24rpx; }
+.filters button { flex: 1; margin-top: 0; }
+.filters .active { border-color: #246b59; background: #e5f2e8; }
+.record { display: block; width: 100%; text-align: left; line-height: 1.6; }
+.saved-entry { margin-top: 28rpx; padding: 18rpx 0 28rpx; border-top: 1rpx solid #dce6df; }
+.section-title { font-size: 30rpx; margin: 8rpx 12rpx 24rpx; }

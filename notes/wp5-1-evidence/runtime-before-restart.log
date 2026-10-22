@@ -1,0 +1,43 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-10-22T10:00:02.737+08:00  INFO 15421 --- [loopbase] [           main] c.loopbase.platform.LoopBaseApplication  : Starting LoopBaseApplication v0.0.1-SNAPSHOT using Java 17.0.20.1 with PID 15421 (/mnt/d/Project/LoopBase/backend/target/loopbase-backend-0.0.1-SNAPSHOT.jar started by hermes in /mnt/d/Project/LoopBase)
+2026-10-22T10:00:02.742+08:00  INFO 15421 --- [loopbase] [           main] c.loopbase.platform.LoopBaseApplication  : No active profile set, falling back to 1 default profile: "default"
+2026-10-22T10:00:04.721+08:00  INFO 15421 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18911 (http)
+2026-10-22T10:00:04.735+08:00  INFO 15421 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-22T10:00:04.736+08:00  INFO 15421 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-10-22T10:00:04.776+08:00  INFO 15421 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-10-22T10:00:04.777+08:00  INFO 15421 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1914 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-10-22T10:00:05.267+08:00  INFO 15421 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-22T10:00:05.478+08:00  INFO 15421 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2506e949
+2026-10-22T10:00:05.481+08:00  INFO 15421 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-22T10:00:05.520+08:00  INFO 15421 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55432/loopbase_wp51_20261022 (PostgreSQL 16.14)
+2026-10-22T10:00:05.571+08:00  INFO 15421 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-22T10:00:05.575+08:00  INFO 15421 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.027s)
+2026-10-22T10:00:05.592+08:00  INFO 15421 --- [loopbase] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-22T10:00:05.651+08:00  INFO 15421 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-22T10:00:05.695+08:00  INFO 15421 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - identity tenancy"
+2026-10-22T10:00:05.793+08:00  INFO 15421 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - session openid"
+2026-10-22T10:00:05.807+08:00  INFO 15421 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - login confirmation restricted session"
+2026-10-22T10:00:05.820+08:00  INFO 15421 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - clinic patients"
+2026-10-22T10:00:05.861+08:00  INFO 15421 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - clinic points"
+2026-10-22T10:00:05.913+08:00  INFO 15421 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 5 migrations to schema "public", now at version v5 (execution time 00:00.155s)
+2026-10-22T10:00:07.401+08:00  INFO 15421 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 18911 (http) with context path '/'
+2026-10-22T10:00:07.414+08:00  INFO 15421 --- [loopbase] [           main] c.loopbase.platform.LoopBaseApplication  : Started LoopBaseApplication in 5.519 seconds (process running for 6.187)
+2026-10-22T10:00:26.110+08:00  INFO 15421 --- [loopbase] [.0-18911-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-22T10:00:26.111+08:00  INFO 15421 --- [loopbase] [.0-18911-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-22T10:00:26.111+08:00  INFO 15421 --- [loopbase] [.0-18911-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-10-22T10:00:26.422+08:00  WARN 15421 --- [loopbase] [.0-18911-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13900009501 openid=sim-admin
+2026-10-22T10:00:26.489+08:00  WARN 15421 --- [loopbase] [.0-18911-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13900009502 openid=sim-boss
+2026-10-22T10:00:26.578+08:00  WARN 15421 --- [loopbase] [.0-18911-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13900009503 openid=sim-frontdesk

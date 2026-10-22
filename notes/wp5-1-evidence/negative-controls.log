@@ -1,0 +1,5 @@
+PASS negative control: replay produced an actual assertion failure
+PASS negative control: insufficient produced an actual assertion failure
+PASS negative control: atomicity produced an actual assertion failure
+PASS negative control: relation produced an actual assertion failure
+Restored PointService SHA256: 732b55904074b734b082247da2b3a6efd6c5aefa746e6a72eb66422e899b884a

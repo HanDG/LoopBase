@@ -16,10 +16,10 @@
     </block>
     <block wx:elif="{{view === 'detail' && patient}}">
       <view class="card"><view class="title">{{patient.name}}</view><text class="hint">{{patient.phone}}</text></view>
-      <view class="tabs"><button class="{{tab === 'overview' ? 'selected' : ''}}" data-tab="overview" bindtap="switchTab">概览</button><button class="{{tab === 'history' ? 'selected' : ''}}" data-tab="history" bindtap="switchTab">登记经过</button></view>
+      <view class="tabs"><button class="{{tab === 'overview' ? 'selected' : ''}}" data-tab="overview" bindtap="switchTab">概览</button><button class="{{tab === 'history' ? 'selected' : ''}}" data-tab="history" bindtap="switchTab">登记经过</button><button aria-label="患者 Point" bindtap="openPoints">Point ›</button></view>
       <block wx:if="{{tab === 'overview'}}">
         <view class="card"><view class="section-heading"><text class="title">联系情况</text><button class="text-button" aria-label="记录联系情况" bindtap="editContact">记一句</button></view><text class="body">{{patient.note || '没有填写情况。'}}</text><text class="hint">{{patient.contactDate ? '约定联系：' + patient.contactDate : '未设置联系日期'}}</text></view>
-        <view class="card"><view class="section-heading"><text class="title">推荐关系</text><button class="text-button" aria-label="修改推荐关系" bindtap="editReferral">修改</button></view><text class="body">{{patient.referrerName ? patient.referrerName + ' · 尾号 ' + patient.referrerPhoneTail : '未登记直接推荐人'}}</text><text wx:if="{{patient.referrerId}}" class="hint">{{patient.referralDate ? '实际推荐日期：' + patient.referralDate : '实际推荐日期未知'}}</text></view>
+        <view class="card"><view class="section-heading"><text class="title">推荐关系</text><button class="text-button" aria-label="修改推荐关系" bindtap="editReferral">修改</button></view><text class="body">{{patient.referrerName ? patient.referrerName + ' · 尾号 ' + patient.referrerPhoneTail : '未登记直接推荐人'}}</text><text wx:if="{{patient.referrerId}}" class="hint">{{patient.referralDate ? '实际推荐日期：' + patient.referralDate : '实际推荐日期未知'}}</text><button aria-label="查看带来的奖励" data-source="{{true}}" bindtap="openPoints">查看带来的奖励 ›</button></view>
         <view class="card"><view class="title">登记依据</view><text class="hint">{{patient.createdAt}} · {{patient.createdRoleLabel}}</text><text class="hint">登记时手机号：{{patient.registeredPhone}}</text><text class="hint">查看“登记经过”可回看原表单及修改前后内容。</text></view>
       </block>
       <block wx:else>

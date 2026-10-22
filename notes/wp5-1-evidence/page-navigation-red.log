@@ -1,0 +1,34 @@
+PASS U02/U03: invalid values retained, single in-flight save, same operation retry, GET-only detail recovery.
+PASS U04: same-scope unsent form recovers on resume.
+PASS U03: pending write is always restored under its original patient.
+PASS U04: old-flow same-token 401 and switched-identity success cannot clear or repaint the current flow.
+PASS U05: dentist is read-only; disabling access clears cached Point, source and form data on resume.
+PASS U01/U02: exact adjustment preview, required reason, original reward link and source-aware back navigation.
+PASS U03: permission writes preserve and recover the exact original operation after a lost result.
+PASS: integer strings remain exact at 64-bit limits; no whole-balance floating conversion.
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Returning from reward history must leave for the original patient, not revisit an intermediate result route
+
+0 !== 1
+
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp5-1-evidence/point-page-check.cjs:121:57)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

@@ -1,0 +1,23 @@
+BEGIN
+DO
+NOTICE:  drop cascades to 17 other objects
+DETAIL:  drop cascades to table flyway_schema_history
+drop cascades to table identity
+drop cascades to table wechat_credential
+drop cascades to table tenant
+drop cascades to table role
+drop cascades to table invitation
+drop cascades to table platform_admin_grant
+drop cascades to table login_confirmation
+drop cascades to table session
+drop cascades to table admin_audit
+drop cascades to table clinic_patient
+drop cascades to table patient_history
+drop cascades to table patient_operation
+drop cascades to table point_account
+drop cascades to table point_operation
+drop cascades to table point_entry
+drop cascades to table clinic_point_setting
+DROP SCHEMA
+CREATE SCHEMA
+COMMIT

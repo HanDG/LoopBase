@@ -115,6 +115,9 @@ Page({
   openStaff() {
     if (this.data.isOwner) wx.navigateTo({ url: '/pages/staff/staff' });
   },
+  openPointSettings() {
+    if (this._visible && this.data.state === 'ready' && this.data.isOwner) wx.navigateTo({ url: '/pages/points/points?settings=1' });
+  },
 
   openPatients() {
     if (this.data.state === 'ready') wx.navigateTo({ url: '/pages/patients/patients' });

@@ -1,0 +1,74 @@
+<view class="points-page">
+  <view class="page-heading"><button class="back" aria-label="返回" bindtap="goBack" disabled="{{busy}}">‹ 返回</button><text>{{tenantName}}</text></view>
+  <view wx:if="{{state === 'loading'}}" class="card" aria-live="polite">正在读取…</view>
+  <view wx:elif="{{state === 'error'}}" class="card error" aria-live="assertive"><text>{{errorMessage}}</text><button aria-label="重新读取" bindtap="retry">重新读取</button></view>
+  <block wx:else>
+    <view wx:if="{{successMessage}}" class="notice" aria-live="polite">{{successMessage}}</view>
+    <view wx:if="{{errorMessage}}" class="card error" aria-live="assertive">{{errorMessage}}</view>
+    <view wx:if="{{patient}}" class="card"><view class="title">{{patient.name}}</view><text class="hint">{{patient.phone}}</text></view>
+
+    <block wx:if="{{view === 'account'}}">
+      <view class="tabs"><button class="{{tab === 'received' ? 'selected' : ''}}" data-tab="received" bindtap="switchTab" disabled="{{busy}}">Point 明细</button><button class="{{tab === 'source' ? 'selected' : ''}}" data-tab="source" bindtap="switchTab" disabled="{{busy}}">带来的奖励</button></view>
+      <block wx:if="{{tab === 'received'}}">
+        <view class="card"><text class="hint">当前剩余 Point</text><view class="balance">{{balance}}</view><text class="hint">只记录 Point 数量，金额由老板线下决定。</text></view>
+        <view wx:if="{{canWrite}}" class="card"><view class="title">调整 Point</view><text class="hint">原记录保留，补加和扣减都需要填写原因。</text><view class="actions"><button aria-label="补加 Point" data-direction="ADD" bindtap="startAdjustment" disabled="{{busy}}">补加</button><button aria-label="扣减 Point" data-direction="DEDUCT" bindtap="startAdjustment" disabled="{{busy}}">扣减</button></view><button aria-label="补录历史未兑现奖励" data-direction="ADD" data-historical="{{true}}" bindtap="startAdjustment" disabled="{{busy}}">补录历史未兑现奖励</button></view>
+        <view class="filters"><button class="{{filter === '' ? 'active' : ''}}" data-kind="" bindtap="chooseFilter">全部</button><button class="{{filter === 'REWARD' ? 'active' : ''}}" data-kind="REWARD" bindtap="chooseFilter">奖励</button><button class="{{filter === 'ADJUSTMENT' ? 'active' : ''}}" data-kind="ADJUSTMENT" bindtap="chooseFilter">调整</button></view>
+      </block>
+      <view wx:else class="card"><view class="title">由这位患者带来的奖励</view><text class="hint">{{context.direct ? '直接推荐人：' + context.direct.name + ' · 尾号 ' + context.direct.phoneTail : '未登记直接推荐人'}}</text><text class="hint">{{context.indirect ? '二级推荐人：' + context.indirect.name + ' · 尾号 ' + context.indirect.phoneTail : '未登记二级推荐人'}}</text><text class="hint">以下为已登记奖励，不代表消费记录；是否再给、给多少由老板核对后决定。</text><button wx:if="{{canWrite}}" class="primary" aria-label="新增本次奖励" bindtap="startReward" disabled="{{busy || !context.direct}}">＋ 新增本次奖励</button></view>
+      <view wx:if="{{!items.length && !busy}}" class="card">暂无已登记{{tab === 'source' ? '奖励' : 'Point 记录'}}。</view>
+      <button wx:for="{{items}}" wx:key="id" class="card record" data-id="{{item.id}}" bindtap="openItem" disabled="{{busy}}">
+        <view class="title">{{tab === 'source' ? '一次奖励登记' : item.kind === 'REWARD' ? item.rewardName : item.kindLabel}}{{tab !== 'source' ? ' · ' + item.delta + ' Point' : ''}}</view>
+        <text class="hint">{{item.recordedAt}} · {{item.actorLabel}}</text>
+        <text wx:if="{{tab === 'source'}}" class="hint">{{item.source.direct ? '当时直接推荐人：' + item.source.direct.name : ''}}{{item.source.indirect ? '；二级推荐人：' + item.source.indirect.name : ''}}</text>
+        <text wx:else class="hint">本次登记后余额 {{item.balanceAfter}} Point</text><text class="hint">查看来源与经过 ›</text>
+      </button>
+      <button wx:if="{{hasMore}}" aria-label="查看更多记录" bindtap="loadMore" disabled="{{busy}}">查看更多记录</button>
+      <text class="hint">登记时间是保存时间，不代表消费时间。</text>
+    </block>
+
+    <view wx:elif="{{view === 'form'}}" class="card">
+      <view class="title">{{formKind === 'REWARD' ? '登记本次奖励' : form.historicalOutstanding ? '历史未兑现奖励补录' : form.direction === 'ADD' ? '补加 Point' : '扣减 Point'}}</view>
+      <block wx:if="{{formKind === 'REWARD'}}">
+        <text class="hint">来源患者：{{context.consumer.name}}。两笔可只填一笔，留空表示本次不登记该级奖励。</text>
+        <label wx:if="{{context.direct}}">{{context.direct.name}} · 直接推荐人 · 尾号 {{context.direct.phoneTail}}<input aria-label="直接推荐奖励 Point" type="digit" data-field="directPoints" value="{{form.directPoints}}" bindinput="onField" disabled="{{busy || unknown}}" maxlength="19" placeholder="本次 Point，可留空"/></label>
+        <label wx:if="{{context.indirect}}">{{context.indirect.name}} · 二级推荐人 · 尾号 {{context.indirect.phoneTail}}<input aria-label="额外推荐奖励 Point" type="digit" data-field="indirectPoints" value="{{form.indirectPoints}}" bindinput="onField" disabled="{{busy || unknown}}" maxlength="19" placeholder="本次 Point，可留空"/></label>
+        <label>说明 · 选填<textarea aria-label="奖励说明" data-field="note" value="{{form.note}}" bindinput="onField" maxlength="2000" disabled="{{busy || unknown}}"/></label>
+        <button wx:if="{{relationChanged}}" aria-label="核对最新推荐关系" bindtap="recheckRelation" disabled="{{busy || unknown}}">核对最新关系并重新填写</button>
+      </block>
+      <block wx:else>
+        <text class="hint">当前余额 {{balance}} Point{{originalEntryId ? '；已关联原奖励' : ''}}。</text>
+        <text wx:if="{{form.historicalOutstanding}}" class="hint">只补录现在仍未兑现的 Point，请填写核对说明，不必编造旧日期或旧推荐关系。</text>
+        <label>Point · 必填<input aria-label="调整 Point 数量" type="digit" data-field="points" value="{{form.points}}" bindinput="onField" maxlength="19" disabled="{{busy || unknown}}"/></label>
+        <text wx:if="{{previewBalance !== null}}" class="hint">预计调整后 {{previewBalance}} Point，以保存结果为准。</text>
+        <label>原因 · 必填<textarea aria-label="调整原因" data-field="reason" value="{{form.reason}}" bindinput="onField" maxlength="2000" disabled="{{busy || unknown}}"/></label>
+      </block>
+      <button class="primary" aria-label="保存 Point" bindtap="submit" disabled="{{busy || !canWrite}}">{{busy ? '正在保存…' : unknown ? '核对上次保存结果' : '保存'}}</button><button aria-label="取消 Point 表单" bindtap="goBack" disabled="{{busy}}">{{unknown ? '返回并保留待核对提交' : '取消并返回'}}</button>
+    </view>
+
+    <view wx:elif="{{view === 'result' && result}}" class="card">
+      <view class="title">Point 已登记</view><text class="hint">{{result.recordedAt}} · {{result.actorLabel}}</text>
+      <view wx:for="{{result.entries}}" wx:key="id" class="saved-entry"><text class="body">{{item.name}}：{{item.delta}} Point</text><text class="hint">本次登记后余额 {{item.balanceAfter}} Point</text><button data-patient="{{item.patientId}}" bindtap="openRecipient">查看{{item.name}}当前 Point</button></view>
+      <button class="primary" aria-label="查看本次记录" bindtap="viewSaved">查看本次记录</button><button wx:if="{{result.kind === 'REWARD'}}" aria-label="新增另一笔奖励" bindtap="startReward">新增另一笔奖励</button>
+    </view>
+
+    <view wx:elif="{{view === 'reward' && detail}}" class="card">
+      <view class="title">本次奖励登记</view><text class="hint">{{detail.recordedAt}} · {{detail.actorLabel}}</text><text class="body">来源患者：{{detail.source.consumer.name}}</text><text class="hint">以下为登记时核对的来源，之后修改关系不会转移这笔奖励。</text>
+      <view wx:for="{{detail.entries}}" wx:key="id" class="saved-entry"><text class="body">{{item.level === 'DIRECT' ? detail.source.direct.name : detail.source.indirect.name}} · {{item.level === 'DIRECT' ? '推荐奖励' : '推荐带来的额外奖励'}}：{{item.delta}} Point</text><text class="hint">本次登记后余额 {{item.balanceAfter}} Point</text><button data-patient="{{item.patientId}}" bindtap="openRecipient">查看领取人 Point</button></view>
+      <text class="body">说明：{{detail.source.note || '未填写说明'}}</text>
+    </view>
+
+    <view wx:elif="{{view === 'entry' && detail}}" class="card">
+      <view class="title">{{detail.kind === 'REWARD' ? detail.rewardName : detail.kindLabel}} · {{detail.delta}} Point</view><text class="hint">{{detail.recordedAt}} · {{detail.actorLabel}}</text><text class="body">当时余额：{{detail.balanceBefore}} → {{detail.balanceAfter}} Point</text>
+      <block wx:if="{{detail.kind === 'REWARD'}}"><text class="body">来源患者：{{detail.operation.source.consumer.name}}</text><text class="body">当时直接推荐人：{{detail.operation.source.direct.name}}</text><text wx:if="{{detail.operation.source.indirect}}" class="body">当时二级推荐人：{{detail.operation.source.indirect.name}}</text><text class="body">说明：{{detail.operation.source.note || '未填写说明'}}</text>
+        <view wx:if="{{canWrite}}" class="actions"><button aria-label="关联原奖补加" data-direction="ADD" data-original="{{detail.id}}" bindtap="startAdjustment">补加并关联原奖</button><button aria-label="关联原奖扣减" data-direction="DEDUCT" data-original="{{detail.id}}" bindtap="startAdjustment">扣减并关联原奖</button></view>
+      </block>
+      <block wx:else><text wx:if="{{detail.operation.source.historicalOutstanding}}" class="body">历史未兑现奖励补录</text><text class="body">原因：{{detail.operation.source.reason}}</text><button wx:if="{{detail.originalRewardEntryId}}" aria-label="查看原奖励" bindtap="openOriginal">查看关联原奖励</button></block>
+      <view wx:for="{{detail.adjustments}}" wx:key="id" class="saved-entry"><text class="body">{{item.kindLabel}} {{item.delta}} Point</text><text class="hint">{{item.recordedAt}} · {{item.actorLabel}}</text><text class="body">{{item.operation.source.reason}}</text><button data-id="{{item.id}}" bindtap="openAdjustment">查看这次调整 ›</button></view>
+    </view>
+
+    <block wx:elif="{{view === 'settings'}}">
+      <view class="card"><view class="title">牙医的 Point 查看权限</view><text class="hint">默认关闭。开启后可查看本诊所 Point 及内部来源；发放、补加和扣减始终只能由老板操作。</text><view class="switch"><text>允许牙医查看 Point</text><switch aria-label="允许牙医查看 Point" checked="{{settingDraft}}" bindchange="togglePermission" disabled="{{busy || unknown}}" color="#246b59"/></view><button class="primary" aria-label="保存查看权限" bindtap="submit" disabled="{{busy || !canWrite}}">{{busy ? '正在保存…' : unknown ? '核对上次保存结果' : '保存查看权限'}}</button></view>
+      <view wx:if="{{items.length}}" class="section-title">变更经过</view><view wx:for="{{items}}" wx:key="id" class="card"><text class="body">{{item.source.before ? '原来允许' : '原来关闭'}} → {{item.source.after ? '现在允许' : '现在关闭'}}</text><text class="hint">{{item.recordedAt}} · {{item.actorLabel}}</text></view><button wx:if="{{hasMore}}" bindtap="moreSettings" disabled="{{busy}}">更多变更经过</button>
+    </block>
+  </block>
+</view>

@@ -1,0 +1,79 @@
+# WP5.1 实施与验收证据（2026-10-22）
+
+基线 `41af202`；依据 [WP5.1 v0.2](../../docs/superpowers/plans/2026-10-22-dental-point-rewards.md) 和 [业务契约 v0.3](../../docs/superpowers/specs/2026-10-09-dental-business-contract.md)。根 Codex/GPT-6 是本批唯一实现、测试及取证作者，未兼任产品经理。本文件是实施证据，最终结论须由非实现者独立验收；主记录为 [implementation-progress](../implementation-progress.md)。提交号见 Git，未推送或发布。
+
+## 交付范围与实际门禁
+
+- 四张最小表、人工奖励/调整/冻结来源/同次幂等、老板设置牙医只读开关；Point 为整数字符串，存储为 BIGINT，不记录金额、比例或消费。两级同事务，补加扣减追加记录，旧奖不迁移。
+- 原生小程序按消费者进入奖励，领取人区分 Point 明细与带来的奖励；补加/扣减/历史未兑现补录、原因与操作人时间、原奖互查、筛选、返回与未知提交恢复。患者原有接口调用序列未改，只增加入口。
+- WSL `Ubuntu-Hermes`，Java 17、Node 22，既有 `loopbase-pg` 的专用 `loopbase_test`。最终 [full-gate-final.log](full-gate-final.log)：**243 项，0 失败/错误/跳过，17 个具体 IT 类实际执行**；含 `ClinicPointIT` 43 项、`ClinicPatientIT` 22 项、身份和架构墙。命令退出 0，完成时间 14:02:28 +08。本轮补齐了同一身份在两诊所分别获奖和双向来源拒读的组合断言。
+- 前一批 [full-gate.log](full-gate.log) 也是 243 项通过，但尚未补上述组合断言；更早 241 项和 31 项仅为阶段日志，不能相加。最终 Page handler **10 组**通过，[page-check.log](page-check.log)；患者页 11 组、T10/T7 回归见同目录日志。最终 UI 修复后重新运行以上四个脚本。
+- [native/compile.log](native/compile.log) 为官方 WXML/WXSS 独立语法编译成功，不能代替原生实操。[原生逐页记录](native/README.md) 单列老板/牙医、D01–D05、截图、工具响应和 SQL 回读。
+- 实际重启隔离服务：旧 PID **15421** 已验证命令、数据库及监听端口后正常停止，新 PID **19052**，仍连接同一 `loopbase_wp51_20261022`。全新老板/牙医会话验证全部事实与快照相同、关闭权限仍生效，见 `runtime-stop.log`、`runtime-new-pid.log`、`runtime-before-restart.log`、`runtime-after-restart.log`、[runtime-verify.log](runtime-verify.log)。
+
+## 可复核命令
+
+以下均在 WSL 仓库 `/mnt/d/Project/LoopBase` 执行；全量脚本检查专用 PG、具体 IT 发现范围及报告，未把缺 PG 或漏跑当通过。
+
+```bash
+bash scripts/backend-pg-tests.sh
+node notes/wp5-1-evidence/point-page-check.cjs
+node notes/first-flow-evidence/patient-page-check.cjs
+node notes/t10-evidence/t10-miniapp-page-state-check.js
+node notes/t7-evidence/t7-miniapp-state-check.js
+```
+
+打包使用 `mvn -ntp -DskipTests package`，见 `package.log`，只证明打包，不另计测试。隔离服务使用本批 jar、端口 18911、fake 微信和空配置导入，数据库 `loopbase_wp51_20261022`；没迁移或重置开发库、旧首流演示库或其他项目。
+
+`runtime-check.cjs` 的 `seed`、`prepare-d02` 均有一次性前置断言，已经执行，**不要对保留的演示库重复 seed**。`snapshot`、`verify` 为持久化比对，`dentist-write-check` 验证伪造写返回 403。脚本不归档 token。`stop-isolated-runtime.sh PID` 只允许经命令及端口核对的本批 fake JVM，不是通用进程清理器。
+
+## H / C 逐项追踪
+
+下表方法均位于 [ClinicPointIT](../../backend/src/test/java/com/loopbase/channel/clinic/ClinicPointIT.java)，除注明外最终结果都在 `full-gate-final.log`；名称是实际方法，不是另计的测试数量。参数化方法的各执行行合计为 43。
+
+| 用例 | 实际方法或证据 | 主要断言 |
+|---|---|---|
+| H01 | `ownerRegistersBothRecipientsAsOneItemAndReadsPersistentBalances` | 一事项两条目，20/10，消费者 0，两入口同事项 |
+| H02 / H05 | `optionalLevelsAndStrictIntegerInputDoNotCreateSkippedAccounts` | 可只填一级；跳过不开户；零、小数、负数、非数字、溢出、全空拒绝 |
+| H03 / H04 / H10 | `sameOperationReplaysButExplicitNewRewardsAndCorrectedRelationsKeepSeparateFacts`；C01/C02 | 重放相同、换载荷/动作冲突、新奖独立、纠正链不迁移旧奖、另扣原人 |
+| H06 / H07 | `correctionsAppendReasonsAndPreserveOriginalRewardAndNonnegativeBalance` | 20→30→25；余额不足/空原因零变化；原奖仍 20，调整互查，恰好扣完为 0 |
+| H08 / H09 | `historicalAddAndOriginalRewardLinksKeepOnlyKnownFacts`；H14 | 历史未兑现 ADD 标记/原因，不要求原奖；跨人/非奖励/跨诊所关联拒绝 |
+| H11 | `paginationPreservesEverySeparateRewardAndIntegerOverflowRollsBack`；H02 | 53 笔分页 50+3 无重漏；只读 0 不开户；最大余额精确，越界回滚 |
+| H12 | `platformAndMemberScopesAndForgedContextsCannotUseClinicPoints`；C05 | 无会话、平台/管理员/MEMBER/受限和伪造上下文拒绝；自然过期不返回原结果 |
+| H13 | `dentistViewSwitchNeverAllowsWritesOrLeaksItsAudit`；C06 | 默认拒读，开启只读，任何写/设置历史仍拒绝，关闭再拒读，设置经过保留 |
+| H14 | `samePlatformIdentityInTwoClinicsHasIndependentBalancesAndNoCrossScopeDetails` | 同身份两患者，各自补加/获奖后 45/17；历史独立，双向事项来源和跨对象写拒绝 |
+| H15 | `failureDuringTwoRecipientSaveRollsBackEveryAccountEntryAndOperation` | 第二级/来源/结果注入失败；新旧账户、条目及操作整体回滚，原操作可恢复成功 |
+| H16 | `runtime-check.cjs snapshot/verify`，`native/db-readback.json` | 新 JVM/全新会话；余额=delta 和，来源/原因/原奖/设置全量深比较相同 |
+| C01 | `realConcurrentRetriesHaveOneResultAndDistinctOperationsAreNotMerged` | 同 ID 同/异载荷真实等待；一事项或一成功一冲突 |
+| C02 | `independentConcurrentAddsAndDeductionsReadLatestAccount`；`overlappingTwoLevelAccountsUseStableOrderAcrossDifferentSourceChains` | 首次账户独立奖 20+30；重叠二级账户稳定锁序，无丢更新/死锁 |
+| C03 | 上述并发方法；`addAndDeductReadTheLatestBalanceInBothOrders` | 两扣只一成功；加扣两序按最新余额，守恒非负 |
+| C04 | `referralCorrectionAndRewardHaveLegalCommitOrder` | 纠正先提交旧核对拒绝；奖励先提交旧奖保留，之后仍可原操作重放 |
+| C05 | `ownerLifecycleAndRewardCommitInEitherLegalOrder`；`expiryWhileWaitingOnSourceSessionRejectsNewWritesAndSuccessfulReplays` | 转让/停诊/退出 × 两序 × 奖励/调整；等待会话锁时自然过期 × 新写/重放 × 奖励/调整，入口有效、锁等待及到期均实际确认 |
+| C06 | `permissionCloseAndRevocationRetainFactsButRejectLaterReads`；`pointSettingAndOwnerTransferHaveEitherLegalCommitOrder` | 未提交关闭/撤权前读合法，提交后拒绝；设置/转让两序旧老板不能写 |
+| C07 | `actorMayBeRecipientAndCurrentPhoneChangeDoesNotRewriteRewardSnapshot`；既有 `ClinicPatientIT` 合并保护及操作者 FK 交错；`MergeIT.conflictFreeMergeSucceeds` | 操作人兼领取人、换号快照不改、已有资料合并拒绝、无资料正例继续；相关既有类本轮全量运行 |
+
+并发采用真实生产服务事务、闩锁和 `pg_blocking_pids` 观测。粗粒度 grant 锁形成的顺序如实保留；没有绕开生产锁追求并发数字。独立的数据库约束测试 `databaseRejectsRewardWithoutLevelAndRewardWithoutConsumer` 明确拦截 NULL 层级/缺消费者；迁移 inventory 精确更新为 V1–V5 / 16 表，未放宽旧检查。
+
+## U / D 与失败反例
+
+`point-page-check.cjs` 实际载入正式 Page 和 request 模块，控制真实 handler 回调边界，不把原型内存或自造业务函数当实现测试。
+
+| 用例 | 实际证据 |
+|---|---|
+| U01 | 调整/原奖/来源返回、重复“新增另一笔”后可返回原患者；D01/D05 原生明细、筛选、底部保存取消截图 |
+| U02 | 非法输入/必填原因不发请求、服务错误保留；H/C 推荐变化拒绝；D02 实际错误与取消零记录 |
+| U03 | 保存防重、丢回包同 ID/原载荷、成功后详情失败只 GET、跨患者进入时恢复原患者、设置提交恢复 |
+| U04 | 旧代次同 token 401、换身份迟到成功、返回/隐藏/新流程使旧回包无效；未提交调整恢复重新读余额并重算预览 |
+| U05 | 牙医只读；恢复前台重新鉴权，拒绝后清余额/来源/条目/表单；D03 原生开关两次变更 |
+| U06 | 新 Point 页没有 timer/retry 调度器；未虚造 timer 用例，既有 T7 的已排定 timer 所有权回归本轮通过 |
+| D01–D05 | 见 [native/README.md](native/README.md)，与 HTTP/Node 证据分开，不将一次工具调用计为一项测试 |
+
+有效缺保护反例：`negative-controls.py` 的四次真实断言失败分别去掉幂等、余额保护、奖励事务、推荐核对；见 `negative-controls.log` 和 `unsafe-{replay,insufficient,atomicity,relation}.log`。生产文件逐字节还原 SHA256 **732b55904074b734b082247da2b3a6efd6c5aefa746e6a72eb66422e899b884a**，之后最终门禁重新编译且通过。`POINT_UNSAFE_FLOW=1` 只在内存去掉 Page `_owns`，`unsafe-page.log` 在迟到 401 清当前 token 的断言失败，磁盘源码不修改。
+
+先失败再修复还包括：`initial-red.log` 奖励 404、`adjustment-red.log` 调整 404；`schema-red.log` 缺层级约束；`page-red.log` 未知提交患者抬头错位；`page-navigation-red.log` 连续新奖返回困住；`page-resume-red.log` 未提交调整恢复没有读余额。对应修复均进入当前源码，页面最终 10 组绿灯。
+
+必须区分的校准：早期 `point-suite.log` / `point-suite-green.log` 为测试新老板缺凭证或错误凭证列名，`full-gate-inventory-red.log` 是旧迁移 inventory 未同步；不是业务反例。V5 尚未提交、未部署时补约束，仅对无其他连接的 `loopbase_test` 执行受保护 schema reset，见 `reset-test-schema.sql` / `test-schema-reset.log`；开发库和演示库均未重置。
+
+## 结论边界
+
+实施作者依据上述结果申请独立本地 Task 验收，不自批 PASS、不更新计划 checkbox/dashboard。原生关系变更冲突、网络丢回包恢复没有在 SDK 实际注入，使用明确标出的 HTTP/PG/Node 证据。没有真实微信患者授权、真机、公众号通知或生产验收；不把 fake 登录等同真实授权。WP2.2、WP5.2/5.3、预约、消费同步和通用 CRM 未实施。

@@ -5,6 +5,7 @@
     "pages/tenants/tenants",
     "pages/workbench/workbench",
     "pages/patients/patients",
+    "pages/points/points",
     "pages/staff/staff",
     "pages/profile/profile"
   ],
