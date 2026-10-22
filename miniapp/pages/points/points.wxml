@@ -53,7 +53,7 @@
 
     <view wx:elif="{{view === 'reward' && detail}}" class="card">
       <view class="title">本次奖励登记</view><text class="hint">{{detail.recordedAt}} · {{detail.actorLabel}}</text><text class="body">来源患者：{{detail.source.consumer.name}}</text><text class="hint">以下为登记时核对的来源，之后修改关系不会转移这笔奖励。</text>
-      <view wx:for="{{detail.entries}}" wx:key="id" class="saved-entry"><text class="body">{{item.level === 'DIRECT' ? detail.source.direct.name : detail.source.indirect.name}} · {{item.level === 'DIRECT' ? '推荐奖励' : '推荐带来的额外奖励'}}：{{item.delta}} Point</text><text class="hint">本次登记后余额 {{item.balanceAfter}} Point</text><button data-patient="{{item.patientId}}" bindtap="openRecipient">查看领取人 Point</button></view>
+      <view wx:for="{{detail.entries}}" wx:key="id" class="saved-entry"><text class="body">{{item.level === 'DIRECT' ? detail.source.direct.name : detail.source.indirect.name}} · {{item.level === 'DIRECT' ? '推荐奖励' : '推荐带来的额外奖励'}}：{{item.delta}} Point</text><text class="hint">本次登记后余额 {{item.balanceAfter}} Point</text><button aria-label="查看这笔原奖与调整" data-patient="{{item.patientId}}" data-entry="{{item.id}}" bindtap="openRecipient">查看这笔原奖与调整</button><button data-patient="{{item.patientId}}" bindtap="openRecipient">查看领取人 Point</button></view>
       <text class="body">说明：{{detail.source.note || '未填写说明'}}</text>
     </view>
 

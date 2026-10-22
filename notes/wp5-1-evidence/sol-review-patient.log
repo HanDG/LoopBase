@@ -1,0 +1,11 @@
+PASS: actual miniapp handlers create, keep unknown-result form, retry same operation, and read saved patient.
+PASS: starting another registration does not exclude the previously viewed patient as referrer.
+PASS: invalid input, repeated clicks, same-token late 401 and re-entering an unresolved save.
+PASS: another identity/clinic sees no prior draft and late save does not update the new session.
+PASS: successful PUT plus failed detail read retries only GET, never a new write.
+PASS: direct entry with a single page returns to workbench.
+PASS: clearing a referrer clears its old date without a confusing rejected save.
+PASS: old clinic name and role are hidden during new-session load and failure.
+PASS: failed or abandoned scope validation cannot replay an earlier identity or clinic pending write.
+PASS: workbench header and management permissions clear before a changed session loads.
+PASS: late same-token 401 from old workbench reads and returns cannot cancel the new flow.

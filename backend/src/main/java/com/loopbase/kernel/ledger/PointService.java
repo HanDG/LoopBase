@@ -93,10 +93,27 @@ public class PointService {
     private JsonNode payload(String kind,Long patient,JsonNode f) {
         var out=json.createObjectNode().put("kind",kind); if(patient!=null)out.put("patientId",patient);out.set("form",f);return parse(out.toString());
     }
+    private JsonNode effectivePayload(JsonNode raw) {
+        var normalized=raw.deepCopy();
+        if(!(normalized.path("form") instanceof ObjectNode form))return normalized;
+        form.put("operationId",form.path("operationId").asText("").trim());
+        String kind=normalized.path("kind").asText();
+        if(kind.equals("REWARD")) {
+            form.put("note",form.path("note").asText("").trim());
+            for(String field:List.of("directPoints","indirectPoints"))if(!form.hasNonNull(field))form.remove(field);
+        } else if(kind.equals("ADD")||kind.equals("DEDUCT")) {
+            form.put("direction",form.path("direction").asText("").trim());
+            form.put("reason",form.path("reason").asText("").trim());
+            form.put("historicalOutstanding",form.path("historicalOutstanding").asBoolean(false));
+            if(!form.hasNonNull("originalRewardEntryId"))form.remove("originalRewardEntryId");
+        }
+        return normalized;
+    }
     private JsonNode replay(Context c,String op,JsonNode payload) {
         var rows=db.queryForList("SELECT payload::text,result::text FROM point_operation WHERE tenant_id=? AND actor_id=? AND operation_id=?",c.tenantId(),c.actorId(),op);
         if(rows.isEmpty())return null;
-        if(!parse((String)rows.get(0).get("payload")).equals(payload))throw reject(409,"point_operation_conflict","这次提交编号已用于其他内容，请重新提交");
+        // Compare effective fields on both sides so existing raw audit payloads remain replayable.
+        if(!effectivePayload(parse((String)rows.get(0).get("payload"))).equals(effectivePayload(payload)))throw reject(409,"point_operation_conflict","这次提交编号已用于其他内容，请重新提交");
         return parse((String)rows.get(0).get("result"));
     }
     private void lock(Context c,Collection<ObjectNode> patients) {

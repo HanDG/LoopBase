@@ -14,6 +14,7 @@ Page({
   onLoad(options) {
     this._trail = [];
     this._patientId = Number(options.patientId) || null;
+    this._initialEntryId = Number(options.entryId) || null;
     this._settings = options.settings === '1';
     this._initialTab = options.tab === 'source' ? 'source' : 'received';
   },
@@ -40,12 +41,14 @@ Page({
         if (this._pending && capability.canWrite) {
           this._patientId = this._pending.patientId;
           this._settings = this._pending.view === 'settings';
+          this._initialEntryId = null;
         }
         if (this._settings) { this.loadSettings(); return; }
         if (!capability.canViewPoints) { this._denied('老板尚未开放 Point 查看权限。'); return; }
         this._api('/api/clinic/patients/' + this._patientId, 'GET', null, patient => {
           this.setData({ patient, state: 'ready' });
           if (this._pending && capability.canWrite) { this.restorePending(); return; }
+          if (this._initialEntryId) { const entryId = this._initialEntryId; this._initialEntryId = null; this.loadEntry(entryId); return; }
           if (sameScope && capability.canWrite && returnRoute.view === 'form' && this._draft) {
             const draft = this._draft;
             if (draft.formKind === 'ADJUSTMENT') {
@@ -239,6 +242,9 @@ Page({
     if (!this._scopeReady() || !this.data.canView) return;
     this._entryId = id;this.setData({ view: 'entry', state: 'loading', detail: null });
     this._api('/api/clinic/point-entries/' + id, 'GET', null, raw => {
+      if (raw.patientId !== this._patientId) {
+        this.setData({ state: 'error', detail: null, busy: false, errorMessage: '这笔记录与当前患者不一致，请返回后重新打开。' });return;
+      }
       const detail = this._decorate(raw);detail.operation = raw.operation;
       detail.adjustments = raw.adjustments.map(x => this._decorate(x));
       this.setData({ detail, view: 'entry', state: 'ready', busy: false });
@@ -251,7 +257,11 @@ Page({
     this._push();if (this.data.result.kind === 'REWARD') this.loadReward(this.data.result.id);
     else this.loadEntry(this.data.result.entries[0].id);
   },
-  openRecipient(e) { if (this._scopeReady() && this.data.canView) wx.navigateTo({ url: '/pages/points/points?patientId=' + e.currentTarget.dataset.patient }); },
+  openRecipient(e) {
+    if (!this._scopeReady() || !this.data.canView) return;
+    const target = e.currentTarget.dataset;
+    wx.navigateTo({ url: '/pages/points/points?patientId=' + target.patient + (target.entry ? '&entryId=' + target.entry : '') });
+  },
   loadSettings() {
     if (!this.data.canWrite) { this._denied('仅老板可修改查看权限。');return; }
     this._api('/api/clinic/point-settings?includeHistory=true', 'GET', null, settings => {

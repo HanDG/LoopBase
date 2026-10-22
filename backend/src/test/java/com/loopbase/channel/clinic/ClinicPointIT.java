@@ -145,6 +145,46 @@ class ClinicPointIT extends AbstractPostgresIT {
     }
 
     @Test
+    void equivalentEffectivePayloadsReplayAndKeepOriginalStoredForms() throws Exception {
+        String owner=staff("13800001001","甲诊所",RoleType.OWNER);
+        long z=patient(owner,"张三","13800002001",null),li=patient(owner,"李四","13800002002",z);
+        var rewardForm=reward(li,z,null,"20",null);rewardForm.put("note"," 本次核对 ");
+        var first=call(HttpMethod.POST,"/rewards",owner,rewardForm);
+        assertEquals(200,first.getStatusCode().value());
+        var retry=new LinkedHashMap<>(rewardForm);retry.put("note","本次核对");
+        var replay=call(HttpMethod.POST,"/rewards",owner,retry);
+        assertEquals(200,replay.getStatusCode().value(),"Trimmed note must replay the same effective reward");
+        assertEquals(first.getBody(),replay.getBody());
+        assertEquals(List.of(" 本次核对 "),queryStrings("SELECT payload->'form'->>'note' FROM point_operation WHERE id="+first.getBody().path("id").asLong()));
+
+        var adjust=adjustment(" ADD ","1"," 调整核对 ",null);adjust.put("originalRewardEntryId",null);
+        String path="/patients/"+z+"/point-adjustments";
+        var adjusted=call(HttpMethod.POST,path,owner,adjust);assertEquals(200,adjusted.getStatusCode().value());
+        var adjustRetry=new LinkedHashMap<>(adjust);adjustRetry.put("direction","ADD");adjustRetry.put("reason","调整核对");
+        adjustRetry.put("historicalOutstanding",false);adjustRetry.remove("originalRewardEntryId");
+        var adjustedReplay=call(HttpMethod.POST,path,owner,adjustRetry);
+        assertEquals(200,adjustedReplay.getStatusCode().value(),"Trimmed text and default options must replay");
+        assertEquals(adjusted.getBody(),adjustedReplay.getBody());
+        adjustRetry.put("reason","实质不同原因");
+        assertEquals(409,call(HttpMethod.POST,path,owner,adjustRetry).getStatusCode().value());
+
+        var optional=reward(li,z,null,"20",null);optional.put("note","  ");optional.put("indirectPoints",null);
+        var optionalSaved=call(HttpMethod.POST,"/rewards",owner,optional);assertEquals(200,optionalSaved.getStatusCode().value());
+        for(String note:Arrays.asList(null,"")) {
+            var equivalent=new LinkedHashMap<>(optional);equivalent.remove("indirectPoints");equivalent.remove("note");
+            if(note!=null)equivalent.put("note",note);
+            assertEquals(optionalSaved.getBody(),call(HttpMethod.POST,"/rewards",owner,equivalent).getBody());
+        }
+        var toggle=setting(true);String key=(String)toggle.get("operationId");toggle.put("operationId"," "+key+" ");
+        var settingSaved=call(HttpMethod.PUT,"/point-settings",owner,toggle);assertEquals(200,settingSaved.getStatusCode().value());
+        toggle.put("operationId",key);
+        assertEquals(settingSaved.getBody(),call(HttpMethod.PUT,"/point-settings",owner,toggle).getBody());
+        assertEquals("41",balance(owner,z));
+        assertEquals(List.of("4"),queryStrings("SELECT count(*) FROM point_operation"));
+        assertEquals(List.of("3"),queryStrings("SELECT count(*) FROM point_entry"));conserved();
+    }
+
+    @Test
     void sameOperationReplaysButExplicitNewRewardsAndCorrectedRelationsKeepSeparateFacts() throws Exception {
         String owner=staff("13800001001","甲诊所",RoleType.OWNER);
         long a=patient(owner,"张三","13800002001",null),b=patient(owner,"王五","13800002002",null),li=patient(owner,"李四","13800002003",a);

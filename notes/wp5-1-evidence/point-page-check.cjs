@@ -90,9 +90,9 @@ a.startAdjustment({ currentTarget: { dataset: { direction: 'DEDUCT', original: 8
 field(a, 'points', '5');assert.equal(a.data.previewBalance, '15');n = requests.length;a.submit();assert.equal(requests.length, n);
 field(a, 'reason', '核对后少给5');a.submit();assert.equal(requests.at(-1).data.originalRewardEntryId, 8);assert.equal(requests.at(-1).data.points, '5');
 reply({ id: 6, kind: 'DEDUCT', actorRole: 'OWNER', source: { patient: { id: 3, name: '李四' }, reason: '核对后少给5' }, entries: [{ id: 9, patientId: 3, delta: '-5', balanceAfter: '15' }] });
-assert.equal(a.data.view, 'result');a.viewSaved();reply({ id: 9, kind: 'DEDUCT', delta: '-5', originalRewardEntryId: 8, operation: { kind: 'DEDUCT', source: { reason: '核对后少给5' } }, adjustments: [] });
+assert.equal(a.data.view, 'result');a.viewSaved();reply({ id: 9, patientId: 3, kind: 'DEDUCT', delta: '-5', originalRewardEntryId: 8, operation: { kind: 'DEDUCT', source: { reason: '核对后少给5' } }, adjustments: [] });
 a.openOriginal();assert.ok(requests.at(-1).url.endsWith('/point-entries/8'));
-reply({ id: 8, kind: 'REWARD', operation: { source: ctx }, adjustments: [] });a.goBack();assert.ok(requests.at(-1).url.endsWith('/point-entries/9'));
+reply({ id: 8, patientId: 3, kind: 'REWARD', operation: { source: ctx }, adjustments: [] });a.goBack();assert.ok(requests.at(-1).url.endsWith('/point-entries/9'));
 console.log('PASS U01/U02: exact adjustment preview, required reason, original reward link and source-aware back navigation.');
 
 storage.clear();storage.set(config.storage.token, 'owner-A');
@@ -148,3 +148,28 @@ assert.deepEqual(sourceList.data.items.map(x => x.recordedRecipients), [
   [{ id: 33, name: '张三', points: '9223372036854775807', rewardName: '推荐奖励' }, { id: 34, name: '王五', points: '10', rewardName: '推荐带来的额外奖励' }]
 ], 'Each source list item must identify only its actual reward recipients and exact integer quantities');
 console.log('PASS U01: source reward list identifies actual one-level/two-level recipients and exact Point quantities.');
+
+storage.clear();storage.set(config.storage.token, 'owner-A');
+const originReward = page();enter(originReward);originReward.openItem({ currentTarget: { dataset: { id: 5 } } });reply(saved);
+originReward.openRecipient({ currentTarget: { dataset: { patient: 2, entry: 8 } } });
+assert.equal(navigation.at(-1), '/pages/points/points?patientId=2&entryId=8', 'Reward detail must link to the exact recipient entry');
+originReward.onHide();
+const exactEntry = page();exactEntry.onLoad({ patientId: '2', entryId: '8' });exactEntry.onShow();reply(me);reply(capability);reply({ id: 2, name: '张三' });
+assert.ok(requests.at(-1).url.endsWith('/point-entries/8'), 'Direct entry route must not make users search account pages');
+const recipientEntry = { id: 8, patientId: 2, kind: 'REWARD', delta: '20', operation: { source: ctx }, adjustments: [] };
+reply(recipientEntry);assert.equal(exactEntry.data.patient.id, 2);assert.equal(exactEntry.data.detail.id, 8);
+exactEntry.startAdjustment({ currentTarget: { dataset: { direction: 'DEDUCT', original: 8 } } });
+assert.ok(requests.at(-1).url.endsWith('/patients/2/point'), 'Adjustment reads the recipient balance, never the consumer balance');
+reply({ balance: '20' });field(exactEntry, 'points', '5');field(exactEntry, 'reason', '这笔取消');
+exactEntry.goBack();assert.ok(requests.at(-1).url.endsWith('/point-entries/8'));reply(recipientEntry);
+exactEntry.goBack();assert.equal(navigation.at(-1), 'back');
+originReward.onShow();reply(me);reply(capability);reply({ id: 3, name: '李四' });
+assert.ok(requests.at(-1).url.endsWith('/rewards/5'), 'Returning from the recipient entry restores the same consumer reward');
+reply(saved);assert.equal(originReward.data.view, 'reward');assert.equal(originReward.data.detail.id, 5);
+console.log('PASS U01/U02: reward detail opens the exact recipient entry; adjustment cancellation and back preserve the original reward.');
+
+const mismatchedEntry = page();mismatchedEntry.onLoad({ patientId: '2', entryId: '8' });mismatchedEntry.onShow();reply(me);reply(capability);reply({ id: 2, name: '张三' });
+reply({ ...recipientEntry, patientId: 3 });
+assert.equal(mismatchedEntry.data.state, 'error');assert.equal(mismatchedEntry.data.detail, null);
+assert.match(mismatchedEntry.data.errorMessage, /当前患者不一致/);
+console.log('PASS U01/U04: direct entry routes reject mismatched patient context instead of displaying another patient record.');
