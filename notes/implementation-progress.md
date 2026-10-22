@@ -2689,3 +2689,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 原独立者对 `6252b8ff78c7e1963604a1c465bda74489a634ac` / 计划哈希 `7878856E15312A388E888A637EA3E20A48F7F451A21ECB4065C456D25F229B0D` 定向只读复核，**原两项P2及两项建议全部闭合**；48组计数及四份文档差异核验一致，结束工作区干净，无测试/DB/UI运行。
 - 新发现R3/P2：authorize新增identity→tenant锁序与现有enableTenant的tenant→审计operator identity外键反向，管理员兼客户可能成环；为源码/计划推断，没有冒称实际死锁测试。根在独立者结束后接回文档写入，v0.3明确启用审计提前至tenant UPDATE前，与现有停用一致，仍同事务且版本/旧会话规则不改；H22验证失败回滚，C02/C09覆盖授权/本人读/renew与管理员本人启用两序及旧序反例。
 - 只修计划必需接缝，不修改TenantService或任何产品/测试实现；提交后再冻结交原审查者定向复核R3。当前最终计划尚未通过、不编码、不改checkbox/dashboard或推送。详见[复审报告续轮](2026-10-22-wp2-2-plan-independent-review.md)。
+
+### WP2.2子计划v0.3独立计划复审通过（2026-10-22）
+
+- 非作者 `/root/wp22_plan_independent`（Codex/gpt-6-astra/xhigh）对固定 `1cbec4739b36d4ebec435356cdc304893a9e5127` 及计划哈希 `F519FAB09A2EFA0FBEC0C09EA1DE3EB11110E975EFF84CE30477194CF63FD292` 定向只读复核，**PASS：R1/R2/R3三项P2和两项建议全部闭合，无未关闭计划问题**。结束核验HEAD、干净状态、四份文档及48组待执行场景一致。
+- 审查者确认enable审计外键先于tenant写锁，消除授权/本人读/renew反向等待，事务回滚/旧版本及失效语义保留；H22/C02/C09可定义两序与旧锁序反例，未发现实质新冲突。未跑测试/DB/UI/真实provider，未参与计划编写或修订、未写文件/提交；最终结论见[独立报告](2026-10-22-wp2-2-plan-independent-review.md)。
+- 独立者结束后根只同步[子计划状态](../docs/superpowers/plans/2026-10-22-dental-member-access.md)、路线入口、本报告和本主记录，不改已审正文/用例/锁协议。实际编码尚未派发，48组不是运行通过；真实材料/账号E01仍待实际接通前核验，fake本地与真实验收分层保持。
+- 本地归档提交以Git为准，提交后停止文档写入。没有产品/DDL/测试实现改动、未运行后端或DevTools；不勾计划checkbox/刷新dashboard，不push/发布/部署，不提前实现WP3.2。下一阶段可按已审P1–P7指定实施及非实现者验收角色后编码。
