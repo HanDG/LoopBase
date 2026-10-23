@@ -2735,3 +2735,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 新[WP3.2子计划v0.1](../docs/superpowers/plans/2026-10-23-dental-member-home.md)核对当前MemberController/MemberEntry/Proof/Session、内部Point及V5/V6、member/points页与request守卫。明确三个本人只读API、源session解本人关联、严格安全投影、短事务锁序及自然过期、精确整数字符串/ID分页、首页摘要/Tab/返回/失效表达；保留旧员工API拒绝MEMBER和原手机号事件P2修复。
 - P1–P7实施步骤及39组待执行用例（H18/C6/U8/D5/R1/E1）涵盖跨人/跨诊所/内部备注哨兵、生命周期及账本并发、零业务写入、源角色隔离、Page在途与timer两类所有权、原生实操及重启快照。当前奖励/补加扣减可查看，申请/兑现历史待WP5.2，通知/预约等不在本任务造空实现；复用已落地牙医查看开关。
 - 本轮仅文档静态核查，不跑新后端/PG/Page/DevTools，不修改产品/测试/迁移，不勾checkbox/dashboard、不push/部署或派发编码。计划提交停写后交新建非作者Codex/Astra/xhigh只读复审，实际代理/固定提交/结论届时另落盘；当前不提前报计划通过。
+
+### WP3.2计划独立首轮PASS与两项非阻塞建议细化（2026-10-23）
+
+- v0.1固定`24d7dfedab373d4e9fe0334aaa966313490e4ff8`，SHA256`5828AADF68F941019E2DDB017A0F354ACD9D68F888DDAF3DF17B5CD601767444`。根停写后交无历史继承的`/root/wp32_plan_independent`（Codex/gpt-6-astra/xhigh）只读核对，**计划级PASS，无阻塞项**；39组、源码/契约/锁序/隐私及链接核对通过，开始/结束HEAD/哈希及干净状态一致。[完整报告](2026-10-23-wp3-2-plan-independent-review.md)已归档，未跑任何产品测试/DB/UI。
+- 两项非阻塞P3：历史ADD同时关联原奖的label优先级，以及C04补锁后读取过程自然过期。审查者结束后根接回文档写入，v0.2明确历史补加名称优先、原奖链接仍保留，H05组合断言；C04分别对summary/list/detail真实短期服务集成等待过期，钉最终DB时钟屏障，区分过滤器正常续期。39组不变，未改旧写接口/账目/产品代码。
+- 修订文档提交后再次冻结，交原独立者定向核对两项。当前v0.2最终结论待出，首轮PASS不代替实施/运行验收；不勾checkbox/dashboard，不启动编码、不push/部署或开展后续任务。
