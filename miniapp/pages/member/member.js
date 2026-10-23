@@ -1,0 +1,170 @@
+const config = require('../../config.js');
+const request = require('../../utils/request.js');
+const operation = () => Date.now().toString(36) + '_' + Math.random().toString(36).slice(2) + '_' + Math.random().toString(36).slice(2);
+
+Page({
+  data: { scene: '', state: 'entry', busy: false, name: '', me: null, clinics: [], errorMessage: '',
+    simulated: !!config.fakeMemberAuthorization, fixtures: config.memberFixtures || [], fixtureIndex: 0 },
+  _generation: 0,
+  _visible: false,
+  _flow: null,
+  onLoad(options) { this.changeScene(options && options.scene || ''); },
+  onShow() { this._visible = true; },
+  onHide() { this._invalidate(); },
+  onUnload() { this._invalidate(); },
+  _invalidate() {
+    this._generation++; this._flow = null; this._phoneFlow = null; this._visible = false;
+    this.setData({ busy: false, state: 'entry', name: '', me: null, clinics: [], errorMessage: '' });
+  },
+  changeScene(scene) {
+    const visible = this._visible;
+    this._invalidate(); this._visible = visible; this.setData({ scene });
+  },
+  _begin() {
+    if (!this._visible || !this.data.scene || this.data.busy) return null;
+    const ctx = { generation: ++this._generation, attempt: operation(), scene: this.data.scene,
+      token: wx.getStorageSync(config.storage.token) || '', enterOp: operation() };
+    this._flow = ctx;
+    this.setData({ busy: true, state: 'working', me: null, clinics: [], name: '', errorMessage: '' });
+    return ctx;
+  },
+  _owns(ctx) {
+    return this._visible && this._flow === ctx && this._generation === ctx.generation && this.data.scene === ctx.scene &&
+      (wx.getStorageSync(config.storage.token) || '') === ctx.token;
+  },
+  _api(ctx, path, method, data, auth, success, failure) {
+    if (!this._owns(ctx)) return;
+    request({ url: path, method, data, needAuth: auth, isCurrent: () => this._owns(ctx),
+      success: value => { if (this._owns(ctx)) success(value); },
+      fail: res => {
+        // The shared request wrapper may have cleared this request's own expired token.
+        if (res.statusCode === 401 && this._visible && this._flow === ctx && this._generation === ctx.generation &&
+            this.data.scene === ctx.scene && !wx.getStorageSync(config.storage.token)) ctx.token = '';
+        if (!this._owns(ctx)) return;
+        if (failure) failure(res);
+        else this._failed(ctx, res);
+      }
+    });
+  },
+  _failed(ctx, res) {
+    if (!this._owns(ctx)) return;
+    if (res.statusCode === 503 && res.data && res.data.error === 'authorization_unavailable') {
+      this.setData({ busy: false, state: 'entry', errorMessage: '手机号授权暂不可用，请稍后再试。' }); return;
+    }
+    const unknown = res.statusCode === 0 || res.statusCode >= 500 ||
+      res.statusCode === 401 || res.data && res.data.error === 'operation_completed_reauthenticate';
+    this.setData({ busy: false, state: unknown ? 'unknown' : 'entry',
+      errorMessage: unknown ? '本次结果尚未确认。请重新登录核对；需要时重新授权，不要重复提交旧材料。' :
+        res.data && res.data.message || '未能继续，请核对后重试。' });
+  },
+  _store(ctx, token) {
+    if (!this._owns(ctx) || !token) return false;
+    try {
+      wx.setStorageSync(config.storage.token, token);
+      if (wx.getStorageSync(config.storage.token) !== token) throw new Error('storage');
+      ctx.token = token;
+      return this._owns(ctx);
+    } catch (e) {
+      // The server may already have committed. A new login can reconcile it without replaying codes.
+      this.setData({ busy: false, state: 'unknown', me: null, errorMessage: '未能保存本机会话。请重新登录核对本次结果。' });
+      return false;
+    }
+  },
+  beginPhoneAuthorization() {
+    if (!this.data.busy) this._phoneFlow = this._begin();
+  },
+  authorizePhone(e) {
+    const ctx = this._phoneFlow;
+    if (!ctx || !this._owns(ctx)) return;
+    this._phoneFlow = null;
+    const phoneCode = e.detail && e.detail.code;
+    if (!phoneCode) { this.setData({ busy: false, state: 'entry', errorMessage: '未授权手机号，可以稍后再试。' }); return; }
+    wx.login({ success: res => {
+      if (!this._owns(ctx)) return;
+      if (res.code) this._authorize(ctx, res.code, phoneCode);
+      else this.setData({ busy: false, state: 'entry', errorMessage: '未取得微信登录材料，请重新授权。' });
+    },
+      fail: () => { if (this._owns(ctx)) this.setData({ busy: false, state: 'entry', errorMessage: '微信登录未完成，请重新授权。' }); } });
+  },
+  onFixture(e) {
+    this._generation++; this._flow = null; this._phoneFlow = null;
+    this.setData({ fixtureIndex: Number(e.detail.value), busy: false, me: null, name: '', state: 'entry', errorMessage: '' });
+  },
+  authorizeFake() {
+    if (!config.fakeMemberAuthorization || this.data.busy) return;
+    const fixture = this.data.fixtures[this.data.fixtureIndex];
+    if (!fixture) { this.setData({ errorMessage: '未配置隔离模拟材料。' }); return; }
+    const ctx = this._begin(); if (ctx) this._authorize(ctx, fixture.loginCode, fixture.phoneAuthorizationCode);
+  },
+  _authorize(ctx, loginCode, phoneAuthorizationCode) {
+    this._api(ctx, '/api/member/authorize', 'POST', { operationId: ctx.attempt, scene: ctx.scene, loginCode, phoneAuthorizationCode }, false, data => {
+      if (!this._store(ctx, data.token)) return;
+      this._enter(ctx, '');
+    });
+  },
+  _enter(ctx, name) {
+    this._api(ctx, '/api/member/enter-clinic', 'POST', { operationId: ctx.enterOp, scene: ctx.scene, ...(name ? { name } : {}) }, true, data => {
+      if (data.status === 'NAME_REQUIRED') { this.setData({ state: 'name', busy: false }); return; }
+      if (data.status !== 'ENTERED' || !this._store(ctx, data.token)) return;
+      this._readMe(ctx);
+    }, res => {
+      if (res.statusCode === 400 && this.data.name) { this.setData({ busy: false, state: 'name', errorMessage: res.data && res.data.message || '请核对姓名。' }); return; }
+      this._failed(ctx, res);
+    });
+  },
+  onName(e) { if (!this.data.busy) this.setData({ name: e.detail.value, errorMessage: '' }); },
+  continueName() {
+    const ctx = this._flow;
+    if (this.data.busy || !ctx || !this._owns(ctx) || this.data.state !== 'name') return;
+    const name = this.data.name.trim();
+    if (!name || name.length > 80) { this.setData({ errorMessage: '请填写 1–80 字的姓名。' }); return; }
+    this.setData({ busy: true, errorMessage: '' }); this._enter(ctx, name);
+  },
+  _readMe(ctx) {
+    if (!this._owns(ctx)) return;
+    this.setData({ busy: true, state: 'reading', errorMessage: '' });
+    this._api(ctx, '/api/member/me', 'GET', null, true, me => {
+      this.setData({ busy: false, state: 'ready', me, name: '', errorMessage: '' });
+    }, res => {
+      this.setData({ busy: false, state: res.statusCode === 401 ? 'unknown' : 'read-error', me: null,
+        errorMessage: res.statusCode === 401 ? '本人会话已失效，请重新登录核对。' : '资料关联可能已完成，暂时无法读取。可重新读取。' });
+    });
+  },
+  retryMe() { if (!this.data.busy && this._flow && this._owns(this._flow)) this._readMe(this._flow); },
+  reconnect() {
+    const ctx = this._begin(); if (!ctx) return;
+    const login = code => {
+      if (!this._owns(ctx)) return;
+      this._api(ctx, '/api/auth/miniapp/session', 'POST', { code }, false, data => {
+        if (!this._store(ctx, data.token)) return;
+        if (data.kind !== 'PLATFORM') {
+          this.setData({ busy: false, state: 'entry', errorMessage: '请重新授权手机号后进入客户本人入口。' }); return;
+        }
+        this._api(ctx, '/api/member/clinics', 'GET', null, true, result => {
+          if (result.clinics.some(c => c.scene === ctx.scene)) this._enter(ctx, '');
+          else this.setData({ busy: false, state: 'entry', clinics: result.clinics, errorMessage: '本入口尚无可用本人关联，请授权手机号；已停止访问时请联系诊所。' });
+        });
+      }, res => {
+        if (res.statusCode === 403) this.setData({ busy: false, state: 'entry', errorMessage: '请先授权手机号，建立本人关联。' });
+        else this._failed(ctx, res);
+      });
+    };
+    const fixture = config.fakeMemberAuthorization && this.data.fixtures[this.data.fixtureIndex];
+    if (fixture && fixture.reloginCode) login(fixture.reloginCode);
+    else wx.login({ success: res => { if (this._owns(ctx) && res.code) login(res.code); },
+      fail: () => { if (this._owns(ctx)) this.setData({ busy: false, state: 'entry', errorMessage: '微信登录未完成，请重试。' }); } });
+  },
+  chooseClinic(e) { this.changeScene(e.currentTarget.dataset.scene); this.reconnect(); },
+  cancel() {
+    const submitted = this.data.busy;
+    this._invalidate(); this._visible = true;
+    if (submitted) this.setData({ errorMessage: '已返回。如刚才已提交，可重新登录核对结果。' });
+  },
+  logout() {
+    const token = wx.getStorageSync(config.storage.token);
+    this._invalidate(); this._visible = true;
+    if (token) request({ url: '/api/session/logout', method: 'POST', isCurrent: () => false, success() {}, fail() {} });
+    if (wx.getStorageSync(config.storage.token) === token) wx.removeStorageSync(config.storage.token);
+  },
+  goStaff() { this.logout(); wx.reLaunch({ url: '/pages/index/index?loggedOut=1' }); }
+});

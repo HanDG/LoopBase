@@ -1,0 +1,63 @@
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D06 current unavailable-provider UI is explicit and shows no customer information (wx.request result controlled)
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D06 current source and restarted server reuse the prebuilt own profile
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D03/D06 another scene never displays an earlier customer view
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D03 own clinic list is separate minimal identity metadata
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D03 selecting my clinic re-enters the same own profile
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D03 customer member route has no owner workbench privileges
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D06 missing scene has no business view or authorized continuation
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_viewport_action
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+PASS D03/D06 current source: unavailable result, own clinic metadata, wrong scene, staff route guard, missing scene, back/re-login and narrow bottom.

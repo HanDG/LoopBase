@@ -16,11 +16,18 @@
     </block>
     <block wx:elif="{{view === 'detail' && patient}}">
       <view class="card"><view class="title">{{patient.name}}</view><text class="hint">{{patient.phone}}</text></view>
-      <view class="tabs"><button class="{{tab === 'overview' ? 'selected' : ''}}" data-tab="overview" bindtap="switchTab">概览</button><button class="{{tab === 'history' ? 'selected' : ''}}" data-tab="history" bindtap="switchTab">登记经过</button><button aria-label="客户 Point" bindtap="openPoints">Point ›</button></view>
+      <view class="tabs"><button class="{{tab === 'overview' ? 'selected' : ''}}" data-tab="overview" bindtap="switchTab">概览</button><button class="{{tab === 'history' ? 'selected' : ''}}" data-tab="history" bindtap="switchTab">登记经过</button><button wx:if="{{isOwner}}" class="{{tab === 'access' ? 'selected' : ''}}" data-tab="access" bindtap="switchTab">本人访问</button><button aria-label="客户 Point" bindtap="openPoints">Point ›</button></view>
       <block wx:if="{{tab === 'overview'}}">
         <view class="card"><view class="section-heading"><text class="title">联系情况</text><button class="text-button" aria-label="记录联系情况" bindtap="editContact">记一句</button></view><text class="body">{{patient.note || '没有填写情况。'}}</text><text class="hint">{{patient.contactDate ? '约定联系：' + patient.contactDate : '未设置联系日期'}}</text></view>
         <view class="card"><view class="section-heading"><text class="title">推荐关系</text><button class="text-button" aria-label="修改推荐关系" bindtap="editReferral">修改</button></view><text class="body">{{patient.referrerName ? patient.referrerName + ' · 尾号 ' + patient.referrerPhoneTail : '未登记直接推荐人'}}</text><text wx:if="{{patient.referrerId}}" class="hint">{{patient.referralDate ? '实际推荐日期：' + patient.referralDate : '实际推荐日期未知'}}</text><button aria-label="查看带来的奖励" data-source="{{true}}" bindtap="openPoints">查看带来的奖励 ›</button></view>
         <view class="card"><view class="title">登记依据</view><text class="hint">{{patient.createdAt}} · {{patient.createdRoleLabel}}</text><text class="hint">登记时手机号：{{patient.registeredPhone}}</text><text class="hint">查看“登记经过”可回看原表单及修改前后内容。</text></view>
+      </block>
+      <block wx:elif="{{tab === 'access' && isOwner}}">
+        <view wx:if="{{memberAccess}}" class="card"><view class="title">客户本人访问</view><text class="body">{{memberAccess.statusText}}</text><text class="hint">仅调整本人入口；资料、奖励及工作人员身份仍保留。</text>
+          <button wx:if="{{!accessEditing}}" aria-label="管理本人访问" bindtap="startAccess" disabled="{{busy}}">{{memberAccess.status === 'ACTIVE' ? '停止本人访问' : '恢复本人访问'}}</button>
+          <block wx:else><label>处理原因 · 必填<textarea aria-label="本人访问处理原因" value="{{accessReason}}" maxlength="500" bindinput="onAccessReason" disabled="{{busy || accessUnknown}}"/></label><button class="primary" aria-label="确认本人访问操作" bindtap="saveAccess" disabled="{{busy}}">{{accessUnknown ? '核对原提交' : '保存并确认'}}</button><button aria-label="取消本人访问操作" bindtap="cancelAccess">取消并返回</button></block>
+        </view>
+        <view wx:for="{{memberAccess.history}}" wx:key="recordedAt" class="card"><view class="title">{{item.action === 'ACCESS_REVOKE' ? '停止本人访问' : '恢复本人访问'}}</view><text class="hint">{{item.recordedAt}} · 老板 · 尾号 {{item.actorPhoneTail}}</text><text class="body">{{item.reason}}</text><text class="hint">{{item.before.status === 'ACTIVE' ? '未停止' : '已停止'}} → {{item.after.status === 'ACTIVE' ? '未停止' : '已停止'}}</text></view>
       </block>
       <block wx:else>
         <view wx:for="{{history}}" wx:key="id" class="card"><view class="title">{{item.actionLabel}}</view><text class="hint">{{item.recordedAt}} · {{item.actorLabel}} · 尾号 {{item.actorPhoneTail}}</text>
@@ -40,6 +47,7 @@
 推荐日期：{{item.before.referralDate || '未知'}} → {{item.after.referralDate || '未知'}}
 {{item.form.reason || '未填写补充说明'}}</text>
           <text wx:if="{{item.action === 'REGISTER'}}" class="hint">推荐人：{{item.after.referrerName || '未登记'}} · {{item.after.referralDate || '日期未知'}}</text>
+          <text wx:if="{{item.action === 'ACCESS_REVOKE' || item.action === 'ACCESS_RESTORE'}}" class="body">{{item.form.reason}}</text>
         </view>
       </block>
     </block>

@@ -45,7 +45,7 @@ public class IdentityController {
         }
         Long identityId = (Long) http.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
         try {
-            identityService.changePhoneOwn(identityId, request.newPhone());
+            identityService.changePhoneOwn(identityId, request.newPhone(),(Long)http.getAttribute(AuthTokenFilter.ATTR_SESSION_ID));
         } catch (PhoneChangeException e) {
             return e.isForbidden() ? forbidden(e.getMessage()) : badRequest(e.getMessage());
         }

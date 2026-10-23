@@ -2,14 +2,15 @@ const config = require('../../config.js');
 const request = require('../../utils/request.js');
 const emptyForm = () => ({ name: '', phone: '', note: '', contactDate: '', referrerId: null,
   referralDate: '', historical: false, reason: '', dateSpecified: false });
-const roles = { OWNER: '老板', FRONTDESK: '牙医' };
+const roles = { OWNER: '老板', FRONTDESK: '牙医', MEMBER: '客户本人' };
 
 Page({
   data: { state: 'loading', view: 'list', tab: 'overview', query: '', patients: [], patient: null,
     history: [], form: emptyForm(), mode: 'create', busy: false, unknown: false,
     errorMessage: '', successMessage: '', coverageText: '', hasMore: false,
     referrerQuery: '', referrerOptions: [{ id: null, label: '暂不登记推荐人' }], referrerIndex: 0,
-    existingId: null, tenantName: '', actorLabel: '' },
+    existingId: null, tenantName: '', actorLabel: '', isOwner: false, memberAccess: null,
+    accessEditing: false, accessAction: '', accessReason: '', accessUnknown: false },
   _generation: 0,
   _visible: false,
   _scope: '',
@@ -22,7 +23,7 @@ Page({
     this._verifiedToken = '';
     const token = wx.getStorageSync(config.storage.token);
     this.setData({ state: 'loading', busy: false, errorMessage: '', patients: [], patient: null,
-      history: [], tenantName: '', actorLabel: '' });
+      history: [], tenantName: '', actorLabel: '', isOwner: false, memberAccess: null, accessReason: '', accessEditing: false, accessUnknown: false });
     this._api('/api/me', 'GET', null, me => {
       if (me.kind !== 'TENANT' || !['OWNER', 'FRONTDESK'].includes(me.roleType) || !me.identityId) {
         this.setData({ state: 'error', errorMessage: '请从诊所工作台进入客户资料。' }); return;
@@ -31,9 +32,11 @@ Page({
       const same = scope === this._scope;
       this._scope = scope;
       this._verifiedToken = token;
-      this.setData({ state: 'ready', tenantName: me.tenantName, actorLabel: roles[me.roleType] });
+      this.setData({ state: 'ready', tenantName: me.tenantName, actorLabel: roles[me.roleType], isOwner: me.roleType === 'OWNER' });
+      this._accessPending = me.roleType === 'OWNER' ? wx.getStorageSync(scope + '_member_access') || null : null;
       this._pending = wx.getStorageSync(scope) || null;
       if (this._pending) { this._restorePending(); return; }
+      if (this._accessPending) { this.loadDetail(this._accessPending.patientId); return; }
       if (same && this.data.view === 'form') return;
       if (same && this._patientId && this.data.view === 'detail') { this.loadDetail(this._patientId); return; }
       if (this._startNew) { this._startNew = false; this.startNew(); }
@@ -42,7 +45,7 @@ Page({
   },
   onHide() { this._invalidate(); },
   onUnload() { this._invalidate(); },
-  _invalidate() { this._visible = false; this._verifiedToken = ''; this._generation++; },
+  _invalidate() { this._visible = false; this._verifiedToken = ''; this._generation++; this.setData({ memberAccess: null, accessReason: '', accessEditing: false }); },
   _hasScope() { return this._visible && !!this._verifiedToken && this._verifiedToken === wx.getStorageSync(config.storage.token); },
   _owns(gen, token) { return this._visible && gen === this._generation && wx.getStorageSync(config.storage.token) === token; },
   _api(path, method, data, success, failure) {
@@ -81,21 +84,76 @@ Page({
     if (!this._hasScope()) return;
     this._patientId = id;
     this.setData({ view: 'detail', state: 'loading', patient: null, form: emptyForm(),
-      unknown: false, busy: true, errorMessage: '', existingId: null });
+      unknown: false, busy: true, errorMessage: '', existingId: null, memberAccess: null, accessEditing: false, accessReason: '', accessUnknown: false });
     this._api('/api/clinic/patients/' + id, 'GET', null, p => {
       p.createdRoleLabel = roles[p.createdRole] || '登记人未补录';
       this.setData({ state: 'ready', view: 'detail', patient: p, tab: 'overview', history: [], busy: false });
+      if (this._accessPending && this._accessPending.patientId === id) { this.setData({ tab: 'access' }); this.loadAccess(); }
     });
   },
   switchTab(e) {
     if (!this._hasScope()) return;
     const tab = e.currentTarget.dataset.tab;
-    this.setData({ tab, errorMessage: '' });
+    this.setData({ tab, errorMessage: '', busy: false });
+    if (tab === 'access') { this.loadAccess(); return; }
     if (tab !== 'history') { this._generation++; return; }
     this._api('/api/clinic/patients/' + this._patientId + '/history', 'GET', null, rows => {
       this.setData({ history: rows.map(row => ({ ...row, actorPhoneTail: (row.actorPhone || '').slice(-4), actorLabel: roles[row.actorRole] || '诊所工作人员',
-        actionLabel: { REGISTER: '接待登记', REFERRAL: '推荐关系修改', CONTACT: '联系情况登记' }[row.action],
+        actionLabel: { REGISTER: row.actorRole === 'MEMBER' ? '本人建立资料' : '接待登记', REFERRAL: '推荐关系修改', CONTACT: '联系情况登记', ACCESS_REVOKE: '停止本人访问', ACCESS_RESTORE: '恢复本人访问' }[row.action],
         beforeRef: row.before && row.before.referrerName || '未登记', afterRef: row.after.referrerName || '未登记' })) });
+    });
+  },
+  loadAccess() {
+    if (!this._hasScope() || !this.data.isOwner || !this._patientId) return;
+    this.setData({ busy: true, memberAccess: null });
+    this._api('/api/clinic/patients/' + this._patientId + '/member-access', 'GET', null, access => {
+      const p = this._accessPending && this._accessPending.patientId === this._patientId ? this._accessPending : null;
+      this.setData({ busy: false, memberAccess: access, accessEditing: !!p, accessUnknown: !!p,
+        accessAction: p ? p.payload.action : '', accessReason: p ? p.payload.reason : '',
+        errorMessage: p ? '上次访问管理结果尚未核对，请核对原提交。' : '' });
+    });
+  },
+  startAccess() {
+    if (!this._hasScope() || !this.data.isOwner || this.data.busy || !this.data.memberAccess) return;
+    if (this._accessPending && this._accessPending.patientId !== this._patientId) { this.loadDetail(this._accessPending.patientId); return; }
+    this.setData({ accessEditing: true, accessAction: this.data.memberAccess.status === 'ACTIVE' ? 'REVOKE' : 'RESTORE', accessReason: '', errorMessage: '' });
+  },
+  onAccessReason(e) { if (!this.data.busy && !this.data.accessUnknown) this.setData({ accessReason: e.detail.value, errorMessage: '' }); },
+  cancelAccess() {
+    this._generation++;
+    this.setData({ busy: false, accessEditing: false, errorMessage: this._accessPending ? '保留上次提交，稍后可重新核对。' : '' });
+  },
+  saveAccess() {
+    if (!this._hasScope() || !this.data.isOwner || this.data.busy || !this.data.accessEditing) return;
+    if (this._accessPending && this._accessPending.patientId !== this._patientId) { this.loadDetail(this._accessPending.patientId); return; }
+    const reason = this.data.accessReason.trim();
+    if (!reason || reason.length > 500) { this.setData({ errorMessage: '请填写 1–500 字的处理原因。' }); return; }
+    const gen = this._generation, token = this._verifiedToken, patientId = this._patientId;
+    const action = this._accessPending ? this._accessPending.payload.action : this.data.accessAction;
+    this.setData({ busy: true });
+    wx.showModal({ title: action === 'REVOKE' ? '停止本人访问？' : '恢复本人访问？',
+      content: '仅调整客户本人入口，资料、奖励及工作人员身份仍保留。',
+      success: result => {
+        if (!this._owns(gen, token) || patientId !== this._patientId) return;
+        if (!result.confirm) { this.setData({ busy: false }); return; }
+        if (!this._accessPending) {
+          const payload = { operationId: Date.now().toString(36) + '_' + Math.random().toString(36).slice(2), action, reason };
+          const pending = { patientId, payload };
+          try { wx.setStorageSync(this._scope + '_member_access', pending); }
+          catch (e) { this.setData({ busy: false, errorMessage: '无法保留本次提交，尚未发送。请检查存储。' }); return; }
+          this._accessPending = pending;
+        }
+        this._api('/api/clinic/patients/' + patientId + '/member-access', 'POST', this._accessPending.payload, access => {
+          try { wx.removeStorageSync(this._scope + '_member_access'); } catch (e) { /* Same operation is safe to reconcile again. */ }
+          this._accessPending = null;
+          this.setData({ memberAccess: access, busy: false, accessEditing: false, accessReason: '', accessUnknown: false, errorMessage: '', successMessage: '本人访问状态已保存。' });
+        }, res => {
+          const unknown = res.statusCode === 0 || res.statusCode >= 500 || res.statusCode === 403;
+          if (!unknown) { wx.removeStorageSync(this._scope + '_member_access'); this._accessPending = null; }
+          this.setData({ busy: false, accessUnknown: unknown, errorMessage: unknown ? '处理结果尚未确认，请核对原提交。' : res.data && res.data.message || '未保存，请核对后重试。' });
+        });
+      },
+      fail: () => { if (this._owns(gen, token)) this.setData({ busy: false, errorMessage: '确认未完成，尚未发送。' }); }
     });
   },
   startNew() {

@@ -1,0 +1,20 @@
+<view class="member-page">
+  <view class="card"><view class="title">客户本人入口</view><text class="hint">授权手机号后，关联您在诊所的基本资料。</text>
+    <text wx:if="{{simulated}}" class="simulation">模拟授权 · 隔离本地演示</text></view>
+  <view wx:if="{{!scene}}" class="card error">缺少诊所入口，请使用诊所提供的入口。</view>
+  <view wx:if="{{errorMessage}}" class="card error" aria-live="assertive">{{errorMessage}}</view>
+  <block wx:if="{{state === 'entry' || state === 'unknown'}}">
+    <view class="card">
+      <block wx:if="{{simulated}}"><picker aria-label="模拟授权身份" range="{{fixtures}}" range-key="label" value="{{fixtureIndex}}" bindchange="onFixture"><view class="picker">{{fixtures[fixtureIndex].label || '选择模拟材料'}} ▾</view></picker><button class="primary" aria-label="模拟授权手机号并继续" bindtap="authorizeFake" disabled="{{!scene || busy}}">模拟授权手机号并继续</button></block>
+      <button wx:else class="primary" open-type="getPhoneNumber" bindtap="beginPhoneAuthorization" bindgetphonenumber="authorizePhone" disabled="{{!scene || busy}}">授权手机号并继续</button>
+      <button aria-label="重新登录核对" bindtap="reconnect" disabled="{{!scene || busy}}">重新登录核对</button>
+      <text class="hint">不自动产生推荐、奖励或来诊安排。</text>
+    </view>
+    <view wx:if="{{clinics.length}}" class="card"><view class="title">我的诊所</view><button wx:for="{{clinics}}" wx:key="scene" data-scene="{{item.scene}}" bindtap="chooseClinic">{{item.tenantName}} ›</button></view>
+  </block>
+  <view wx:if="{{state === 'name'}}" class="card"><view class="title">补充您的姓名</view><text class="hint">只建立基本资料，不等于预约成功。</text><label>姓名 · 必填<input aria-label="本人姓名" value="{{name}}" bindinput="onName" maxlength="80" disabled="{{busy}}"/></label><button class="primary" aria-label="保存姓名并继续" bindtap="continueName" disabled="{{busy}}">{{busy ? '正在关联…' : '保存并继续'}}</button></view>
+  <view wx:if="{{state === 'working' || state === 'reading'}}" class="card" aria-live="polite">{{state === 'reading' ? '正在读取您的资料…' : '正在关联您的资料…'}}</view>
+  <view wx:if="{{state === 'read-error'}}" class="card"><button bindtap="retryMe">重新读取本人资料</button><text class="hint">只重新读取，不再次建立资料。</text></view>
+  <view wx:if="{{state === 'ready' && me}}" class="card"><view class="title">资料已关联</view><text class="name">{{me.name}}</text><text class="hint">手机号尾号 {{me.phoneTail}}</text><text class="hint">{{me.tenantName}}</text><text wx:if="{{me.verificationSource === 'FAKE'}}" class="simulation">本次为模拟授权</text><button aria-label="重新读取本人资料" bindtap="retryMe">重新读取本人资料</button></view>
+  <view class="card actions"><button wx:if="{{state !== 'ready'}}" aria-label="取消并返回" bindtap="cancel">取消并返回</button><button aria-label="退出本人入口" bindtap="logout">退出本人入口</button><button class="text-button" bindtap="goStaff">诊所工作人员入口 ›</button></view>
+</view>

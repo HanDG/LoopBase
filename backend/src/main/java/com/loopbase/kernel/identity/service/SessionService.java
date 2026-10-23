@@ -51,7 +51,11 @@ public class SessionService {
             Long roleVersion,
             Long tenantVersion,
             SessionChannel channel,
-            String openid) {
+            String openid, Long authorizationId, Long authorizationVersion) {
+        public IssueSpec(Long identityId, SessionKind kind, boolean restricted, Long tenantId,
+                         RoleType roleType, Long roleVersion, Long tenantVersion, SessionChannel channel, String openid) {
+            this(identityId,kind,restricted,tenantId,roleType,roleVersion,tenantVersion,channel,openid,null,null);
+        }
     }
 
     /** 签发结果：明文 token 仅此一次返回（服务端只存哈希，§6.3）；
@@ -78,11 +82,12 @@ public class SessionService {
     private final TenantMapper tenantMapper;
     private final PlatformAdminGrantMapper grantMapper;
     private final TokenGenerator tokenGenerator;
+    private final MemberProofService memberProofs;
     private final Duration ttl;
 
     public SessionService(SessionMapper sessionMapper, IdentityMapper identityMapper,
                           RoleMapper roleMapper, TenantMapper tenantMapper,
-                          PlatformAdminGrantMapper grantMapper, TokenGenerator tokenGenerator,
+                          PlatformAdminGrantMapper grantMapper, TokenGenerator tokenGenerator, MemberProofService memberProofs,
                           @Value("${loopbase.session.ttl-hours:12}") long ttlHours) {
         this.sessionMapper = sessionMapper;
         this.identityMapper = identityMapper;
@@ -90,6 +95,7 @@ public class SessionService {
         this.tenantMapper = tenantMapper;
         this.grantMapper = grantMapper;
         this.tokenGenerator = tokenGenerator;
+        this.memberProofs = memberProofs;
         this.ttl = Duration.ofHours(ttlHours);
     }
 
@@ -108,6 +114,8 @@ public class SessionService {
         row.setTenantVersion(missingAsZero(spec.tenantVersion()));
         row.setChannel(spec.channel());
         row.setOpenid(spec.openid());
+        row.setAuthorizationId(spec.authorizationId());
+        row.setAuthorizationVersion(spec.authorizationVersion());
         row.setExpiresAt(expiresAt);
         row.setRevoked(false);
         sessionMapper.insert(row);
@@ -139,11 +147,16 @@ public class SessionService {
     }
 
     /** 按 Bearer 明文 token 校验（token_hash 唯一索引定位）；无效一律 empty（不区分原因，防探测）。 */
+    @Transactional
     public Optional<SessionView> validate(String token) {
         Session row = sessionMapper.selectOne(Wrappers.<Session>lambdaQuery()
                 .eq(Session::getTokenHash, tokenGenerator.hash(token)));
         if (row == null) {
             return Optional.empty();
+        }
+        if (row.getKind()==SessionKind.TENANT && row.getRoleType()==RoleType.MEMBER) {
+            memberProofs.lockMember(row);
+            row=sessionMapper.selectCurrentById(row.getId());
         }
         return validateRow(row);
     }
@@ -160,6 +173,13 @@ public class SessionService {
      */
     @Transactional
     public OffsetDateTime renew(Long sessionId) {
+        Session row=sessionMapper.selectCurrentById(sessionId);
+        if(row!=null && row.getKind()==SessionKind.TENANT && row.getRoleType()==RoleType.MEMBER) {
+            memberProofs.lockMember(row);
+            if(validateById(sessionId).isEmpty()) return null;
+            OffsetDateTime expires=OffsetDateTime.now().plus(ttl);
+            return sessionMapper.casExtendMember(sessionId,expires,memberProofs.allowFake())>0?expires:null;
+        }
         OffsetDateTime newExpiresAt = OffsetDateTime.now().plus(ttl);
         return sessionMapper.casExtend(sessionId, newExpiresAt) > 0 ? newExpiresAt : null;
     }
@@ -228,6 +248,7 @@ public class SessionService {
                 }
             }
             case TENANT -> {
+                if(s.getRoleType()==RoleType.MEMBER && !memberProofs.valid(s)) return Optional.empty();
                 // 只查 active 行：部分唯一索引允许同三元组保留 DISABLED 历史行 + 新 ACTIVE 行并存
                 Role role = roleMapper.selectOne(Wrappers.<Role>lambdaQuery()
                         .eq(Role::getIdentityId, s.getIdentityId())
@@ -315,6 +336,10 @@ public class SessionService {
         Session current = requireRotatable(currentSessionId, true);
         requireActiveIdentity(current.getIdentityId());
         identityMapper.lockStatusById(current.getIdentityId());
+        if(current.getRoleType()==RoleType.MEMBER) {
+            memberProofs.lockMember(current);
+            if(validateById(currentSessionId).isEmpty()) throw new SessionRotationException("客户本人授权已失效，请重新登录");
+        }
         revokeForRotation(currentSessionId);
         SessionKind kind = hasActiveGrant(current.getIdentityId())
                 ? SessionKind.PLATFORM_ADMIN : SessionKind.PLATFORM;

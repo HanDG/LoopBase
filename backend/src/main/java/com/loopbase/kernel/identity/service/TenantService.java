@@ -141,12 +141,13 @@ public class TenantService {
         if (tenant == null) {
             throw new TenantOperationException("该租户不存在");
         }
+        // Acquire the audit operator FK before the tenant write lock (member paths lock identity first).
+        auditService.recordTenantTarget(AuditScope.TENANT,
+                AdminAuditOpCode.TENANT_ENABLE,
+                operatorIdentityId, tenantId, null, "tenantId=" + tenantId);
         tenantMapper.update(null, Wrappers.<Tenant>lambdaUpdate()
                 .eq(Tenant::getId, tenantId)
                 .eq(Tenant::getStatus, TenantStatus.DISABLED)
                 .set(Tenant::getStatus, TenantStatus.ACTIVE));
-        auditService.recordTenantTarget(AuditScope.TENANT,
-                AdminAuditOpCode.TENANT_ENABLE,
-                operatorIdentityId, tenantId, null, "tenantId=" + tenantId);
     }
 }

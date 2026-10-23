@@ -62,6 +62,10 @@ Page({
           this.setData({ state: 'empty', roleType: '', isOwner: false, canConfirmLogin: false });
           return;
         }
+        if (!['OWNER', 'FRONTDESK'].includes(me.roleType)) {
+          this.setData({ state: 'error', errorMessage: '该入口仅供诊所工作人员使用，请从客户本人入口查看资料。' });
+          return;
+        }
         this.setData({
           state: 'ready',
           tenantName: me.tenantName || '',

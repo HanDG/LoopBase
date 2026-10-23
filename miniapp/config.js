@@ -15,6 +15,8 @@
 module.exports = {
   baseUrl: 'http://192.168.88.61:8090',
   fakeIdentity: false,
+  fakeMemberAuthorization: false,
+  memberFixtures: [],
   simIdentities: ['sim-admin', 'sim-boss', 'sim-frontdesk'],
   storage: {
     token: 'loopbase_token',

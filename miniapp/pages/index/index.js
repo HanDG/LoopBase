@@ -32,11 +32,17 @@ Page({
   loginGen: 0,
 
   onLoad(options) {
+    if (options && options.scene) {
+      this._memberEntry = true; this.loginGen++;
+      wx.reLaunch({ url: '/pages/member/member?scene=' + encodeURIComponent(options.scene) });
+      return;
+    }
     this.setData({ simIdentity: wx.getStorageSync(config.storage.simIdentity) || '' });
     if (options && options.loggedOut === '1') this.setData({ state: 'signed-out' });
   },
 
   onShow() {
+    if (this._memberEntry) return;
     if (this.data.state === 'signed-out') return;
     // 从登录确认页返回时重新走自动登录，保持会话新鲜
     this.autoLogin();

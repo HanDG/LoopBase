@@ -1,0 +1,17 @@
+{
+  "fixture": "owned isolated local fake DB only",
+  "clinics": [
+    1,
+    2
+  ],
+  "prebuilt": {
+    "patientId": 1,
+    "name": "张三",
+    "phoneTail": "2201"
+  },
+  "pointRetentionBaseline": "12",
+  "staffAlsoCustomer": {
+    "phoneTail": "2202",
+    "fakeIdentity": "sim-customer-frontdesk"
+  }
+}

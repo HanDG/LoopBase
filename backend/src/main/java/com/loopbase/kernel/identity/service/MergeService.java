@@ -89,12 +89,13 @@ public class MergeService {
     private final PlatformAdminGrantService grantService;
     private final AdminAuditService auditService;
     private final List<IdentityMergeGuard> businessGuards;
+    private final MemberProofService memberProofs;
 
     public MergeService(IdentityMapper identityMapper, IdentityService identityService,
                         WechatCredentialMapper credentialMapper, RoleMapper roleMapper,
                         InvitationMapper invitationMapper, SessionService sessionService,
                         PlatformAdminGrantService grantService, AdminAuditService auditService,
-                        List<IdentityMergeGuard> businessGuards) {
+                        List<IdentityMergeGuard> businessGuards,MemberProofService memberProofs) {
         this.identityMapper = identityMapper;
         this.identityService = identityService;
         this.credentialMapper = credentialMapper;
@@ -104,6 +105,7 @@ public class MergeService {
         this.grantService = grantService;
         this.auditService = auditService;
         this.businessGuards = businessGuards;
+        this.memberProofs=memberProofs;
     }
 
     /** 参数校验（缺失 / 相同 / 无平台身份 → 400）。 */
@@ -232,6 +234,8 @@ public class MergeService {
                     conflict.get().type() + ":" + conflict.get().application());
         }
 
+        memberProofs.invalidate(from.getId());
+        memberProofs.invalidate(keep.getId());
         // 1) 凭证全迁：行 id 不变、零新增、零解绑（from 的全部行，含 UNBOUND 留痕）
         try {
             credentialMapper.update(null, Wrappers.<WechatCredential>lambdaUpdate()

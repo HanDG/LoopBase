@@ -1,0 +1,5 @@
+PASS U01/U02/U03/U04: consent, double click, name validation, same enter operation, GET-only me retry.
+PASS U05/U08: 30 in-flight stage/boundary combinations cannot store, clear, repaint, request or navigate.
+PASS U05: an old same-token 401 cannot clear a new authorization flow.
+PASS U03: ordinary-platform recovery may enter, admin-platform recovery requires fresh consent.
+PASS U03/U08: unknown result does not replay consumed materials or cross a scene boundary. No new timer exists.

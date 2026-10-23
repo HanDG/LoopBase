@@ -1,0 +1,1 @@
+8af8b0b48ba9bb17d2a91a5f1dcf1ce690a9bec42411310d2dd7152f1669808e  backend/target/loopbase-backend-0.0.1-SNAPSHOT.jar

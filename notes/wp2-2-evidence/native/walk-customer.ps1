@@ -1,0 +1,57 @@
+. (Join-Path $PSScriptRoot 'tools.ps1')
+# The initial native navigation was separately calibrated; only normal UI events below.
+Native-State 'entry'
+Native-Pick 0
+Native-Tap 'button[aria-label="重新登录核对"]'
+Native-State 'ready'
+$me=Native-Data 'me'
+Native-Assert ($me.name -eq '张三' -and $me.phoneTail -eq '2201' -and $me.verificationSource -eq 'FAKE') 'D01 prebuilt identity reuses its own profile with visible fake source'
+Native-Assert (@($me.PSObject.Properties).Count -eq 6) 'D01 minimal own DTO contains exactly six fields'
+Native-Screen '01-prebuilt-linked-current.png'
+Native-Tap 'button[aria-label="退出本人入口"]'
+Native-Pick 1
+Native-Tap 'button[aria-label="取消并返回"]'
+Native-Assert (-not (Native-Data 'me').patientId) 'D02 cancel before authorization reveals no customer data'
+Native-Tap 'button[aria-label="模拟授权手机号并继续"]'
+Native-State 'name'
+Native-Tap 'button[aria-label="保存姓名并继续"]'
+Native-Assert ((Native-Data 'errorMessage') -match '姓名') 'D02 empty name is rejected'
+Native-Screen '02-name-validation.png'
+Native-Input 'input[aria-label="本人姓名"]' '取消测试'
+Native-Tap 'button[aria-label="取消并返回"]'
+Native-Assert (-not (Native-Data 'me').patientId -and (Native-Data 'name') -eq '') 'D02 cancel name clears the draft without claiming a save'
+Native-Pick 5
+Native-Tap 'button[aria-label="模拟授权手机号并继续"]'
+Native-State 'name'
+Native-Input 'input[aria-label="本人姓名"]' '李四'
+& wsl -d Ubuntu-Hermes -- bash -lc 'docker exec -i loopbase-pg psql -v ON_ERROR_STOP=1 -U loopbase -d loopbase_wp22_20261023_0938 < /mnt/d/Project/LoopBase/notes/wp2-2-evidence/native/slow-enter.sql'
+if($LASTEXITCODE -ne 0){throw 'Cannot install isolated latency fixture'}
+try {
+ Native-Tap 'button[aria-label="保存姓名并继续"]'
+ Native-Assert ([bool](Native-Data 'busy')) 'D04 actual HTTP enter is still in flight behind controlled DB delay'
+ Native-Tap 'button[aria-label="保存姓名并继续"]'
+ Native-State 'ready'
+}finally{
+ & wsl -d Ubuntu-Hermes -- bash -lc 'docker exec -i loopbase-pg psql -v ON_ERROR_STOP=1 -U loopbase -d loopbase_wp22_20261023_0938 < /mnt/d/Project/LoopBase/notes/wp2-2-evidence/native/remove-slow-enter.sql'
+}
+$me=Native-Data 'me'
+Native-Assert ($me.name -eq '李四' -and $me.phoneTail -eq '2202') 'D02/D04 new customer enters own saved profile after repeated click'
+Native-Screen '03-new-customer.png'
+Native-Tap 'button[aria-label="退出本人入口"]'
+Native-Tap 'button[aria-label="重新登录核对"]'
+Native-State 'ready'
+Native-Assert ((Native-Data 'me').name -eq '李四') 'D02 re-login reuses persisted profile without fresh phone materials'
+Native-Tap 'button[aria-label="退出本人入口"]'
+Native-Pick 6
+Native-Tap 'button[aria-label="重新登录核对"]'
+Native-State 'entry'
+Native-Assert (-not (Native-Data 'me').patientId -and (Native-Data 'errorMessage') -match '授权') 'D03 old staff login is not phone authorization'
+Native-Screen '04-old-login-needs-consent.png'
+Native-Tap 'button[aria-label="模拟授权手机号并继续"]'
+Native-State 'name'
+Native-Input 'input[aria-label="本人姓名"]' '牙医本人'
+Native-Tap 'button[aria-label="保存姓名并继续"]'
+Native-State 'ready'
+Native-Assert ((Native-Data 'me').name -eq '牙医本人') 'D03 staff member independently authorizes own customer access'
+Native-Screen '05-staff-also-customer.png'
+'PASS customer native walk D01-D04; current customer session kept for owner revoke verification.'

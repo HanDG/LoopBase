@@ -242,8 +242,9 @@ class ClinicPointIT extends AbstractPostgresIT {
             if(kind==SessionKind.PLATFORM_ADMIN)exec("INSERT INTO platform_admin_grant(grantee_identity_id,grantor_kind,status) VALUES (1,'SYSTEM_BOOTSTRAP','ACTIVE')");
             if(kind==SessionKind.TENANT)exec("INSERT INTO role(identity_id,tenant_id,role_type,status) VALUES (1,1,'MEMBER','ACTIVE')");
             String token=sessions.issue(new SessionService.IssueSpec(1L,kind,false,kind==SessionKind.TENANT?1L:null,kind==SessionKind.TENANT?RoleType.MEMBER:null,0L,0L,SessionChannel.MINIAPP,"scope")).token();
-            assertEquals(403,call(HttpMethod.POST,"/patients/"+p+"/point-adjustments",token,bodies.get(0)).getStatusCode().value());
-            assertEquals(403,call(HttpMethod.GET,"/patients/"+p+"/point",token,null).getStatusCode().value());
+            int denied=kind==SessionKind.TENANT?401:403; // Legacy MEMBER without a phone authorization is no longer a valid session.
+            assertEquals(denied,call(HttpMethod.POST,"/patients/"+p+"/point-adjustments",token,bodies.get(0)).getStatusCode().value());
+            assertEquals(denied,call(HttpMethod.GET,"/patients/"+p+"/point",token,null).getStatusCode().value());
         }
         String restricted=sessions.issue(new SessionService.IssueSpec(1L,SessionKind.PLATFORM,true,null,null,null,null,SessionChannel.MINIAPP,"restricted")).token();
         assertEquals(403,call(HttpMethod.GET,"/point-settings",restricted,null).getStatusCode().value());

@@ -35,6 +35,7 @@ public class AuthTokenFilter implements Filter {
      * roles.html/roles.js——租户管理页链接直达的角色管理页须可匿名加载；T14 补齐
      * adjudicate.html/adjudicate.js——凭证解绑裁决页）。 */
     public static final Set<String> SESSION_FREE_WHITELIST = Set.of(
+            "POST /api/member/authorize",
             "POST /api/auth/miniapp/session",
             "POST /api/auth/miniapp/bind",
             "POST /api/auth/login/pc",

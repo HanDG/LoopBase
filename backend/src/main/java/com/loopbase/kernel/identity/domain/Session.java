@@ -34,6 +34,13 @@ public class Session {
 
     /** MINIAPP 通道签发时冻结的 openid（服务端置换，§8a v10 确认凭证解析载体）；PC 会话为 null。 */
     private String openid;
+    private Long authorizationId;
+    private Long authorizationVersion;
+
+    public Long getAuthorizationId() { return authorizationId; }
+    public void setAuthorizationId(Long value) { authorizationId=value; }
+    public Long getAuthorizationVersion() { return authorizationVersion; }
+    public void setAuthorizationVersion(Long value) { authorizationVersion=value; }
 
     private OffsetDateTime expiresAt;
 

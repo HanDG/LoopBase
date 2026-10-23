@@ -124,7 +124,7 @@ class ClinicPatientIT extends AbstractPostgresIT {
         exec("INSERT INTO role(identity_id,tenant_id,role_type,status) VALUES (1,1,'MEMBER','ACTIVE')");
         String member = sessions.issue(new SessionService.IssueSpec(1L, SessionKind.TENANT, false,
                 1L, RoleType.MEMBER, 0L, 0L, SessionChannel.MINIAPP, "own")).token();
-        assertEquals(403, call(HttpMethod.GET, "/" + id, member, null).getStatusCode().value());
+        assertEquals(401, call(HttpMethod.GET, "/" + id, member, null).getStatusCode().value(), "旧无授权依据的 MEMBER 会话失败关闭");
         exec("INSERT INTO platform_admin_grant(grantee_identity_id,grantor_kind,status) VALUES (1,'SYSTEM_BOOTSTRAP','ACTIVE')");
         String admin = sessions.issue(new SessionService.IssueSpec(1L, SessionKind.PLATFORM_ADMIN, false,
                 null, null, null, null, SessionChannel.MINIAPP, "own")).token();

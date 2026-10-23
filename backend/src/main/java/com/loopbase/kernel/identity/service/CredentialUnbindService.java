@@ -71,17 +71,19 @@ public class CredentialUnbindService {
     private final PlatformAdminGrantService grantService;
     private final SessionService sessionService;
     private final AdminAuditService auditService;
+    private final MemberProofService memberProofs;
 
     public CredentialUnbindService(WechatCredentialMapper credentialMapper,
                                    IdentityMapper identityMapper, IdentityService identityService,
                                    PlatformAdminGrantService grantService,
-                                   SessionService sessionService, AdminAuditService auditService) {
+                                   SessionService sessionService, AdminAuditService auditService,MemberProofService memberProofs) {
         this.credentialMapper = credentialMapper;
         this.identityMapper = identityMapper;
         this.identityService = identityService;
         this.grantService = grantService;
         this.sessionService = sessionService;
         this.auditService = auditService;
+        this.memberProofs=memberProofs;
     }
 
     /**
@@ -148,6 +150,7 @@ public class CredentialUnbindService {
         if (updated == 0) {
             throw new CredentialUnbindException("凭证不存在或已解绑");
         }
+        memberProofs.invalidate(located.getIdentityId());
         // 该身份全部 MINIAPP 通道会话随凭证失效收口（最小实现面 = MINIAPP 通道；PC 会话由 grant/kind 校验承载）
         sessionService.revokeMiniappForIdentity(located.getIdentityId());
         // 平台审计：target 身份 + 受影响租户清单 + 证据类型与描述（javadoc：锁序无环论证）

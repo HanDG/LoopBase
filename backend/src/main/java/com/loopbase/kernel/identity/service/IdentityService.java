@@ -31,12 +31,18 @@ public class IdentityService {
     private final IdentityMapper identityMapper;
     private final CredentialService credentialService;
     private final InvitationMapper invitationMapper;
+    private final MemberProofService memberProofs;
+    private final SessionService sessions;
+    private final com.loopbase.kernel.identity.mapper.SessionMapper sessionMapper;
+    private final org.springframework.jdbc.core.JdbcTemplate db;
 
     public IdentityService(IdentityMapper identityMapper, CredentialService credentialService,
-                           InvitationMapper invitationMapper) {
+                           InvitationMapper invitationMapper,MemberProofService memberProofs,SessionService sessions,
+                           com.loopbase.kernel.identity.mapper.SessionMapper sessionMapper,org.springframework.jdbc.core.JdbcTemplate db) {
         this.identityMapper = identityMapper;
         this.credentialService = credentialService;
         this.invitationMapper = invitationMapper;
+        this.memberProofs=memberProofs;this.sessions=sessions;this.sessionMapper=sessionMapper;this.db=db;
     }
 
     /** 按手机号定位非「已合并」身份；已合并号码返回 empty（该号将新建身份）。 */
@@ -94,6 +100,11 @@ public class IdentityService {
      */
     @Transactional
     public void changePhoneOwn(long identityId, String newPhone) {
+        changePhoneOwn(identityId,newPhone,null);
+    }
+
+    @Transactional
+    public void changePhoneOwn(long identityId,String newPhone,Long sourceSessionId) {
         String target = newPhone == null ? "" : newPhone.trim();
         if (target.isEmpty()) {
             throw new PhoneChangeException("newPhone 必填", false);
@@ -101,6 +112,14 @@ public class IdentityService {
         String status = identityMapper.lockStatusById(identityId);
         if (!IdentityStatus.ACTIVE.name().equals(status)) {
             throw new PhoneChangeException("身份状态不可变更手机号", true);
+        }
+        boolean memberSource=false;
+        if(sourceSessionId!=null) {
+            var source=sessionMapper.selectCurrentById(sourceSessionId);
+            memberSource=source!=null && source.getRoleType()==com.loopbase.kernel.identity.domain.RoleType.MEMBER;
+            if(memberSource) memberProofs.lockMember(source);
+            var s=sessions.validateById(sourceSessionId).orElseThrow(()->new PhoneChangeException("会话已失效，请重新登录",true));
+            if(s.identityId()!=identityId) throw new PhoneChangeException("会话已失效，请重新登录",true);
         }
         if (credentialService.findActiveByIdentityAndApp(identityId, WechatApplication.MINIAPP)
                 .isEmpty()) {
@@ -124,6 +143,10 @@ public class IdentityService {
                     "新手机号已被其他账号使用，如属同一人请联系平台处理", false);
         }
         invalidatePendingForPhone(identity.getPhone());
+        memberProofs.invalidate(identityId);
+        // This operation deliberately invalidates its own proof; recheck liveness, not the old proof.
+        if(memberSource && db.queryForObject("SELECT count(*) FROM session WHERE id=? AND revoked=false AND expires_at>clock_timestamp()",Long.class,sourceSessionId)!=1)
+            throw new PhoneChangeException("会话已失效，请重新登录",true);
     }
 
     /**

@@ -27,6 +27,7 @@ class AuthTokenFilterWhitelistTest {
     @Test
     void sessionFreeWhitelistIsExactEnumeration() {
         assertEquals(Set.of(
+                "POST /api/member/authorize",
                 "POST /api/auth/miniapp/session",
                 "POST /api/auth/miniapp/bind",
                 "POST /api/auth/login/pc",

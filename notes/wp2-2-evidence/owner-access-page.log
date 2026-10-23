@@ -1,0 +1,3 @@
+PASS U07/U08: owner reason, confirmation cancel, in-flight guard, exact unknown replay under original customer, true MEMBER source.
+PASS U07: dentist has no access-management handler capability.
+PASS U07: confirmation returned after hide/resume cannot submit under a new page flow.

@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/member/member",
     "pages/login-confirm/login-confirm",
     "pages/tenants/tenants",
     "pages/workbench/workbench",

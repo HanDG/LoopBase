@@ -1,0 +1,44 @@
+{
+  "at": "2026-10-23T02:16:27.7202096Z",
+  "currentProject": "C:\\Users\\HANDIA~1\\AppData\\Local\\Temp\\loopbase-wp22-native-20261023-6ab04523",
+  "sourceFiles": 42,
+  "allCurrentSourceHashesMatch": true,
+  "businessFactsIdenticalBeforeAfterAndFinal": true,
+  "retainedPoint": "12",
+  "viewportWidth": 390,
+  "scrollWidthResult": "null: not used as a no-overflow assertion",
+  "platformMocksRestored": true,
+  "officialResponses": 337,
+  "successfulResponses": 330,
+  "toolErrors": [
+    {
+      "tool": "automation_runtime_info",
+      "message": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+    },
+    {
+      "tool": "automation_element_action",
+      "message": "waitForSelector timeout: button[aria-label='模拟授权手机号并继续']"
+    },
+    {
+      "tool": "automation_navigate",
+      "message": "timeout waiting for automator response"
+    },
+    {
+      "tool": "automation_page_action",
+      "message": "timeout waiting for automator response"
+    },
+    {
+      "tool": "automation_page_action",
+      "message": "timeout waiting for automator response"
+    },
+    {
+      "tool": "automation_element_action",
+      "message": "no such element"
+    },
+    {
+      "tool": "automation_element_action",
+      "message": "waitForSelector timeout: button[data-id='sim-boss']"
+    }
+  ],
+  "intermediateSource": "D01-D05 use source-at-d01-d05.json; D06 first run source-at-first-d06.json; final run uses current source-manifest.json"
+}

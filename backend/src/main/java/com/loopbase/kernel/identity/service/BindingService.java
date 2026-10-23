@@ -273,6 +273,7 @@ public class BindingService {
     private List<MerchantSummary> merchantsOf(Long identityId) {
         List<Role> roles = roleMapper.selectList(Wrappers.<Role>lambdaQuery()
                 .eq(Role::getIdentityId, identityId)
+                .in(Role::getRoleType, RoleType.OWNER, RoleType.FRONTDESK)
                 .eq(Role::getStatus, RoleStatus.ACTIVE)
                 .orderByAsc(Role::getTenantId));
         List<MerchantSummary> merchants = new ArrayList<>(roles.size());
