@@ -1,0 +1,196 @@
+{
+  "database": "loopbase_wp22_20261023_0938",
+  "patients": [
+    {
+      "id": 1,
+      "identity_id": 5,
+      "name": "张三",
+      "created_by": 2,
+      "created_role": "OWNER",
+      "created_at": "2026-10-23T01:45:20.839921+00:00",
+      "registered_phone_tail": "2201"
+    },
+    {
+      "id": 2,
+      "identity_id": 6,
+      "name": "李四",
+      "created_by": 6,
+      "created_role": "MEMBER",
+      "created_at": "2026-10-23T01:56:12.341088+00:00",
+      "registered_phone_tail": "2202"
+    },
+    {
+      "id": 3,
+      "identity_id": 4,
+      "name": "牙医本人",
+      "created_by": 4,
+      "created_role": "MEMBER",
+      "created_at": "2026-10-23T01:56:44.668904+00:00",
+      "registered_phone_tail": "2202"
+    }
+  ],
+  "proofs": [
+    {
+      "id": 1,
+      "identity_id": 5,
+      "credential_id": 4,
+      "tenant_id": 1,
+      "source": "FAKE",
+      "status": "VALID",
+      "version": 1
+    },
+    {
+      "id": 2,
+      "identity_id": 6,
+      "credential_id": 5,
+      "tenant_id": 1,
+      "source": "FAKE",
+      "status": "VALID",
+      "version": 1
+    },
+    {
+      "id": 3,
+      "identity_id": 4,
+      "credential_id": 3,
+      "tenant_id": 1,
+      "source": "FAKE",
+      "status": "VALID",
+      "version": 1
+    }
+  ],
+  "links": [
+    {
+      "authorization_id": 1,
+      "identity_id": 5,
+      "tenant_id": 1,
+      "patient_id": 1
+    },
+    {
+      "authorization_id": 2,
+      "identity_id": 6,
+      "tenant_id": 1,
+      "patient_id": 2
+    },
+    {
+      "authorization_id": 3,
+      "identity_id": 4,
+      "tenant_id": 1,
+      "patient_id": 3
+    }
+  ],
+  "roles": [
+    {
+      "id": 1,
+      "identity_id": 2,
+      "tenant_id": 1,
+      "role_type": "OWNER",
+      "status": "ACTIVE",
+      "version": 0
+    },
+    {
+      "id": 2,
+      "identity_id": 3,
+      "tenant_id": 2,
+      "role_type": "OWNER",
+      "status": "ACTIVE",
+      "version": 0
+    },
+    {
+      "id": 3,
+      "identity_id": 4,
+      "tenant_id": 1,
+      "role_type": "FRONTDESK",
+      "status": "ACTIVE",
+      "version": 0
+    },
+    {
+      "id": 4,
+      "identity_id": 5,
+      "tenant_id": 1,
+      "role_type": "MEMBER",
+      "status": "ACTIVE",
+      "version": 0
+    },
+    {
+      "id": 5,
+      "identity_id": 6,
+      "tenant_id": 1,
+      "role_type": "MEMBER",
+      "status": "ACTIVE",
+      "version": 0
+    },
+    {
+      "id": 6,
+      "identity_id": 4,
+      "tenant_id": 1,
+      "role_type": "MEMBER",
+      "status": "DISABLED",
+      "version": 1
+    },
+    {
+      "id": 7,
+      "identity_id": 4,
+      "tenant_id": 1,
+      "role_type": "MEMBER",
+      "status": "ACTIVE",
+      "version": 2
+    }
+  ],
+  "history": [
+    {
+      "id": 1,
+      "patient_id": 1,
+      "actor_id": 2,
+      "actor_role": "OWNER",
+      "recorded_at": "2026-10-23T01:45:20.850889+00:00",
+      "action": "REGISTER",
+      "reason": null
+    },
+    {
+      "id": 2,
+      "patient_id": 2,
+      "actor_id": 6,
+      "actor_role": "MEMBER",
+      "recorded_at": "2026-10-23T01:56:12.342046+00:00",
+      "action": "REGISTER",
+      "reason": null
+    },
+    {
+      "id": 3,
+      "patient_id": 3,
+      "actor_id": 4,
+      "actor_role": "MEMBER",
+      "recorded_at": "2026-10-23T01:56:44.670022+00:00",
+      "action": "REGISTER",
+      "reason": null
+    },
+    {
+      "id": 4,
+      "patient_id": 3,
+      "actor_id": 2,
+      "actor_role": "OWNER",
+      "recorded_at": "2026-10-23T02:01:06.434603+00:00",
+      "action": "ACCESS_REVOKE",
+      "reason": "本人要求暂停访问"
+    },
+    {
+      "id": 5,
+      "patient_id": 3,
+      "actor_id": 2,
+      "actor_role": "OWNER",
+      "recorded_at": "2026-10-23T02:02:30.92021+00:00",
+      "action": "ACCESS_RESTORE",
+      "reason": "本人要求恢复访问"
+    }
+  ],
+  "pointBalances": [
+    {
+      "patient_id": 1,
+      "balance": "12"
+    }
+  ],
+  "pointEntries": 1,
+  "pointOperations": 1,
+  "temporaryTriggers": 0,
+  "schemaVersion": 6
+}

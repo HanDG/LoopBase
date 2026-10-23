@@ -4,7 +4,8 @@ const operation = () => Date.now().toString(36) + '_' + Math.random().toString(3
 
 Page({
   data: { scene: '', state: 'entry', busy: false, name: '', me: null, clinics: [], errorMessage: '',
-    simulated: !!config.fakeMemberAuthorization, fixtures: config.memberFixtures || [], fixtureIndex: 0 },
+    simulated: !!config.fakeMemberAuthorization, fixtures: config.memberFixtures || [], fixtureIndex: 0,
+    phoneAttempt: '', phoneButtons: [] },
   _generation: 0,
   _visible: false,
   _flow: null,
@@ -14,7 +15,9 @@ Page({
   onUnload() { this._invalidate(); },
   _invalidate() {
     this._generation++; this._flow = null; this._phoneFlow = null; this._visible = false;
-    this.setData({ busy: false, state: 'entry', name: '', me: null, clinics: [], errorMessage: '' });
+    const phoneAttempt = operation();
+    this.setData({ busy: false, state: 'entry', name: '', me: null, clinics: [], errorMessage: '',
+      phoneAttempt, phoneButtons: [{ attempt: phoneAttempt }] });
   },
   changeScene(scene) {
     const visible = this._visible;
@@ -70,12 +73,18 @@ Page({
       return false;
     }
   },
-  beginPhoneAuthorization() {
-    if (!this.data.busy) this._phoneFlow = this._begin();
+  beginPhoneAuthorization(e) {
+    const attempt = e && e.currentTarget && e.currentTarget.dataset.phoneAttempt;
+    if (!attempt || attempt !== this.data.phoneAttempt || this.data.busy) return;
+    const ctx = this._begin(); if (!ctx) return;
+    ctx.phoneAttempt = attempt; this._phoneFlow = ctx;
+    // The next rendered button has a new key even after a denial or login failure.
+    const phoneAttempt = operation();
+    this.setData({ phoneAttempt, phoneButtons: [{ attempt: phoneAttempt }] });
   },
   authorizePhone(e) {
     const ctx = this._phoneFlow;
-    if (!ctx || !this._owns(ctx)) return;
+    if (!ctx || !this._owns(ctx) || !e.currentTarget || e.currentTarget.dataset.phoneAttempt !== ctx.phoneAttempt) return;
     this._phoneFlow = null;
     const phoneCode = e.detail && e.detail.code;
     if (!phoneCode) { this.setData({ busy: false, state: 'entry', errorMessage: '未授权手机号，可以稍后再试。' }); return; }
@@ -87,8 +96,8 @@ Page({
       fail: () => { if (this._owns(ctx)) this.setData({ busy: false, state: 'entry', errorMessage: '微信登录未完成，请重新授权。' }); } });
   },
   onFixture(e) {
-    this._generation++; this._flow = null; this._phoneFlow = null;
-    this.setData({ fixtureIndex: Number(e.detail.value), busy: false, me: null, name: '', state: 'entry', errorMessage: '' });
+    this.changeScene(this.data.scene);
+    this.setData({ fixtureIndex: Number(e.detail.value) });
   },
   authorizeFake() {
     if (!config.fakeMemberAuthorization || this.data.busy) return;

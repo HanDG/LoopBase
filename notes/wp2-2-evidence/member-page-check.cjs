@@ -15,10 +15,11 @@ if(process.env.MEMBER_UNSAFE_FLOW==='1') {
 }else require(target);
 const page=()=>Object.assign({},definition,{data:structuredClone(definition.data),setData(v){Object.assign(this.data,v);}});
 const reply=(r,body,code=200)=>r.success({statusCode:code,data:body});
+function phoneTap(p,detail={}){const e={currentTarget:{dataset:{phoneAttempt:p.data.phoneAttempt}},detail};p.beginPhoneAuthorization(e);return e;}
 const p=page();p.onLoad({scene:'clinic-a'});p.onShow();
 assert.equal(requests.length,0);assert.equal(p.data.me,null);
-p.beginPhoneAuthorization();p.authorizePhone({detail:{errMsg:'getPhoneNumber:fail user deny'}});assert.equal(requests.length,0);
-p.beginPhoneAuthorization();p.authorizePhone({detail:{code:'phone-new'}});p.authorizePhone({detail:{code:'phone-double'}});
+p.authorizePhone(phoneTap(p,{errMsg:'getPhoneNumber:fail user deny'}));assert.equal(requests.length,0);
+const phone=phoneTap(p,{code:'phone-new'});p.authorizePhone(phone);p.authorizePhone({...phone,detail:{code:'phone-double'}});
 assert.equal(logins.length,1);logins.at(-1).success({code:'login-new'});
 assert.equal(requests.length,1);assert.deepEqual(Object.keys(requests.at(-1).data).sort(),['operationId','scene','loginCode','phoneAuthorizationCode'].sort());
 reply(requests.at(-1),{status:'AUTHORIZED',token:'platform-A',kind:'PLATFORM',verificationSource:'WECHAT'});
@@ -33,15 +34,15 @@ reply(requests.at(-1),{patientId:1,name:'小李',phoneTail:'2001',tenantName:'�
 assert.equal(p.data.me.name,'小李');assert.equal(p.data.state,'ready');
 console.log('PASS U01/U02/U03/U04: consent, double click, name validation, same enter operation, GET-only me retry.');
 
-function begin(p){p.beginPhoneAuthorization();p.authorizePhone({detail:{code:'new-phone'}});logins.at(-1).success({code:'new-login'});}
+function begin(p){p.authorizePhone(phoneTap(p,{code:'new-phone'}));logins.at(-1).success({code:'new-login'});}
 const own={patientId:1,name:'仅本人',phoneTail:'2001',tenantName:'甲诊所',roleType:'MEMBER',verificationSource:'WECHAT'};
 // Every asynchronous stage is already in flight before its owner boundary changes.
 for(const stage of ['phone-event','wx-login','authorize','enter','me'])for(const boundary of ['cancel','hide','scene','identity','logout','restart']) {
  const q=page();q.onLoad({scene:'clinic-a'});q.onShow();storage.set(config.storage.token,'same-source');
- q.beginPhoneAuthorization();let pending;
- if(stage==='phone-event') pending=()=>q.authorizePhone({detail:{code:'late-phone'}});
+ const phone=phoneTap(q,{code:'phone-a'});let pending;
+ if(stage==='phone-event') pending=()=>q.authorizePhone({...phone,detail:{code:'late-phone'}});
  else {
-  q.authorizePhone({detail:{code:'phone-a'}});
+  q.authorizePhone(phone);
   if(stage==='wx-login') pending=()=>logins.at(-1).success({code:'late-login'});
   else {
    logins.at(-1).success({code:'login-a'});
@@ -56,7 +57,7 @@ for(const stage of ['phone-event','wx-login','authorize','enter','me'])for(const
  switch(boundary){
   case 'cancel':q.cancel();break;case 'hide':q.onHide();q.onShow();break;case 'scene':q.changeScene('clinic-b');break;
   case 'identity':q.onFixture({detail:{value:0}});break;case 'logout':q.logout();break;
-  case 'restart':q.cancel();q.beginPhoneAuthorization();break;
+  case 'restart':q.cancel();phoneTap(q);break;
  }
  storage.set(config.storage.token,'new-source');const before=structuredClone(q.data),count=requests.length,nav=navigation.length;
  pending();assert.equal(storage.get(config.storage.token),'new-source',stage+'/'+boundary);
@@ -66,7 +67,7 @@ for(const stage of ['phone-event','wx-login','authorize','enter','me'])for(const
 console.log('PASS U05/U08: 30 in-flight stage/boundary combinations cannot store, clear, repaint, request or navigate.');
 const late=page();late.onLoad({scene:'clinic-a'});late.onShow();storage.set(config.storage.token,'platform-A');begin(late);
 reply(requests.at(-1),{status:'AUTHORIZED',token:'platform-A'});const oldEnter=requests.at(-1);
-late.cancel();late.beginPhoneAuthorization();const before401=structuredClone(late.data);reply(oldEnter,{},401);
+late.cancel();phoneTap(late);const before401=structuredClone(late.data);reply(oldEnter,{},401);
 assert.equal(storage.get(config.storage.token),'platform-A');assert.deepEqual(late.data,before401);
 console.log('PASS U05: an old same-token 401 cannot clear a new authorization flow.');
 

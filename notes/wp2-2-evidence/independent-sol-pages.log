@@ -1,0 +1,61 @@
+PASS U01/U02/U03/U04: consent, double click, name validation, same enter operation, GET-only me retry.
+PASS U05/U08: 30 in-flight stage/boundary combinations cannot store, clear, repaint, request or navigate.
+PASS U05: an old same-token 401 cannot clear a new authorization flow.
+PASS U03: ordinary-platform recovery may enter, admin-platform recovery requires fresh consent.
+PASS U03/U08: unknown result does not replay consumed materials or cross a scene boundary. No new timer exists.
+PASS U01: an unavailable real authorization adapter is shown as unavailable, without claiming a save or falling back to a phone claim.
+PASS U07/U08: owner reason, confirmation cancel, in-flight guard, exact unknown replay under original customer, true MEMBER source.
+PASS U07: dentist has no access-management handler capability.
+PASS U07: confirmation returned after hide/resume cannot submit under a new page flow.
+PASS U01/U08: direct MEMBER workbench route rejects the customer role and clears all staff context.
+PASS: actual miniapp handlers create, keep unknown-result form, retry same operation, and read saved patient.
+PASS: starting another registration does not exclude the previously viewed patient as referrer.
+PASS: invalid input, repeated clicks, same-token late 401 and re-entering an unresolved save.
+PASS: another identity/clinic sees no prior draft and late save does not update the new session.
+PASS: successful PUT plus failed detail read retries only GET, never a new write.
+PASS: direct entry with a single page returns to workbench.
+PASS: clearing a referrer clears its old date without a confusing rejected save.
+PASS: old clinic name and role are hidden during new-session load and failure.
+PASS: failed or abandoned scope validation cannot replay an earlier identity or clinic pending write.
+PASS: workbench header and management permissions clear before a changed session loads.
+PASS: late same-token 401 from old workbench reads and returns cannot cancel the new flow.
+PASS U02/U03: invalid values retained, single in-flight save, same operation retry, GET-only detail recovery.
+PASS U04: same-scope unsent form recovers on resume.
+PASS U03: pending write is always restored under its original patient.
+PASS U04: old-flow same-token 401 and switched-identity success cannot clear or repaint the current flow.
+PASS U05: dentist is read-only; disabling access clears cached Point, source and form data on resume.
+PASS U01/U02: exact adjustment preview, required reason, original reward link and source-aware back navigation.
+PASS U03: permission writes preserve and recover the exact original operation after a lost result.
+PASS: integer strings remain exact at 64-bit limits; no whole-balance floating conversion.
+PASS U01: repeated new rewards do not accumulate unreturnable intermediate result routes.
+PASS U02/U04: resuming an unsent adjustment preserves inputs and refreshes the balance and preview.
+PASS U01: source reward list identifies actual one-level/two-level recipients and exact Point quantities.
+PASS U01/U02: reward detail opens the exact recipient entry; adjustment cancellation and back preserve the original reward.
+PASS U01/U04: direct entry routes reject mismatched patient context instead of displaying another patient record.
+S0 OK fake 未选身份停在选择面板，选择后才以指定身份登录
+S1 OK 登录成功进入商户选择页
+S2 OK 选择商户在途被切换身份收口，迟到回包不覆盖 B
+S3 OK 返回在途被隐藏收口，迟到回包不覆盖 B
+S4 OK 邀请在途离页收口，重显不残留 submitting
+S5 OK FRONTDESK 无员工管理入口，直达 staff 被拒绝
+S6 OK 重复 PENDING 邀请显示已有待消费邀请
+S7 OK 员工与待加入列表只使用服务端读取模型
+S8 OK 管理员兼商户角色在单商户和多商户入口均可进入登录确认
+S9 OK 单商户主动返回停在选择页，明确点击才再次进入
+S10 OK 返回轮换防重入且首个成功 token 不丢失
+S11 OK 当前失败才恢复，迟到 401 不影响新会话
+S1 OK  首次 onShow 发起 autoLogin（loginCalls=1, sessionCalls=1）
+S2 OK  切换身份丢弃旧回调（存储最终 = token-for-sim-boss，非旧身份）
+S3 OK  getCode 失败后 binding=false（按钮不再残留 disabled）
+S4 OK  切换后旧取码成功不发 /bind（防服务端副作用）
+S5 OK  request.js 401 按捕获 token 守卫（旧 A 迟到不清 B；当前 401 正常清）
+S6 OK  logout 在途切换：迟到 200/401 均不清新 token、不重登（真实 logout 调用方）
+S7 OK  confirm 400 复核收口 → failed 终态卡片 + 消息保留
+S8 OK  错码复核在途 → 确认/拒绝成功：旧复核迟到（空/旧快照）均不覆盖终态
+S9 OK  confirm/reject 全局互斥（busy）：重复/交叉点击不发第二请求；过期回包零副作用
+S10 OK  终态刷新 timer 与生命周期：onHide/onUnload 取消、旧回包不复活卡片/不跳转
+S11a OK  连续两次 submitBind → 一次取码/一条 bind（同步守卫防重入）
+S11b OK  bind 成功跳商户选择；第二个旧 bind 迟到失败不覆盖当前 token/状态、不重跳
+S11c OK 身份切换后旧 bind 迟到 success/fail 不覆盖 token/状态、不重跳
+
+全部通过：T7 修复轮 miniapp 状态机自检 OK（S1..S10 + S11 绑定互斥组）

@@ -1,0 +1,13 @@
+[wechatide] skill-call: client=Codex tool=compile_wxml
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: Native authorization button has a nonempty rendered attempt
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Actual cancel replaces the native authorization button attempt without changing scene
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+PASS fixed-source native compile/render, backend own read, actual cancel and new native-button attempt. Late callback ordering is covered by Node, not claimed as real WeChat authorization.

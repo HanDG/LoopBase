@@ -1,0 +1,27 @@
+{
+  "sourceFiles": 42,
+  "currentHashesMatchBothProjects": true,
+  "businessFactsUnchanged": true,
+  "nativeButtonAttemptChanged": true,
+  "officialResponses": 45,
+  "successfulResponses": 40,
+  "toolErrors": [
+    "waitForSelector timeout: button[aria-label='重新登录核对']",
+    "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.",
+    "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.",
+    "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.",
+    "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+  ],
+  "callbackOrdering": "Node handler regression only; native tap/cancel/render and isolated-backend reconnect exercised",
+  "noNewWxMocks": true,
+  "projects": [
+    {
+      "project": "C:\\Users\\HANDIA~1\\AppData\\Local\\Temp\\loopbase-wp22-phone-fix-fake-a16d0796",
+      "mode": "fake"
+    },
+    {
+      "project": "C:\\Users\\HANDIA~1\\AppData\\Local\\Temp\\loopbase-wp22-phone-fix-native-button-fc17b448",
+      "mode": "native-button"
+    }
+  ]
+}

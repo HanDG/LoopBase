@@ -1,0 +1,3 @@
+[wechatide] skill-call: client=Codex tool=open_project_window
+[wechatide] skill-call: client=Codex tool=compile_wxml
+[wechatide] skill-call: client=Codex tool=automation_runtime_info

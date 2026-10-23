@@ -6,7 +6,7 @@
   <block wx:if="{{state === 'entry' || state === 'unknown'}}">
     <view class="card">
       <block wx:if="{{simulated}}"><picker aria-label="模拟授权身份" range="{{fixtures}}" range-key="label" value="{{fixtureIndex}}" bindchange="onFixture"><view class="picker">{{fixtures[fixtureIndex].label || '选择模拟材料'}} ▾</view></picker><button class="primary" aria-label="模拟授权手机号并继续" bindtap="authorizeFake" disabled="{{!scene || busy}}">模拟授权手机号并继续</button></block>
-      <button wx:else class="primary" open-type="getPhoneNumber" bindtap="beginPhoneAuthorization" bindgetphonenumber="authorizePhone" disabled="{{!scene || busy}}">授权手机号并继续</button>
+      <block wx:else><button wx:for="{{phoneButtons}}" wx:key="attempt" data-phone-attempt="{{item.attempt}}" class="primary" open-type="getPhoneNumber" bindtap="beginPhoneAuthorization" bindgetphonenumber="authorizePhone" disabled="{{!scene || busy}}">授权手机号并继续</button></block>
       <button aria-label="重新登录核对" bindtap="reconnect" disabled="{{!scene || busy}}">重新登录核对</button>
       <text class="hint">不自动产生推荐、奖励或来诊安排。</text>
     </view>

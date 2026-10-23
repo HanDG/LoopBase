@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 node notes/wp2-2-evidence/member-page-check.cjs
+node notes/wp2-2-evidence/phone-event-check.cjs
 node notes/wp2-2-evidence/owner-access-page-check.cjs
 node notes/first-flow-evidence/patient-page-check.cjs
 node notes/wp5-1-evidence/point-page-check.cjs

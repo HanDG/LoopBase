@@ -1,0 +1,9 @@
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Actual native tap captures the rendered attempt and rotates the next button key
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Native button started the intended authorization flow
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Actual cancel returns to entry
