@@ -1,0 +1,125 @@
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D01 current source reuses persisted proof and reward without reusing consumed materials
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Found exactly one patient 13800008004
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D01 owner records two recipients atomically in normal UI
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D01 recipient account has both reward categories
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D01 owner reward/add/deduct/history commit expected exact balance74
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D01 customer reads committed current balance74
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D02 default reward tab has two distinct reward categories
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D02 all changes includes historical add and ordinary adjustments
+PASS: D02 no internal names, notes, sources or consumption amounts reach the customer page
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D02 deduction keeps its own original reward link
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D02 linked original reads safe historical own balance
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D02 back restores original tab and list
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+PASS D01-D02 current source: native two-recipient reward, add/deduct/history, private tabs, original link, standard back and single-home return.

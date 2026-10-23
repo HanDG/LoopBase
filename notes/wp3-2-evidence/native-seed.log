@@ -1,0 +1,1 @@
+PASS isolated fixture: three profiles through owner API, chain A->B->C, zero Point; no token logged.

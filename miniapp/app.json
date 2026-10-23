@@ -2,6 +2,8 @@
   "pages": [
     "pages/index/index",
     "pages/member/member",
+    "pages/member-home/member-home",
+    "pages/member-points/member-points",
     "pages/login-confirm/login-confirm",
     "pages/tenants/tenants",
     "pages/workbench/workbench",

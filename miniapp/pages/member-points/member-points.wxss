@@ -1,0 +1,2 @@
+@import "../member/member.wxss";
+.tabs{display:flex;gap:20rpx;margin:12rpx 0 28rpx}.tabs button{flex:1;background:transparent;border-radius:0;border-bottom:5rpx solid transparent}.tabs button::after{border:0}.tabs .selected{color:#246b59;border-color:#246b59;font-weight:600}.entry{text-align:left;width:100%;line-height:1.6}.entry::after{border:0}.body,.delta{display:block;word-break:break-all}.delta{font-size:38rpx;font-weight:600;margin:20rpx 0}.body{font-size:30rpx;margin:16rpx 0}.hint,.title{word-break:break-all}

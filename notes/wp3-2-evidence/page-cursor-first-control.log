@@ -1,0 +1,1 @@
+PASS points: exact IDs, tabs, cursor retry, duplicate clicks, restored list/scroll, 60 same-token boundaries, source-aware detail/original/back and identity cache clearing.

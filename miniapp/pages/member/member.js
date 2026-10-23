@@ -9,7 +9,7 @@ Page({
   _generation: 0,
   _visible: false,
   _flow: null,
-  onLoad(options) { this.changeScene(options && options.scene || ''); },
+  onLoad(options) { this._chooseClinic = options && options.choose === '1'; this.changeScene(options && options.scene || ''); },
   onShow() { this._visible = true; },
   onHide() { this._invalidate(); },
   onUnload() { this._invalidate(); },
@@ -134,6 +134,9 @@ Page({
     this.setData({ busy: true, state: 'reading', errorMessage: '' });
     this._api(ctx, '/api/member/me', 'GET', null, true, me => {
       this.setData({ busy: false, state: 'ready', me, name: '', errorMessage: '' });
+      if (this._owns(ctx)) wx.redirectTo({ url: '/pages/member-home/member-home?scene=' + encodeURIComponent(ctx.scene), fail: () => {
+        if (this._owns(ctx)) this.setData({ busy: false, state: 'read-error', me: null, errorMessage: '资料已关联，暂时无法打开首页。请重新读取后重试。' });
+      } });
     }, res => {
       this.setData({ busy: false, state: res.statusCode === 401 ? 'unknown' : 'read-error', me: null,
         errorMessage: res.statusCode === 401 ? '本人会话已失效，请重新登录核对。' : '资料关联可能已完成，暂时无法读取。可重新读取。' });
@@ -150,7 +153,9 @@ Page({
           this.setData({ busy: false, state: 'entry', errorMessage: '请重新授权手机号后进入客户本人入口。' }); return;
         }
         this._api(ctx, '/api/member/clinics', 'GET', null, true, result => {
-          if (result.clinics.some(c => c.scene === ctx.scene)) this._enter(ctx, '');
+          if (this._chooseClinic) this.setData({ busy: false, state: 'entry', clinics: result.clinics,
+            errorMessage: result.clinics.length ? '' : '尚无可用的本人关联；已停止访问时请联系诊所，首次进入请授权手机号。' });
+          else if (result.clinics.some(c => c.scene === ctx.scene)) this._enter(ctx, '');
           else this.setData({ busy: false, state: 'entry', clinics: result.clinics, errorMessage: '本入口尚无可用本人关联，请授权手机号；已停止访问时请联系诊所。' });
         });
       }, res => {
@@ -163,7 +168,7 @@ Page({
     else wx.login({ success: res => { if (this._owns(ctx) && res.code) login(res.code); },
       fail: () => { if (this._owns(ctx)) this.setData({ busy: false, state: 'entry', errorMessage: '微信登录未完成，请重试。' }); } });
   },
-  chooseClinic(e) { this.changeScene(e.currentTarget.dataset.scene); this.reconnect(); },
+  chooseClinic(e) { this._chooseClinic = false; this.changeScene(e.currentTarget.dataset.scene); this.reconnect(); },
   cancel() {
     const submitted = this.data.busy;
     this._invalidate(); this._visible = true;

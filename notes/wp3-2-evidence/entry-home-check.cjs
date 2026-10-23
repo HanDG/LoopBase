@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict');
+const config=require('../../miniapp/config.js');
+let definition;const requests=[],logins=[],navigation=[],navCallbacks=[],store=new Map();
+global.Page=p=>definition=p;
+global.wx={getStorageSync:k=>store.get(k)||'',setStorageSync:(k,v)=>store.set(k,v),removeStorageSync:k=>store.delete(k),
+ request:r=>requests.push(r),login:r=>logins.push(r),redirectTo:r=>{navigation.push(r.url);navCallbacks.push(r.fail);},showToast(){},reLaunch(){}};
+require('../../miniapp/pages/member/member.js');
+const p=Object.assign({},definition,{data:structuredClone(definition.data),setData(v){Object.assign(this.data,v);}});
+p.onLoad({scene:'clinic-a'});p.onShow();
+const e={currentTarget:{dataset:{phoneAttempt:p.data.phoneAttempt}},detail:{code:'phone'}};
+p.beginPhoneAuthorization(e);p.authorizePhone(e);logins[0].success({code:'login'});
+const reply=body=>requests.at(-1).success({statusCode:200,data:body});
+reply({token:'platform'});reply({status:'ENTERED',token:'member'});
+reply({patientId:1,name:'本人',phoneTail:'6001',tenantName:'甲诊所',roleType:'MEMBER',verificationSource:'FAKE'});
+assert.deepEqual(navigation,['/pages/member-home/member-home?scene=clinic-a']);
+if(navCallbacks[0])navCallbacks[0]();
+assert.equal(p.data.state,'read-error','navigation failure must have a GET-only recovery');
+p.retryMe();assert.ok(requests.at(-1).url.endsWith('/api/member/me'));
+reply({patientId:1,name:'本人',phoneTail:'6001',tenantName:'甲诊所',roleType:'MEMBER',verificationSource:'FAKE'});
+assert.equal(navigation.length,2);p.cancel();const before=structuredClone(p.data);navCallbacks[1]();assert.deepEqual(p.data,before);
+p.onLoad({scene:'clinic-a',choose:'1'});p.onShow();p.reconnect();logins.at(-1).success({code:'relogin'});reply({token:'platform-choice',kind:'PLATFORM'});
+reply({clinics:[{scene:'clinic-a',tenantName:'甲诊所'},{scene:'clinic-b',tenantName:'乙诊所'}]});
+assert.equal(p.data.clinics.length,2);assert.equal(p.data.state,'entry');assert.ok(requests.at(-1).url.endsWith('/api/member/clinics'));
+p.chooseClinic({currentTarget:{dataset:{scene:'clinic-b'}}});logins.at(-1).success({code:'choice-login'});reply({token:'platform-b',kind:'PLATFORM'});
+reply({clinics:[{scene:'clinic-b',tenantName:'乙诊所'}]});assert.ok(requests.at(-1).url.endsWith('/api/member/enter-clinic'));assert.equal(requests.at(-1).data.scene,'clinic-b');
+console.log('PASS: current authorized me opens customer home and preserves clinic entry; no extra write.');

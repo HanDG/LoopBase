@@ -1,0 +1,7 @@
+{
+  "patientId": 2,
+  "expectedBalance": "9007199254741053",
+  "expectedOwnEntries": 57,
+  "ownerApiFixtureWrites": 56,
+  "realUserOperations": false
+}

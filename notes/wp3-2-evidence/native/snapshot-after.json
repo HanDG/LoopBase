@@ -1,0 +1,62 @@
+{
+  "identity": {
+    "count": 5,
+    "sha256": "2bd1a42718b7a2081e87ae1ffeb0f464755b096ba2cfac4512cc2f98c5ce7faf"
+  },
+  "wechat_credential": {
+    "count": 4,
+    "sha256": "be9285248daf96e11a933197a7a06085597c09c6160dd89eb2b5f0c90634e3ef"
+  },
+  "tenant": {
+    "count": 2,
+    "sha256": "9e71621167324490b58bd2a56829c50f8502ad577e9df21e457dbc987d013c38"
+  },
+  "role": {
+    "count": 8,
+    "sha256": "18f92e66112c43d70309d845398a87f5bbaa4a34463cd7db8b51ad6fd13c4d84"
+  },
+  "platform_admin_grant": {
+    "count": 0,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "clinic_patient": {
+    "count": 4,
+    "sha256": "4f8143efe96263ff7a8005f1bfb4c8928b0f4d1185cfa579cbe74247f05a5c3c"
+  },
+  "patient_history": {
+    "count": 6,
+    "sha256": "e8397e90e2c44693e0b169837c63eb6c33da6e58667723480604afa2c9981250"
+  },
+  "patient_operation": {
+    "count": 5,
+    "sha256": "a2375f609ad423a7abca8eedb9a4f520728fa19636fd448df7d4b8628f8322cc"
+  },
+  "point_account": {
+    "count": 2,
+    "sha256": "d32a7e72041f0f0a9080af9020823c195b0cc626beea71c54a2238dbb3161555"
+  },
+  "point_operation": {
+    "count": 63,
+    "sha256": "811cea05efa6473f378d16c7e97bd9c30c69f21b71ff7df2449de0213a5150fd"
+  },
+  "point_entry": {
+    "count": 62,
+    "sha256": "46e4d62da0bf15f0c713bb71221c5c39d41cd4a62899d6af979301435e6c84e6"
+  },
+  "clinic_point_setting": {
+    "count": 1,
+    "sha256": "142099fcf9a0568e72e0bdf8ec553989964b7e0087087f0940f7fc6927a24182"
+  },
+  "member_authorization": {
+    "count": 3,
+    "sha256": "9d8f0d9fdc7f4e96943b003e00bd0df35687f0d2634312c141f1962dc7ca0359"
+  },
+  "member_patient_link": {
+    "count": 3,
+    "sha256": "eda3c4f7f0095c7a082b315cb13151eb9c2b8d93fd2bc545a64570b5e0e99484"
+  },
+  "balances": [
+    "1|74",
+    "2|9007199254741053"
+  ]
+}

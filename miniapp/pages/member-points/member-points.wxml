@@ -1,0 +1,14 @@
+<view class="member-page">
+  <view class="card"><view class="title">{{isDetail ? 'Point 记录' : '我的 Point'}}</view><text wx:if="{{me}}" class="hint">{{me.tenantName}} · {{me.name}}</text><text wx:if="{{me.verificationSource === 'FAKE'}}" class="simulation">模拟授权 · 隔离本地演示</text></view>
+  <block wx:if="{{!isDetail}}">
+    <view class="tabs"><button data-tab="REWARD" aria-label="奖励明细" class="{{tab === 'REWARD' ? 'selected' : ''}}" bindtap="switchTab">奖励明细</button><button data-tab="ALL" aria-label="全部变动" class="{{tab === 'ALL' ? 'selected' : ''}}" bindtap="switchTab">全部变动</button></view>
+    <view wx:if="{{state === 'ready' && !items.length}}" class="card hint">暂无已登记{{tab === 'REWARD' ? '奖励' : 'Point 变动'}}。</view>
+    <button wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" class="card entry" bindtap="openEntry"><text class="body">{{item.label}}</text><text class="delta">{{item.signedDelta}} Point</text><text class="hint">{{item.displayTime}}</text><text class="hint">查看这笔记录 ›</text></button>
+    <button wx:if="{{hasMore}}" aria-label="加载更多 Point 记录" bindtap="more" disabled="{{busy}}">加载更多</button>
+  </block>
+  <view wx:if="{{detail}}" class="card"><view class="title">{{detail.label}}</view><text class="delta">{{detail.signedDelta}} Point</text><text class="hint">登记时间：{{detail.displayTime}}</text><text class="body">本次登记前：{{detail.balanceBefore}} Point</text><text class="body">本次登记后：{{detail.balanceAfter}} Point</text><text class="hint">这里是当时余额，当前余额请返回首页查看。</text><button wx:if="{{detail.originalEntryId}}" aria-label="查看关联原奖励" bindtap="openOriginal">查看关联原奖励</button></view>
+  <view wx:if="{{busy}}" class="card hint" aria-live="polite">正在读取本人记录…</view>
+  <view wx:if="{{errorMessage}}" class="card error" aria-live="assertive">{{errorMessage}}<button wx:if="{{state !== 'expired'}}" aria-label="重新读取记录" bindtap="retry">重新读取</button></view>
+  <view class="card actions"><button aria-label="返回上一页" bindtap="back">返回</button><button aria-label="回本人首页" bindtap="goHome">本人首页</button><button wx:if="{{state === 'expired'}}" bindtap="goEntry">重新进入</button></view>
+  <text class="hint">仅显示系统已登记记录。</text>
+</view>

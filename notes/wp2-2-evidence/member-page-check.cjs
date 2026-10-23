@@ -5,7 +5,7 @@ const target=require.resolve('../../miniapp/pages/member/member.js');
 const requests=[],logins=[],navigation=[],storage=new Map();let definition;
 global.Page=p=>definition=p;
 global.wx={getStorageSync:k=>storage.get(k)||'',setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k),
- request:r=>requests.push(r),login:r=>logins.push(r),reLaunch:r=>navigation.push(r.url),showToast(){}};
+ request:r=>requests.push(r),login:r=>logins.push(r),reLaunch:r=>navigation.push(r.url),redirectTo:r=>navigation.push(r.url),showToast(){}};
 if(process.env.MEMBER_UNSAFE_FLOW==='1') {
  const Module=require('node:module');const source=fs.readFileSync(target,'utf8');
  const start=source.indexOf('    return this._visible && this._flow === ctx');

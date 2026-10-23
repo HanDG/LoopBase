@@ -1,0 +1,132 @@
+[wechatide] skill-call: client=Codex tool=close_project_window
+[wechatide] skill-call: client=Codex tool=open_project_window
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D05 normal new login after backend restart reads exact existing customer balance
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Final source renders minute precision while retaining original API timestamp
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: D05 exact existing entry detail survives restart
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+PASS: Final source hash customer / miniapp/app.js
+PASS: Final source hash customer / miniapp/app.json
+PASS: Final source hash customer / miniapp/project.config.json
+PASS: Final source hash customer / miniapp/project.private.config.json
+PASS: Final source hash customer / miniapp/pages/index/index.js
+PASS: Final source hash customer / miniapp/pages/index/index.json
+PASS: Final source hash customer / miniapp/pages/index/index.wxml
+PASS: Final source hash customer / miniapp/pages/index/index.wxss
+PASS: Final source hash customer / miniapp/pages/login-confirm/login-confirm.js
+PASS: Final source hash customer / miniapp/pages/login-confirm/login-confirm.json
+PASS: Final source hash customer / miniapp/pages/login-confirm/login-confirm.wxml
+PASS: Final source hash customer / miniapp/pages/login-confirm/login-confirm.wxss
+PASS: Final source hash customer / miniapp/pages/member/member.js
+PASS: Final source hash customer / miniapp/pages/member/member.json
+PASS: Final source hash customer / miniapp/pages/member/member.wxml
+PASS: Final source hash customer / miniapp/pages/member/member.wxss
+PASS: Final source hash customer / miniapp/pages/member-home/member-home.js
+PASS: Final source hash customer / miniapp/pages/member-home/member-home.json
+PASS: Final source hash customer / miniapp/pages/member-home/member-home.wxml
+PASS: Final source hash customer / miniapp/pages/member-home/member-home.wxss
+PASS: Final source hash customer / miniapp/pages/member-points/member-points.js
+PASS: Final source hash customer / miniapp/pages/member-points/member-points.json
+PASS: Final source hash customer / miniapp/pages/member-points/member-points.wxml
+PASS: Final source hash customer / miniapp/pages/member-points/member-points.wxss
+PASS: Final source hash customer / miniapp/pages/patients/patients.js
+PASS: Final source hash customer / miniapp/pages/patients/patients.json
+PASS: Final source hash customer / miniapp/pages/patients/patients.wxml
+PASS: Final source hash customer / miniapp/pages/patients/patients.wxss
+PASS: Final source hash customer / miniapp/pages/points/points.js
+PASS: Final source hash customer / miniapp/pages/points/points.json
+PASS: Final source hash customer / miniapp/pages/points/points.wxml
+PASS: Final source hash customer / miniapp/pages/points/points.wxss
+PASS: Final source hash customer / miniapp/pages/profile/profile.js
+PASS: Final source hash customer / miniapp/pages/profile/profile.json
+PASS: Final source hash customer / miniapp/pages/profile/profile.wxml
+PASS: Final source hash customer / miniapp/pages/profile/profile.wxss
+PASS: Final source hash customer / miniapp/pages/staff/staff.js
+PASS: Final source hash customer / miniapp/pages/staff/staff.json
+PASS: Final source hash customer / miniapp/pages/staff/staff.wxml
+PASS: Final source hash customer / miniapp/pages/staff/staff.wxss
+PASS: Final source hash customer / miniapp/pages/tenants/tenants.js
+PASS: Final source hash customer / miniapp/pages/tenants/tenants.json
+PASS: Final source hash customer / miniapp/pages/tenants/tenants.wxml
+PASS: Final source hash customer / miniapp/pages/tenants/tenants.wxss
+PASS: Final source hash customer / miniapp/pages/workbench/workbench.js
+PASS: Final source hash customer / miniapp/pages/workbench/workbench.json
+PASS: Final source hash customer / miniapp/pages/workbench/workbench.wxml
+PASS: Final source hash customer / miniapp/pages/workbench/workbench.wxss
+PASS: Final source hash customer / miniapp/utils/member-read.js
+PASS: Final source hash customer / miniapp/utils/point-number.js
+PASS: Final source hash customer / miniapp/utils/request.js
+PASS: Final source hash owner / miniapp/app.js
+PASS: Final source hash owner / miniapp/app.json
+PASS: Final source hash owner / miniapp/project.config.json
+PASS: Final source hash owner / miniapp/project.private.config.json
+PASS: Final source hash owner / miniapp/pages/index/index.js
+PASS: Final source hash owner / miniapp/pages/index/index.json
+PASS: Final source hash owner / miniapp/pages/index/index.wxml
+PASS: Final source hash owner / miniapp/pages/index/index.wxss
+PASS: Final source hash owner / miniapp/pages/login-confirm/login-confirm.js
+PASS: Final source hash owner / miniapp/pages/login-confirm/login-confirm.json
+PASS: Final source hash owner / miniapp/pages/login-confirm/login-confirm.wxml
+PASS: Final source hash owner / miniapp/pages/login-confirm/login-confirm.wxss
+PASS: Final source hash owner / miniapp/pages/member/member.js
+PASS: Final source hash owner / miniapp/pages/member/member.json
+PASS: Final source hash owner / miniapp/pages/member/member.wxml
+PASS: Final source hash owner / miniapp/pages/member/member.wxss
+PASS: Final source hash owner / miniapp/pages/member-home/member-home.js
+PASS: Final source hash owner / miniapp/pages/member-home/member-home.json
+PASS: Final source hash owner / miniapp/pages/member-home/member-home.wxml
+PASS: Final source hash owner / miniapp/pages/member-home/member-home.wxss
+PASS: Final source hash owner / miniapp/pages/member-points/member-points.js
+PASS: Final source hash owner / miniapp/pages/member-points/member-points.json
+PASS: Final source hash owner / miniapp/pages/member-points/member-points.wxml
+PASS: Final source hash owner / miniapp/pages/member-points/member-points.wxss
+PASS: Final source hash owner / miniapp/pages/patients/patients.js
+PASS: Final source hash owner / miniapp/pages/patients/patients.json
+PASS: Final source hash owner / miniapp/pages/patients/patients.wxml
+PASS: Final source hash owner / miniapp/pages/patients/patients.wxss
+PASS: Final source hash owner / miniapp/pages/points/points.js
+PASS: Final source hash owner / miniapp/pages/points/points.json
+PASS: Final source hash owner / miniapp/pages/points/points.wxml
+PASS: Final source hash owner / miniapp/pages/points/points.wxss
+PASS: Final source hash owner / miniapp/pages/profile/profile.js
+PASS: Final source hash owner / miniapp/pages/profile/profile.json
+PASS: Final source hash owner / miniapp/pages/profile/profile.wxml
+PASS: Final source hash owner / miniapp/pages/profile/profile.wxss
+PASS: Final source hash owner / miniapp/pages/staff/staff.js
+PASS: Final source hash owner / miniapp/pages/staff/staff.json
+PASS: Final source hash owner / miniapp/pages/staff/staff.wxml
+PASS: Final source hash owner / miniapp/pages/staff/staff.wxss
+PASS: Final source hash owner / miniapp/pages/tenants/tenants.js
+PASS: Final source hash owner / miniapp/pages/tenants/tenants.json
+PASS: Final source hash owner / miniapp/pages/tenants/tenants.wxml
+PASS: Final source hash owner / miniapp/pages/tenants/tenants.wxss
+PASS: Final source hash owner / miniapp/pages/workbench/workbench.js
+PASS: Final source hash owner / miniapp/pages/workbench/workbench.json
+PASS: Final source hash owner / miniapp/pages/workbench/workbench.wxml
+PASS: Final source hash owner / miniapp/pages/workbench/workbench.wxss
+PASS: Final source hash owner / miniapp/utils/member-read.js
+PASS: Final source hash owner / miniapp/utils/point-number.js
+PASS: Final source hash owner / miniapp/utils/request.js
+PASS final current-source native presentation and restarted database readback.
