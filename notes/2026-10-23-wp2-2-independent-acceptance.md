@@ -2,6 +2,8 @@
 
 日期：2026-10-23。作者范围 `a0ddc80fc391e2d960e0850b6051343f57ef9850..9cd3da71c48d8f925706dd12358be967a34227ac`。依据[已通过子计划 v0.3](../docs/superpowers/plans/2026-10-22-dental-member-access.md)。根 Codex 是实现及后续修复作者，不担任独立验收者。以下为独立者返回结论的归档，修复后的独立结论另追加，不用首轮结论提前放行。
 
+**最终状态：WP2.2 本地 Task 独立验收 PASS，唯一 P2 已关闭。** 非修复作者 Astra/xhigh 对固定 `8b19df002b5fd1a0d88a6e8c532345df9149fd83` 给出最终结论，第二路 Sol/high 定向复核 PASS。E01 真实微信/真机及生产不在此放行范围。详见末节。
+
 ## 首轮：待修复，一项 P2
 
 - `/root/wp22_implementation_acceptance`，Codex / `gpt-6-astra` / `xhigh`，未参与实现、非产品经理，固定 `9cd3da7` 只读验收。
@@ -39,3 +41,17 @@
 新[回归](wp2-2-evidence/phone-event-check.cjs)在旧正式实现实际[失败](wp2-2-evidence/phone-event-red.log)，保持同 token/同 scene，覆盖取消、隐藏、诊所往返、身份重选、重新开始及拒绝后重试，分别迟到同意/拒绝，共 12 种；断言不登录、不提交、不消费新 flow、不改页面/存储，新事件仍只执行一次。原 30 组合保留，补真实事件 dataset，而非删除 token 归属检查。[页面回归](wp2-2-evidence/phone-fix-pages.log)全部通过，[移除守卫负例](wp2-2-evidence/phone-fix-unsafe-negative.log)仍失败。
 
 本次修复未改后端、DDL、配置或依赖，后端全量沿用同一代码的独立 360 项，不声称又运行一次。[开发者工具补证](wp2-2-evidence/native/phone-fix/README.md)完成：正常本人重登、原生按钮渲染/tap/cancel及key更新，当前42文件与两份副本一致，业务快照不变；45个官方响应含5个冷启动工具错误，未假称真实手机号回调。已实际查看新截图18/19。提交修复停写后，交原独立者定向复核；当前仍待复核。
+
+## 定向复核：P2 关闭，本地 Task PASS
+
+修复提交 `8b19df002b5fd1a0d88a6e8c532345df9149fd83` 后作者停写。原两位非作者只读定向检查 `9cd3da7..8b19df0`，均确认结束时 HEAD 不变、工作树干净、测试结束；未参与修复，未写报告/提交、未操作窗口或联调库。
+
+**Astra/xhigh 最终结论：P2 已关闭；WP2.2 本地 Task 独立验收 PASS。** 事件绑定原按钮 attempt，迟到事件不能消费新 `_phoneFlow`；拒绝或登录失败后的下一按钮也用新 key。实际在 WSL 依次执行新 `phone-event-check.cjs`、原 member、owner、资料、Point、T10、T7，全部通过，见[独立页面日志](wp2-2-evidence/phone-fix-independent-astra-pages.log)。
+
+独立者使用[进程内替换脚本](wp2-2-evidence/phone-fix-independent-astra-negative.cjs)，分别加载旧提交实现和移除新事件守卫，新回归均以 exit1 在“旧事件不得发起 wx.login”处失败，见[旧实现负例](wp2-2-evidence/phone-fix-independent-astra-baseline-negative.log)、[守卫负例](wp2-2-evidence/phone-fix-independent-astra-guard-negative.log)。新事件正常执行一次，排除了全部拒绝回调的假通过；未修改工作树。
+
+**Sol/high 第二路定向 PASS，P2 关闭，无新实质回归。** 独立运行新12交错及原member30组合、同token迟到401、普通/管理员恢复，见[第二路日志](wp2-2-evidence/phone-fix-independent-sol-pages.log)。独立确认42源码与两份副本全部相同、两份新增快照与原最终快照相同，并实际查看截图18/19。两位都核对了补证边界，未把精准迟到交错冒称真实微信回调。
+
+后端 diff 为空，最终使用 Astra 首轮独立全量 **360项/19具体IT、0失败/错误/跳过**，及 Sol 首轮 **116项、0失败/错误/跳过**作为各自实际结果，不相加、不冒称修复后重跑后端。唯一实质发现已关闭，无未关闭本地阻塞；首轮非阻塞补测建议保留，不声称穷尽所有参数排列。
+
+两位结束后根仅接回本报告、证据及进度主记录的归档写入权，不改被审产品/测试源码、不勾计划checkbox/dashboard、不开展WP3.2。**E01外部未就绪**：真实手机号能力、应用/材料归属、真实授权回调及真机未验收；不代表身份M5、诊所试用或生产GO，未push/发布/部署。
