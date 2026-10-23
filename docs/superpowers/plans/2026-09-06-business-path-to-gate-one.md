@@ -4,7 +4,7 @@
 
 日期：2026-10-09；修订：2026-10-10。版本：校准 v0.3。状态：WP0.1 独立定向设计复核通过；开发未派发、未编码、实现未验收。保留既有 WP 编号和历史任务作为追溯，**本期执行使用以下校准任务，不能照下方旧 T0–T25 清单直接编码或勾选**。
 
-2026-10-23 进度入口：上述状态为校准时快照；首流WP1.1当前消费部分及WP2.1/WP3.1已有[独立本地验收](../../../notes/2026-10-21-dental-first-flow-acceptance.md)，WP5.1已有[Astra本地验收](../../../notes/2026-10-22-wp5-1-acceptance.md)及[Sol第二路复审闭合](../../../notes/2026-10-22-wp5-1-sol-review.md)。[WP2.2](2026-10-22-dental-member-access.md)已完成实现及官方DevTools本地实操，唯一P2经修复、Astra/xhigh最终[本地Task验收PASS](../../../notes/2026-10-23-wp2-2-independent-acceptance.md)，Sol/high定向PASS。下一任务[WP3.2子计划](2026-10-23-dental-member-home.md)v0.1已获[Astra/xhigh独立计划PASS](../../../notes/2026-10-23-wp3-2-plan-independent-review.md)，两项非阻塞P3已补进v0.2待定向复核，39组仍待执行、未编码。实际状态以[主记录](../../../notes/implementation-progress.md)为准，真实微信/真机、生产及各Task组合穷尽性不因本地通过而放行。
+2026-10-23 进度入口：上述状态为校准时快照；首流WP1.1当前消费部分及WP2.1/WP3.1已有[独立本地验收](../../../notes/2026-10-21-dental-first-flow-acceptance.md)，WP5.1已有[Astra本地验收](../../../notes/2026-10-22-wp5-1-acceptance.md)及[Sol第二路复审闭合](../../../notes/2026-10-22-wp5-1-sol-review.md)。[WP2.2](2026-10-22-dental-member-access.md)已完成实现及官方DevTools本地实操，唯一P2经修复、Astra/xhigh最终[本地Task验收PASS](../../../notes/2026-10-23-wp2-2-independent-acceptance.md)，Sol/high定向PASS。下一任务[WP3.2子计划v0.2](2026-10-23-dental-member-home.md)已获[Astra/xhigh独立计划最终PASS](../../../notes/2026-10-23-wp3-2-plan-independent-review.md)，两项非阻塞P3建议均闭合，39组仍待执行、未编码。实际状态以[主记录](../../../notes/implementation-progress.md)为准，真实微信/真机、生产及各Task组合穷尽性不因本地通过而放行。
 
 ## C1. 依据、实际状态与变更作用域
 

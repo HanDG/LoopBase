@@ -1,6 +1,6 @@
 # WP3.2：客户首页与 Point 查看实施子计划及验收用例
 
-日期：2026-10-23。版本：v0.2。状态：**v0.1已获Astra/xhigh独立计划复审PASS；两项非阻塞P3细化待定向复核，未编码、未运行本稿新增测试**。固定提交/哈希与结论见[独立报告](../../../notes/2026-10-23-wp3-2-plan-independent-review.md)。起点 `3884867071683c7a16bb05a7360aa0395ace70f1`，`main`、工作区干净。根 Codex 是本轮计划文档唯一写入者，非产品经理、非本稿独立放行者；执行工具 Codex，作者模型沿当前会话配置，未取得具体模型 ID，不补造。文档固定后交未参与编写的独立 Codex/Astra/xhigh；实现执行者及最终实现验收者在另行派发前保持未指定。
+日期：2026-10-23。版本：v0.2。状态：**Astra/xhigh独立计划复审最终PASS，两项非阻塞P3建议均闭合；39组待执行，未编码、未运行本稿新增测试**。固定审阅提交`f20c299763839e58f3aa9213be5aebf4c2b4d016`、哈希及结论见[独立报告](../../../notes/2026-10-23-wp3-2-plan-independent-review.md)；之后仅同步状态归档，不改已审正文与用例。起点 `3884867071683c7a16bb05a7360aa0395ace70f1`，`main`、工作区干净。根 Codex 是本轮计划文档唯一写入者，非产品经理、非本稿独立放行者；执行工具 Codex，作者模型沿当前会话配置，未取得具体模型 ID，不补造。非作者独立 Codex/Astra/xhigh 已结束计划复审；实现执行者及最终实现验收者在另行派发前保持未指定。
 
 依据：[校准路线 C2/C4](2026-09-06-business-path-to-gate-one.md)、[补充契约 v0.3 §3/4/5](../specs/2026-10-09-dental-business-contract.md)、[需求 §3.2/4.1/5.1–5.3/9](../../../notes/2026-10-08-business-requirements.md)、[UI/UX 设计 §3/5](../../../notes/2026-10-09-business-design.md)、[身份基线 v19.1](../specs/2026-09-04-identity-tenancy-design.md)、[内核 v19 §3](../specs/2026-09-04-loopbase-kernel-design.md)、[协作规则](2026-09-07-agent-development-workflow.md)。术语使用“客户”，技术 Patient/Member 名称保留。
 
