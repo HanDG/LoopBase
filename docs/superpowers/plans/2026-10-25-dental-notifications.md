@@ -1,6 +1,6 @@
 # WP5.3：本期通知接缝实施子计划及验收用例
 
-日期：2026-10-25。版本：v0.1。状态：**待非作者 Astra/xhigh 独立计划复审；下列新增用例全部待执行**。用户要求先展开计划和用例、独立复审通过后再开发；本稿不以计划检查替代实现验收。起点 `7be63452bc94a3b0bc88197841a06425364eccb0`，main、工作区干净。根 Codex 为计划唯一写入者；执行工具 Codex，作者模型沿当前会话配置（未取得具体 ID，不补造），非产品经理及独立放行者。
+日期：2026-10-25。版本：v0.2。状态：**首轮非作者 Astra/xhigh 独立计划复审PASS；补入一项非阻塞建议后待定向复核；下列新增用例全部待执行**。用户要求先展开计划和用例、独立复审通过后再开发；本稿不以计划检查替代实现验收。起点 `7be63452bc94a3b0bc88197841a06425364eccb0`，main、工作区干净。根 Codex 为计划唯一写入者；执行工具 Codex，作者模型沿当前会话配置（未取得具体 ID，不补造），非产品经理及独立放行者。
 
 依据：[校准路线 C1–C5 / WP5.3](2026-09-06-business-path-to-gate-one.md)、[需求 §3.2/5.1–5.3/9](../../../notes/2026-10-08-business-requirements.md)、[设计 §3/5.3](../../../notes/2026-10-09-business-design.md)、[补充契约 v0.3 §7–8](../specs/2026-10-09-dental-business-contract.md)、[身份 v19.1](../specs/2026-09-04-identity-tenancy-design.md)、[内核 v19 出站端口方向及三态](../specs/2026-09-04-loopbase-kernel-design.md)、[协作规划](2026-09-07-agent-development-workflow.md)。当前 UI 用“客户”，Patient/Member 技术名保留。
 
@@ -100,7 +100,7 @@ OutboundSender 接口由 kernel 的有限通知模块声明，返回 Accepted / 
 5. 原写账锁序仍为 grant域→有序identity→tenant→patient/proof→account→request→redemption→源session。事件插入不得在末端再取owner身份/凭证锁：客户申请只保存逻辑OWNER收件目标，由独立派发事务解析当前老板，避免与老板转让/撤权反向死锁。
 6. 派发事务先确定并按身份规格顺序锁grant/相关identity、tenant，再锁notice/attempt；需要重验角色时在锁前取候选、锁后核对，变化则整次重试选取，不能先锁notice再反取identity。通知管理写也在既有身份前缀后锁notice/action，最后校验源session；不能持通知锁再回取账户/申请锁。派发不用业务发起人的过期会话延续其写权限，也不需要读取/锁住全部账本来发送历史安全消息。
 7. 客户收件业务对象在保存时固定，不跟着手机号改投另一人。派发前重验本人关联、identity、tenant状态及公众号凭证归属；MINIAPP凭证不得替代OFFICE_ACCOUNT凭证。现有credential没有具体公众号AppID证明，真实适配必须验证其与配置账号的一致来源，不能凭枚举成功发给错误账号。
-8. 老板通知在领取时按当前有效OWNER解析；转让先完成则只给新OWNER，领取先完成后已提交的网络尝试无法撤回，记录实际收件人和线性化边界。停用/解绑/合并/换号使待发关联不可确认时BLOCKED，不自动换收件人。已实际发出的外部消息不能承诺撤回。
+8. 老板通知在领取时按当前有效OWNER解析；转让先完成则只给新OWNER，领取先完成后已提交的网络尝试无法撤回，记录实际收件人和线性化边界。停用/解绑/合并/换号使待发关联不可确认时BLOCKED，不自动换收件人。沿用现有PatientMergeGuard：已有客户业务资料的身份合并仍拒绝；不能为了通知并发用例放开合并。已实际发出的外部消息不能承诺撤回。
 9. 客户/老板通知读取和写入仍执行当前source session/授权检查，私有GET/POST响应no-store；跨租户/跨本人ID安全拒绝。旧通知跳转不复活旧token、旧角色、旧patient link；凭历史正文能看到的只限当前被授权账户。
 
 ## 6. 实现接线清单与页面所有权
@@ -111,7 +111,7 @@ OutboundSender 接口由 kernel 的有限通知模块声明，返回 Accepted / 
 | kernel通知模块 / V8 / platform | 有限notice/attempt/action、调度与OutboundSender；真实通道未配置fail-closed；空库与V7升级，原数据/重放不变，ArchUnit边界不放宽 |
 | channel member/clinic | MEMBER本人列表/详情；OWNER通知列表/详情/context、retry/contact。受保护API，不扩充私有查找白名单；AuthTokenFilter添加相同no-store约束 |
 | miniapp member-home / workbench / app.json | “通知”与管理内“通知情况”入口，申请铃铛口径保持；复用现有样式分区和错误组件，新增最少notice列表/详情表单 |
-| member.js、index/tenants和auth接缝 | 仅增加受限notice回跳目的地，消费方服务端重验；同token新流程亦需代次+attempt，不以token相同判仍拥有旧流程 |
+| member.js、index/tenants和auth接缝 | 仅增加受限notice回跳目的地，消费方服务端重验；同token新流程亦需代次+attempt，不以token相同判仍拥有旧流程。OWNER未登录链的RoleService.MerchantEntry→SessionController `/api/me/tenants`→tenants选诊所→`/api/session/select-tenant`请求及回包tenantId须在JSON边界即保精度，不能等notice-context再修复；仅定向适配这条实际消费链，不扩成全站ID重构 |
 | member-read、page操作/number helper | 复用只读GET及精确字符串；新写采用已验exchange未知结果模式，不把GET helper变自动POST重试器 |
 | fixture / fake / harness / runtime配置 | fake只覆盖本期明确结果、崩溃与慢回包；配置缺失不造成功；新增隔离DevTools项目/端口/库，旧三期资源保留 |
 
@@ -134,7 +134,7 @@ API最小契约（均受当前session鉴权，具体类名不成为新增抽象�
 | P0 计划冻结/独立审查 | 本稿提交并冻结正文SHA；全新非作者Codex/gpt-6-astra/xhigh只读审计划、契约与实际接缝；有实质问题由根修订后定向复核。明确计划PASS才进入代码 |
 | P1 事件原子性与安全正文 | WSL先写能暴露漏/重复/泄漏/最终过期的集成反例，再接源业务和V8；不先搭UI假成功 |
 | P2 发送与管理恢复 | 有界调度/三态/人工联系重试；真实资格与锁序/生命周期/崩溃反例；未就绪通道不真实发送 |
-| P3 两端UI与受限回跳 | 原生入口/分区、列表/详情、OWNER两写表单、错误及未知结果可见恢复；旧授权T7/T10和Point/兑换路径回归 |
+| P3 两端UI与受限回跳 | 原生入口/分区、列表/详情、OWNER两写表单、错误及未知结果可见恢复；OWNER未登录→大tenantId选诊所→回通知的HTTP JSON全链保精度，原单诊所自动选择/多诊所手选均回归；旧授权T7/T10和Point/兑换路径回归 |
 | P4 WSL+官方DevTools | 隔离资源与有限fake完成下表本地用例；运行源码/副本/构建与迁移一致性、重启回读留证；材料具备时单独实测E组 |
 | P5 提交停写/独立验收 | 非实现/修复作者Codex/Astra/xhigh按固定提交复核，必要WSL反例；作者修复后定向复核。本地PASS、真实公众号、真机、诊所试用、生产GO分列 |
 
@@ -168,7 +168,7 @@ API最小契约（均受当前session鉴权，具体类名不成为新增抽象�
 | H16 | 另行联系、重复标记、原op重放 | 发送原史不变，跟进关闭/操作人时间保留，零业务写与零额外消息 |
 | H17 | MEMBER跨客户/tenant/员工通知猜ID、D开关 | 列表/正文/跳转全拒；D不能借Point只读权进入新管理；私有no-store |
 | H18 | 正文、DTO、错误、游标、跳转泄漏探针 | 客户无第三方姓名/手机号/链/消费金额/内部原因；OWNER无token/openid/provider原文 |
-| H19 | >2^53相邻ID/Point与游标、actualHTTP JSON→页面 | 精确字符串全链，scope不取旧/me数值；跨账户/消息ID不碰撞 |
+| H19 | >2^53相邻ID/Point与游标、actualHTTP JSON→页面；未登录通知深链→大tenantId诊所列表→选诊所→回通知 | 精确字符串全链，scope不取旧/me数值；列表/选诊所请求及回包均不先经过Number；单诊所自动/多诊所手选不串租户、跨账户/消息ID不碰撞 |
 | H20 | 51+条列表、两Tab、最新详情 | 分页不漏重，跟进过滤真实，旧链接最新鉴权；阅读不扣账或接单 |
 | H21 | 伪造额外写字段/非法版本/数字及方法 | 400/403/404/409合约明确，保留输入，禁止GET变写或客户端选收件人 |
 | H22 | V7现有库升级/空库V8、旧账重放 | 旧数据/返回不变，枚举宽度/FK/唯一/索引实测，未批量补发旧操作 |
@@ -187,7 +187,7 @@ API最小契约（均受当前session鉴权，具体类名不成为新增抽象�
 | C06 | 两老板页面contact/retry同版本及同op | 一个生效；同op重放、异载荷409；无重复联系/发送 |
 | C07 | 申请入事件碰老板转让，两序 | 没有末端owner身份锁/死锁；领取当前owner，记录已领取先发边界 |
 | C08 | 派发候选读取后角色/身份/tenant停用 | 按规格锁前缀重验；先失效则BLOCKED，无错误凭证调用 |
-| C09 | OA解绑/本人link变更/换号/合并碰领取 | 不投给号码新持有人，已领取先行的外部不可撤回边界有实际断言 |
+| C09 | OA解绑/本人link变更/换号/合并碰领取 | 不投给号码新持有人，已领取先行的外部不可撤回边界有实际断言；有客户业务资料的合并按PatientMergeGuard拒绝且零变化，不为测试放开合并 |
 | C10 | notice管理写与源session撤销/时钟到期 | 最终校验整体回滚action/attempt，原通知/账不被修改 |
 | C11 | 多客户账写/通知扫描/身份操作锁压力 | 有界完成、无反向锁；没有持notice再取account/request/identity |
 | C12 | 旧通知跨新登录、tenant切换/停恢复/合并 | 每次GET与latestTarget按当前权限；旧token/旧link不复活 |
@@ -202,7 +202,7 @@ API最小契约（均受当前session鉴权，具体类名不成为新增抽象�
 | U04 | 两POST的超时/500/已存清pending失败 | 当前页可见核对入口复用原op；GET失败仅重GET，不重复外发 |
 | U05 | start/cancel/logout/切身份/重新发起前已有请求 | 每个await后的token/跳转/视图/排timer守代次+attempt+token，旧结果零作用 |
 | U06 | 动作前已排timer，动作后timer触发 | 同步clear并使回调失效；同token新流程也不能被旧回调覆盖，去owns负例必须失败 |
-| U07 | 通知深链→登录→授权当前身份→通知 | 受限回跳保持，错误用户安全拒绝；旧登录回包不覆盖新目的地，无任意URL/token入链接 |
+| U07 | 通知深链→登录→授权当前身份→通知；OWNER组合真实HTTP相邻大tenantId选诊所 | 受限回跳保持，单诊所自动/多诊所手选及select-tenant回包精度正确；错误用户安全拒绝，旧登录回包不覆盖新目的地，无任意URL/token入链接 |
 | U08 | notification context/大ID→pending→HTTP回显 | 用真实JSON字符串scope/相邻ID，不用Number再String；不同actor/tenant互不读pending |
 | U09 | 通知latestTarget→本人Point/申请或OWNER申请 | 重新鉴权，来源Tab返回正确；空栈OWNER回工作台、MEMBER回本人首页 |
 | U10 | 320/390逻辑宽度、可见危险/核对按钮 | 无横向信息挤压，主内容首页、历史分区；原生未覆盖时如实区分harness测量与真机 |

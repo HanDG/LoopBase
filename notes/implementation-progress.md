@@ -2821,3 +2821,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 新增[通知子计划v0.1](../docs/superpowers/plans/2026-10-25-dental-notifications.md)，覆盖业务/事件同事务、提交后有限派发、一次兑现合并、私有冻结正文/旧消息读最新、受理与送达分离、未知禁止自动重发、老板另行联系及原生受限登录回跳；55组H24/C12/U10/D6/R1/E2均待执行。
 - 已核对源码尚无通知实现、V1–V7/21业务表及原服务锁序；申请保存不在末端取owner身份锁，逻辑OWNER由派发解析；MINIAPP/电话不能冒充OFFICE_ACCOUNT与实际账号关联。真实账号材料已询问，尚未取得；本轮官方资料读取未成功，不拿旧调研当当前实证，本地fake与真实E组分列。
 - 提交冻结后交全新非作者Codex/gpt-6-astra/xhigh只读独立计划复审，收到结论前维持待审。未改源码/DDL/测试、未执行新增用例或触碰旧原生资源，不勾checkbox/dashboard，不push/发布/部署。
+
+### WP5.3首轮独立计划复审PASS，补入非阻塞建议（2026-10-25）
+
+- 全新非作者`/root/wp53_plan_independent`（Codex/gpt-6-astra/xhigh，fork none）只读完整复审固定`2e5cf84b72df1ce911d7162b3aaf5ed16a93cb81`、计划SHA256`DE0ED8663A7EF813F11061E8460DC594E4821704C1F766A87530C2509B2A5609`，**计划PASS，无P1/P2**；起止main/clean及HEAD/SHA一致，未写仓库或运行新增测试。[报告](2026-10-25-wp5-3-plan-independent-review.md)。
+- 一项非阻塞P3：OWNER未登录通知回跳在notice-context之前消费`/api/me/tenants`及select-tenant的大tenantId，可能先经Number失真。根接回后在v0.2§6/P3/H19/U07明确真实HTTP全链字符串、单诊所自动/多诊所手选组合验证，不扩大全站ID重构；同时§5/C09明确PatientMergeGuard既有合并拒绝不得放开。
+- 55组仍全部待执行。修订提交后停写交原独立者定向复核；未编码/DDL/DB测试/原生操作/真实发送，不勾计划/dashboard、不push/部署。
