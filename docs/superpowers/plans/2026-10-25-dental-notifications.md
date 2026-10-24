@@ -22,7 +22,7 @@ WP5.1、WP2.2、WP3.2、WP5.2 已获本地 Task PASS；WP5.2 实现 `e7b3203`、
 
 ### 1.1 真实公众号条件核验（尚未完成）
 
-本轮已向用户询问账号类型、认证及现有模板，尚未取得答案；不据沉默选择账号或收费路径。旧[微信可行性调研](../../../notes/2026-09-04-wechat-platform-feasibility.md)仅为历史调研，不是当前诊所账号材料。2026-10-25 尝试读取以下官方资料失败，限定官方域检索未取得有效结果，故本计划不声称已完成最新 API 核实：
+计划独立复审时尚未取得账号答案。**复审后用户于2026-10-25补充确认：沿用服务号，已注册、尚未认证；现有可用通知模板仍未确认。** 本次仅补充账号事实，不改已审业务规则/55组用例，不据此认定具备真实发送资格，也不自动增加认证支出。旧[微信可行性调研](../../../notes/2026-09-04-wechat-platform-feasibility.md)仅为历史调研，不是当前诊所账号材料。2026-10-25 尝试读取以下官方资料失败，限定官方域检索未取得有效结果，故本计划不声称已完成最新 API 核实：
 
 - [模板通知 API](https://developers.weixin.qq.com/doc/service/api/notify/template/api_sendtemplatemessage.html)
 - [订阅通知 API](https://developers.weixin.qq.com/doc/service/api/notify/notify/api_sendnewsubscribemsg.html)
