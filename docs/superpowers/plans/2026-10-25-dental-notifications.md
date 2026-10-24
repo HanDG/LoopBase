@@ -1,6 +1,6 @@
 # WP5.3：本期通知接缝实施子计划及验收用例
 
-日期：2026-10-25。版本：v0.2。状态：**首轮非作者 Astra/xhigh 独立计划复审PASS；补入一项非阻塞建议后待定向复核；下列新增用例全部待执行**。用户要求先展开计划和用例、独立复审通过后再开发；本稿不以计划检查替代实现验收。起点 `7be63452bc94a3b0bc88197841a06425364eccb0`，main、工作区干净。根 Codex 为计划唯一写入者；执行工具 Codex，作者模型沿当前会话配置（未取得具体 ID，不补造），非产品经理及独立放行者。
+日期：2026-10-25。版本：v0.2。状态：**非作者 Astra/xhigh 独立计划最终PASS；一项非阻塞建议已落实并定向复核通过；55组新增用例全部待执行**。已审正文固定于`84339c5ad4ab511e6a30550fed9dca125171a3a8`，SHA256及两轮结论见[独立报告](../../../notes/2026-10-25-wp5-3-plan-independent-review.md)；本次仅同步状态，不改已审正文/用例。用户要求先展开计划和用例、独立复审通过后再开发；本稿不以计划检查替代实现验收。起点 `7be63452bc94a3b0bc88197841a06425364eccb0`，main、工作区干净。根 Codex 为计划唯一写入者；执行工具 Codex，作者模型沿当前会话配置（未取得具体 ID，不补造），非产品经理及独立放行者。
 
 依据：[校准路线 C1–C5 / WP5.3](2026-09-06-business-path-to-gate-one.md)、[需求 §3.2/5.1–5.3/9](../../../notes/2026-10-08-business-requirements.md)、[设计 §3/5.3](../../../notes/2026-10-09-business-design.md)、[补充契约 v0.3 §7–8](../specs/2026-10-09-dental-business-contract.md)、[身份 v19.1](../specs/2026-09-04-identity-tenancy-design.md)、[内核 v19 出站端口方向及三态](../specs/2026-09-04-loopbase-kernel-design.md)、[协作规划](2026-09-07-agent-development-workflow.md)。当前 UI 用“客户”，Patient/Member 技术名保留。
 

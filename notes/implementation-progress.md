@@ -2827,3 +2827,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 全新非作者`/root/wp53_plan_independent`（Codex/gpt-6-astra/xhigh，fork none）只读完整复审固定`2e5cf84b72df1ce911d7162b3aaf5ed16a93cb81`、计划SHA256`DE0ED8663A7EF813F11061E8460DC594E4821704C1F766A87530C2509B2A5609`，**计划PASS，无P1/P2**；起止main/clean及HEAD/SHA一致，未写仓库或运行新增测试。[报告](2026-10-25-wp5-3-plan-independent-review.md)。
 - 一项非阻塞P3：OWNER未登录通知回跳在notice-context之前消费`/api/me/tenants`及select-tenant的大tenantId，可能先经Number失真。根接回后在v0.2§6/P3/H19/U07明确真实HTTP全链字符串、单诊所自动/多诊所手选组合验证，不扩大全站ID重构；同时§5/C09明确PatientMergeGuard既有合并拒绝不得放开。
 - 55组仍全部待执行。修订提交后停写交原独立者定向复核；未编码/DDL/DB测试/原生操作/真实发送，不勾计划/dashboard、不push/部署。
+
+### WP5.3子计划v0.2独立计划最终通过（2026-10-25）
+
+- 原非作者`/root/wp53_plan_independent`（Codex/gpt-6-astra/xhigh）只读定向复核`2e5cf84..84339c5ad4ab511e6a30550fed9dca125171a3a8`、计划SHA256`C9ADA938063AC87AFFB9F5E40755B2111A188559D43945E40182C7F36B94B329`，**最终计划PASS，非阻塞P3建议与合并边界提醒均落实，无新增实质问题**。[两轮独立报告](2026-10-25-wp5-3-plan-independent-review.md)。
+- 独立确认55个唯一编号H24/C12/U10/D6/R1/E2、三份文档范围及diff检查；起止main/HEAD84339c5/clean、计划SHA相同。独立者未写仓库/提交或运行DB/原生/真实发送，结束后根仅接回状态归档，不改已审正文和用例。
+- 可按已审v0.2进入实现；当前55组仍全部待执行、尚未改应用代码或DDL。真实账号/当前官方能力核验/真机E组仍未就绪；计划PASS不等于本地实现、真实公众号或生产PASS。不勾旧路线/dashboard、不push/发布/部署。
