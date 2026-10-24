@@ -103,3 +103,11 @@
 ## 独立交接
 
 作者实现/测试/证据提交后停止所有源码、文档和共享测试库写入，由全新非作者Codex/Astra/xhigh按固定提交只读验收。可执行正常测试/进程内Page反例，不能执行作者临时改源mutant脚本、重置原生库或整套一次性原生写脚本。独立结论与后续修订另落盘；本文不能作为独立PASS。
+
+## 独立验收首轮及P2修订（20:17后）
+
+- [独立报告](../2026-10-24-wp5-2-independent-acceptance.md)：e7b3203首轮**待修订，2项P2**。独立全量684/0/0/0、21具体IT，全部旧Page和进程内保护负例通过；另补的实际WXML可达性/空栈探针暴露7处失败。原作者U03/U06通过不能替代这两个缺失反例；原生首轮也未覆盖取消未知结果当前页按钮及OWNER空栈。
+- 根接回后只修改 `exchanges.js`，统一用原pending呈现当前页核对区域，并让goHome按角色选择，正常有栈仍navigateBack。未改后端/DDL/鉴权。新增Page断言及原独立探针修后全通过，分别见 `exchange-page-after-p2.log`、`p2-probes-green.log`；10份旧Page、实际ID链和去owns反例分别见 `pages-compat-after-p2.log`、`id-page-after-p2.log`、`p2-ownership-negative.log`。后端沿本轮独立全量，不重复跑未改代码。
+- 官方原生 `native/walk-p2-fixes.log`：MEMBER/OWNER从真实申请详情取消，受控request500后当前页核对按钮可见且实际点击成功，沿原操作结束余量，无需退出重进；两身份空栈返回分别到本人首页/工作台，23/24/25为实际截图，根已目视23/25。mock均finally恢复。
+- 这次在隔离库正常取消了申请7（MEMBER）和6（OWNER），是原D06证明**之后的业务操作**。`native/p2-saved-facts.log`确认恰好新增2条取消操作、完整account/entry/redemption行均未改、bell0；A/B余额仍40/9007199254741038，现均无在途申请。原D06前后16表快照原样保留，不能拿它声明这些后续操作没有发生。
+- e7b3203源码manifest保留为 `native/source-before-p2.json`；当前 `source-manifest.json` 和 `source-verified-after-p2.log`核对55源码+110副本逐字匹配。原jar未改。修订提交后停写交原独立者定向复核，收到实际结论前仍不自行放行。

@@ -1,0 +1,29 @@
+PASS unknown result reuses the same operation and payload; confirmed POST followed by failed GET retries only GET.
+PASS all four forms restore original minimal pending after verified scope, never auto-POST; successful write/local-clear failure reconciles the same operation.
+PASS validation, duplicate clicks and cancelled confirmation do not save or lose typed input.
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+5 !== 4
+
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp5-2-evidence/exchange-page-check.cjs:88:81)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 5,
+  expected: 4,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

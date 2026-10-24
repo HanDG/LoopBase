@@ -76,8 +76,7 @@ Page({
   context(ctx) {
     const done = () => {
       if (this._pending) {
-        const p = this._pending, method = p.body.method || p.body.preferredMethod;
-        this.setData({ view: 'form', formKind: p.kind, unknown: true, pendingPoints: p.body.points || p.body.actualPoints || '', pendingMethod: names[methods.indexOf(method)] || '', state: 'ready', busy: false, errorMessage: '上次保存结果待核对，请勿重新登记。' });return;
+        this.showPending('上次保存结果待核对，请勿重新登记。');return;
       }
       if (this._resume && this._resume.ctx === ctx && this._resume.scope === this._scope) {
         const draft = this._resume;this._resume = null;
@@ -221,13 +220,18 @@ Page({
     }, fail: () => { if (this.owns(ctx)) this.setData({ busy: false, errorMessage: '未能打开确认，请重试。' }); } });
   },
   reconcile() { if (this.owns(this._ctx) && !this.data.busy && this._pending) this.sendPending(); },
+  showPending(errorMessage) {
+    const p = this._pending, method = p.body.method || p.body.preferredMethod;
+    this.setData({ view: 'form', formKind: p.kind, unknown: true, pendingPoints: p.body.points || p.body.actualPoints || '',
+      pendingMethod: names[methods.indexOf(method)] || '', state: 'ready', busy: false, errorMessage });
+  },
   sendPending() {
     const pending = this._pending;if (!pending || pending.scope !== this._scope || !this.owns(this._ctx)) return;
     const ctx = this.begin(false);if (!ctx) return;
     request({ url: pending.path, method: 'POST', data: pending.body, isCurrent: () => this.owns(ctx), success: result => {
       if (!this.owns(ctx)) return;
       try { wx.removeStorageSync(this._scope); } catch (_) {
-        this.setData({ busy: false, state: 'ready', unknown: true, errorMessage: '本次已保存，但本地核对标记未清除；请核对原操作，勿重新登记。' });return;
+        this.showPending('本次已保存，但本地核对标记未清除；请核对原操作，勿重新登记。');return;
       }
       this._pending = null;
       if (pending.kind === 'apply') this._requestId = result.id;
@@ -238,9 +242,9 @@ Page({
       if (!this.owns(ctx)) return;
       if (res.statusCode === 401 || res.statusCode === 403) { this.clear();this.setData({ state: 'expired', errorMessage: '访问已失效，请重新进入后核对原操作。' });return; }
       if (res.statusCode > 0 && res.statusCode < 500) {
-        try { wx.removeStorageSync(this._scope); } catch (_) { this.setData({ busy: false, unknown: true, errorMessage: '请先核对原操作。' });return; }
+        try { wx.removeStorageSync(this._scope); } catch (_) { this.showPending('请先核对原操作。');return; }
         this._pending = null;this.setData({ busy: false, unknown: false, errorMessage: res.data && res.data.message || '本次未保存，请重新核对。' });
-      } else this.setData({ busy: false, unknown: true, errorMessage: '保存结果待核对，请用原提交编号核对，勿重复登记。' });
+      } else this.showPending('保存结果待核对，请用原提交编号核对，勿重复登记。');
     } });
   },
   refreshForm() {
@@ -249,5 +253,6 @@ Page({
     this.reload();draft.ctx = this._ctx;this._resume = draft;
   },
   leaveForm() { if (this.data.busy) return;this._action = '';this._resume = null;this.reload(); },
-  home() { if (this._member) this.goHome();else this.move('/pages/workbench/workbench', 'reLaunch'); }
+  goHome() { if (this._member) read.goHome.call(this);else this.move('/pages/workbench/workbench', 'reLaunch'); },
+  home() { this.goHome(); }
 });

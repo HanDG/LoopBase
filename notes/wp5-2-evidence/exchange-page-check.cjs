@@ -57,6 +57,7 @@ console.log('PASS unknown result reuses the same operation and payload; confirme
 
 for (const kind of ['apply', 'cancel', 'redeem', 'correct']) {
   reset();const p = prepare(kind), original = structuredClone(requests.at(-1).data);reply({}, 500);
+  assert.equal(p.data.view, 'form');assert.equal(p.data.formKind, kind);
   const restored = create({ member: ['apply', 'cancel'].includes(kind) ? '1' : '0' });
   reply(['apply', 'cancel'].includes(kind) ? me : owner);reply(['apply', 'cancel'].includes(kind) ? summary() : clinic);
   if (kind === 'cancel') reply(r);
@@ -67,7 +68,8 @@ for (const kind of ['apply', 'cancel', 'redeem', 'correct']) {
   restored.reconcile();assert.deepEqual(requests.at(-1).data, original);
   const remove = wx.removeStorageSync;wx.removeStorageSync = () => { throw Error('disk clear'); };
   reply(kind === 'apply' || kind === 'cancel' ? r : d);wx.removeStorageSync = remove;
-  assert.equal(restored.data.unknown, true);assert.deepEqual(restored._pending.body, original);assert.match(restored.data.errorMessage, /已保存/);
+  assert.equal(restored.data.unknown, true);assert.equal(restored.data.view, 'form');assert.equal(restored.data.formKind, kind);
+  assert.deepEqual(restored._pending.body, original);assert.match(restored.data.errorMessage, /已保存/);
   restored.reconcile();assert.deepEqual(requests.at(-1).data, original);
   reply(kind === 'apply' || kind === 'cancel' ? r : d);assert.equal(restored._pending, null);assert.equal(requests.at(-1).method, 'GET');
 }
@@ -120,6 +122,15 @@ paging.reload();reply(me);reply(summary());reply({ items: [arow], hasMore: true,
 reply({ items: [brow], hasMore: false, nextBeforeId: null });paging.onPageScroll({ scrollTop: 310 });paging.onHide();paging.onShow();reply(me);reply(summary());reply({ items: [arow], hasMore: true, nextBeforeId: '61' });
 assert.match(requests.at(-1).url, /beforeId=61$/);reply({ items: [brow], hasMore: false });assert.deepEqual(paging.data.items.map(x => x.id), ['61', '11']);
 console.log('PASS version/context conflict preserves input and requires explicit new association; returning restores loaded pages and cursor without repeated clicks.');
+
+for (const member of [true, false]) {
+  reset();const p = member ? ready({ requestId: r.id }) : employeeReady({ requestId: r.id });p.back();
+  assert.equal(navigation.at(-1).url, member ? '/pages/member-home/member-home?scene=clinic-a' : '/pages/workbench/workbench');
+  reset();const stacked = member ? ready({ requestId: r.id }) : employeeReady({ requestId: r.id });
+  const back = wx.navigateBack;wx.navigateBack = options => navigation.push({ ...options, back: true });global.getCurrentPages = () => [{}, {}];
+  stacked.back();assert.equal(navigation.at(-1).back, true);wx.navigateBack = back;global.getCurrentPages = () => [{}];
+}
+console.log('PASS empty-stack back uses the role home; both roles with a source page still navigate back normally.');
 
 require('../../miniapp/pages/workbench/workbench.js');const workbench = Object.assign({}, definition, { data: structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } });
 reset();workbench.onShow();reply({ kind: 'TENANT', roleType: 'OWNER', tenantName: '甲' });const bell = requests.at(-1);assert.ok(bell.url.endsWith('/exchange-context'));

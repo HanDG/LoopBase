@@ -1,0 +1,3 @@
+OBSERVED cancel POST 500: view=request, unknown=true, formKind=undefined, pending=cancel
+WXML: the reconcile control is nested in view === form, so cancellation unknown state has no visible reconcile button.
+OBSERVED OWNER single-page stack back: /pages/member-home/member-home (expected /pages/workbench/workbench)

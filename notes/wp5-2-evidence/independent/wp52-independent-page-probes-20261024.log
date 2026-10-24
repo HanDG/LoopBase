@@ -1,0 +1,9 @@
+EXPECTED FAIL MEMBER cancel/500: view=request, formKind=undefined, unknown=true
+EXPECTED FAIL MEMBER cancel/network: view=request, formKind=undefined, unknown=true
+EXPECTED FAIL MEMBER cancel/clear: view=request, formKind=undefined, unknown=true
+EXPECTED FAIL OWNER cancel/500: view=request, formKind=undefined, unknown=true
+EXPECTED FAIL OWNER cancel/network: view=request, formKind=undefined, unknown=true
+EXPECTED FAIL OWNER cancel/clear: view=request, formKind=undefined, unknown=true
+PASS MEMBER empty-stack back
+EXPECTED FAIL OWNER empty-stack back: /pages/member-home/member-home; expected /pages/workbench/workbench
+Independent probes: 7 failed checks; MEMBER return positive passes; original pending payloads unchanged.
