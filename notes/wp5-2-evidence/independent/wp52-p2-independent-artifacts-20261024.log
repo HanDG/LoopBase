@@ -1,0 +1,3 @@
+PASS current source/copy hashes: 165 (55 source and 110 copies)
+PASS source-before-p2 preserves original e7b3203 manifest
+Inspected native 23/24/25: current-page reconcile visible for MEMBER/OWNER and OWNER workbench return

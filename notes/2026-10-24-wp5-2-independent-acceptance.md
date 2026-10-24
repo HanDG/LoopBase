@@ -2,6 +2,8 @@
 
 日期：2026-10-24。独立者 `/root/wp52_implementation_acceptance`，Codex / gpt-6-astra / xhigh，未参与实现或修复。根是唯一作者及归档写入者，不能代替独立放行。
 
+**最终状态：非作者独立定向复核 PASS，两项P2均闭合；WP5.2本地Task PASS，无剩余实质阻塞。** 实现e7b3203，修订06e2f8e；以下保留首轮及修复经过。
+
 ## 首轮：待修订，2项P2
 
 固定审查 `ffa42ca04c8f7e0e718e16e4a311627e117ea0fb → e7b3203b4fb72248ba8dd488a8f2cad763533978`。2026-10-24下午首次派发因usage limit未形成验收，不计作复审完成；用户20:17明确继续后，独立者重新开始。本轮开始/结束均main、HEAD e7b3203、clean，始终只读，没有修改或提交仓库文件。
@@ -38,3 +40,18 @@
 原独立探针修后0失败；根补Page断言检查未知结果view/formKind、本地清标记失败及两身份有栈/空栈返回。10份旧Page/ID链及进程内去owns负例通过。官方DevTools补测MEMBER/OWNER取消500后当前页可见按钮实际核对成功、OWNER空栈到工作台、MEMBER正例到本人首页；恰好新增两条正常取消，账/余额/原兑现完整行不变。55源码+110副本匹配；原D06快照未改。这些是根修复证据，[完整索引](wp5-2-evidence/README.md#独立验收首轮及p2修订2017后)；修订提交后再交原独立者定向复核，当前不自行宣称PASS。
 
 320/有效scrollWidth、真实微信手机号/同意/公众号材料、真机E01仍属已知外部缺口；fake/DevTools不代表诊所试用、生产或身份M5。不勾计划/dashboard、不push/部署或开展WP5.3。
+
+## 最终独立定向复核：PASS
+
+原非作者Astra/xhigh检查固定 `e7b3203b4fb72248ba8dd488a8f2cad763533978 → 06e2f8e79bf72185da84a4f3a68df84bd229065e`。首尾main、HEAD06e2f8e、clean，始终未写仓库或提交，结束后明确停止全部工具/测试并交回归档权。
+
+- **P2-1闭合：** showPending统一呈现原pending；双方取消的500/网络/成功后清标记失败时按钮实际可见，原op/载荷不变、数量只读。既有代次、重进恢复和成功后只GET未退化。
+- **P2-2闭合：** 两身份空栈分别回工作台/本人首页；有栈仍正常返回。
+- 原独立probe原样SHA确认不变，修后**0失败/exit0**；增强Page四表单、80 POST/100 GET、两种栈通过；ID链、10份旧harness/T7/T10通过；EXCHANGE_UNSAFE按预期exit1。
+- 独立只读执行p2-check.py确认恰好两次正常取消、账/余额/原兑现全行哈希不变、6/7分别OWNER/MEMBER结束、OPEN0；55源码+110副本匹配，原manifest保留。
+- 独立查看23/24/25及walk-p2-fixes脚本/日志，确认实际按钮可见并点击保存原取消，OWNER返回画面为工作台，mock明示且finally恢复。原生写操作由根完成，独立者未重演。
+- 后端/DDL/鉴权及D06快照未改，因此沿用本人首轮20:24:49的**684/0/0/0、21具体IT**，本轮未重跑未改全量；代码/harness diff-check通过。
+
+定向复核实际日志均在 [independent/](wp5-2-evidence/independent/)，前缀 `wp52-p2-independent-`：`probes-20261024.log`、`exchange-page-20261024.log`、`id-page-20261024.log`、`page-compat-20261024.log`、`ownership-negative-20261024.log`、`native-facts-20261024.log`、`artifacts-20261024.log`。根只在独立者结束后归档本节、日志和主记录，没有再改实现。
+
+**WP5.2本地完成，不代表诊所试用、身份M5或生产GO。** 320/有效scrollWidth、真实微信材料/同意/真机仍未验证；未push/部署、未开展WP5.3。

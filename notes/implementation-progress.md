@@ -2807,3 +2807,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 独立结束交回后根唯一修复`exchanges.js`：复用原pending呈现可见核对区；角色感知goHome同时供空栈back和首页按钮消费。有栈返回不变，无后端/DDL/鉴权修改。原独立探针修后0失败、增强Page/旧10份/ID/去owns反例均通过；不重复未改后端，沿独立684证据。
 - 官方DevTools补测双方真实申请取消遇500后当前页核对按钮实际可点并保存原操作；两身份空栈返回正确。正常结束隔离申请6/7，新增恰好2取消操作，完整account/entry/redemption行不变，余额A40/B9007199254741038、当前bell0；这是原D06重启证明之后的业务操作，原快照未改。55源码+110副本匹配新manifest，23/24/25截图归档。[修订索引](wp5-2-evidence/README.md)。
 - 修订提交后再次停写交原非作者定向复核；未获结论前不报PASS。320/真实微信/真机外部边界不变，不勾计划/dashboard、不push/部署或开展WP5.3。
+
+### WP5.2非作者独立最终验收通过，本地Task完成（2026-10-24）
+
+- 修订`06e2f8e79bf72185da84a4f3a68df84bd229065e`提交/main/clean后停写；原非作者 `/root/wp52_implementation_acceptance`（Codex/gpt-6-astra/xhigh）只读定向复核e7b3203→06e2f8e，**最终WP5.2本地Task PASS，两项P2均闭合，无剩余实质阻塞**。[最终独立报告](2026-10-24-wp5-2-independent-acceptance.md#最终独立定向复核pass)。
+- 独立原probe0失败/exit0，增强Page四表单及80 POST/100 GET/两身份两种返回栈、ID链、10旧harness含T7/T10通过；进程内去owns按预期exit1。只读核验两次正常取消、account/entry/redemption全行未变、OPEN0，55源码+110副本匹配；独立看23/24/25和真实操作日志，未重演原生写入。后端未改，沿首轮独立**684/0/0/0、21具体IT**，本轮不冒称又重跑全量。
+- 独立首尾HEAD06e2f8e/main/clean，始终未改仓库/提交，检查结束后交回；根仅归档报告、7份定向日志和状态，不改实现，不勾计划/dashboard。[全部实际证据](wp5-2-evidence/README.md)。
+- 本地WP5.2完成。320/有效scrollWidth、真实微信手机号材料/同意/公众号材料、真机E01未验证，不代表诊所试用、身份M5或生产GO；未push/部署，未开展WP5.3。

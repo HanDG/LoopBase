@@ -111,3 +111,5 @@
 - 官方原生 `native/walk-p2-fixes.log`：MEMBER/OWNER从真实申请详情取消，受控request500后当前页核对按钮可见且实际点击成功，沿原操作结束余量，无需退出重进；两身份空栈返回分别到本人首页/工作台，23/24/25为实际截图，根已目视23/25。mock均finally恢复。
 - 这次在隔离库正常取消了申请7（MEMBER）和6（OWNER），是原D06证明**之后的业务操作**。`native/p2-saved-facts.log`确认恰好新增2条取消操作、完整account/entry/redemption行均未改、bell0；A/B余额仍40/9007199254741038，现均无在途申请。原D06前后16表快照原样保留，不能拿它声明这些后续操作没有发生。
 - e7b3203源码manifest保留为 `native/source-before-p2.json`；当前 `source-manifest.json` 和 `source-verified-after-p2.log`核对55源码+110副本逐字匹配。原jar未改。修订提交后停写交原独立者定向复核，收到实际结论前仍不自行放行。
+
+最终：原非作者Astra/xhigh已对固定06e2f8e定向复核，**两项P2均闭合，WP5.2本地Task PASS，无剩余实质阻塞**。原独立探针0失败，增强Page/ID/10旧harness/owns负例通过；独立只读核验两次正常取消/账行不变、55+110哈希，并看23/24/25及实操脚本。后端无修改，沿用独立684/0/0/0、21具体IT。定向日志归档 `independent/wp52-p2-independent-*`，完整结论见[独立报告](../2026-10-24-wp5-2-independent-acceptance.md#最终独立定向复核pass)。根在独立者停止后只归档，不改代码；外部未验证边界仍保留。
