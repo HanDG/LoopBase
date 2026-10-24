@@ -2772,3 +2772,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户授权“展开WP5.2实施子计划与验收用例，再交独立子Agent复审”。起点`62b7a595d00b448ad5241b09930d47507c8bcb45`、main/clean；根为计划文档唯一写入者，工具Codex、模型沿当前会话，非产品经理或独立放行者。本轮仅文档，不授权编码。
 - 新增[WP5.2子计划v0.1](../docs/superpowers/plans/2026-10-24-dental-point-redemption.md)，明确单笔不冻结、部分兑现/取消余量、现场关联核对、数量更正/结束不重开、旧新申请隔离、V7有限模型及既有账/原重放兼容、OWNER与本人锁序及DTO/幂等/未知结果恢复；54组H24/C12/U10/D6/R1/E1全部待执行。
 - 计划冻结提交后交全新非作者Codex/Astra/xhigh只读独立复审，未返回前保持待审。未改应用代码/DDL/测试或运行新增用例，不碰原生资源，不勾checkbox/dashboard、不push/部署或启动WP5.3；WP5.3通知与WP4.1简报明确后置，真实微信/真机边界继续保留。
+### WP5.2首轮独立计划复审修订（2026-10-24）
+
+- 非作者`/root/wp52_plan_independent`（Codex/gpt-6-astra/xhigh）只读审查固定`50e77d69d5be2938a65778acf7a70f4270833342`、SHA256`CC96AA635AADD405A2F661D29C231300B1609CD1710602880A0711F711C09643`，结论待修订：两项P2，无其他阻塞。均为静态计划/源码核对，未实现或运行新增测试，首尾main/clean一致。
+- P2-1：旧/me/客户/员工Point输出数值ID且Page有Number转换，可能在>2^53先舍入，碰撞pending分区或错跳新兑现。v0.2明确新exchange-summary/context从服务端session/proof输出规范字符串scope，pending只用当前已验证scope；纳入本期消费的旧客户/Point响应→路由→链接/游标全链精度、已知ID载荷双表示及旧重放同值兼容，H05/U08/U09用实际HTTP JSON相邻大ID验证，不重构全部身份接口。
+- P2-2：REDEEM_CORRECTION长17，超V5 kind varchar(16)。v0.2统一为REDEEM_CORRECT，H23加列宽及新种类实际可存断言。54组未增加/假执行。
+- 根已在独立者结束后接回文档修订；提交冻结后交原独立者定向复核，未获明确结论前仍待审。不改应用代码/DDL、不运行新增用例、不push或部署。

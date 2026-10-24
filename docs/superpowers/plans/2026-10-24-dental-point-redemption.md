@@ -1,6 +1,6 @@
 # WP5.2：兑换申请与人工兑现实施子计划及验收用例
 
-日期：2026-10-24。版本：v0.1。状态：**计划草案待独立复审，未授权编码，以下用例全部待执行**。本稿展开[校准路线 C2 的 WP5.2](2026-09-06-business-path-to-gate-one.md#c2-按可操作业务流交付的任务与依赖)，不另立总路线。起点 `62b7a595d00b448ad5241b09930d47507c8bcb45`，`main`、工作区干净。根 Codex 为本轮计划唯一写入者，工具 Codex，作者模型沿当前会话配置，不补造未知模型 ID；非产品经理、非本稿独立放行者。用户授权编写计划和交独立子 Agent 复审，不等于派发实现。
+日期：2026-10-24。版本：v0.2。状态：**首轮独立复审两项P2已按意见修订，待原独立者定向复核；未授权编码，以下用例全部待执行**。本稿展开[校准路线 C2 的 WP5.2](2026-09-06-business-path-to-gate-one.md#c2-按可操作业务流交付的任务与依赖)，不另立总路线。起点 `62b7a595d00b448ad5241b09930d47507c8bcb45`，`main`、工作区干净。根 Codex 为本轮计划唯一写入者，工具 Codex，作者模型沿当前会话配置，不补造未知模型 ID；非产品经理、非本稿独立放行者。用户授权编写计划和交独立子 Agent 复审，不等于派发实现。
 
 依据：[需求 §3.2、§5.2–5.3、§9](../../../notes/2026-10-08-business-requirements.md)、[UI/UX设计 §2–5](../../../notes/2026-10-09-business-design.md)、[补充契约 v0.3 §3/4/5/7](../specs/2026-10-09-dental-business-contract.md)、[身份 v19.1](../specs/2026-09-04-identity-tenancy-design.md)、[内核 v19](../specs/2026-09-04-loopbase-kernel-design.md)、[协作规划](2026-09-07-agent-development-workflow.md)。当前称“客户”，Patient/Member 技术名保留。
 
@@ -31,6 +31,7 @@ WP5.1 奖励/调整及员工查看开关、WP2.2 两阶段本人入口已本地�
 | V6 proof/link及会话 | MEMBER 写从源会话解析本人；不接受 patientId/tenantId/actor/openid选账户，不扩大免会话白名单或商户入口 MEMBER 权限 |
 | `member-home/member-points/member-read` | 保留本人首页、四舍五入禁令、代次/token/安全GET。新增写表单独立管理 operationId/未知结果，不把只读 helper 直接变成会自动重发的写工具 |
 | `points/patients/workbench` | 从客户资料和申请详情登记；老板铃铛到真实待办。旧员工列表/详情也须识别新增兑现种类，不把它们误标为普通扣减/补加或开放原奖调整。FRONTDESK默认拒读；既有查看开关允许只读 Point/申请/兑现，始终无兑现/取消/更正/设置写能力 |
+| 旧JSON数值ID与新写入口 | 本期实际消费链必须从服务端开始保精度：`PatientService.view`客户id→`patients`搜索/选择/详情→Point/现场兑现路由，`PointService`响应的记录/原奖/操作id及cursor→员工Point列表/详情/跳转。受影响ID改十进制字符串并删除相应Number转换；不顺带改全部身份接口。新scope不能取旧`/api/member/me`或`/api/me`数值ID再String化 |
 | WSL及官方DevTools证据 | 复用已有 harness、PG防漏跑门禁、官方工具。新隔离库/项目/端口，不复用或重置WP2.2/WP3.2现场数据，不把构建覆盖仍运行的旧jar |
 
 允许新增 ledger 内窄申请/兑现服务、member/clinic通道、两端需要的原生页面、V7及当前相关回归。实现类/页可就地复用，但 OWNER 与 MEMBER 授权分支明确，不把既有 `PointService.authorize` 放宽为通用 MEMBER 写账。
@@ -74,8 +75,8 @@ WP5.1 奖励/调整及员工查看开关、WP2.2 两阶段本人入口已本地�
 
 - `point_exchange_request`：id/tenant_id/patient_id/account_id、requested_points、preferred_method、redeemed_points当前汇总、status OPEN/ENDED、version、created_at，以及只写一次的ended_at/end_kind/ended_by/ended_role。DB正数/0≤A≤Q/结束字段配对约束，`UNIQUE (tenant_id,patient_id) WHERE status='OPEN'`；同诊所同客户账户复合FK。状态为两态，部分/不足为派生展示，不造审批状态。
 - `point_redemption`：id/tenant_id/patient_id/account_id、可空request_id、original_points（不覆盖）、actual_points（当前核实数）、actual_method、recorded_by/at、version。申请关联复合FK限定同tenant/patient/account；原数、关联/方式/操作者/登记时间不可被数量更正改写。历史更正在操作日志追加，当前字段只是可回读汇总。
-- 复用 `point_operation` 作为不可覆盖的操作/防重日志，扩展为 REQUEST/CANCEL/REDEEM/REDEEM_CORRECTION；仅REQUEST与本人CANCEL允许actor_role MEMBER，OWNER仅CANCEL/REDEEM/REDEEM_CORRECTION及原种类。增加typed request_id/redemption_id及同租户FK，关联规则由kind约束；有域记录后同事务追加操作引用，不引入循环必填FK。初始兑现与更正均有日志；取消记录执行人/时间/沟通确认、结束前余量；更正日志存前后数、内部原因、版本及差额。无关原操作新列为空且原重放可读。
-- `point_entry`增加 REDEEM（delta<0）和 REDEEM_CORRECTION（delta可正可负但非0）；原level/original_reward规则不放宽。operation关联约束保证兑现条目由对应操作产生，同一兑现/更正操作至多一条账，用显式唯一约束/部分唯一索引解决原 `(operation_id,level)` 对NULL不去重的问题。REQUEST/CANCEL没有账本条目。
+- 复用 `point_operation` 作为不可覆盖的操作/防重日志，扩展为 REQUEST/CANCEL/REDEEM/REDEEM_CORRECT；仅REQUEST与本人CANCEL允许actor_role MEMBER，OWNER仅CANCEL/REDEEM/REDEEM_CORRECT及原种类。增加typed request_id/redemption_id及同租户FK，关联规则由kind约束；有域记录后同事务追加操作引用，不引入循环必填FK。初始兑现与更正均有日志；取消记录执行人/时间/沟通确认、结束前余量；更正日志存前后数、内部原因、版本及差额。无关原操作新列为空且原重放可读。
+- `point_entry`增加 REDEEM（delta<0）和 REDEEM_CORRECT（delta可正可负但非0）；新枚举均不超过现有`varchar(16)`，不使用17字符的旧草案枚举。原level/original_reward规则不放宽。operation关联约束保证兑现条目由对应操作产生，同一兑现/更正操作至多一条账，用显式唯一约束/部分唯一索引解决原 `(operation_id,level)` 对NULL不去重的问题。REQUEST/CANCEL没有账本条目。
 - 所有请求/兑现/操作的同客户关联使用复合唯一键/FK，不能只验证tenant相等。索引支持申请按状态id、本人历史id、兑现按request/id以及操作按request/redemption/id分页；持久化新列不是动态source JSON代替关键约束。不新增通用history/outbound表，完整历史由已追加的操作及原始域记录表达。
 
 账户不存在时读为0且不开户；0余额申请/兑现拒绝不留新账户/成功操作。有效写时按已有 `INSERT…ON CONFLICT` 后锁账户；迁移扩大CHECK须精确旧约束名，升级有V5/V6历史数据也通过，历史账/来源/设置/原有防重结果不回填改写。
@@ -86,19 +87,21 @@ WP5.1 奖励/调整及员工查看开关、WP2.2 两阶段本人入口已本地�
 
 | 受保护入口 | 载荷/作用 |
 |---|---|
-| GET `/api/member/exchange-summary` | 本人`balance/asOf/activeRequest`；同一事务读余额及申请，不由两次独立响应拼“100(60)”；旧 `/api/member/point` 两字段不改，首页改消费新摘要 |
+| GET `/api/member/exchange-summary` | 本人`balance/asOf/activeRequest/scope`，scope为`{role:'MEMBER',patientId}`且patientId由当前proof/link解析后服务端直接序列化十进制字符串；同一事务读余额及申请，不由两次独立响应拼“100(60)”；旧 `/api/member/point` 两字段不改，首页改消费新摘要 |
 | GET/POST `/api/member/exchange-requests`；GET `/{id}`；POST `/{id}/cancel` | GET按状态/游标本人列表/详情；创建 `{operationId,points,preferredMethod}`；取消 `{operationId,expectedVersion}`，无client patientId |
 | GET `/api/member/redemptions`、`/{id}` | 本人实际兑现及安全更正经过，原申请/差额账链接仅同账户；固定50+1、id游标、不混他人存在性 |
 | GET `/api/clinic/exchange-requests`、`/{id}`；POST `/{id}/cancel` | OWNER待办/历史；开关获准FRONTDESK只读。老板取消 `{operationId,expectedVersion,communicated:true}` |
-| GET `/api/clinic/patients/{id}/exchange-context` | 当前余额、OPEN申请/版本，用于保存前核对，不视为锁定或已接受 |
+| GET `/api/clinic/exchange-context`、`/api/clinic/patients/{id}/exchange-context` | 均提供从当前session解析的`scope:{role,actorId,tenantId}`，ID服务端直接输出十进制字符串；前者支持员工页面在恢复pending前核对scope，后者再含当前客户字符串id/余额/OPEN申请/版本，用于保存前核对，不视为锁定或已接受。D仅在查看权限通过后取只读context，始终不能恢复OWNER pending |
 | POST `/api/clinic/patients/{id}/redemptions` | `{operationId,points,method,confirmedActual:true,requestId|null,expectedRequestVersion|null,expectedActiveRequestId|null,unlinkedConfirmed}`，OWNER实际登记 |
 | GET `/api/clinic/patients/{id}/redemptions`、`/api/clinic/redemptions/{id}`；POST `/{id}/corrections` | OWNER及获准D读取；更正OWNER `{operationId,expectedVersion,expectedRequestVersion|null,actualPoints,reason}`，目标由不可变原记录取，不信客户端重新指定关联 |
 
 明确关联时 requestId必须为当前同账户OPEN申请，本次量≤P且≤B；明确无关联时 `unlinkedConfirmed=true`，锁内OPEN id必须与 `expectedActiveRequestId`（可空）相同，否则409请重新核对。若表单打开后新申请出现，不自动忽略或自动选中它。关联/不关联选择与确认属于有效载荷，同op更改即冲突。已结束申请不能再新增兑现，只能更正既有兑现。
 
-客户DTO分别白名单：摘要`balance/asOf/activeRequest`；申请`id/points/preferredMethod/redeemed/pending/state/version/createdAt/endedAt/endKind/endedByRole/insufficient`；兑现`id/requestId/originalPoints/actualPoints/method/version/recordedAt`及安全经过`action/pointsBefore/pointsAfter/delta/actorRole/recordedAt/entryId`。详情可组合上述DTO和分页经过，不反序列化内部source再删字段。本人创建/取消响应也裁剪；不要把内部操作重放结果直接返给MEMBER。本人只看“兑现数量更正”，不发内部reason、真实操作者ID/手机号或任何第三方资料。
+客户DTO分别白名单：摘要`balance/asOf/activeRequest/scope`，scope仅`role/patientId`，没有操作人或其他客户身份；申请`id/points/preferredMethod/redeemed/pending/state/version/createdAt/endedAt/endKind/endedByRole/insufficient`；兑现`id/requestId/originalPoints/actualPoints/method/version/recordedAt`及安全经过`action/pointsBefore/pointsAfter/delta/actorRole/recordedAt/entryId`。详情可组合上述DTO和分页经过，不反序列化内部source再删字段。本人创建/取消响应也裁剪；不要把内部操作重放结果直接返给MEMBER。本人只看“兑现数量更正”，不发内部reason、真实操作者ID/手机号或任何第三方资料。
 
 原八字段Point明细不加自由字段，ALL新增安全label“实际兑现”“兑现数量更正”，REWARD仍只奖励；兑现详情可关联本人差额账，旧原奖链接继续合法。员工“全部”也显示正确事项，“调整”筛选仍仅ADD/DEDUCT，不混兑现更正；从旧页面跳转新记录须保留字符串ID，不用既有Number转换截断新链接。内部OWNER回看可含原因/真实操作人/完整经过；D按现有查看权限读，无设置写权。新响应及错误private,no-store，日志不落token/授权材料/完整业务响应；客户自由字段不形成指向第三方的后门。
+
+本期入口精度修订从实际响应构造处开始，不是`String(已舍入number)`：客户搜索/详情的目标id、员工Point的id/关联id/游标及它们的来源路由保持字符串。旧奖励/调整表单引用这些id时，相应服务端白名单ID解析兼容旧JSON整数和新的规范十进制字符串，并对已知ID字段按同一数值规范化重放比较；Point数量仍只接受原正整数字符串，不宽松转换金额/小数，历史payload/result不重写。重放给页面时若含历史数值ID，须在服务端解析原JSON树的精确整数后生成安全字符串响应。不能为改ID表示而拒绝原同次操作、重新入账或删旧契约断言；所有实际调用方/fixture及HTTP/Page回归同步。未被本次业务链消费的`/me`等身份接口不全面重构。
 
 本人他人/跨诊所请求、兑现、差额账或历史链接均统一404；非法参数400、资格失效401、错误角色403、状态/版本/额度冲突409，不包含第三方存在性/内部SQL。已知重放返回该次原结果后UI必须GET最新，不能拿旧余额/状态覆盖当前。
 
@@ -122,7 +125,7 @@ MEMBER从当前proof/link唯一解析patient，锁后重读，不能直接调用
 
 写表单提交前生成并保存当前原始目标及operationId/有效载荷。未知结果/超时/500不能认定未保存，也不能改载荷换op重试；提供“核对这次保存”以相同op同载荷POST重放，拿到结果再GET当前。已确认写成功、后续读取失败只GET，不重兑/重取消。存本地pending失败则不发POST；结果已知后清pending失败也不得换op补写。
 
-客户pending键按已验证me.patientId＋MEMBER角色分区（patient全局唯一且服务端归属tenant），员工按当前identityId＋tenantId＋OWNER分区；禁止凭scene/输入姓名选pending。仅保存本次最小请求、对象和op，不存token/完整业务响应/他人资料，换身份/诊所不展示或重试旧pending；合法同本人重新进入也须用户明确核对，不自动发出。GET/POST每次捕获代次/token/目标；隐藏、返回、刷新、取消流程、logout、切身份/scene及重新进入使旧回包失效、停已排timer。无新自动timer仍实际跑T7/T10既有timer反例。
+客户pending键按当前`exchange-summary.scope`的精确patientId＋MEMBER分区（patient全局唯一且proof/link限定tenant）；员工按当前`exchange-context.scope`的精确actorId＋tenantId＋OWNER分区。必须先在捕获的当前token/代次下取得并校验scope字符串，再读取/展示pending；禁止用旧`/me`数值ID、scene、输入姓名或持久旧scope猜恢复。键编码按独立段明确分隔，scope无效/读取失败不恢复、不发POST。仅保存本次最小请求、对象和op，不存token/完整业务响应/他人资料，换身份/诊所不展示或重试旧pending；合法同本人重新进入也须用户明确核对，不自动发出。GET/POST每次捕获代次/token/目标；隐藏、返回、刷新、取消流程、logout、切身份/scene及重新进入使旧回包失效、停已排timer。无新自动timer仍实际跑T7/T10既有timer反例。
 
 ## 7. 实施步骤与交接
 
@@ -149,7 +152,7 @@ MEMBER从当前proof/link唯一解析patient，锁后重读，不能直接调用
 | H02 | 每入口改变proof状态/version/link、凭证归属/应用/状态、手机号、身份/role/tenant状态/version、logout/自然过期；当次及下一次401，无业务payload/写入；停止/恢复旧token不复活 |
 | H03 | B/乙诊所访问A的申请/兑现/更正经过/差额账/原链接404；伪造patient/tenant/actor/openid字段400；scope来自服务端，包含写和重放错误路径 |
 | H04 | 100申请60→B100/Q60/A0/P60；重复GET/打开待办不写账或开户/接受；原余额无账号0不因读开户，0余额申请拒绝零写 |
-| H05 | 正整数/必填/三方式、未知/超长/重复查询字段；0/负数/小数/科学计数/空/溢出拒绝；bigint边界和>2^53的数量/ID/版本无精度丢失；新申请超过当前B拒绝 |
+| H05 | 正整数/必填/三方式、未知/超长/重复查询字段；0/负数/小数/科学计数/空/溢出拒绝；bigint边界和>2^53的数量/ID/版本无精度丢失；新申请超过当前B拒绝。用相邻9007199254740992/9007199254740993身份/诊所/客户/条目ID的真实HTTP JSON响应核对scope、目标id、关联和cursor；旧数字载荷/历史重放与新字符串载荷的同值规范化不二次入账 |
 | H06 | 同op同载荷创建只一笔/一条操作；不同op同客户OPEN唯一409；同op异数量/方式/角色/目标冲突，无旧内部结果泄漏 |
 | H07 | 申请60实兑30→B70/A30/P30，再兑30→B40/A60/P0/ENDED；两次独立记录，不提前扣/冻结，不按奖励逐笔扣次 |
 | H08 | 客户与老板分别取消未兑/部分余量；余额/已兑不变、仅余量结束；老板未确认沟通拒绝；取消记录人/时/结束前余量可回看，两端历史保留 |
@@ -167,7 +170,7 @@ MEMBER从当前proof/link唯一解析patient，锁后重读，不能直接调用
 | H20 | 内部原因/操作快照注入他人姓名/手机号/消费哨兵；所有本人列表/详情/重放/错误/跳转递归精确白名单，无原始source/actorId/reason/手机号/操作对象；安全结束人与时间可见 |
 | H21 | OWNER内部原记录/更正前后/原因/人时完整可查；已结束申请/无关联兑现均可查，客户仅角色及业务事项说明，阅读记录不改变处理状态 |
 | H22 | 操作插入、兑现/请求更新、账追加、余额更新、记结果、最终源时钟各步骤失败注入；完整业务指纹不变，不留成功op/半账，源资格失效也回滚 |
-| H23 | V6空库升级与有旧奖励/关联历史/设置/防重结果升级V7；精确约束inventory、新FK/正数/OPEN唯一/每兑现操作单账约束生效；V1–V6原文件不改，旧重放/余额不变 |
+| H23 | V6空库升级与有旧奖励/关联历史/设置/防重结果升级V7；精确约束inventory、新FK/正数/OPEN唯一/每兑现操作单账约束生效；核验kind列类型/长度，REDEEM_CORRECT操作及差额条目实际可存；V1–V6原文件不改，旧重放/余额不变 |
 | H24 | 新摘要B/P同一事务；private,no-store、非法方法/字段无写、无持久完整响应/敏感日志；同隔离库重启新会话回读请求/账/余额/结束更正历史与指纹相等 |
 
 ### 8.2 真并发 C（12组）
@@ -202,8 +205,8 @@ MEMBER从当前proof/link唯一解析patient，锁后重读，不能直接调用
 | U05 | 更正前后/差额/内部必填原因、版本冲突；客户不见内部原因，已结束更正历史仍结束且新申请不变。无关联记录有独立入口 |
 | U06 | 重复点/成功POST后GET失败/响应丢失500/重启恢复pending；同op原载荷核对，不换op，不把GET重试变POST；存储写/清失败、重放原结果后GET最新均覆盖 |
 | U07 | 申请/取消/兑/更正各POST与me/summary/list/detail GET，分别在刷新/Tab/返回/隐藏/卸载/logout/身份/scene/重进前已在途，覆盖成功/401/500/网络失败、同token；旧回包不存草稿、不清新token、不重发或错跳 |
-| U08 | 当前401/403清余额/申请/兑现及所有敏感视图；换客户/诊所不显示/自动恢复旧pending；同一人重新合法进入可显式核对未知结果，不能仅scene相同就恢复 |
-| U09 | four分区/加载更多/明细→兑现/申请/差额账→返回，精确大数及历史/安全文案，姓名长/余额不足/错误状态可读，员工开关关闭后清内容且无写按钮 |
+| U08 | 当前401/403清余额/申请/兑现及所有敏感视图；换客户/诊所不显示/自动恢复旧pending；同一人重新合法进入可显式核对未知结果，不能仅scene相同就恢复。相邻超安全整数客户、老板身份/诊所的真实HTTP JSON序列化scope经Page恢复，键不碰撞、不展示/重放别人的op，scope失败不降级到旧/me数字 |
+| U09 | 四分区/加载更多/明细→兑现/申请/差额账→返回，精确大数及历史/安全文案，姓名长/余额不足/错误状态可读，员工开关关闭后清内容且无写按钮。实际JSON响应→客户搜索/选择/详情→Point→现场兑，以及员工条目/关联/分页游标→详情的相邻大ID逐字对应，不仅手造字符串Page数据 |
 | U10 | 继承WP2.2手机号同token事件12+旧30、WP3.2同token首页30/明细60及原资料/Point/T7/T10；已排timer/retry在取消/隐藏/退出/重开同步停止。无新自动timer明确记录，不能漏跑旧timer反例 |
 
 ### 8.4 官方DevTools D（6组）及回归/外部
