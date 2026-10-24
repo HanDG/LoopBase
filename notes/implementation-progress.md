@@ -2778,3 +2778,8 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - P2-1：旧/me/客户/员工Point输出数值ID且Page有Number转换，可能在>2^53先舍入，碰撞pending分区或错跳新兑现。v0.2明确新exchange-summary/context从服务端session/proof输出规范字符串scope，pending只用当前已验证scope；纳入本期消费的旧客户/Point响应→路由→链接/游标全链精度、已知ID载荷双表示及旧重放同值兼容，H05/U08/U09用实际HTTP JSON相邻大ID验证，不重构全部身份接口。
 - P2-2：REDEEM_CORRECTION长17，超V5 kind varchar(16)。v0.2统一为REDEEM_CORRECT，H23加列宽及新种类实际可存断言。54组未增加/假执行。
 - 根已在独立者结束后接回文档修订；提交冻结后交原独立者定向复核，未获明确结论前仍待审。不改应用代码/DDL、不运行新增用例、不push或部署。
+### WP5.2子计划v0.2独立计划复审通过（2026-10-24）
+
+- 原非作者`/root/wp52_plan_independent`（Codex/gpt-6-astra/xhigh）只读定向复核固定`965096039661d503eff5754587ed9947547ebcbd`、SHA256`91BF0A8588EB1396B4DA23CAB2C2845E5710F3FAAE0EB2CDF1E43A0A0670B2CE`，**最终计划PASS，首轮两项P2均闭合，无剩余实质问题**。首尾HEAD/main/clean一致，54组仍全部待执行。[两轮独立报告](2026-10-24-wp5-2-plan-independent-review.md)。
+- 独立确认精确scope及旧入口ID链/历史重放兼容、真实JSON相邻大ID断言已落点；REDEEM_CORRECT适配旧列宽，迁移实际可存检查明确。独立者未参与编写/修订，未写文件/提交、未运行新增测试或操作数据库/原生资源；定向复核不冒称重新全审。
+- 独立者结束后根只接回计划头/路线链接/报告及主记录归档，不改已审正文和54组，不勾checkbox/dashboard。本轮文档检查通过，代码/DDL/新增测试均未改或执行，不push/发布/部署。后续可另行授权按v0.2实施并明确实现/独立验收角色；计划PASS不是实现或生产PASS。

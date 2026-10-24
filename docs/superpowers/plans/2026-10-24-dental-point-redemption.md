@@ -1,6 +1,6 @@
 # WP5.2：兑换申请与人工兑现实施子计划及验收用例
 
-日期：2026-10-24。版本：v0.2。状态：**首轮独立复审两项P2已按意见修订，待原独立者定向复核；未授权编码，以下用例全部待执行**。本稿展开[校准路线 C2 的 WP5.2](2026-09-06-business-path-to-gate-one.md#c2-按可操作业务流交付的任务与依赖)，不另立总路线。起点 `62b7a595d00b448ad5241b09930d47507c8bcb45`，`main`、工作区干净。根 Codex 为本轮计划唯一写入者，工具 Codex，作者模型沿当前会话配置，不补造未知模型 ID；非产品经理、非本稿独立放行者。用户授权编写计划和交独立子 Agent 复审，不等于派发实现。
+日期：2026-10-24。版本：v0.2。状态：**Astra/xhigh独立计划复审最终PASS，两项P2均闭合；未授权编码，54组用例全部待执行**。已审正文固定于`965096039661d503eff5754587ed9947547ebcbd`，SHA256及两轮结论见[独立报告](../../../notes/2026-10-24-wp5-2-plan-independent-review.md)；本次仅同步状态归档，不改已审正文/用例。本稿展开[校准路线 C2 的 WP5.2](2026-09-06-business-path-to-gate-one.md#c2-按可操作业务流交付的任务与依赖)，不另立总路线。起点 `62b7a595d00b448ad5241b09930d47507c8bcb45`，`main`、工作区干净。根 Codex 为本轮计划唯一写入者，工具 Codex，作者模型沿当前会话配置，不补造未知模型 ID；非产品经理、非本稿独立放行者。用户授权编写计划和交独立子 Agent 复审，不等于派发实现。
 
 依据：[需求 §3.2、§5.2–5.3、§9](../../../notes/2026-10-08-business-requirements.md)、[UI/UX设计 §2–5](../../../notes/2026-10-09-business-design.md)、[补充契约 v0.3 §3/4/5/7](../specs/2026-10-09-dental-business-contract.md)、[身份 v19.1](../specs/2026-09-04-identity-tenancy-design.md)、[内核 v19](../specs/2026-09-04-loopbase-kernel-design.md)、[协作规划](2026-09-07-agent-development-workflow.md)。当前称“客户”，Patient/Member 技术名保留。
 
