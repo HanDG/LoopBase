@@ -74,7 +74,7 @@ Page({
         hasMore: data.hasMore, busy: false });
     });
   },
-  openPatient(e) { this.loadDetail(Number(e.currentTarget.dataset.id)); },
+  openPatient(e) { this.loadDetail(String(e.currentTarget.dataset.id)); },
   openExisting() { if (this.data.existingId) this.loadDetail(this.data.existingId); },
   openPoints(e) {
     if (!this._hasScope() || this.data.busy || !this._patientId) return;

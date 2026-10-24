@@ -50,8 +50,8 @@ public class PointService {
     private ObjectNode patient(Context c, long id) {
         var rows=db.query("SELECT p.id,p.identity_id,p.name,p.referrer_id,i.phone FROM clinic_patient p JOIN identity i ON i.id=p.identity_id WHERE p.tenant_id=? AND p.id=?",
                 (r,n) -> {
-                    var p=json.createObjectNode().put("id",r.getLong("id")).put("identityId",r.getLong("identity_id")).put("name",r.getString("name"));
-                    Long ref=r.getObject("referrer_id",Long.class); if(ref==null)p.putNull("referrerId");else p.put("referrerId",ref);
+                    var p=json.createObjectNode().put("id",r.getString("id")).put("identityId",r.getString("identity_id")).put("name",r.getString("name"));
+                    Long ref=r.getObject("referrer_id",Long.class); if(ref==null)p.putNull("referrerId");else p.put("referrerId",Long.toString(ref));
                     String phone=r.getString("phone"); return p.put("phoneTail",phone.substring(Math.max(0,phone.length()-4)));
                 },c.tenantId(),id);
         if(rows.isEmpty())throw reject(404,"point_not_found","未找到本诊所的记录"); return rows.get(0);
@@ -65,7 +65,7 @@ public class PointService {
     public JsonNode rewardContext(Context c,long id) { authorize(c,false,false); return chain(c,id); }
     public JsonNode summary(Context c,long id) {
         var role=authorize(c,false,false); patient(c,id);
-        return json.createObjectNode().put("patientId",id).put("balance",Long.toString(currentBalance(c,id))).put("canWrite",role==RoleType.OWNER);
+        return json.createObjectNode().put("patientId",Long.toString(id)).put("balance",Long.toString(currentBalance(c,id))).put("canWrite",role==RoleType.OWNER);
     }
     private long currentBalance(Context c,long id) {
         return db.queryForObject("SELECT COALESCE((SELECT balance FROM point_account WHERE tenant_id=? AND patient_id=?),0)",Long.class,c.tenantId(),id);
@@ -82,7 +82,8 @@ public class PointService {
     }
     private long id(JsonNode f,String key,boolean nullable) {
         var v=f.get(key); if(v!=null&&v.isNull()&&nullable)return 0;
-        if(v==null||!v.isIntegralNumber()||!v.canConvertToLong()||v.asLong()<1)throw reject(400,"point_invalid","请核对来源对象");return v.asLong();
+        if(v==null || (!v.isIntegralNumber() && !v.isTextual()) || !v.asText().matches("[1-9][0-9]{0,18}"))throw reject(400,"point_invalid","请核对来源对象");
+        try{return Long.parseLong(v.asText());}catch(NumberFormatException e){throw reject(400,"point_invalid","请核对来源对象");}
     }
     private Long points(JsonNode f,String key) {
         var v=f.get(key); if(v==null||v.isNull())return null;
@@ -96,6 +97,8 @@ public class PointService {
     private JsonNode effectivePayload(JsonNode raw) {
         var normalized=raw.deepCopy();
         if(!(normalized.path("form") instanceof ObjectNode form))return normalized;
+        for(String key:List.of("consumerPatientId","expectedDirectPatientId","expectedIndirectPatientId","originalRewardEntryId"))
+            if(form.hasNonNull(key))form.put(key,form.path(key).asText());
         form.put("operationId",form.path("operationId").asText("").trim());
         String kind=normalized.path("kind").asText();
         if(kind.equals("REWARD")) {
@@ -114,7 +117,17 @@ public class PointService {
         if(rows.isEmpty())return null;
         // Compare effective fields on both sides so existing raw audit payloads remain replayable.
         if(!effectivePayload(parse((String)rows.get(0).get("payload"))).equals(effectivePayload(payload)))throw reject(409,"point_operation_conflict","这次提交编号已用于其他内容，请重新提交");
-        return parse((String)rows.get(0).get("result"));
+        return wireIds(parse((String)rows.get(0).get("result")));
+    }
+    private JsonNode wireIds(JsonNode node) {
+        if(node.isObject()) {
+            var object=(ObjectNode)node;var names=new ArrayList<String>();object.fieldNames().forEachRemaining(names::add);
+            for(String key:names) {var value=object.get(key);
+                if(value.isIntegralNumber() && Set.of("id","patientId","identityId","actorId","referrerId","operationId","originalRewardEntryId","nextBeforeId").contains(key))object.put(key,value.asText());
+                else wireIds(value);
+            }
+        } else if(node.isArray())node.forEach(this::wireIds);
+        return node;
     }
     private void lock(Context c,Collection<ObjectNode> patients) {
         var targets=new TreeSet<Long>(); for(var p:patients)targets.add(p.path("identityId").asLong());
@@ -141,12 +154,14 @@ public class PointService {
         db.update("UPDATE point_operation SET result=?::jsonb WHERE tenant_id=? AND id=?",result.toString(),c.tenantId(),op);
     }
     private ObjectNode operationView(Context c,long op) {
-        var rows=db.query("SELECT id,kind,actor_id,actor_role,recorded_at,source_snapshot::text FROM point_operation WHERE tenant_id=? AND id=?",
-                (r,n)-> {var v=json.createObjectNode().put("id",r.getLong("id")).put("kind",r.getString("kind")).put("actorId",r.getLong("actor_id"))
-                        .put("actorRole",r.getString("actor_role")).put("recordedAt",r.getString("recorded_at"));v.set("source",parse(r.getString("source_snapshot")));return v;},c.tenantId(),op);
+        var rows=db.query("SELECT id,kind,actor_id,actor_role,recorded_at,source_snapshot::text,request_id,redemption_id FROM point_operation WHERE tenant_id=? AND id=?",
+                (r,n)-> {var v=json.createObjectNode().put("id",r.getString("id")).put("kind",r.getString("kind")).put("actorId",r.getString("actor_id"))
+                        .put("actorRole",r.getString("actor_role")).put("recordedAt",r.getString("recorded_at"));v.set("source",parse(r.getString("source_snapshot")));
+                    if(r.getString("redemption_id")!=null)v.put("redemptionId",r.getString("redemption_id"));
+                    if(r.getString("request_id")!=null)v.put("requestId",r.getString("request_id"));return v;},c.tenantId(),op);
         if(rows.isEmpty())throw reject(404,"point_not_found","未找到本诊所的记录");return rows.get(0);
     }
-    private ObjectNode append(Context c,long op,long patient,String kind,String level,long delta,Long original) {
+    ObjectNode append(Context c,long op,long patient,String kind,String level,long delta,Long original) {
         var account=db.queryForMap("SELECT id,balance FROM point_account WHERE tenant_id=? AND patient_id=? FOR UPDATE",c.tenantId(),patient);
         long before=((Number)account.get("balance")).longValue(),after;
         try{after=Math.addExact(before,delta);}catch(ArithmeticException e){throw reject(409,"point_overflow","余额超出可保存范围，本次未保存");}
@@ -154,10 +169,10 @@ public class PointService {
         long entry=db.queryForObject("INSERT INTO point_entry(tenant_id,patient_id,account_id,operation_id,kind,level,delta,balance_before,balance_after,original_reward_entry_id) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
                 Long.class,c.tenantId(),patient,account.get("id"),op,kind,level,delta,before,after,original);
         db.update("UPDATE point_account SET balance=? WHERE tenant_id=? AND patient_id=?",after,c.tenantId(),patient);
-        var out=json.createObjectNode().put("id",entry).put("patientId",patient).put("kind",kind).put("delta",Long.toString(delta))
+        var out=json.createObjectNode().put("id",Long.toString(entry)).put("patientId",Long.toString(patient)).put("kind",kind).put("delta",Long.toString(delta))
                 .put("balanceBefore",Long.toString(before)).put("balanceAfter",Long.toString(after));
         if(level==null)out.putNull("level");else out.put("level",level);
-        if(original==null)out.putNull("originalRewardEntryId");else out.put("originalRewardEntryId",original);
+        if(original==null)out.putNull("originalRewardEntryId");else out.put("originalRewardEntryId",Long.toString(original));
         return out;
     }
     private void accounts(Context c,SortedSet<Long> patientIds) {
@@ -193,7 +208,7 @@ public class PointService {
     }
     public JsonNode rewards(Context c,long patient,Long beforeId) {
         authorize(c,false,false);patient(c,patient);
-        var found=db.queryForList("SELECT id FROM point_operation WHERE tenant_id=? AND consumer_patient_id=? AND kind='REWARD' AND id<? ORDER BY id DESC LIMIT 51",Long.class,c.tenantId(),patient,cursor(beforeId));
+        var found=db.queryForList("SELECT id FROM point_operation WHERE tenant_id=? AND consumer_patient_id=? AND kind='REWARD' AND (? OR id<?) ORDER BY id DESC LIMIT 51",Long.class,c.tenantId(),patient,beforeId==null,cursor(beforeId));
         return page(found.stream().limit(50).map(id -> (JsonNode)rewardDetail(c,id)).toList(),found.size()>50);
     }
     public JsonNode rewardDetail(Context c,long id) {
@@ -230,8 +245,8 @@ public class PointService {
         authorize(c,false,false);patient(c,patientId);
         String filter=kind==null?"":kind;
         if(!filter.isEmpty()&&!Set.of("REWARD","ADD","DEDUCT","ADJUSTMENT").contains(filter))throw reject(400,"point_invalid","请核对记录筛选");
-        var found=db.queryForList("SELECT id FROM point_entry WHERE tenant_id=? AND patient_id=? AND id<? AND (?='' OR kind=? OR (?='ADJUSTMENT' AND kind IN ('ADD','DEDUCT'))) ORDER BY id DESC LIMIT 51",
-                Long.class,c.tenantId(),patientId,cursor(beforeId),filter,filter,filter);
+        var found=db.queryForList("SELECT id FROM point_entry WHERE tenant_id=? AND patient_id=? AND (? OR id<?) AND (?='' OR kind=? OR (?='ADJUSTMENT' AND kind IN ('ADD','DEDUCT'))) ORDER BY id DESC LIMIT 51",
+                Long.class,c.tenantId(),patientId,beforeId==null,cursor(beforeId),filter,filter,filter);
         return page(found.stream().limit(50).map(id -> (JsonNode)entryWithOperation(c,id)).toList(),found.size()>50);
     }
     private ObjectNode entryWithOperation(Context c,long id) {
@@ -247,7 +262,7 @@ public class PointService {
         var role=authorize(c,history,true);boolean allow=allowed(c);
         var out=json.createObjectNode().put("allowDentistViewPoints",allow).put("canViewPoints",role==RoleType.OWNER||allow).put("canWrite",role==RoleType.OWNER);
         if(history) {
-            var ids=db.queryForList("SELECT id FROM point_operation WHERE tenant_id=? AND kind='SETTING' AND id<? ORDER BY id DESC LIMIT 51",Long.class,c.tenantId(),cursor(beforeId));
+            var ids=db.queryForList("SELECT id FROM point_operation WHERE tenant_id=? AND kind='SETTING' AND (? OR id<?) ORDER BY id DESC LIMIT 51",Long.class,c.tenantId(),beforeId==null,cursor(beforeId));
             out.set("history",page(ids.stream().limit(50).map(id->(JsonNode)operationView(c,id)).toList(),ids.size()>50));
         }
         return out;
@@ -269,14 +284,14 @@ public class PointService {
     private long cursor(Long value) {if(value!=null&&value<1)throw reject(400,"point_invalid","请重新读取记录");return value==null?Long.MAX_VALUE:value;}
     private ObjectNode page(List<JsonNode> items,boolean more) {
         var out=json.createObjectNode();out.set("items",json.valueToTree(items));out.put("hasMore",more);
-        if(more&&!items.isEmpty())out.put("nextBeforeId",items.get(items.size()-1).path("id").asLong());else out.putNull("nextBeforeId");return out;
+        if(more&&!items.isEmpty())out.put("nextBeforeId",items.get(items.size()-1).path("id").asText());else out.putNull("nextBeforeId");return out;
     }
     private ObjectNode entryRow(Context c,long id) {
         var rows=db.query("SELECT * FROM point_entry WHERE tenant_id=? AND id=?",(r,n)->{
-            var out=json.createObjectNode().put("id",r.getLong("id")).put("operationId",r.getLong("operation_id")).put("patientId",r.getLong("patient_id"))
+            var out=json.createObjectNode().put("id",r.getString("id")).put("operationId",r.getString("operation_id")).put("patientId",r.getString("patient_id"))
                     .put("kind",r.getString("kind")).put("level",r.getString("level")).put("delta",r.getString("delta"))
                     .put("balanceBefore",r.getString("balance_before")).put("balanceAfter",r.getString("balance_after"));
-            Long original=r.getObject("original_reward_entry_id",Long.class);if(original==null)out.putNull("originalRewardEntryId");else out.put("originalRewardEntryId",original);return out;
+            Long original=r.getObject("original_reward_entry_id",Long.class);if(original==null)out.putNull("originalRewardEntryId");else out.put("originalRewardEntryId",Long.toString(original));return out;
         },c.tenantId(),id);if(rows.isEmpty())throw reject(404,"point_not_found","未找到本诊所的积分记录");return rows.get(0);
     }
 }

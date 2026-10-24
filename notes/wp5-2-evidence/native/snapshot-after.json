@@ -1,0 +1,79 @@
+{
+  "identity": {
+    "count": 4,
+    "sha256": "02aba35c920310f12820105a5fa4367ad993b3b6d28521a6020405eb9ddb1464"
+  },
+  "wechat_credential": {
+    "count": 4,
+    "sha256": "6b3dcb364f3596debd657802d9c4fd5757fc072348b65ef5add3ab7185415960"
+  },
+  "tenant": {
+    "count": 2,
+    "sha256": "a52f55fbb84d9960b6919e048b32a55aaf326772345213c10f0003bb71c3414f"
+  },
+  "role": {
+    "count": 7,
+    "sha256": "499c6be42a651acc4063891d7ad17b38e04609e250fea9ef7f651dc8feb5fb85"
+  },
+  "platform_admin_grant": {
+    "count": 0,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "clinic_patient": {
+    "count": 3,
+    "sha256": "7e7925eec2c6a0587305133f25043f1fd1e54a3b5d6b303224657fd9f21b8bba"
+  },
+  "patient_history": {
+    "count": 5,
+    "sha256": "742f415a2e08e060f805952061dbe8db95209b7e62b9c7065757570f47ff6fcd"
+  },
+  "patient_operation": {
+    "count": 4,
+    "sha256": "deb82866cfc49cdcf52137fb5a09fd19f7fb823ad9b123d42380e9e41a340050"
+  },
+  "point_account": {
+    "count": 2,
+    "sha256": "e93e5faa98d162cd82d382894c6ed0672640c2f1c49d3b7c08bc8aebea2a7881"
+  },
+  "point_operation": {
+    "count": 81,
+    "sha256": "cd429ef7c8ee7575841a363ddb5a2bc988fca16d9afa65e0c9264809c93c054b"
+  },
+  "point_entry": {
+    "count": 68,
+    "sha256": "688c28e89c0f22e2c91635b22f8a940a61147259844e71140327826f0c2b0f4f"
+  },
+  "clinic_point_setting": {
+    "count": 1,
+    "sha256": "142099fcf9a0568e72e0bdf8ec553989964b7e0087087f0940f7fc6927a24182"
+  },
+  "member_authorization": {
+    "count": 3,
+    "sha256": "617405fb8cf400eb4a28bb6d43af81b9939ec1180e52ae29ddc10c9d7bb825f9"
+  },
+  "member_patient_link": {
+    "count": 3,
+    "sha256": "22d4836b6abbcb973f299241c65f2c359310d3b6bcc01698bb0ec81b26fc81ff"
+  },
+  "point_exchange_request": {
+    "count": 7,
+    "sha256": "9bd1d2d7d78b890d2d20b07ddc090ce57a7c99b2904f24dce6e55764f72ed441"
+  },
+  "point_redemption": {
+    "count": 61,
+    "sha256": "728727cbe4fb38115a35e6e9a0363a18a607a6708b3503b7d63d1544398eac50"
+  },
+  "balances": [
+    "1|40",
+    "2|9007199254741038"
+  ],
+  "requests": [
+    "1|1|60|30|ENDED|0",
+    "2|1|40|20|ENDED|0",
+    "3|1|20|0|ENDED|0",
+    "4|1|60|20|ENDED|0",
+    "5|1|40|0|ENDED|0",
+    "6|1|10|0|OPEN|10",
+    "7|2|60|55|OPEN|5"
+  ]
+}

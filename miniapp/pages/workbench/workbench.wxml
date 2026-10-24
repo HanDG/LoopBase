@@ -6,6 +6,7 @@
       <view class="workbench-page__role" wx:elif="{{roleType === 'FRONTDESK'}}">牙医</view>
     </view>
     <button class="workbench-page__button workbench-page__button--secondary" disabled="{{returning}}" bindtap="backToTenants">{{returning ? '返回中…' : '返回商户选择'}}</button>
+    <button wx:if="{{isOwner && state === 'ready'}}" class="exchange-bell" aria-label="兑换申请待办" bindtap="openExchanges">🔔 {{exchangeCount !== null ? exchangeCount : '—'}}</button>
   </view>
 
   <!-- 加载态 -->

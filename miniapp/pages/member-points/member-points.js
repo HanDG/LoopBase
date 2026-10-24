@@ -7,6 +7,7 @@ Page({
   onLoad(options) {
     this.init(options || {}); this._entryId = options && options.entryId || ''; this._loadedPages = 1; this._scrollTop = 0;
     this.setData({ isDetail: !!this._entryId });
+    if (options && options.tab === 'ALL') this.setData({ tab: 'ALL' });
   },
   onShow() { this._visible = true; this._navigating = false; this.reload(true); },
   onPageScroll(e) { this._scrollTop = e.scrollTop; },
@@ -54,5 +55,11 @@ Page({
     if (!quantity.valid(id)) return;
     this.move('/pages/member-points/member-points' + this.suffix() + (this._scene ? '&' : '?') + 'entryId=' + encodeURIComponent(id));
   },
-  openOriginal() { if (this.data.detail && this.data.detail.originalEntryId) this.openEntry({ currentTarget: { dataset: { id: this.data.detail.originalEntryId } } }); }
+  openOriginal() { if (this.data.detail && this.data.detail.originalEntryId) this.openEntry({ currentTarget: { dataset: { id: this.data.detail.originalEntryId } } }); },
+  openExchangeHistory(e) {
+    if (!this.owns(this._ctx) || this.data.busy) return;
+    const kind = e.currentTarget.dataset.kind;
+    if (!['requests', 'redemptions'].includes(kind)) return;
+    this.move('/pages/exchanges/exchanges?member=1&kind=' + kind + (this._scene ? '&scene=' + encodeURIComponent(this._scene) : ''), 'redirectTo');
+  }
 });

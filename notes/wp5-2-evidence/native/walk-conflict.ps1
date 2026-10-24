@@ -1,0 +1,22 @@
+. (Join-Path $PSScriptRoot 'tools.ps1')
+$NativeProject=$NativeProjects.owner
+Native-Nav '/pages/index/index?loggedOut=1'
+Native-Tap '.sim-item[data-id="sim-owner52"]'
+Native-Page 'pages/workbench/workbench'
+Native-State 'ready'
+Native-Nav '/pages/exchanges/exchanges?redemptionId=3'
+Native-State 'ready'
+Native-Tap 'button[aria-label="更正兑现数量"]'
+Native-Input 'input[aria-label="本次兑换 Point"]' '20'
+Native-Input 'textarea[aria-label="兑现更正原因"]' '现场复核应为20，旧版本冲突后保留原输入'
+& wsl -d Ubuntu-Hermes -- bash -lc 'cd /mnt/d/Project/LoopBase && python3 notes/wp5-2-evidence/native-version-race.py'
+if($LASTEXITCODE -ne 0){throw 'Controlled version fixture failed'}
+Confirm-Tap 'button[aria-label="保存兑换操作"]'
+Native-Assert ((Native-Data 'errorMessage') -match '变化' -and (Native-Data 'form').points -ceq '20' -and (Native-Data 'detail').actualPoints -ceq '30') 'Stale save is rejected, original typed20 is preserved without showing it as saved'
+Native-Tap 'button[aria-label="核对最新状态并保留输入"]'
+Native-State 'ready'
+Native-Assert ((Native-Data 'form').points -ceq '20' -and (Native-Data 'detail').actualPoints -ceq '35' -and (Native-Data 'preview') -ceq '40') 'Explicit refresh reads35, keeps20 draft and exact net preview40'
+Native-Screen '19-conflict-kept-input.png'
+Confirm-Tap 'button[aria-label="保存兑换操作"]'
+Native-Assert ((Native-Data 'balance') -ceq '40' -and (Native-Data 'detail').actualPoints -ceq '20' -and (Native-Data 'detail').request.state -eq 'ENDED' -and (Native-Data 'activeRequest').points -ceq '10') 'New confirmation applies correction once, old request remains ended and new10 unaffected'
+'PASS D03 actual second-device version conflict, explicit re-read, preserved draft, exact correction and old/new request isolation.'

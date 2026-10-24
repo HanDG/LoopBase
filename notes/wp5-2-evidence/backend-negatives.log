@@ -1,0 +1,9 @@
+PASS negative association: existing assertion fails without protection
+PASS negative ended: existing assertion fails without protection
+PASS negative scope: existing assertion fails without protection
+PASS negative dto: existing assertion fails without protection
+PASS negative open: existing assertion fails without protection
+NOTICE:  truncate cascades to table "point_operation"
+NOTICE:  truncate cascades to table "point_redemption"
+NOTICE:  truncate cascades to table "point_entry"
+Restored original source SHA256 438096e4896f050705e7c510e7c50453d894f70a9cf2aa31f8af13652420cfdb

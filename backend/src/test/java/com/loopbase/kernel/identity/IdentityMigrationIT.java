@@ -43,20 +43,20 @@ class IdentityMigrationIT extends AbstractPostgresIT {
     void migrationReplaysOnEmptyDatabase() throws SQLException {
         FLYWAY.clean();
         var first = FLYWAY.migrate();
-        assertEquals(6, first.migrationsExecuted, "clean 后首轮应执行 V1–V6");
-        assertEquals(List.of("1", "2", "3", "4", "5", "6"), queryStrings(
+        assertEquals(7, first.migrationsExecuted, "clean 后首轮应执行 V1–V7");
+        assertEquals(List.of("1", "2", "3", "4", "5", "6", "7"), queryStrings(
                 "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank"),
-                "schema history 应恰有 V1–V5 五条迁移");
+                "schema history 应恰有 V1–V7 七条迁移");
 
         var rerun = FLYWAY.migrate();
         assertEquals(0, rerun.migrationsExecuted, "已迁移库再次 migrate 应为 no-op（幂等）");
-        assertEquals(List.of("6"), queryStrings(
+        assertEquals(List.of("7"), queryStrings(
                 "SELECT count(*) FROM flyway_schema_history WHERE version IS NOT NULL"),
                 "幂等重跑不得新增 schema history 行");
 
         FLYWAY.clean();
         var replay = FLYWAY.migrate();
-        assertEquals(6, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1–V6");
+        assertEquals(7, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1–V7");
     }
 
     // ---- 验收：当前切片精确表清单与全部指定索引/check 存在 ----
@@ -70,8 +70,8 @@ class IdentityMigrationIT extends AbstractPostgresIT {
         assertEquals(List.of(
                 "admin_audit", "clinic_patient", "clinic_point_setting", "identity", "invitation", "login_confirmation",
                 "member_authorization", "member_operation", "member_patient_link",
-                "patient_history", "patient_operation", "platform_admin_grant", "point_account", "point_entry", "point_operation", "role", "session", "tenant", "wechat_credential"),
-                tables, "身份九表、客户三表及 WP5.1 四表；无 SMS 或未来申请/兑现/消息空表");
+                "patient_history", "patient_operation", "platform_admin_grant", "point_account", "point_entry", "point_exchange_request", "point_operation", "point_redemption", "role", "session", "tenant", "wechat_credential"),
+                tables, "当前V1–V7精确清单；申请兑现有实际调用方，无SMS或未来消息空表");
 
         List<String> indexes = queryStrings(
                 "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'");

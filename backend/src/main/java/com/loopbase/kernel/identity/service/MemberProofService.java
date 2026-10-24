@@ -34,10 +34,14 @@ public class MemberProofService {
     }
     public boolean allowFake() { return settings.allowFake(); }
     public void lockMember(Session s) {
+        lockMemberPrefix(s);
+        db.queryForList("SELECT id FROM session WHERE id=? FOR UPDATE",s.getId());
+    }
+    /** Writes take their account/request locks before the terminal source-session lock. */
+    public void lockMemberPrefix(Session s) {
         identities.lockStatusById(s.getIdentityId());
         db.queryForList("SELECT id FROM tenant WHERE id=? FOR NO KEY UPDATE",s.getTenantId());
         if(s.getAuthorizationId()!=null) db.queryForList("SELECT id FROM member_authorization WHERE id=? FOR UPDATE",s.getAuthorizationId());
-        db.queryForList("SELECT id FROM session WHERE id=? FOR UPDATE",s.getId());
     }
     public void invalidate(long identity) {
         db.update("UPDATE member_authorization SET status='INVALID',version=version+1 WHERE identity_id=? AND status='VALID'",identity);

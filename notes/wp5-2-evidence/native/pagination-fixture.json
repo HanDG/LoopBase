@@ -1,0 +1,9 @@
+{
+  "database": "loopbase_wp52_20261024",
+  "patientId": "2",
+  "largeRecordId": "6",
+  "requestId": "7",
+  "balance": "9007199254741038",
+  "records": 56,
+  "fixtureTransport": "real API, not native forms"
+}

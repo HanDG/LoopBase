@@ -1,0 +1,1596 @@
+{
+  "memberMeA" : {
+    "name" : "张三",
+    "phoneTail" : "9001",
+    "roleType" : "MEMBER",
+    "verificationSource" : "FAKE",
+    "patientId" : 9007199254740992,
+    "tenantName" : "甲诊所"
+  },
+  "memberMeB" : {
+    "name" : "李四",
+    "phoneTail" : "9002",
+    "roleType" : "MEMBER",
+    "verificationSource" : "FAKE",
+    "patientId" : 9007199254740993,
+    "tenantName" : "甲诊所"
+  },
+  "memberSummaryA" : {
+    "scope" : {
+      "role" : "MEMBER",
+      "patientId" : "9007199254740992"
+    },
+    "balance" : "151",
+    "asOf" : "2026-10-24 13:03:04.990173+08",
+    "activeRequest" : null
+  },
+  "memberSummaryB" : {
+    "scope" : {
+      "role" : "MEMBER",
+      "patientId" : "9007199254740993"
+    },
+    "balance" : "100",
+    "asOf" : "2026-10-24 13:03:04.003541+08",
+    "activeRequest" : null
+  },
+  "patients" : {
+    "patients" : [ {
+      "id" : "9007199254740993",
+      "identityId" : "9007199254740993",
+      "name" : "李四",
+      "phone" : "13800009002",
+      "note" : "",
+      "createdAt" : "2026-10-24 13:03:03.902293+08",
+      "createdBy" : 9007199254740993,
+      "createdRole" : "MEMBER",
+      "registeredPhone" : "13800009002",
+      "contactDate" : null,
+      "referralDate" : null,
+      "historical" : false,
+      "referrerId" : null,
+      "referrerName" : null,
+      "referrerPhoneTail" : null
+    }, {
+      "id" : "9007199254740992",
+      "identityId" : "9007199254740992",
+      "name" : "张三",
+      "phone" : "13800009001",
+      "note" : "",
+      "createdAt" : "2026-10-24 13:03:03.835936+08",
+      "createdBy" : 9007199254740992,
+      "createdRole" : "MEMBER",
+      "registeredPhone" : "13800009001",
+      "contactDate" : null,
+      "referralDate" : null,
+      "historical" : false,
+      "referrerId" : null,
+      "referrerName" : null,
+      "referrerPhoneTail" : null
+    } ],
+    "hasMore" : false,
+    "coverageText" : "仅查找本诊所已登记资料；最多显示 50 位，可输入姓名或手机号缩小范围。"
+  },
+  "staffMe" : {
+    "kind" : "TENANT",
+    "identityId" : 1,
+    "restricted" : false,
+    "phoneTail" : "9000",
+    "canConfirmLogin" : true,
+    "tenantId" : 1,
+    "roleType" : "OWNER",
+    "tenantName" : "甲诊所"
+  },
+  "capability" : {
+    "allowDentistViewPoints" : false,
+    "canViewPoints" : true,
+    "canWrite" : true
+  },
+  "patientA" : {
+    "id" : "9007199254740992",
+    "identityId" : "9007199254740992",
+    "name" : "张三",
+    "phone" : "13800009001",
+    "note" : "",
+    "createdAt" : "2026-10-24 13:03:03.835936+08",
+    "createdBy" : 9007199254740992,
+    "createdRole" : "MEMBER",
+    "registeredPhone" : "13800009001",
+    "contactDate" : null,
+    "referralDate" : null,
+    "historical" : false,
+    "referrerId" : null,
+    "referrerName" : null,
+    "referrerPhoneTail" : null
+  },
+  "entriesA" : {
+    "items" : [ {
+      "id" : "9007199254741044",
+      "operationId" : "53",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "150",
+      "balanceAfter" : "151",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "53",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.924731+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741043",
+      "operationId" : "52",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "149",
+      "balanceAfter" : "150",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "52",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.910623+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741042",
+      "operationId" : "51",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "148",
+      "balanceAfter" : "149",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "51",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.895328+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741041",
+      "operationId" : "50",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "147",
+      "balanceAfter" : "148",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "50",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.881375+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741040",
+      "operationId" : "49",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "146",
+      "balanceAfter" : "147",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "49",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.866787+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741039",
+      "operationId" : "48",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "145",
+      "balanceAfter" : "146",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "48",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.85135+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741038",
+      "operationId" : "47",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "144",
+      "balanceAfter" : "145",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "47",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.837208+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741037",
+      "operationId" : "46",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "143",
+      "balanceAfter" : "144",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "46",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.821887+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741036",
+      "operationId" : "45",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "142",
+      "balanceAfter" : "143",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "45",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.806708+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741035",
+      "operationId" : "44",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "141",
+      "balanceAfter" : "142",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "44",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.790474+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741034",
+      "operationId" : "43",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "140",
+      "balanceAfter" : "141",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "43",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.775413+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741033",
+      "operationId" : "42",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "139",
+      "balanceAfter" : "140",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "42",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.759864+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741032",
+      "operationId" : "41",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "138",
+      "balanceAfter" : "139",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "41",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.744238+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741031",
+      "operationId" : "40",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "137",
+      "balanceAfter" : "138",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "40",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.72548+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741030",
+      "operationId" : "39",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "136",
+      "balanceAfter" : "137",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "39",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.707652+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741029",
+      "operationId" : "38",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "135",
+      "balanceAfter" : "136",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "38",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.691498+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741028",
+      "operationId" : "37",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "134",
+      "balanceAfter" : "135",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "37",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.676761+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741027",
+      "operationId" : "36",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "133",
+      "balanceAfter" : "134",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "36",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.660844+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741026",
+      "operationId" : "35",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "132",
+      "balanceAfter" : "133",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "35",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.646955+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741025",
+      "operationId" : "34",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "131",
+      "balanceAfter" : "132",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "34",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.632448+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741024",
+      "operationId" : "33",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "130",
+      "balanceAfter" : "131",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "33",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.618632+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741023",
+      "operationId" : "32",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "129",
+      "balanceAfter" : "130",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "32",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.604151+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741022",
+      "operationId" : "31",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "128",
+      "balanceAfter" : "129",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "31",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.588984+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741021",
+      "operationId" : "30",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "127",
+      "balanceAfter" : "128",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "30",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.57226+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741020",
+      "operationId" : "29",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "126",
+      "balanceAfter" : "127",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "29",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.54711+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741019",
+      "operationId" : "28",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "125",
+      "balanceAfter" : "126",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "28",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.524057+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741018",
+      "operationId" : "27",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "124",
+      "balanceAfter" : "125",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "27",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.504019+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741017",
+      "operationId" : "26",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "123",
+      "balanceAfter" : "124",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "26",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.484705+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741016",
+      "operationId" : "25",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "122",
+      "balanceAfter" : "123",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "25",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.464925+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741015",
+      "operationId" : "24",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "121",
+      "balanceAfter" : "122",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "24",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.446031+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741014",
+      "operationId" : "23",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "120",
+      "balanceAfter" : "121",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "23",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.428368+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741013",
+      "operationId" : "22",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "119",
+      "balanceAfter" : "120",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "22",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.406427+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741012",
+      "operationId" : "21",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "118",
+      "balanceAfter" : "119",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "21",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.389747+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741011",
+      "operationId" : "20",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "117",
+      "balanceAfter" : "118",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "20",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.368181+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741010",
+      "operationId" : "19",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "116",
+      "balanceAfter" : "117",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "19",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.352098+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741009",
+      "operationId" : "18",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "115",
+      "balanceAfter" : "116",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "18",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.329448+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741008",
+      "operationId" : "17",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "114",
+      "balanceAfter" : "115",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "17",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.307871+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741007",
+      "operationId" : "16",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "113",
+      "balanceAfter" : "114",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "16",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.290292+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741006",
+      "operationId" : "15",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "112",
+      "balanceAfter" : "113",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "15",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.270033+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741005",
+      "operationId" : "14",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "111",
+      "balanceAfter" : "112",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "14",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.250981+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741004",
+      "operationId" : "13",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "110",
+      "balanceAfter" : "111",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "13",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.231148+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741003",
+      "operationId" : "12",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "109",
+      "balanceAfter" : "110",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "12",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.211463+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741002",
+      "operationId" : "11",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "108",
+      "balanceAfter" : "109",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "11",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.192391+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741001",
+      "operationId" : "10",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "107",
+      "balanceAfter" : "108",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "10",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.173441+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254741000",
+      "operationId" : "9",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "106",
+      "balanceAfter" : "107",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "9",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.154817+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254740999",
+      "operationId" : "8",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "105",
+      "balanceAfter" : "106",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "8",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.135172+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254740998",
+      "operationId" : "7",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "104",
+      "balanceAfter" : "105",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "7",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.116657+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254740997",
+      "operationId" : "6",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "103",
+      "balanceAfter" : "104",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "6",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.099154+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254740996",
+      "operationId" : "5",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "102",
+      "balanceAfter" : "103",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "5",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.082611+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    }, {
+      "id" : "9007199254740995",
+      "operationId" : "4",
+      "patientId" : "9007199254740992",
+      "kind" : "ADD",
+      "level" : null,
+      "delta" : "1",
+      "balanceBefore" : "101",
+      "balanceAfter" : "102",
+      "originalRewardEntryId" : null,
+      "operation" : {
+        "id" : "4",
+        "kind" : "ADD",
+        "actorId" : "1",
+        "actorRole" : "OWNER",
+        "recordedAt" : "2026-10-24 13:03:04.066951+08",
+        "source" : {
+          "reason" : "内部李四13911112222消费888元",
+          "patient" : {
+            "id" : "9007199254740992",
+            "name" : "张三",
+            "phoneTail" : "9001",
+            "identityId" : "9007199254740992",
+            "referrerId" : null
+          },
+          "actorPhoneTail" : "9000",
+          "historicalOutstanding" : false
+        }
+      }
+    } ],
+    "hasMore" : true,
+    "nextBeforeId" : "9007199254740995"
+  },
+  "ownerMe0" : {
+    "kind" : "TENANT",
+    "identityId" : 9007199254740992,
+    "restricted" : false,
+    "phoneTail" : "9001",
+    "canConfirmLogin" : false,
+    "tenantId" : 9007199254740992,
+    "roleType" : "OWNER",
+    "tenantName" : "大ID诊所"
+  },
+  "ownerScope0" : {
+    "scope" : {
+      "role" : "OWNER",
+      "actorId" : "9007199254740992",
+      "tenantId" : "9007199254740992"
+    },
+    "openCount" : "0"
+  },
+  "ownerMe1" : {
+    "kind" : "TENANT",
+    "identityId" : 9007199254740993,
+    "restricted" : false,
+    "phoneTail" : "9002",
+    "canConfirmLogin" : false,
+    "tenantId" : 9007199254740993,
+    "roleType" : "OWNER",
+    "tenantName" : "大ID诊所"
+  },
+  "ownerScope1" : {
+    "scope" : {
+      "role" : "OWNER",
+      "actorId" : "9007199254740993",
+      "tenantId" : "9007199254740993"
+    },
+    "openCount" : "0"
+  }
+}

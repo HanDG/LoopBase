@@ -84,7 +84,9 @@ public class MemberPointService {
                     if(kind.equals("REWARD")) {
                         label=switch(r.getString("level")){case "DIRECT"->"推荐奖励";case "INDIRECT"->"推荐带来的额外奖励";
                             default->throw new MemberAccessException(503,"积分记录暂不可用，请稍后再试");};
-                    } else if(kind.equals("ADD") && r.getBoolean("historical"))label="历史未兑现奖励补加";
+                    } else if(kind.equals("REDEEM"))label="实际兑现";
+                    else if(kind.equals("REDEEM_CORRECT"))label="兑现数量更正";
+                    else if(kind.equals("ADD") && r.getBoolean("historical"))label="历史未兑现奖励补加";
                     else if(!Set.of("ADD","DEDUCT").contains(kind))throw new MemberAccessException(503,"积分记录暂不可用，请稍后再试");
                     else if(original!=null)label="奖励登记更正";
                     else label=kind.equals("ADD")?"Point 补加":"Point 扣减";

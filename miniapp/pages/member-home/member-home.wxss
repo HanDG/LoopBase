@@ -1,2 +1,3 @@
 @import "../member/member.wxss";
 .balance{display:block;font-size:70rpx;font-weight:600;line-height:1.4;word-break:break-all;margin:24rpx 0}.name{font-size:34rpx;word-break:break-all}.title{word-break:break-all}.actions button{color:#246b59}
+.balance-long{font-size:40rpx}

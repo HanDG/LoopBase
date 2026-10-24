@@ -1,0 +1,1 @@
+PASS home: exact balance, failed reads never show zero, current 401 clears data, 30 same-token in-flight boundaries, direct entry and read-only recovery.

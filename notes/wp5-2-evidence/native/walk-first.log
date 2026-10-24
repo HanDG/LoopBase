@@ -1,0 +1,130 @@
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: A reuses profile, starts with confirmed zero Point
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Owner bell starts with zero actual requests
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Found exactly one patient 13800009001
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Owner normal form records100 history Point
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Customer reads the actual saved100 balance
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Request60 does not deduct or freeze balance100
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Bell counts one open request
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: One request list item, not a second business task
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Opening the request does not accept or redeem it
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Actual30 reduces balance to70 and request remainder to30
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Customer home shows70 including30, not100 or60
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Cancelling the confirmation leaves request open
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Customer cancels only remainder, real30 and balance70 survive
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: New40 request has a new identity; old history retained
+PASS D01/D02 first native sequence: actual owner grant, customer apply, bell/read, partial, cancellation confirmation, immutable history and new request.

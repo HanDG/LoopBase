@@ -37,7 +37,7 @@ public class ClinicPatientController {
     public ResponseEntity<?> rejected(PatientException e) {
         var body = new LinkedHashMap<String, Object>();
         body.put("error", "patient_rejected"); body.put("message", e.getMessage());
-        if (e.patientId() != null) body.put("patientId", e.patientId());
+        if (e.patientId() != null) body.put("patientId", Long.toString(e.patientId()));
         return ResponseEntity.status(e.status()).body(body);
     }
 }

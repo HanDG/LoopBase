@@ -91,3 +91,6 @@
     margin-top: 20rpx;
   }
 }
+
+.workbench-page__header { position:relative; padding-top:80rpx; }
+.exchange-bell { position:absolute; right:24rpx; top:16rpx; min-width:110rpx; font-size:26rpx; }

@@ -1,0 +1,64 @@
+notes/wp3-2-evidence/member-home-page-check.cjs
+PASS home: exact balance, failed reads never show zero, current 401 clears data, 30 same-token in-flight boundaries, direct entry and read-only recovery.
+notes/wp3-2-evidence/member-points-page-check.cjs
+PASS points: exact IDs, tabs, cursor retry, duplicate clicks, restored list/scroll, 60 same-token boundaries, source-aware detail/original/back and identity cache clearing.
+notes/wp3-2-evidence/entry-home-check.cjs
+PASS: current authorized me opens customer home and preserves clinic entry; no extra write.
+notes/wp2-2-evidence/member-page-check.cjs
+PASS U01/U02/U03/U04: consent, double click, name validation, same enter operation, GET-only me retry.
+PASS U05/U08: 30 in-flight stage/boundary combinations cannot store, clear, repaint, request or navigate.
+PASS U05: an old same-token 401 cannot clear a new authorization flow.
+PASS U03: ordinary-platform recovery may enter, admin-platform recovery requires fresh consent.
+PASS U03/U08: unknown result does not replay consumed materials or cross a scene boundary. No new timer exists.
+PASS U01: an unavailable real authorization adapter is shown as unavailable, without claiming a save or falling back to a phone claim.
+notes/wp2-2-evidence/phone-event-check.cjs
+PASS: 12 same-token/same-scene restarts reject stale consent and denial; keyed fresh callback works once.
+notes/wp2-2-evidence/owner-access-page-check.cjs
+PASS U07/U08: owner reason, confirmation cancel, in-flight guard, exact unknown replay under original customer, true MEMBER source.
+PASS U07: dentist has no access-management handler capability.
+PASS U07: confirmation returned after hide/resume cannot submit under a new page flow.
+PASS U01/U08: direct MEMBER workbench route rejects the customer role and clears all staff context.
+notes/first-flow-evidence/patient-page-check.cjs
+PASS: actual miniapp handlers create, keep unknown-result form, retry same operation, and read saved patient.
+PASS: starting another registration does not exclude the previously viewed patient as referrer.
+PASS: invalid input, repeated clicks, same-token late 401 and re-entering an unresolved save.
+PASS: another identity/clinic sees no prior draft and late save does not update the new session.
+PASS: successful PUT plus failed detail read retries only GET, never a new write.
+PASS: direct entry with a single page returns to workbench.
+PASS: clearing a referrer clears its old date without a confusing rejected save.
+PASS: old clinic name and role are hidden during new-session load and failure.
+PASS: failed or abandoned scope validation cannot replay an earlier identity or clinic pending write.
+PASS: workbench header and management permissions clear before a changed session loads.
+PASS: late same-token 401 from old workbench reads and returns cannot cancel the new flow.
+notes/wp5-1-evidence/point-page-check.cjs
+PASS U02/U03: invalid values retained, single in-flight save, same operation retry, GET-only detail recovery.
+PASS U04: same-scope unsent form recovers on resume.
+PASS U03: pending write is always restored under its original patient.
+PASS U04: old-flow same-token 401 and switched-identity success cannot clear or repaint the current flow.
+PASS U05: dentist is read-only; disabling access clears cached Point, source and form data on resume.
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'8' !== 8
+
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp5-1-evidence/point-page-check.cjs:91:48)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '8',
+  expected: 8,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

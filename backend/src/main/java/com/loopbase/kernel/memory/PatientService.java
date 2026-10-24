@@ -59,14 +59,14 @@ public class PatientService {
 
     private ObjectNode view(ResultSet r, int n) throws SQLException {
         ObjectNode out = json.createObjectNode();
-        for (String field : List.of("id", "identity_id")) out.put(field.equals("identity_id") ? "identityId" : field, r.getLong(field));
+        for (String field : List.of("id", "identity_id")) out.put(field.equals("identity_id") ? "identityId" : field, r.getString(field));
         out.put("name", r.getString("name")).put("phone", r.getString("phone")).put("note", r.getString("note"));
         out.put("createdAt", r.getString("created_at")).put("createdBy", r.getLong("created_by"));
         out.put("createdRole", r.getString("created_role")).put("registeredPhone", r.getString("registered_phone"));
         out.put("contactDate", r.getString("contact_date")).put("referralDate", r.getString("referral_date"));
         out.put("historical", r.getBoolean("historical"));
         Long ref = r.getObject("referrer_id", Long.class);
-        if (ref == null) out.putNull("referrerId"); else out.put("referrerId", ref);
+        if (ref == null) out.putNull("referrerId"); else out.put("referrerId", Long.toString(ref));
         out.put("referrerName", r.getString("referrer_name"));
         String phone = r.getString("referrer_phone");
         out.put("referrerPhoneTail", phone == null ? null : phone.substring(Math.max(0, phone.length() - 4)));
@@ -197,8 +197,8 @@ public class PatientService {
         JsonNode refValue = form.get("referrerId");
         Long ref = null;
         if (refValue != null && !refValue.isNull()) {
-            if (!refValue.isIntegralNumber() || !refValue.canConvertToLong() || refValue.asLong() < 1) throw new PatientException(400, "请从本诊所资料选择推荐人");
-            ref = refValue.asLong();
+            if ((!refValue.isIntegralNumber() && !refValue.isTextual()) || !refValue.asText().matches("[1-9][0-9]{0,18}")) throw new PatientException(400, "请从本诊所资料选择推荐人");
+            try {ref=Long.parseLong(refValue.asText());} catch(NumberFormatException e){throw new PatientException(400,"请从本诊所资料选择推荐人");}
             if (ref == id) throw new PatientException(400, "不能推荐自己");
             read(c.tenantId(), ref);
             Long cycle = db.queryForObject("WITH RECURSIVE chain AS (SELECT id,referrer_id FROM clinic_patient WHERE tenant_id=? AND id=? "
@@ -234,8 +234,15 @@ public class PatientService {
         var rows = db.queryForList("SELECT payload::text,result::text FROM patient_operation WHERE tenant_id=? AND actor_id=? AND operation_id=?", c.tenantId(), c.actorId(), op);
         if (rows.isEmpty()) return null;
         // JSONB round trips choose numeric node widths; compare both sides in that same representation.
-        if (!parse((String) rows.get(0).get("payload")).equals(parse(payload.toString()))) throw new PatientException(409, "提交编号已用于其他内容，请重新提交");
-        return parse((String) rows.get(0).get("result"));
+        if (!effective(parse((String) rows.get(0).get("payload"))).equals(effective(parse(payload.toString())))) throw new PatientException(409, "提交编号已用于其他内容，请重新提交");
+        var result=(ObjectNode)parse((String)rows.get(0).get("result"));
+        for(String key:List.of("id","identityId","referrerId"))if(result.hasNonNull(key))result.put(key,result.path(key).asText());
+        return result;
+    }
+    private JsonNode effective(JsonNode raw) {
+        var copy=raw.deepCopy();
+        if(copy.path("form") instanceof ObjectNode f && f.hasNonNull("referrerId"))f.put("referrerId",f.path("referrerId").asText());
+        return copy;
     }
     private void remember(Context c, String op, JsonNode payload, JsonNode result) {
         db.update("INSERT INTO patient_operation(tenant_id,actor_id,operation_id,payload,result) VALUES (?,?,?,?::jsonb,?::jsonb)", c.tenantId(), c.actorId(), op, payload.toString(), result.toString());

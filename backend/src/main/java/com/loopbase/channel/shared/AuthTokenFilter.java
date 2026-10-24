@@ -94,6 +94,8 @@ public class AuthTokenFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest http = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
+        if(http.getRequestURI().startsWith("/api/member/") || http.getRequestURI().startsWith("/api/clinic/exchange-") || http.getRequestURI().contains("/redemptions") || http.getRequestURI().endsWith("/exchange-context"))
+            httpResponse.setHeader("Cache-Control","private, no-store");
         String entry = http.getMethod() + " " + http.getRequestURI();
 
         if (SESSION_FREE_WHITELIST.contains(entry)) {

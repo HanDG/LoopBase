@@ -2,7 +2,7 @@ const config = require('../../config.js');
 const request = require('../../utils/request.js');
 const quantity = require('../../utils/point-number.js');
 const fresh = () => ({ directPoints: '', indirectPoints: '', note: '', points: '', reason: '', direction: 'ADD', historicalOutstanding: false });
-const kindLabel = { REWARD: '推荐奖励', ADD: '补加 Point', DEDUCT: '扣减 Point', SETTING: '查看权限变更' };
+const kindLabel = { REWARD: '推荐奖励', ADD: '补加 Point', DEDUCT: '扣减 Point', SETTING: '查看权限变更', REDEEM: '实际兑现', REDEEM_CORRECT: '兑现数量更正' };
 
 Page({
   data: { state: 'loading', view: 'account', tab: 'received', canWrite: false, canView: false,
@@ -13,8 +13,8 @@ Page({
   _generation: 0, _visible: false, _verifiedToken: '', _scope: '', _pending: null, _trail: [],
   onLoad(options) {
     this._trail = [];
-    this._patientId = Number(options.patientId) || null;
-    this._initialEntryId = Number(options.entryId) || null;
+    this._patientId = String(options.patientId || '') || null;
+    this._initialEntryId = String(options.entryId || '') || null;
     this._settings = options.settings === '1';
     this._initialTab = options.tab === 'source' ? 'source' : 'received';
   },
@@ -138,6 +138,10 @@ Page({
       hasMore: page.hasMore, nextBeforeId: page.nextBeforeId, busy: false, state: 'ready' }));
   },
   loadMore() { if (this._scopeReady() && !this.data.busy && this.data.hasMore) { this.setData({ busy: true });this._loadItems(true); } },
+  openExchange(e) {
+    if (!this._scopeReady() || this.data.busy || !this._patientId) return;
+    wx.navigateTo({ url: '/pages/exchanges/exchanges?patientId=' + this._patientId + '&kind=redemptions' + (e.currentTarget.dataset.write && this.data.canWrite ? '&action=redeem' : '') });
+  },
   startReward() {
     if (!this._scopeReady() || !this.data.canWrite || this.data.busy) return;
     if (this._pending) { this.restorePending();return; }
@@ -158,7 +162,7 @@ Page({
     if (!this._scopeReady() || !this.data.canWrite || this.data.busy) return;
     if (this._pending) { this.restorePending();return; }
     const data = e.currentTarget.dataset;
-    const original = data.original ? Number(data.original) : null;
+    const original = data.original ? String(data.original) : null;
     this._push();
     this.setData({ busy: true });
     this._api('/api/clinic/patients/' + this._patientId + '/point', 'GET', null, summary => {
@@ -232,7 +236,7 @@ Page({
       originalEntryId: p.originalEntryId, settingDraft: p.settingDraft, unknown: true, busy: false,
       errorMessage: '上次提交结果尚未核对，请先核对原提交。' });
   },
-  openItem(e) { if (!this._scopeReady() || this.data.busy) return;this._push(); if (this.data.tab === 'source') this.loadReward(Number(e.currentTarget.dataset.id));else this.loadEntry(Number(e.currentTarget.dataset.id)); },
+  openItem(e) { if (!this._scopeReady() || this.data.busy) return;this._push(); if (this.data.tab === 'source') this.loadReward(String(e.currentTarget.dataset.id));else this.loadEntry(String(e.currentTarget.dataset.id)); },
   loadReward(id) {
     if (!this._scopeReady() || !this.data.canView) return;
     this._rewardId = id;this.setData({ view: 'reward', state: 'loading', detail: null });
@@ -242,7 +246,7 @@ Page({
     if (!this._scopeReady() || !this.data.canView) return;
     this._entryId = id;this.setData({ view: 'entry', state: 'loading', detail: null });
     this._api('/api/clinic/point-entries/' + id, 'GET', null, raw => {
-      if (raw.patientId !== this._patientId) {
+      if (String(raw.patientId) !== String(this._patientId) || (typeof raw.patientId === 'number' && !Number.isSafeInteger(raw.patientId))) {
         this.setData({ state: 'error', detail: null, busy: false, errorMessage: '这笔记录与当前客户不一致，请返回后重新打开。' });return;
       }
       const detail = this._decorate(raw);detail.operation = raw.operation;
@@ -250,8 +254,13 @@ Page({
       this.setData({ detail, view: 'entry', state: 'ready', busy: false });
     });
   },
-  openOriginal() { if (this._scopeReady() && this.data.detail.originalRewardEntryId) { this._push();this.loadEntry(this.data.detail.originalRewardEntryId); } },
-  openAdjustment(e) { if (!this._scopeReady()) return;this._push();this.loadEntry(Number(e.currentTarget.dataset.id)); },
+  openOriginal() { if (this._scopeReady() && this.data.detail && this.data.detail.originalRewardEntryId) { this._push();this.loadEntry(this.data.detail.originalRewardEntryId); } },
+  openAdjustment(e) { if (!this._scopeReady()) return;this._push();this.loadEntry(String(e.currentTarget.dataset.id)); },
+  openRedemption() {
+    if (!this._scopeReady() || this.data.busy || !this.data.detail) return;
+    const id = this.data.detail.operation.redemptionId;
+    if (quantity.valid(id)) wx.navigateTo({ url: '/pages/exchanges/exchanges?redemptionId=' + id });
+  },
   viewSaved() {
     if (!this._scopeReady() || !this.data.result) return;
     this._push();if (this.data.result.kind === 'REWARD') this.loadReward(this.data.result.id);

@@ -9,7 +9,8 @@ Page({
     isOwner: false,
     canConfirmLogin: false,
     returning: false,
-    errorMessage: ''
+    errorMessage: '',
+    exchangeCount: null
   },
 
   _flowGen: 0,
@@ -73,6 +74,7 @@ Page({
           isOwner: me.roleType === 'OWNER',
           canConfirmLogin: me.canConfirmLogin === true
         });
+        if (me.roleType === 'OWNER') this.loadExchangeBell(gen, token);
       },
       fail: res => {
         if (!this._canHandleFailure(res, gen, token)) return;
@@ -83,6 +85,21 @@ Page({
         this.setData({ state: 'error', errorMessage: (res.data && res.data.message) || '加载失败，请重试' });
       }
     });
+  },
+
+  loadExchangeBell(gen, token) {
+    this.setData({ exchangeCount: null });
+    request({ url: '/api/clinic/exchange-context', isCurrent: () => this._isCurrent(gen, token), success: value => {
+      if (this._isCurrent(gen, token)) this.setData({ exchangeCount: value.openCount });
+    }, fail: res => {
+      if (!this._canHandleFailure(res, gen, token)) return;
+      if (res.statusCode === 401 || res.statusCode === 403) this.setData({ state: 'error', exchangeCount: null, isOwner: false, errorMessage: '访问已变化，请重新登录。' });
+      else this.setData({ exchangeCount: null });
+    } });
+  },
+  openExchanges() {
+    if (!this._visible || !this.data.isOwner || this.data.state !== 'ready') return;
+    this._invalidate();wx.navigateTo({ url: '/pages/exchanges/exchanges' });
   },
 
   backToTenants() {

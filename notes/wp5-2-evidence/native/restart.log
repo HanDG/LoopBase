@@ -1,0 +1,5 @@
+PASS before ['1|40', '2|9007199254741038'] 16 complete business-table row hashes, plus all Q/A/P states
+your 131072x1 screen size is bogus. expect trouble
+ec8f2369767443dd0d52823f56d0b98f36c697fe3a0bd2274f0f0c35bca4ef45  /tmp/loopbase-wp52-build-20261024/target/loopbase-backend-0.0.1-SNAPSHOT.jar
+your 131072x1 screen size is bogus. expect trouble
+Restarted only WP5.2 pid 40759; WP3.2 still java

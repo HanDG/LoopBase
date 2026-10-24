@@ -1,0 +1,11 @@
+@import "../member-home/member-home.wxss";
+.tabs { display:flex; flex-wrap:wrap; gap:12rpx; margin:20rpx 0; }
+.tabs button { flex:1; min-width:128rpx; font-size:26rpx; padding:0 8rpx; }
+.selected { color:#256b59; border-bottom:4rpx solid #256b59; }
+.entry { width:100%; text-align:left; white-space:normal; }
+.quantity { display:block; font-size:36rpx; font-weight:600; overflow-wrap:anywhere; }
+.body { display:block; font-size:30rpx; line-height:1.65; margin:12rpx 0; overflow-wrap:anywhere; }
+label { display:block; margin:24rpx 0; }
+input, textarea, .picker { border:1rpx solid #ccd6d2; border-radius:12rpx; padding:20rpx; margin-top:12rpx; }
+.danger { color:#b33030; }
+.row { padding:24rpx 0; border-bottom:1rpx solid #e3e9e6; }

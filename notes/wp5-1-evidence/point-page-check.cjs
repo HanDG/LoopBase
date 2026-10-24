@@ -88,7 +88,7 @@ storage.set(config.storage.token, 'owner-A');storage.clear();storage.set(config.
 const a = page();enter(a, { patientId: '3' });
 a.startAdjustment({ currentTarget: { dataset: { direction: 'DEDUCT', original: 8 } } });reply({ balance: '20', canWrite: true });
 field(a, 'points', '5');assert.equal(a.data.previewBalance, '15');n = requests.length;a.submit();assert.equal(requests.length, n);
-field(a, 'reason', '核对后少给5');a.submit();assert.equal(requests.at(-1).data.originalRewardEntryId, 8);assert.equal(requests.at(-1).data.points, '5');
+field(a, 'reason', '核对后少给5');a.submit();assert.equal(requests.at(-1).data.originalRewardEntryId, '8');assert.equal(requests.at(-1).data.points, '5');
 reply({ id: 6, kind: 'DEDUCT', actorRole: 'OWNER', source: { patient: { id: 3, name: '李四' }, reason: '核对后少给5' }, entries: [{ id: 9, patientId: 3, delta: '-5', balanceAfter: '15' }] });
 assert.equal(a.data.view, 'result');a.viewSaved();reply({ id: 9, patientId: 3, kind: 'DEDUCT', delta: '-5', originalRewardEntryId: 8, operation: { kind: 'DEDUCT', source: { reason: '核对后少给5' } }, adjustments: [] });
 a.openOriginal();assert.ok(requests.at(-1).url.endsWith('/point-entries/8'));
@@ -131,7 +131,7 @@ assert.ok(requests.at(-1).url.endsWith('/point'), 'Resuming an adjustment must r
 reply({ balance: '30' });
 assert.equal(resumedAdjustment.data.balance, '30');assert.equal(resumedAdjustment.data.previewBalance, '25');
 assert.equal(resumedAdjustment.data.form.points, '5');assert.equal(resumedAdjustment.data.form.reason, '保留未提交输入');
-assert.equal(resumedAdjustment.data.originalEntryId, 8);assert.equal(resumedAdjustment.data.unknown, false);
+assert.equal(resumedAdjustment.data.originalEntryId, '8');assert.equal(resumedAdjustment.data.unknown, false);
 console.log('PASS U02/U04: resuming an unsent adjustment preserves inputs and refreshes the balance and preview.');
 
 storage.clear();storage.set(config.storage.token, 'owner-A');

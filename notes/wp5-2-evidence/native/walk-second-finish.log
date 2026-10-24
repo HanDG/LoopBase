@@ -1,0 +1,19 @@
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Resume only after already saved open correction, do not replay earlier writes
+[wechatide] skill-call: client=Codex tool=automation_element_action
+PASS: First actual button is the observed request link
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_wx_api
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Owner communicated cancellation ends only remainder and preserves actual30
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+PASS D02/D03 resumed final navigation/cancellation; previous saved writes not replayed.

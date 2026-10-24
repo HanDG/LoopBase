@@ -1,0 +1,9 @@
+PASS unknown result reuses the same operation and payload; confirmed POST followed by failed GET retries only GET.
+PASS all four forms restore original minimal pending after verified scope, never auto-POST; successful write/local-clear failure reconciles the same operation.
+PASS validation, duplicate clicks and cancelled confirmation do not save or lose typed input.
+PASS 80 same-token POST boundaries: apply/cancel/redeem/correct x refresh/hide/unload/logout/entry x success/401/500/network.
+PASS 100 same-token GET boundaries across me/scope/list/request/redemption; old 401 never clears the new flow.
+PASS legacy me numeric collision cannot choose pending: current exact server scope is required, invalid scope fails closed.
+PASS correction uses net exact difference without interim overflow; hidden views and failed local operation persistence cannot write.
+PASS version/context conflict preserves input and requires explicit new association; returning restores loaded pages and cursor without repeated clicks.
+PASS real workbench bell reads one request count, has an actual entry, and stale count/401 cannot repaint or clear a new session.

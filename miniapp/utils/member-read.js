@@ -1,13 +1,13 @@
 const config = require('../config.js');
 const request = require('./request.js');
 
-// Shared only by the two customer read pages; employee DTOs and pending writes never enter here.
+// Flow ownership for read views; each page chooses its protected endpoints and DTOs.
 module.exports = {
   init(options) { this._scene = options.scene || ''; this._seq = 0; this._visible = false; this._navigating = false; },
   onHide() { this._visible = false; this.stop(); this.clear(); },
   onUnload() { this.onHide(); },
   stop() { this._seq++; this._ctx = null; this._navigating = false; },
-  clear() { this.setData({ me: null, balance: null, items: [], detail: null, hasMore: false, nextBeforeId: null, busy: false, state: 'loading', errorMessage: '' }); },
+  clear() { this.setData({ me: null, balance: null, activeRequest: null, items: [], detail: null, hasMore: false, nextBeforeId: null, busy: false, state: 'loading', errorMessage: '' }); },
   begin(clear = true) {
     this.stop(); if (clear) this.clear();
     const ctx = { seq: this._seq, token: wx.getStorageSync(config.storage.token) || '' };
@@ -22,7 +22,7 @@ module.exports = {
       if (res.statusCode === 401 && this._visible && this._ctx === ctx && ctx.seq === this._seq && !wx.getStorageSync(config.storage.token)) ctx.token = '';
       if (!this.owns(ctx)) return;
       if (res.statusCode === 401 || res.statusCode === 403) {
-        this.clear(); this.setData({ state: 'expired', errorMessage: '本人访问已失效，请重新进入；需要时联系诊所。' });
+        this.clear(); this.setData({ state: 'expired', errorMessage: this._member === false ? (res.data && res.data.message || '诊所访问已失效，请重新进入。') : '本人访问已失效，请重新进入；需要时联系诊所。' });
       } else this.setData({ busy: false, state: 'error', errorMessage: res.data && res.data.message || '暂时无法读取，请重试。' });
     } });
   },
