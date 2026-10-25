@@ -324,6 +324,43 @@ class NotificationIT extends AbstractPostgresIT {
             assertEquals("BLOCKED",db.queryForObject("SELECT state FROM business_notice WHERE id=?",String.class,id));verify(sender,never()).send(any());
         }finally{pool.shutdownNow();}
     }
+    @Test void revokedMemberBlocksPendingUntilRestoredAndExplicitlyRetried() {
+        var a=customer();adjust(a,"100","ADD");String id=notice(a).path("id").asText();
+        String access="/api/clinic/patients/"+a.patient()+"/member-access";
+        post(access,owner,form("operationId",op(),"action","REVOKE","reason","停止本人访问"));
+        assertEquals(401,call(HttpMethod.GET,"/api/member/notices",a.token(),null).getStatusCode().value());
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM role WHERE identity_id=? AND tenant_id=1 AND role_type='MEMBER' AND status='ACTIVE'",Integer.class,a.identity()));
+        notices.dispatch(Long.parseLong(id));var blocked=ownerDetail(id);
+        assertEquals("BLOCKED",blocked.path("state").asText());assertTrue(blocked.path("needsContact").asBoolean());assertEquals(0,blocked.path("attempts").size());verify(sender,never()).send(any());
+        post(access,owner,form("operationId",op(),"action","RESTORE","reason","恢复本人访问"));
+        notices.tick();assertEquals("BLOCKED",ownerDetail(id).path("state").asText());verify(sender,never()).send(any());
+        post("/api/clinic/notices/"+id+"/retry",owner,form("operationId",op(),"expectedVersion",blocked.path("version").asText(),"note","已恢复本人访问"));
+        notices.tick();var sent=ownerDetail(id);assertEquals("ACCEPTED",sent.path("state").asText());assertEquals(1,sent.path("attempts").size());assertEquals(blocked.path("content"),sent.path("content"));verify(sender,times(1)).send(any());
+        assertEquals(401,call(HttpMethod.GET,"/api/member/notices",a.token(),null).getStatusCode().value());
+    }
+    @ParameterizedTest @ValueSource(booleans={true,false}) void actualMemberRevocationAndDispatchBothOrders(boolean revokeFirst) throws Exception {
+        var a=customer();adjust(a,"100","ADD");long id=notice(a).path("id").asLong();var actor=sessions.validate(owner).orElseThrow();
+        var access=beans.getBean(com.loopbase.kernel.memory.MemberEntryService.class);var pool=Executors.newSingleThreadExecutor();
+        var form=form("operationId",op(),"action","REVOKE","reason","撤权与领取交错");
+        try{
+            if(revokeFirst){
+                var pending=new java.util.concurrent.atomic.AtomicReference<Future<?>>();
+                new TransactionTemplate(manager).executeWithoutResult(s->{
+                    access.manage(actor.sessionId(),a.patient(),form);int pid=db.queryForObject("SELECT pg_backend_pid()",Integer.class);
+                    pending.set(pool.submit(()->notices.dispatch(id)));try{awaitBlocked(pid);}catch(Exception e){throw new RuntimeException(e);}
+                });pending.get().get(10,TimeUnit.SECONDS);
+                assertEquals("BLOCKED",ownerDetail(Long.toString(id)).path("state").asText());assertEquals(0,ownerDetail(Long.toString(id)).path("attempts").size());verify(sender,never()).send(any());
+            }else{
+                var entered=new CountDownLatch(1);var release=new CountDownLatch(1);
+                doAnswer(inv->{assertEquals(a.identity(),((OutboundSender.Message)inv.getArgument(0)).identityId());entered.countDown();assertTrue(release.await(10,TimeUnit.SECONDS));return new OutboundSender.Result(OutboundSender.Outcome.ACCEPTED,"OK");}).when(sender).send(any());
+                Future<?> pending=pool.submit(()->notices.dispatch(id));
+                try{assertTrue(entered.await(10,TimeUnit.SECONDS));access.manage(actor.sessionId(),a.patient(),form);assertEquals(401,call(HttpMethod.GET,"/api/member/notices",a.token(),null).getStatusCode().value());}
+                finally{release.countDown();}pending.get(10,TimeUnit.SECONDS);
+                assertEquals("ACCEPTED",ownerDetail(Long.toString(id)).path("state").asText());assertEquals(1,ownerDetail(Long.toString(id)).path("attempts").size());verify(sender,times(1)).send(any());
+            }
+        }finally{pool.shutdownNow();}
+        assertEquals("100",db.queryForObject("SELECT balance::text FROM point_account WHERE patient_id=?",String.class,a.patient()));
+    }
     @Test void concurrentLedgerWritesAndDispatchCompleteWithoutReverseLockOrLostEvent() throws Exception {
         var a=customer();var b=customer("13800009002","李四","clinic-a");var actor=sessions.validate(owner).orElseThrow();var start=new CountDownLatch(1);var pool=Executors.newFixedThreadPool(3);
         try{

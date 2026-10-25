@@ -1,0 +1,51 @@
+{
+  "clinic_patient": {
+    "rows": 4,
+    "sha256": "1ea8556704521cb6ed8994e78c99bab9cf2d1f437db8b07201c6ddf3f4fb2bca"
+  },
+  "patient_history": {
+    "rows": 6,
+    "sha256": "ef681dd228203c2499c60ea95240ecc3fb635ef2a85ca07fc336ef32a764ae5b"
+  },
+  "patient_operation": {
+    "rows": 5,
+    "sha256": "fd4943e303347b9a2b36f4f491825e6b6faccc974ad9d3d8d0ecfb4544379081"
+  },
+  "point_account": {
+    "rows": 2,
+    "sha256": "c63d82980992a42d293bdde24d82814f79c98ac2c1a45ea46b71441187f2f663"
+  },
+  "point_operation": {
+    "rows": 64,
+    "sha256": "24f1cd376c79a19aa9293f49a20829ecde06a9efe41be926dc11f4946535f333"
+  },
+  "point_entry": {
+    "rows": 62,
+    "sha256": "db209201761c7514ba6c0352965f1804e5acd1a5b2a5d9f694a523e976301f47"
+  },
+  "point_exchange_request": {
+    "rows": 2,
+    "sha256": "2b7a3a0808f9c6fd3e1abacfab94623c9ade111c5f0f137000022a005dfd8056"
+  },
+  "point_redemption": {
+    "rows": 2,
+    "sha256": "fa5a0c9e90edffa2ddb2dba156da0dfe747fce50c570faf3173094331fffaa4c"
+  },
+  "business_notice": {
+    "rows": 65,
+    "sha256": "17519f8e0ba993d32e16fcee6aebe2b4fba64f82b62ad5ffcf00fa461719592c"
+  },
+  "notice_attempt": {
+    "rows": 66,
+    "sha256": "b02bd8efefed82bb2c9caa55bc223bbe6f3a76eed296b1f721d4500d1af50d18"
+  },
+  "notice_action": {
+    "rows": 7,
+    "sha256": "16be808b04ac40203774f6f192f0b246debad05fa1458e06f75ec6bce39575cc"
+  },
+  "clinic_point_setting": {
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "balances": "1|54\n2|9007199254741144"
+}

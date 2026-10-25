@@ -149,6 +149,7 @@ public class NoticeService {
         db.queryForList("SELECT id FROM tenant WHERE id=? FOR NO KEY UPDATE",tenant);
         var row=db.queryForMap("SELECT * FROM business_notice WHERE id=? FOR UPDATE",target);if(!row.get("state").equals("PENDING"))return null;
         boolean eligible=active && db.queryForObject("SELECT count(*) FROM tenant WHERE id=? AND status='ACTIVE'",Long.class,tenant)==1;
+        if(!owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM role WHERE tenant_id=? AND identity_id=? AND role_type='MEMBER' AND status='ACTIVE'",Long.class,tenant,recipient)==1;
         if(!owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM member_authorization a JOIN member_patient_link l ON l.authorization_id=a.id JOIN wechat_credential c ON c.id=a.credential_id JOIN identity i ON i.id=a.identity_id "
                 +"WHERE l.patient_id=? AND l.tenant_id=? AND l.identity_id=? AND a.status='VALID' AND a.verified_phone=i.phone AND c.status='ACTIVE' AND c.application='MINIAPP' AND c.identity_id=i.id AND (a.source='WECHAT' OR (a.source='FAKE' AND ?))",Long.class,row.get("patient_id"),tenant,recipient,members.allowFake())==1;
         if(owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM role WHERE tenant_id=? AND identity_id=? AND role_type='OWNER' AND status='ACTIVE'",Long.class,tenant,recipient)==1;

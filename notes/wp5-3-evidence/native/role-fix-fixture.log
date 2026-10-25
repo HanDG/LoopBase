@@ -1,0 +1,1 @@
+PASS explicit HTTP fixture: prepare ; no tokens logged; +1 Point only in prepare, no implicit notification retry.

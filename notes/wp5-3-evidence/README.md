@@ -69,3 +69,13 @@
 | E01/E02 | 用户明确本期不验收真实发送，外部未就绪；不调用真实公众号、不做收费认证/真机替代证明 |
 
 独立验收时以实际固定提交和源文件为准；作者全量720与后续43定向分别核对，不把计划PASS、模拟受理或静态审查说成真实公众号送达/诊所试用/身份M5/生产GO。
+
+## 独立发现后的角色资格修复
+
+独立非作者`/root/wp53_implementation_acceptance`（Astra/xhigh）在`e994f92`实际重跑[完整729项/22IT](independent/backend-full.log)、[页面回归](independent/pages.log)通过，但[新增真实撤权反例](independent/role-revoked-red.log)证明：MEMBER已停用、旧GET401，待发通知仍受理。首轮判待修复，不能以原有绿测代替该反例。[独立报告](../2026-10-25-wp5-3-independent-acceptance.md)。
+
+根仅在claim已有锁前缀增加当前ACTIVE MEMBER检查；不改业务账及状态机。新增真实REVOKE/RESTORE、显式重试、旧token不复活、实际撤权与领取两序/真实锁等待、已领取外部调用不可撤回边界。[当前NotificationIT46项](role-fix-green.log)零失败/错误/跳过，等待原独立者定向复核；不冒称已跑当前732项全量。
+
+修复后重新打包并只重启本任务服务。[当前jar比对](native/role-fix-jar-verified.log)174编译类/迁移匹配，SHA256 `be0dcbfe4a42fbe5fc9e23f1720178105509cdc56b16aa4b3930581dbd3ad4a7`；前述旧jar校准仍为首轮历史证据。小程序代码未变，60/120副本manifest继续适用。[原生复走](native/walk-role-fix.log)：API明确准备A补加1及REVOKE，原生老板详情BLOCKED/零attempt，仍停用时显式重试保持BLOCKED/零attempt，API RESTORE不自动发送，再原生显式重试只有一次模拟受理。已查看24/25截图，累计归档25张。
+
+追加实操是原静态快照之后的明确业务操作：A53→54、申请60不变，B余额不变；notice65/attempt66/action7（两次显式重试，一次被阻止、一次受理）。[新增快照](native/snapshot-role-fix.json)独立命名，不覆盖先前重启配对材料。真实公众号及320原生/真机边界不变。

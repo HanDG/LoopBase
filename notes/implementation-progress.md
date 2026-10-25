@@ -2853,3 +2853,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 官方DevTools独立库/18953、两项目真实tap/input/navigation完成奖励双收件、申请/兑现合并、取消/净更正/旧新申请不足、fake拒绝/未知/禁用、两个POST当前页500原op核对、联系原史、授权回跳/错人跨诊所/D拒绝、双方空栈及大整数50+3分页。52笔分页数据是API准备，弹窗/500 mock范围及finally恢复明确，无setData/callMethod/token注入；23截图归档。
 - 同库同jar重启、新登录后12业务表快照/余额逐字相等；随后经真实API显式重试既有FAILED消息，PENDING持久化后进程重启只新增1次attempt，业务/notice内容数不变。当前A53/申请60、B9007199254741144、notice64/attempt65/action5；旧静态快照64/64/4未改写，新增管理动作另有证据。174编译类/迁移与jar、60源码+120副本匹配；旧WP3.2/WP5.2运行资源及WP2.2现场保留。
 - 390截图可见检查；320原生/有效scrollWidth、真实微信/公众号/真机未验。用户明确真实公众号暂不验收，已注册未认证服务号的能力/模板/关联E01/E02单列外部未就绪，不阻断本地Task。实现及证据提交后根停写和共享库测试，交全新非作者Codex/Astra/xhigh验收；当前不是独立PASS，不勾旧计划/dashboard、不push/发布/部署。
+
+### WP5.3独立首审发现、修复及待定向复核（2026-10-25）
+
+- 实现提交`e994f92`停写后，全新非作者`/root/wp53_implementation_acceptance`（Codex/gpt-6-astra/xhigh）实际重跑完整**729/0/0/0、22IT防漏通过**，新旧Page/T7/T10/精度回归通过、owns负对照按预期失败；核对原生源码/副本/jar/快照，未重新点击DevTools。[独立报告](2026-10-25-wp5-3-independent-acceptance.md)。
+- 独立新增真实HTTP撤权反例确认P2：MEMBER停用/旧GET401后，claim遗漏当前角色仍调用fake受理。首审**待修复**；根接回后只补现有锁前缀内ACTIVE MEMBER校验，新增实际撤权/恢复及两序真实锁等待、显式重试/旧token不复活。当前NotificationIT **46/0/0/0**，不冒称完整732项已跑。
+- 修复后新jar174编译类/迁移校准并只重启WP5.3。官方DevTools原生复走停用零attempt、仍停用时手动重试受阻、恢复不自动发、恢复后手动重试一次受理；API明确准备A补加1/停恢复，原生真实点击和24/25截图留证。新快照A54/申请60、notice65/attempt66/action7，原静态快照保留。小程序源码未变，原60/120manifest适用。
+- 提交修复与证据后根再次停写/共享库测试，交原独立者定向复核。真实公众号E01/E02仍外部未就绪，320原生/真机未验；不勾旧计划/dashboard，不push/发布/部署。
