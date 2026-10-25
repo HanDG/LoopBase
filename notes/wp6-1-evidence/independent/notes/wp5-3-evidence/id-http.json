@@ -1,0 +1,24 @@
+{
+  "roles" : [ {
+    "roleType" : "OWNER",
+    "name" : "甲诊所",
+    "tenantId" : "1"
+  }, {
+    "roleType" : "OWNER",
+    "name" : "大诊所甲",
+    "tenantId" : "9007199254740992"
+  }, {
+    "roleType" : "OWNER",
+    "name" : "大诊所乙",
+    "tenantId" : "9007199254740993"
+  } ],
+  "scope" : {
+    "role" : "OWNER",
+    "actorId" : "1",
+    "tenantId" : "9007199254740993"
+  },
+  "issued" : {
+    "tenantId" : "9007199254740993",
+    "kind" : "TENANT"
+  }
+}

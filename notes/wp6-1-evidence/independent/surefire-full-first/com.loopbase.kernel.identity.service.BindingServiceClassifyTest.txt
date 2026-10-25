@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.loopbase.kernel.identity.service.BindingServiceClassifyTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.loopbase.kernel.identity.service.BindingServiceClassifyTest

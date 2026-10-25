@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.loopbase.channel.admin.TenantGovernanceIT
+-------------------------------------------------------------------------------
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.884 s -- in com.loopbase.channel.admin.TenantGovernanceIT

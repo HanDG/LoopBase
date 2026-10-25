@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.loopbase.channel.member.MemberAccessIT
+-------------------------------------------------------------------------------
+Tests run: 56, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.90 s -- in com.loopbase.channel.member.MemberAccessIT

@@ -1,0 +1,29 @@
+PASS six writes x network/500/local-clear: actual WXML recovery reachable, same op/payload; successful POST/failed GET only re-reads.
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: book/reload/200
++ actual - expected
+
++ '{"state":"loading","busy":true,"member":false,"view":"form","filter":"BOOKED","date":"2026-12-10","query":"","patients":[],"patient":null,"scope":null,"opening":null,"openingDraft":null,"days":["周一","周二","周三","周四","周五","周六","周日"],"items":[],"detail":null,"form":{"date":"","time":"09:00","durationMinutes":"30","actualDate":"","note":"","consent":false},"formKind":"","unknown":false,"errorMessage":"","successMessage":"安排已保存。","history":[],"historyExpanded":false,"hasMore":false,"patientScope":true,"me":null,"balance":null,"activeRequest":null,"nextBeforeId":null}'
+- '{"state":"loading","busy":true,"member":false,"view":"form","filter":"BOOKED","date":"2026-12-10","query":"","patients":[],"patient":null,"scope":null,"opening":null,"openingDraft":null,"days":["周一","周二","周三","周四","周五","周六","周日"],"items":[],"detail":null,"form":{"date":"2026-12-12","time":"09:00","durationMinutes":"30","actualDate":"","note":"","consent":false},"formKind":"book","unknown":false,"errorMessage":"","successMessage":"","history":[],"historyExpanded":false,"hasMore":false,"patientScope":true,"me":null,"balance":null,"activeRequest":null,"nextBeforeId":null}'
+
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp6-1-evidence/appointment-page-check.cjs:41:416)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '{"state":"loading","busy":true,"member":false,"view":"form","filter":"BOOKED","date":"2026-12-10","query":"","patients":[],"patient":null,"scope":null,"opening":null,"openingDraft":null,"days":["周一","周二","周三","周四","周五","周六","周日"],"items":[],"detail":null,"form":{"date":"","time":"09:00","durationMinutes":"30","actualDate":"","note":"","consent":false},"formKind":"","unknown":false,"errorMessage":"","successMessage":"安排已保存。","history":[],"historyExpanded":false,"hasMore":false,"patientScope":true,"me":null,"balance":null,"activeRequest":null,"nextBeforeId":null}',
+  expected: '{"state":"loading","busy":true,"member":false,"view":"form","filter":"BOOKED","date":"2026-12-10","query":"","patients":[],"patient":null,"scope":null,"opening":null,"openingDraft":null,"days":["周一","周二","周三","周四","周五","周六","周日"],"items":[],"detail":null,"form":{"date":"2026-12-12","time":"09:00","durationMinutes":"30","actualDate":"","note":"","consent":false},"formKind":"book","unknown":false,"errorMessage":"","successMessage":"","history":[],"historyExpanded":false,"hasMore":false,"patientScope":true,"me":null,"balance":null,"activeRequest":null,"nextBeforeId":null}',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

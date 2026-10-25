@@ -1,0 +1,1 @@
+PASS 15 native business tables, all six appointment states/versions and V9 match archived final snapshot after independent read on 2026-10-26; no native business writes.

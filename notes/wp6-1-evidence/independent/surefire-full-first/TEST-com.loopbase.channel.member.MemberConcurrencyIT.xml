@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.loopbase.channel.member.MemberConcurrencyIT" time="23.271" tests="57" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/tmp/wp61-independent-20261025/backend/target/test-classes:/tmp/wp61-independent-20261025/backend/target/classes:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.3.13/spring-boot-starter-web-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter/3.3.13/spring-boot-starter-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot/3.3.13/spring-boot-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.3.13/spring-boot-starter-logging-3.3.13.jar:/home/hermes/.m2/repository/ch/qos/logback/logback-classic/1.5.18/logback-classic-1.5.18.jar:/home/hermes/.m2/repository/ch/qos/logback/logback-core/1.5.18/logback-core-1.5.18.jar:/home/hermes/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.23.1/log4j-to-slf4j-2.23.1.jar:/home/hermes/.m2/repository/org/apache/logging/log4j/log4j-api/2.23.1/log4j-api-2.23.1.jar:/home/hermes/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/hermes/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/hermes/.m2/repository/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.3.13/spring-boot-starter-json-3.3.13.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.17.3/jackson-databind-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.17.3/jackson-annotations-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.17.3/jackson-datatype-jdk8-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.17.3/jackson-datatype-jsr310-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.17.3/jackson-module-parameter-names-2.17.3.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.3.13/spring-boot-starter-tomcat-3.3.13.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.42/tomcat-embed-core-10.1.42.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.42/tomcat-embed-el-10.1.42.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.42/tomcat-embed-websocket-10.1.42.jar:/home/hermes/.m2/repository/org/springframework/spring-web/6.1.21/spring-web-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-beans/6.1.21/spring-beans-6.1.21.jar:/home/hermes/.m2/repository/io/micrometer/micrometer-observation/1.13.15/micrometer-observation-1.13.15.jar:/home/hermes/.m2/repository/io/micrometer/micrometer-commons/1.13.15/micrometer-commons-1.13.15.jar:/home/hermes/.m2/repository/org/springframework/spring-webmvc/6.1.21/spring-webmvc-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-aop/6.1.21/spring-aop-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-context/6.1.21/spring-context-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-expression/6.1.21/spring-expression-6.1.21.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring-boot3-starter/3.5.9/mybatis-plus-spring-boot3-starter-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus/3.5.9/mybatis-plus-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-core/3.5.9/mybatis-plus-core-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-annotation/3.5.9/mybatis-plus-annotation-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring/3.5.9/mybatis-plus-spring-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-extension/3.5.9/mybatis-plus-extension-3.5.9.jar:/home/hermes/.m2/repository/org/mybatis/mybatis/3.5.16/mybatis-3.5.16.jar:/home/hermes/.m2/repository/org/mybatis/mybatis-spring/3.0.4/mybatis-spring-3.0.4.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring-boot-autoconfigure/3.5.9/mybatis-plus-spring-boot-autoconfigure-3.5.9.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.3.13/spring-boot-autoconfigure-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.3.13/spring-boot-starter-jdbc-3.3.13.jar:/home/hermes/.m2/repository/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar:/home/hermes/.m2/repository/org/springframework/spring-jdbc/6.1.21/spring-jdbc-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-tx/6.1.21/spring-tx-6.1.21.jar:/home/hermes/.m2/repository/org/flywaydb/flyway-core/10.10.0/flyway-core-10.10.0.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-toml/2.17.3/jackson-dataformat-toml-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.17.3/jackson-core-2.17.3.jar:/home/hermes/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/hermes/.m2/repository/org/flywaydb/flyway-database-postgresql/10.10.0/flyway-database-postgresql-10.10.0.jar:/home/hermes/.m2/repository/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar:/home/hermes/.m2/repository/org/checkerframework/checker-qual/3.49.3/checker-qual-3.49.3.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.3.13/spring-boot-starter-test-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-test/3.3.13/spring-boot-test-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.3.13/spring-boot-test-autoconfigure-3.3.13.jar:/home/hermes/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/hermes/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.2/jakarta.xml.bind-api-4.0.2.jar:/home/hermes/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar:/home/hermes/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/hermes/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/hermes/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/hermes/.m2/repository/org/assertj/assertj-core/3.25.3/assertj-core-3.25.3.jar:/home/hermes/.m2/repository/net/bytebuddy/byte-buddy/1.14.19/byte-buddy-1.14.19.jar:/home/hermes/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/hermes/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.5/junit-jupiter-5.10.5.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.5/junit-jupiter-api-5.10.5.jar:/home/hermes/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/hermes/.m2/repository/org/junit/platform/junit-platform-commons/1.10.5/junit-platform-commons-1.10.5.jar:/home/hermes/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.5/junit-jupiter-params-5.10.5.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.5/junit-jupiter-engine-5.10.5.jar:/home/hermes/.m2/repository/org/junit/platform/junit-platform-engine/1.10.5/junit-platform-engine-1.10.5.jar:/home/hermes/.m2/repository/org/mockito/mockito-core/5.11.0/mockito-core-5.11.0.jar:/home/hermes/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar:/home/hermes/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/hermes/.m2/repository/org/mockito/mockito-junit-jupiter/5.11.0/mockito-junit-jupiter-5.11.0.jar:/home/hermes/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/hermes/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/hermes/.m2/repository/org/springframework/spring-core/6.1.21/spring-core-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-jcl/6.1.21/spring-jcl-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-test/6.1.21/spring-test-6.1.21.jar:/home/hermes/.m2/repository/org/xmlunit/xmlunit-core/2.9.1/xmlunit-core-2.9.1.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/client5/httpclient5/5.3.1/httpclient5-5.3.1.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/core5/httpcore5/5.2.5/httpcore5-5.2.5.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/core5/httpcore5-h2/5.2.5/httpcore5-h2-5.2.5.jar:/home/hermes/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5/1.3.0/archunit-junit5-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-api/1.3.0/archunit-junit5-api-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit/1.3.0/archunit-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-engine/1.3.0/archunit-junit5-engine-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-engine-api/1.3.0/archunit-junit5-engine-api-1.3.0.jar:"/>
+    <property name="java.vm.vendor" value="Ubuntu"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://ubuntu.com/"/>
+    <property name="catalina.useNaming" value="false"/>
+    <property name="user.timezone" value="Asia/Shanghai"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="17"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/java-17-openjdk-amd64/lib"/>
+    <property name="sun.java.command" value="/tmp/wp61-independent-20261025/backend/target/surefire/surefirebooter-20261025211452873_3.jar /tmp/wp61-independent-20261025/backend/target/surefire 2026-10-25T21-14-52_776-jvmRun1 surefire-20261025211452873_1tmp surefire_0-20261025211452873_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/tmp/wp61-independent-20261025/backend/target/test-classes:/tmp/wp61-independent-20261025/backend/target/classes:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.3.13/spring-boot-starter-web-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter/3.3.13/spring-boot-starter-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot/3.3.13/spring-boot-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.3.13/spring-boot-starter-logging-3.3.13.jar:/home/hermes/.m2/repository/ch/qos/logback/logback-classic/1.5.18/logback-classic-1.5.18.jar:/home/hermes/.m2/repository/ch/qos/logback/logback-core/1.5.18/logback-core-1.5.18.jar:/home/hermes/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.23.1/log4j-to-slf4j-2.23.1.jar:/home/hermes/.m2/repository/org/apache/logging/log4j/log4j-api/2.23.1/log4j-api-2.23.1.jar:/home/hermes/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/hermes/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/hermes/.m2/repository/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.3.13/spring-boot-starter-json-3.3.13.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.17.3/jackson-databind-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.17.3/jackson-annotations-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.17.3/jackson-datatype-jdk8-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.17.3/jackson-datatype-jsr310-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.17.3/jackson-module-parameter-names-2.17.3.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.3.13/spring-boot-starter-tomcat-3.3.13.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.42/tomcat-embed-core-10.1.42.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.42/tomcat-embed-el-10.1.42.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.42/tomcat-embed-websocket-10.1.42.jar:/home/hermes/.m2/repository/org/springframework/spring-web/6.1.21/spring-web-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-beans/6.1.21/spring-beans-6.1.21.jar:/home/hermes/.m2/repository/io/micrometer/micrometer-observation/1.13.15/micrometer-observation-1.13.15.jar:/home/hermes/.m2/repository/io/micrometer/micrometer-commons/1.13.15/micrometer-commons-1.13.15.jar:/home/hermes/.m2/repository/org/springframework/spring-webmvc/6.1.21/spring-webmvc-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-aop/6.1.21/spring-aop-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-context/6.1.21/spring-context-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-expression/6.1.21/spring-expression-6.1.21.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring-boot3-starter/3.5.9/mybatis-plus-spring-boot3-starter-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus/3.5.9/mybatis-plus-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-core/3.5.9/mybatis-plus-core-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-annotation/3.5.9/mybatis-plus-annotation-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring/3.5.9/mybatis-plus-spring-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-extension/3.5.9/mybatis-plus-extension-3.5.9.jar:/home/hermes/.m2/repository/org/mybatis/mybatis/3.5.16/mybatis-3.5.16.jar:/home/hermes/.m2/repository/org/mybatis/mybatis-spring/3.0.4/mybatis-spring-3.0.4.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring-boot-autoconfigure/3.5.9/mybatis-plus-spring-boot-autoconfigure-3.5.9.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.3.13/spring-boot-autoconfigure-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.3.13/spring-boot-starter-jdbc-3.3.13.jar:/home/hermes/.m2/repository/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar:/home/hermes/.m2/repository/org/springframework/spring-jdbc/6.1.21/spring-jdbc-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-tx/6.1.21/spring-tx-6.1.21.jar:/home/hermes/.m2/repository/org/flywaydb/flyway-core/10.10.0/flyway-core-10.10.0.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-toml/2.17.3/jackson-dataformat-toml-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.17.3/jackson-core-2.17.3.jar:/home/hermes/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/hermes/.m2/repository/org/flywaydb/flyway-database-postgresql/10.10.0/flyway-database-postgresql-10.10.0.jar:/home/hermes/.m2/repository/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar:/home/hermes/.m2/repository/org/checkerframework/checker-qual/3.49.3/checker-qual-3.49.3.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.3.13/spring-boot-starter-test-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-test/3.3.13/spring-boot-test-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.3.13/spring-boot-test-autoconfigure-3.3.13.jar:/home/hermes/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/hermes/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.2/jakarta.xml.bind-api-4.0.2.jar:/home/hermes/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar:/home/hermes/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/hermes/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/hermes/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/hermes/.m2/repository/org/assertj/assertj-core/3.25.3/assertj-core-3.25.3.jar:/home/hermes/.m2/repository/net/bytebuddy/byte-buddy/1.14.19/byte-buddy-1.14.19.jar:/home/hermes/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/hermes/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.5/junit-jupiter-5.10.5.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.5/junit-jupiter-api-5.10.5.jar:/home/hermes/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/hermes/.m2/repository/org/junit/platform/junit-platform-commons/1.10.5/junit-platform-commons-1.10.5.jar:/home/hermes/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.5/junit-jupiter-params-5.10.5.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.5/junit-jupiter-engine-5.10.5.jar:/home/hermes/.m2/repository/org/junit/platform/junit-platform-engine/1.10.5/junit-platform-engine-1.10.5.jar:/home/hermes/.m2/repository/org/mockito/mockito-core/5.11.0/mockito-core-5.11.0.jar:/home/hermes/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar:/home/hermes/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/hermes/.m2/repository/org/mockito/mockito-junit-jupiter/5.11.0/mockito-junit-jupiter-5.11.0.jar:/home/hermes/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/hermes/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/hermes/.m2/repository/org/springframework/spring-core/6.1.21/spring-core-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-jcl/6.1.21/spring-jcl-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-test/6.1.21/spring-test-6.1.21.jar:/home/hermes/.m2/repository/org/xmlunit/xmlunit-core/2.9.1/xmlunit-core-2.9.1.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/client5/httpclient5/5.3.1/httpclient5-5.3.1.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/core5/httpcore5/5.2.5/httpcore5-5.2.5.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/core5/httpcore5-h2/5.2.5/httpcore5-h2-5.2.5.jar:/home/hermes/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5/1.3.0/archunit-junit5-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-api/1.3.0/archunit-junit5-api-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit/1.3.0/archunit-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-engine/1.3.0/archunit-junit5-engine-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-engine-api/1.3.0/archunit-junit5-engine-api-1.3.0.jar:"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/home/hermes"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-08-18"/>
+    <property name="java.home" value="/usr/lib/jvm/java-17-openjdk-amd64"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/tmp/wp61-independent-20261025/backend"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="loopbase.postgres.enabled" value="true"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="FILE_LOG_CHARSET" value="UTF-8"/>
+    <property name="java.awt.headless" value="true"/>
+    <property name="surefire.real.class.path" value="/tmp/wp61-independent-20261025/backend/target/surefire/surefirebooter-20261025211452873_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="17.0.20.1+1-1-24.04-Ubuntu"/>
+    <property name="user.name" value="hermes"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="6.6.87.2-microsoft-standard-WSL2"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="localRepository" value="/home/hermes/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugs.launchpad.net/ubuntu/+source/openjdk-17"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="com.zaxxer.hikari.pool_number" value="6"/>
+    <property name="catalina.home" value="/tmp/tomcat.0.7867545454512903625"/>
+    <property name="java.version" value="17.0.20.1"/>
+    <property name="user.dir" value="/tmp/wp61-independent-20261025/backend"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="PID" value="76174"/>
+    <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
+    <property name="catalina.base" value="/tmp/tomcat.0.13390979667584601584"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib"/>
+    <property name="java.vendor" value="Ubuntu"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="java.vm.version" value="17.0.20.1+1-1-24.04-Ubuntu"/>
+    <property name="java.specification.maintenance.version" value="1"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="61.0"/>
+    <property name="LOGGED_APPLICATION_NAME" value="[loopbase] "/>
+  </properties>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[1]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.321">
+    <system-out><![CDATA[
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-10-25T21:19:45.985+08:00  INFO 76174 --- [loopbase] [           main] c.l.channel.member.MemberConcurrencyIT   : Starting MemberConcurrencyIT using Java 17.0.20.1 with PID 76174 (started by hermes in /tmp/wp61-independent-20261025/backend)
+2026-10-25T21:19:45.985+08:00  INFO 76174 --- [loopbase] [           main] c.l.channel.member.MemberConcurrencyIT   : No active profile set, falling back to 1 default profile: "default"
+2026-10-25T21:19:46.073+08:00  INFO 76174 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-10-25T21:19:46.074+08:00  INFO 76174 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-25T21:19:46.074+08:00  INFO 76174 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-10-25T21:19:46.080+08:00  INFO 76174 --- [loopbase] [           main] o.a.c.c.C.[Tomcat-4].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-10-25T21:19:46.080+08:00  INFO 76174 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 94 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-10-25T21:19:46.106+08:00  INFO 76174 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
+2026-10-25T21:19:46.113+08:00  INFO 76174 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
+2026-10-25T21:19:46.119+08:00  INFO 76174 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-25T21:19:46.127+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:46.156+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:46.157+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:46.400+08:00  INFO 76174 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 41555 (http) with context path '/'
+2026-10-25T21:19:46.402+08:00  INFO 76174 --- [loopbase] [           main] c.l.channel.member.MemberConcurrencyIT   : Started MemberConcurrencyIT in 0.429 seconds (process running for 292.772)
+2026-10-25T21:19:46.419+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:46.427+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:46.428+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:46.634+08:00  INFO 76174 --- [loopbase] [o-auto-5-exec-1] o.a.c.c.C.[Tomcat-4].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-25T21:19:46.634+08:00  INFO 76174 --- [loopbase] [o-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-25T21:19:46.634+08:00  INFO 76174 --- [loopbase] [o-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-10-25T21:19:46.651+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[2]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.293">
+    <system-out><![CDATA[2026-10-25T21:19:46.738+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:46.747+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:46.747+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:46.963+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[3]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.293">
+    <system-out><![CDATA[2026-10-25T21:19:47.032+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:47.040+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:47.040+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:47.264+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[4]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.286">
+    <system-out><![CDATA[2026-10-25T21:19:47.326+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:47.334+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:47.334+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:47.550+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[5]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.279">
+    <system-out><![CDATA[2026-10-25T21:19:47.613+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:47.621+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:47.621+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:47.833+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[6]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.289">
+    <system-out><![CDATA[2026-10-25T21:19:47.892+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:47.899+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:47.900+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:48.124+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[7]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.304">
+    <system-out><![CDATA[2026-10-25T21:19:48.183+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:48.191+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:48.191+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:48.419+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[8]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.273">
+    <system-out><![CDATA[2026-10-25T21:19:48.486+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:48.494+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:48.494+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:48.705+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[9]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.315">
+    <system-out><![CDATA[2026-10-25T21:19:48.761+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-25T21:19:48.771+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:48.771+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:49.001+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[10]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.286">
+    <system-out><![CDATA[2026-10-25T21:19:49.076+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:49.085+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:49.085+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:49.295+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[11]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.3">
+    <system-out><![CDATA[2026-10-25T21:19:49.363+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:49.371+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:49.371+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:49.586+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[12]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.329">
+    <system-out><![CDATA[2026-10-25T21:19:49.663+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:49.671+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:49.671+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:49.920+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[13]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.282">
+    <system-out><![CDATA[2026-10-25T21:19:49.992+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:50.000+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:50.000+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:50.217+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[14]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.288">
+    <system-out><![CDATA[2026-10-25T21:19:50.276+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:50.284+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:50.284+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:50.499+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[15]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.294">
+    <system-out><![CDATA[2026-10-25T21:19:50.565+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:50.573+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:50.573+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:50.792+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[16]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.283">
+    <system-out><![CDATA[2026-10-25T21:19:50.858+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:50.866+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:50.866+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:51.082+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[17]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.301">
+    <system-out><![CDATA[2026-10-25T21:19:51.144+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:51.151+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:51.152+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:51.381+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[18]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.28">
+    <system-out><![CDATA[2026-10-25T21:19:51.445+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:51.452+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:51.452+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:51.665+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[19]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.289">
+    <system-out><![CDATA[2026-10-25T21:19:51.725+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:51.733+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:51.733+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:51.947+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="memberReadAndRenewSerializeWithRevocation(String, String, boolean)[20]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.288">
+    <system-out><![CDATA[2026-10-25T21:19:52.015+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:52.024+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:52.025+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:52.242+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004005 openid=reader-wx
+]]></system-out>
+  </testcase>
+  <testcase name="ownerAccessManagementRechecksItsSourceAfterWaiting(String, boolean)[1]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.312">
+    <system-out><![CDATA[2026-10-25T21:19:52.305+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:52.313+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:52.313+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:52.528+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004006 openid=management-wx
+]]></system-out>
+  </testcase>
+  <testcase name="ownerAccessManagementRechecksItsSourceAfterWaiting(String, boolean)[2]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.315">
+    <system-out><![CDATA[2026-10-25T21:19:52.617+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:52.626+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:52.626+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:52.856+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004006 openid=management-wx
+]]></system-out>
+  </testcase>
+  <testcase name="ownerAccessManagementRechecksItsSourceAfterWaiting(String, boolean)[3]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.294">
+    <system-out><![CDATA[2026-10-25T21:19:52.932+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:52.940+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:52.940+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:53.150+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004006 openid=management-wx
+]]></system-out>
+  </testcase>
+  <testcase name="ownerAccessManagementRechecksItsSourceAfterWaiting(String, boolean)[4]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.285">
+    <system-out><![CDATA[2026-10-25T21:19:53.227+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:53.235+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:53.235+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:53.446+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004006 openid=management-wx
+]]></system-out>
+  </testcase>
+  <testcase name="ownerAccessManagementRechecksItsSourceAfterWaiting(String, boolean)[5]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.287">
+    <system-out><![CDATA[2026-10-25T21:19:53.513+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:53.521+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:53.521+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:53.731+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004006 openid=management-wx
+]]></system-out>
+  </testcase>
+  <testcase name="ownerAccessManagementRechecksItsSourceAfterWaiting(String, boolean)[6]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.296">
+    <system-out><![CDATA[2026-10-25T21:19:53.800+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:19:53.809+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:53.809+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:54.022+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004006 openid=management-wx
+]]></system-out>
+  </testcase>
+  <testcase name="naturalExpiryWhileQueuedPreventsAllWrites(String)[1]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="2.28">
+    <system-out><![CDATA[2026-10-25T21:19:54.098+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:54.106+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:54.106+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:54.316+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004010 openid=expiry-wx
+]]></system-out>
+  </testcase>
+  <testcase name="naturalExpiryWhileQueuedPreventsAllWrites(String)[2]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="2.324">
+    <system-out><![CDATA[2026-10-25T21:19:56.379+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:56.389+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:56.389+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:56.636+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004010 openid=expiry-wx
+]]></system-out>
+  </testcase>
+  <testcase name="naturalExpiryWhileQueuedPreventsAllWrites(String)[3]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="2.304">
+    <system-out><![CDATA[2026-10-25T21:19:58.703+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:19:58.711+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:19:58.711+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:19:58.929+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004010 openid=expiry-wx
+]]></system-out>
+  </testcase>
+  <testcase name="staffRegistrationAndSelfEntryShareOneProfileWithTheTrueCreator(boolean)[1]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.367">
+    <system-out><![CDATA[2026-10-25T21:20:01.009+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:01.018+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:01.018+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:01.307+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004011 openid=staff-self-race
+]]></system-out>
+  </testcase>
+  <testcase name="staffRegistrationAndSelfEntryShareOneProfileWithTheTrueCreator(boolean)[2]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.285">
+    <system-out><![CDATA[2026-10-25T21:20:01.375+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:01.382+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:01.382+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:01.591+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004011 openid=staff-self-race
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[1]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.292">
+    <system-out><![CDATA[2026-10-25T21:20:01.662+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:01.670+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:01.670+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:01.881+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[2]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.304">
+    <system-out><![CDATA[2026-10-25T21:20:01.954+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:01.963+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:01.963+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:02.193+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[3]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.294">
+    <system-out><![CDATA[2026-10-25T21:20:02.259+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:02.267+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:02.268+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:02.489+08:00  WARN 76174 --- [loopbase] [-auto-5-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[4]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.307">
+    <system-out><![CDATA[2026-10-25T21:20:02.558+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:02.566+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:02.567+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:02.790+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[5]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.303">
+    <system-out><![CDATA[2026-10-25T21:20:02.862+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:02.871+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:02.871+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:03.083+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[6]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.304">
+    <system-out><![CDATA[2026-10-25T21:20:03.166+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-25T21:20:03.174+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:03.175+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:03.394+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[7]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.281">
+    <system-out><![CDATA[2026-10-25T21:20:03.469+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:03.477+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:03.477+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:03.691+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[8]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.301">
+    <system-out><![CDATA[2026-10-25T21:20:03.753+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-25T21:20:03.761+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:03.762+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:03.984+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[9]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.294">
+    <system-out><![CDATA[2026-10-25T21:20:04.055+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-25T21:20:04.064+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:04.064+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:04.283+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[10]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.293">
+    <system-out><![CDATA[2026-10-25T21:20:04.349+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:04.357+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:04.357+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:04.580+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[11]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.3">
+    <system-out><![CDATA[2026-10-25T21:20:04.642+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:04.650+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:04.651+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:04.872+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="enterAndLifecycleHaveOnlyLegalCommitOrders(String, boolean)[12]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.292">
+    <system-out><![CDATA[2026-10-25T21:20:04.943+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:04.952+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:04.952+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:05.173+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004004 openid=lifecycle-wx
+]]></system-out>
+  </testcase>
+  <testcase name="sameEnterOperationReallyWaitsAndCannotIssueTwice" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.279">
+    <system-out><![CDATA[2026-10-25T21:20:05.235+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:05.243+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:05.243+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:05.455+08:00  WARN 76174 --- [loopbase] [-auto-5-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004002 openid=same-enter-wx
+]]></system-out>
+  </testcase>
+  <testcase name="providerGapAndTenantEnableDoNotHoldNetworkInsideLocks(boolean)[1]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.283">
+    <system-out><![CDATA[2026-10-25T21:20:05.515+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:05.524+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:05.524+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:05.735+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=enable-auth-wx
+]]></system-out>
+  </testcase>
+  <testcase name="providerGapAndTenantEnableDoNotHoldNetworkInsideLocks(boolean)[2]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.284">
+    <system-out><![CDATA[2026-10-25T21:20:05.799+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:05.807+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:05.807+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:06.014+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=enable-auth-wx
+]]></system-out>
+  </testcase>
+  <testcase name="tenantEnableAcquiresOperatorAuditFkBeforeTenantWrite" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.308">
+    <system-out><![CDATA[2026-10-25T21:20:06.085+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:06.094+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:06.095+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:06.324+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=admin-also-customer
+]]></system-out>
+  </testcase>
+  <testcase name="adminAlsoMemberReadAndRenewCannotCycleWithEnableAudit(String, boolean)[1]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.283">
+    <system-out><![CDATA[2026-10-25T21:20:06.394+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:06.402+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:06.403+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:06.613+08:00  WARN 76174 --- [loopbase] [-auto-5-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=enable-member-wx
+]]></system-out>
+  </testcase>
+  <testcase name="adminAlsoMemberReadAndRenewCannotCycleWithEnableAudit(String, boolean)[2]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.272">
+    <system-out><![CDATA[2026-10-25T21:20:06.678+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:06.685+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:06.686+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:06.892+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=enable-member-wx
+]]></system-out>
+  </testcase>
+  <testcase name="adminAlsoMemberReadAndRenewCannotCycleWithEnableAudit(String, boolean)[3]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.279">
+    <system-out><![CDATA[2026-10-25T21:20:06.951+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:06.958+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:06.958+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:07.166+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=enable-member-wx
+]]></system-out>
+  </testcase>
+  <testcase name="adminAlsoMemberReadAndRenewCannotCycleWithEnableAudit(String, boolean)[4]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.29">
+    <system-out><![CDATA[2026-10-25T21:20:07.231+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-25T21:20:07.238+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:07.238+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:07.462+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=1 phone=13800001001 openid=enable-member-wx
+]]></system-out>
+  </testcase>
+  <testcase name="mergeAndSelfRegistrationSerializeWithEitherOperatorIdOrder(boolean, boolean)[1]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.267">
+    <system-out><![CDATA[2026-10-25T21:20:07.523+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:07.532+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:07.532+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:07.739+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004008 openid=merge-member-wx
+]]></system-out>
+  </testcase>
+  <testcase name="mergeAndSelfRegistrationSerializeWithEitherOperatorIdOrder(boolean, boolean)[2]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.285">
+    <system-out><![CDATA[2026-10-25T21:20:07.789+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:07.801+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:07.802+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:08.014+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004008 openid=merge-member-wx
+]]></system-out>
+  </testcase>
+  <testcase name="mergeAndSelfRegistrationSerializeWithEitherOperatorIdOrder(boolean, boolean)[3]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.28">
+    <system-out><![CDATA[2026-10-25T21:20:08.075+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:08.083+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:08.083+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:08.292+08:00  WARN 76174 --- [loopbase] [-auto-5-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004008 openid=merge-member-wx
+]]></system-out>
+  </testcase>
+  <testcase name="mergeAndSelfRegistrationSerializeWithEitherOperatorIdOrder(boolean, boolean)[4]" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.31">
+    <system-out><![CDATA[2026-10-25T21:20:08.356+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:08.365+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:08.365+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:08.594+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004008 openid=merge-member-wx
+]]></system-out>
+  </testcase>
+  <testcase name="twoIndependentPlatformSessionsProduceOneProfileWithoutOverwritingName" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.313">
+    <system-out><![CDATA[2026-10-25T21:20:08.666+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:08.673+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:08.673+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:08.902+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004003 openid=two-enter-wx
+]]></system-out>
+  </testcase>
+  <testcase name="duplicateVerifiedProviderResponsesStillCommitOneAuthorizationOutsideProviderTransaction" classname="com.loopbase.channel.member.MemberConcurrencyIT" time="0.273">
+    <system-out><![CDATA[2026-10-25T21:20:08.980+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-25T21:20:08.988+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-25T21:20:08.989+08:00  INFO 76174 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T21:20:09.218+08:00  WARN 76174 --- [loopbase] [o-auto-5-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800004001 openid=concurrent-auth-wx
+]]></system-out>
+  </testcase>
+</testsuite>

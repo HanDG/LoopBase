@@ -1,0 +1,20 @@
+-------------------------------------------------------------------------------
+Test set: com.loopbase.channel.member.NotificationIT
+-------------------------------------------------------------------------------
+Tests run: 46, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 17.36 s <<< FAILURE! -- in com.loopbase.channel.member.NotificationIT
+com.loopbase.channel.member.NotificationIT.paginationAndLargeIdsAreStringsBeforeAnyPageConsumesThem -- Time elapsed: 1.004 s <<< ERROR!
+java.nio.file.NoSuchFileException: ../notes/wp5-3-evidence/id-http.json
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:218)
+	at java.base/java.nio.file.spi.FileSystemProvider.newOutputStream(FileSystemProvider.java:484)
+	at java.base/java.nio.file.Files.newOutputStream(Files.java:228)
+	at java.base/java.nio.file.Files.write(Files.java:3512)
+	at java.base/java.nio.file.Files.writeString(Files.java:3734)
+	at java.base/java.nio.file.Files.writeString(Files.java:3674)
+	at com.loopbase.channel.member.NotificationIT.paginationAndLargeIdsAreStringsBeforeAnyPageConsumesThem(NotificationIT.java:207)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

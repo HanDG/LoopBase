@@ -1,0 +1,29 @@
+{
+  "full_first": {
+    "tests": 769,
+    "failures": 0,
+    "errors": 1,
+    "skipped": 0,
+    "concrete_IT_reports": 23
+  },
+  "full_with_notification_rerun": {
+    "tests": 769,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "concrete_IT_reports": 23
+  },
+  "independent_extra_19": {
+    "tests": 19,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "concrete_IT_reports": 1
+  },
+  "independent_large_version_http": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

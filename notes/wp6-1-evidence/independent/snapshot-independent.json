@@ -1,0 +1,64 @@
+{
+  "clinic_patient": {
+    "rows": 3,
+    "sha256": "387315b9480fa1e75c61b64e09fb3671e8689b9435eacf2a4c5c79995edcebd7"
+  },
+  "patient_history": {
+    "rows": 3,
+    "sha256": "81ecf3a8185d6744dadac0857f1f9b955e21122a134aa5bf6ccf7882483c51f9"
+  },
+  "patient_operation": {
+    "rows": 2,
+    "sha256": "e6dd53a53faaac6488f56b319f7c42735b5a3fe2c3c850ed1e3f2caa1412d743"
+  },
+  "clinic_opening": {
+    "rows": 1,
+    "sha256": "8c98e03ea1584341f04d5679b9133a0cc93540f3e362c71eea5bc5d8f9ea2e18"
+  },
+  "clinic_appointment": {
+    "rows": 6,
+    "sha256": "6ee25a443f28f1f5a4b29e7f249dbfb6b9384511650cc961a8c38afe0188031c"
+  },
+  "appointment_operation": {
+    "rows": 15,
+    "sha256": "27deaae0079daaeb43f50e705ab286aab4d78606aa5d5cd928dd193d3e3bf815"
+  },
+  "business_notice": {
+    "rows": 10,
+    "sha256": "ea7c897927c4d920a6f796220da6d8c4bba880a7134040589ba50ad617ec5aaa"
+  },
+  "notice_attempt": {
+    "rows": 9,
+    "sha256": "b6c9bbf2cd119ce34b39b8c58fd55988e379063f8257706dbd43359b8ceefc6b"
+  },
+  "notice_action": {
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "point_account": {
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "point_operation": {
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "point_entry": {
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "point_exchange_request": {
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "point_redemption": {
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "clinic_point_setting": {
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "appointments": "1|CANCELLED|2|\n2|CANCELLED|2|\n3|ARRIVED|3|2026-10-24\n4|NO_SHOW|2|\n5|CANCELLED|2|\n6|BOOKED|1|",
+  "migration": "9"
+}

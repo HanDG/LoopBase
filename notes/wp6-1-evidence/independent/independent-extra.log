@@ -1,0 +1,149 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------< [0;36mcom.loopbase:loopbase-backend[0;1m >--------------------[m
+[[1;34mINFO[m] [1mBuilding loopbase-backend 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:resources[m [1m(default-resources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Copying 24 resources from ../../../mnt/d/Project/LoopBase/backend/src/main/resources to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:testResources[m [1m(default-testResources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged source code[m.
+[[1;34mINFO[m] Compiling 3 source files with javac [debug parameters release 17] to target/test-classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m] Running com.loopbase.channel.member.[1mIndependentAppointmentIT[m
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-10-26T06:45:42.489+08:00  INFO 78963 --- [loopbase] [           main] c.l.c.member.IndependentAppointmentIT    : Starting IndependentAppointmentIT using Java 17.0.20.1 with PID 78963 (started by hermes in /tmp/wp61-independent-20261025/extra)
+2026-10-26T06:45:42.491+08:00  INFO 78963 --- [loopbase] [           main] c.l.c.member.IndependentAppointmentIT    : No active profile set, falling back to 1 default profile: "default"
+2026-10-26T06:45:43.435+08:00  INFO 78963 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-10-26T06:45:43.446+08:00  INFO 78963 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-26T06:45:43.447+08:00  INFO 78963 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-10-26T06:45:43.493+08:00  INFO 78963 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-10-26T06:45:43.494+08:00  INFO 78963 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 987 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-10-26T06:45:43.721+08:00  INFO 78963 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-26T06:45:43.928+08:00  INFO 78963 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-26T06:45:43.997+08:00  INFO 78963 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-26T06:45:44.093+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.062s)
+2026-10-26T06:45:44.139+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:44.144+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-26T06:45:46.780+08:00  INFO 78963 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 45001 (http) with context path '/'
+2026-10-26T06:45:46.804+08:00  INFO 78963 --- [loopbase] [           main] c.l.c.member.IndependentAppointmentIT    : Started IndependentAppointmentIT in 4.551 seconds (process running for 5.518)
+2026-10-26T06:45:46.931+08:00  INFO 78963 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-26T06:45:46.972+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.023s)
+2026-10-26T06:45:47.003+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:47.005+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:47.390+08:00  INFO 78963 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-26T06:45:47.391+08:00  INFO 78963 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-26T06:45:47.392+08:00  INFO 78963 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-10-26T06:45:47.559+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=585d12fb-e9ea-4332-95e8-84882e72fd50
+2026-10-26T06:45:48.021+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.010s)
+2026-10-26T06:45:48.036+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:48.037+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:48.323+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=7d3380e4-04bc-4f48-a8be-ca8ddc5d5479
+2026-10-26T06:45:48.414+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=4 phone=13800006102 openid=b484630f-e883-4cf8-b1ab-4ab6f0b98dde
+2026-10-26T06:45:49.194+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.008s)
+2026-10-26T06:45:49.208+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:49.209+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:49.446+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=a5a11ce1-7bc1-41cf-8ff8-a83368df9a99
+2026-10-26T06:45:50.052+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.008s)
+2026-10-26T06:45:50.064+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:50.065+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:50.296+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=b2a60a22-6ec4-4107-bdb1-84e15ef997c9
+2026-10-26T06:45:51.817+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-26T06:45:51.829+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:51.829+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:52.063+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=23ed5675-c584-4ad3-b6e4-fae357c66da6
+2026-10-26T06:45:52.255+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.009s)
+2026-10-26T06:45:52.268+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:52.269+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:52.496+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-8] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=d7cffc28-d523-493f-83d0-e24ea55ec86c
+2026-10-26T06:45:52.665+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.008s)
+2026-10-26T06:45:52.681+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:52.682+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:52.924+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=b219c774-9dd1-4549-85ff-0aabb8424400
+2026-10-26T06:45:53.061+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-26T06:45:53.071+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:53.071+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:53.306+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=611a1ee3-7501-4cbd-8a61-6d6c8062c9dc
+2026-10-26T06:45:53.473+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.006s)
+2026-10-26T06:45:53.484+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:53.485+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:53.725+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=49745fcf-9260-4af0-8f54-4b427e6ca343
+2026-10-26T06:45:53.953+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.006s)
+2026-10-26T06:45:53.967+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:53.967+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:54.207+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=f4ea8c16-fb2a-47d2-baa1-33d76fa748dc
+2026-10-26T06:45:54.407+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.006s)
+2026-10-26T06:45:54.421+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:54.421+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:54.651+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=e0de44b4-d029-4159-ae81-1e399fee1f79
+2026-10-26T06:45:54.814+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.007s)
+2026-10-26T06:45:54.827+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:54.828+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:55.065+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=c38e2af9-3563-4975-9efa-c356263155c9
+2026-10-26T06:45:55.241+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.007s)
+2026-10-26T06:45:55.252+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:55.252+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:55.500+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=9ec1f503-6f3f-4575-8dc8-aff0c330ac64
+2026-10-26T06:45:55.722+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.007s)
+2026-10-26T06:45:55.733+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:55.733+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:55.978+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=e00c989f-9748-4c16-8660-17f52a8ceb3c
+2026-10-26T06:45:56.181+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.004s)
+2026-10-26T06:45:56.194+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:56.195+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:56.419+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=80be4109-ccd5-460c-9753-7c75d2f6a737
+2026-10-26T06:45:56.634+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-26T06:45:56.644+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:56.644+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:56.853+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=8a3ee562-2329-4db9-802c-a1ec3fdde774
+2026-10-26T06:45:57.021+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-26T06:45:57.030+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:57.030+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:57.237+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=f9d80a6a-37c3-4501-b012-cf7ba775f7be
+2026-10-26T06:45:57.427+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.003s)
+2026-10-26T06:45:57.437+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:57.437+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:57.650+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=995fda8e-265e-4217-9896-e5f9e655092d
+2026-10-26T06:45:57.825+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 9 migrations (execution time 00:00.005s)
+2026-10-26T06:45:57.835+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 9
+2026-10-26T06:45:57.835+08:00  INFO 78963 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T06:45:58.055+08:00  WARN 78963 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006101 openid=17d7ba58-bfbe-44f9-a51f-c202768ccb08
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m19[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.28 s -- in com.loopbase.channel.member.[1mIndependentAppointmentIT[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 19, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  23.791 s
+[[1;34mINFO[m] Finished at: 2026-10-26T06:46:00+08:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

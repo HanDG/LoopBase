@@ -1,0 +1,18 @@
+{
+  "a" : {
+    "actorId" : "9007199254740992",
+    "tenantId" : "9007199254740992",
+    "role" : "OWNER",
+    "timeZone" : "Asia/Shanghai",
+    "now" : "2026-10-25T21:20:42.136704+08:00[Asia/Shanghai]",
+    "today" : "2026-10-25"
+  },
+  "b" : {
+    "actorId" : "9007199254740992",
+    "tenantId" : "9007199254740993",
+    "role" : "OWNER",
+    "timeZone" : "Asia/Shanghai",
+    "now" : "2026-10-25T21:20:42.151070+08:00[Asia/Shanghai]",
+    "today" : "2026-10-25"
+  }
+}

@@ -1,0 +1,5 @@
+PASS six writes x network/500/local-clear: actual WXML recovery reachable, same op/payload; successful POST/failed GET only re-reads.
+PASS 120 same-token in-flight POST boundaries, stale401/network cannot mutate view/token/navigation.
+PASS explicit confirmations/cancel, current scope-only pending, canonical large IDs, choose patient, role/empty-stack navigation and 409 draft preservation.
+PASS appointment Page self-check complete; no page timer exists.
+PASS appointment Page used independent HTTP JSON fixtures from /tmp, repository fixtures untouched.

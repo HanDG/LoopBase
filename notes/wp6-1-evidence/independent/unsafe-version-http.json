@@ -1,0 +1,107 @@
+{
+  "opening" : {
+    "configured" : true,
+    "timeZone" : "Asia/Shanghai",
+    "version" : "9007199254740993",
+    "durationMinutes" : "30",
+    "weekly" : [ [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ] ],
+    "closedDates" : [ ]
+  },
+  "detail" : {
+    "id" : "1",
+    "date" : "2026-10-28",
+    "time" : "10:00",
+    "timeZone" : "Asia/Shanghai",
+    "durationMinutes" : "30",
+    "state" : "BOOKED",
+    "version" : "9007199254740993",
+    "actualDate" : null,
+    "createdAt" : "2026-10-26 06:48:14.694601",
+    "overdue" : false,
+    "history" : [ {
+      "id" : "2",
+      "action" : "BOOK",
+      "recordedAt" : "2026-10-26 06:48:14.697652",
+      "actor" : "客户本人",
+      "before" : null,
+      "after" : {
+        "id" : "1",
+        "date" : "2026-10-28",
+        "time" : "10:00",
+        "state" : "BOOKED",
+        "overdue" : false,
+        "version" : "1",
+        "timeZone" : "Asia/Shanghai",
+        "createdAt" : "2026-10-26 06:48:14.694601",
+        "actualDate" : null,
+        "durationMinutes" : "30"
+      }
+    } ],
+    "historyHasMore" : false,
+    "nextHistoryId" : null
+  },
+  "changed" : {
+    "id" : "1",
+    "patientId" : "1",
+    "date" : "2026-10-28",
+    "time" : "11:00",
+    "timeZone" : "Asia/Shanghai",
+    "durationMinutes" : "30",
+    "state" : "BOOKED",
+    "version" : "9007199254740994",
+    "actualDate" : null,
+    "createdAt" : "2026-10-26 06:48:14.694601",
+    "patientName" : "本人客户",
+    "overdue" : false
+  },
+  "newOpening" : {
+    "configured" : true,
+    "timeZone" : "Asia/Shanghai",
+    "version" : "9007199254740994",
+    "durationMinutes" : "30",
+    "weekly" : [ [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ], [ {
+      "end" : "17:00",
+      "start" : "09:00"
+    } ] ],
+    "closedDates" : [ ]
+  }
+}

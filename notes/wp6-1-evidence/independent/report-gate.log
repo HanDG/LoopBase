@@ -1,0 +1,4 @@
+backend-pg-tests: PostgreSQL 预检通过（loopbase-pg 运行中 / loopbase_test 可连 / 55432 可通）
+backend-pg-tests: 排除抽象基类/接口（不进入预期集合）: com.loopbase.kernel.identity.AbstractPostgresIT
+backend-pg-tests: 预期集成测试类 23 个（逐类核对 surefire 报告）
+backend-pg-tests: 通过——预期 23 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 769
