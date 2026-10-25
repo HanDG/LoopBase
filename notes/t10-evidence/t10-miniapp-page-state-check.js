@@ -10,6 +10,7 @@ const fs = require('fs');
 const store = {};
 const requests = [];
 const exchangeBellRequests = [];
+const appointmentSummaryRequests = [];
 const launches = [];
 const navigations = [];
 let pageDef;
@@ -19,7 +20,7 @@ global.wx = {
   getStorageSync: key => store[key] || '',
   setStorageSync: (key, value) => { store[key] = value; },
   removeStorageSync: key => { delete store[key]; },
-  request: options => options.url.endsWith('/api/clinic/exchange-context') ? exchangeBellRequests.push(options) : requests.push(options),
+  request: options => options.url.endsWith('/api/clinic/appointment-summary') ? appointmentSummaryRequests.push(options) : options.url.endsWith('/api/clinic/exchange-context') ? exchangeBellRequests.push(options) : requests.push(options),
   reLaunch: options => launches.push(options.url),
   navigateTo: options => navigations.push(options.url),
   navigateBack: () => {},

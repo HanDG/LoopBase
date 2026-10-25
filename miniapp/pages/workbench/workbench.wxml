@@ -27,6 +27,7 @@
   <!-- 当前首流：只展示已接通的客户资料入口。 -->
   <view class="workbench-page__card" wx:elif="{{state === 'ready'}}">
     <view class="workbench-page__title">工作台</view>
+    <view class="visit-summary"><view class="workbench-page__title">当天来诊</view><block wx:if="{{visitSummary}}"><view>待来诊 {{visitSummary.appointmentCount}} 笔 · {{visitSummary.customerCount}} 位客户</view><view wx:for="{{visitSummary.items}}" wx:key="id">{{item.time}} · {{item.patientName}} · 预计 {{item.durationMinutes}} 分钟</view></block><view wx:else>{{visitError || '正在读取当天预约…'}}</view><button class="workbench-page__button workbench-page__button--primary" aria-label="诊所预约" bindtap="openVisits">查看预约 / 登记单次来诊</button></view>
     <view class="workbench-page__placeholder">客户资料与推荐登记</view>
     <button class="workbench-page__button workbench-page__button--primary" aria-label="登记客户" bindtap="registerPatient">＋ 登记客户</button>
     <button class="workbench-page__button" aria-label="查找客户" bindtap="openPatients">查找客户</button>

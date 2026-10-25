@@ -1,0 +1,2 @@
+PASS member-home new visit summary: stale success/401/403/500 after every owner boundary has no effect; current401 clears private summary.
+PASS workbench new visit summary: stale success/401/403/500 after every owner boundary has no effect; current401 clears private summary.

@@ -6,6 +6,7 @@
     "pages/member-points/member-points",
     "pages/exchanges/exchanges",
     "pages/notices/notices",
+    "pages/appointments/appointments",
     "pages/login-confirm/login-confirm",
     "pages/tenants/tenants",
     "pages/workbench/workbench",

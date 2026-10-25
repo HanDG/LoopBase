@@ -133,8 +133,8 @@ for (const member of [true, false]) {
 console.log('PASS empty-stack back uses the role home; both roles with a source page still navigate back normally.');
 
 require('../../miniapp/pages/workbench/workbench.js');const workbench = Object.assign({}, definition, { data: structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } });
-reset();workbench.onShow();reply({ kind: 'TENANT', roleType: 'OWNER', tenantName: '甲' });const bell = requests.at(-1);assert.ok(bell.url.endsWith('/exchange-context'));
+reset();workbench.onShow();reply({ kind: 'TENANT', roleType: 'OWNER', tenantName: '甲' });const bell = requests.findLast(r => r.url.endsWith('/exchange-context'));assert.ok(bell);
 workbench.onHide();workbench.onShow();const oldView = structuredClone(workbench.data);reply({ openCount: '999' }, 200, bell);assert.deepEqual(workbench.data, oldView);reply({}, 401, bell);assert.equal(storage.get(config.storage.token), 'same-token');
-reply({ kind: 'TENANT', roleType: 'OWNER', tenantName: '甲' });reply({ openCount: '1' });assert.equal(workbench.data.exchangeCount, '1');
+reply({ kind: 'TENANT', roleType: 'OWNER', tenantName: '甲' });reply({ openCount: '1' }, 200, requests.findLast(r => r.url.endsWith('/exchange-context')));assert.equal(workbench.data.exchangeCount, '1');
 workbench.openExchanges();assert.ok(navigation.at(-1).url.includes('/pages/exchanges/exchanges'));
 console.log('PASS real workbench bell reads one request count, has an actual entry, and stale count/401 cannot repaint or clear a new session.');

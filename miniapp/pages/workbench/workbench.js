@@ -53,7 +53,7 @@ Page({
       return;
     }
     this.setData({ state: 'loading', errorMessage: '', tenantName: '', roleType: '',
-      isOwner: false, canConfirmLogin: false });
+      isOwner: false, canConfirmLogin: false, visitSummary: null, visitError: '' });
     request({
       url: '/api/me',
       isCurrent: () => this._isCurrent(gen, token),
@@ -75,6 +75,7 @@ Page({
           canConfirmLogin: me.canConfirmLogin === true
         });
         if (me.roleType === 'OWNER') this.loadExchangeBell(gen, token);
+        this.loadVisits(gen, token);
       },
       fail: res => {
         if (!this._canHandleFailure(res, gen, token)) return;
@@ -97,6 +98,11 @@ Page({
       else this.setData({ exchangeCount: null });
     } });
   },
+  loadVisits(gen, token) {
+    this.setData({ visitSummary: null, visitError: '' });
+    request({ url: '/api/clinic/appointment-summary', isCurrent: () => this._isCurrent(gen, token), success: value => { if (this._isCurrent(gen, token)) this.setData({ visitSummary: value }); }, fail: res => { if (!this._canHandleFailure(res, gen, token)) return;this.setData({ visitSummary: null, visitError: '当天预约暂时无法读取，请从预约页重新核对。', ...([401,403].includes(res.statusCode) ? { state: 'error', isOwner: false, errorMessage: '诊所访问已变化，请重新进入。' } : {}) }); } });
+  },
+  openVisits() { if (this._visible && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/appointments/appointments' }); } },
   openNotices() { if (this._visible && this.data.isOwner && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/notices/notices?member=0' }); } },
   openExchanges() {
     if (!this._visible || !this.data.isOwner || this.data.state !== 'ready') return;

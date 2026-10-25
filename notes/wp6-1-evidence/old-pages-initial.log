@@ -1,0 +1,18 @@
+notes/wp3-2-evidence/member-home-page-check.cjs
+/mnt/d/Project/LoopBase/miniapp/pages/member-home/member-home.js:20
+    request({ url: '/api/member/appointment-summary', isCurrent: () => this.owns(ctx), success: value => { if (this.owns(ctx)) this.setData({ visitSummary: value }); }, fail: res => { if (res.statusCode === 401 && this._visible && this._ctx === ctx && !wx.getStorageSync(config.storage.token)) ctx.token = '';if (!this.owns(ctx)) return;if ([401,403].includes(res.statusCode)) { this.clear();this.setData({ state: 'expired', errorMessage: '本人访问已失效，请重新进入。' }); }else this.setData({ visitSummary: null, visitError: '来诊安排暂时无法读取，请重新读取。' }); } });
+    ^
+
+ReferenceError: request is not defined
+    at Object.loadVisits (/mnt/d/Project/LoopBase/miniapp/pages/member-home/member-home.js:20:5)
+    at /mnt/d/Project/LoopBase/miniapp/pages/member-home/member-home.js:14:14
+    at Object.success (/mnt/d/Project/LoopBase/miniapp/utils/member-read.js:21:98)
+    at Object.success (/mnt/d/Project/LoopBase/miniapp/utils/request.js:32:17)
+    at reply (/mnt/d/Project/LoopBase/notes/wp3-2-evidence/member-view-harness.cjs:11:53)
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp3-2-evidence/member-home-page-check.cjs:4:11)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+
+Node.js v22.22.2

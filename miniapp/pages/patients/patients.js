@@ -38,7 +38,7 @@ Page({
       if (this._pending) { this._restorePending(); return; }
       if (this._accessPending) { this.loadDetail(this._accessPending.patientId); return; }
       if (same && this.data.view === 'form') return;
-      if (same && this._patientId && this.data.view === 'detail') { this.loadDetail(this._patientId); return; }
+      if (same && this._patientId && this.data.view === 'detail') { this.loadDetail(this._patientId, this.data.tab); return; }
       if (this._startNew) { this._startNew = false; this.startNew(); }
       else { this.setData({ view: 'list' }); this.loadList(); }
     });
@@ -80,14 +80,18 @@ Page({
     if (!this._hasScope() || this.data.busy || !this._patientId) return;
     wx.navigateTo({ url: '/pages/points/points?patientId=' + this._patientId + (e.currentTarget.dataset.source ? '&tab=source' : '') });
   },
-  loadDetail(id) {
+  openVisits() {
+    if (!this._hasScope() || this.data.busy || !this._patientId) return;
+    const id = this._patientId;this._invalidate();wx.navigateTo({ url: '/pages/appointments/appointments?patientId=' + id });
+  },
+  loadDetail(id, tab = 'overview') {
     if (!this._hasScope()) return;
     this._patientId = id;
     this.setData({ view: 'detail', state: 'loading', patient: null, form: emptyForm(),
       unknown: false, busy: true, errorMessage: '', existingId: null, memberAccess: null, accessEditing: false, accessReason: '', accessUnknown: false });
     this._api('/api/clinic/patients/' + id, 'GET', null, p => {
       p.createdRoleLabel = roles[p.createdRole] || '登记人未补录';
-      this.setData({ state: 'ready', view: 'detail', patient: p, tab: 'overview', history: [], busy: false });
+      this.setData({ state: 'ready', view: 'detail', patient: p, tab, history: [], busy: false });
       if (this._accessPending && this._accessPending.patientId === id) { this.setData({ tab: 'access' }); this.loadAccess(); }
     });
   },

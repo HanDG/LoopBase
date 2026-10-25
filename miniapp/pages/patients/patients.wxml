@@ -16,6 +16,7 @@
     </block>
     <block wx:elif="{{view === 'detail' && patient}}">
       <view class="card"><view class="title">{{patient.name}}</view><text class="hint">{{patient.phone}}</text></view>
+      <view class="card"><text class="title">来诊安排</text><text class="hint">查看此客户预约，或登记一次单次来诊。</text><button aria-label="客户来诊安排" bindtap="openVisits">查看 / 登记预约</button></view>
       <view class="tabs"><button class="{{tab === 'overview' ? 'selected' : ''}}" data-tab="overview" bindtap="switchTab">概览</button><button class="{{tab === 'history' ? 'selected' : ''}}" data-tab="history" bindtap="switchTab">登记经过</button><button wx:if="{{isOwner}}" class="{{tab === 'access' ? 'selected' : ''}}" data-tab="access" bindtap="switchTab">本人访问</button><button aria-label="客户 Point" bindtap="openPoints">Point ›</button></view>
       <block wx:if="{{tab === 'overview'}}">
         <view class="card"><view class="section-heading"><text class="title">联系情况</text><button class="text-button" aria-label="记录联系情况" bindtap="editContact">记一句</button></view><text class="body">{{patient.note || '没有填写情况。'}}</text><text class="hint">{{patient.contactDate ? '约定联系：' + patient.contactDate : '未设置联系日期'}}</text></view>

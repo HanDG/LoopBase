@@ -15,6 +15,16 @@ public class NoticeEvents {
     private final ObjectMapper json;
     public NoticeEvents(JdbcTemplate db,ObjectMapper json){this.db=db;this.json=json;}
     @Transactional(propagation=Propagation.MANDATORY)
+    public void appointment(long tenant,long operation) {
+        var row=db.queryForMap("SELECT o.action,o.appointment_id,o.patient_id,o.recorded_at,o.before_data,a.identity_id,a.starts_at,a.duration_minutes,a.status FROM appointment_operation o JOIN clinic_appointment a ON a.id=o.appointment_id AND a.tenant_id=o.tenant_id WHERE o.id=? AND o.tenant_id=?",operation,tenant);
+        String action=row.get("action").toString();
+        String title=switch(action){case "BOOK"->"预约成功";case "RESCHEDULE"->"预约时间已更改";case "CANCEL"->"预约已取消";default->throw new IllegalStateException("Unsupported appointment notice");};
+        var value=row.get("starts_at");var instant=value instanceof java.time.OffsetDateTime at?at.toInstant():((java.sql.Timestamp)value).toInstant();var start=instant.atZone(java.time.ZoneId.of("Asia/Shanghai"));
+        var content=json.createObjectNode().put("title",title).put("appointmentId",row.get("appointment_id").toString()).put("date",start.toLocalDate().toString()).put("time",start.toLocalTime().toString()).put("durationMinutes",row.get("duration_minutes").toString()).put("timeZone","Asia/Shanghai").put("appointmentState",row.get("status").toString());
+        if(action.equals("RESCHEDULE"))try{var before=json.readTree(row.get("before_data").toString());content.put("previousDate",before.path("date").asText()).put("previousTime",before.path("time").asText());}catch(Exception e){throw new IllegalStateException(e);}
+        db.update("INSERT INTO business_notice(tenant_id,appointment_operation_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id,recorded_at) VALUES (?,?,?,?,'MEMBER',?,?::jsonb,'APPOINTMENT',?,?)",tenant,operation,row.get("patient_id"),row.get("identity_id"),"APPOINTMENT_"+action,content.toString(),row.get("appointment_id"),row.get("recorded_at"));
+    }
+    @Transactional(propagation=Propagation.MANDATORY)
     public void record(long tenant,long operation) {
         var op=db.queryForMap("SELECT kind,exchange_patient_id,request_id,redemption_id FROM point_operation WHERE tenant_id=? AND id=?",tenant,operation);
         String kind=op.get("kind").toString();

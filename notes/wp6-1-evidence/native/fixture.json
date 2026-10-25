@@ -1,0 +1,9 @@
+{
+  "database": "loopbase_wp61_20261025",
+  "port": 18961,
+  "patients": [
+    "1",
+    "2"
+  ],
+  "businessRecordsSeeded": false
+}

@@ -105,6 +105,7 @@ Page({
     if (!this.owns(this._ctx) || this.data.busy || !this.data.detail) return;
     const t = this.data.detail.latestTarget;if (!t || !links.valid(t.id)) return;
     let url;
+    if (t.type === 'APPOINTMENT') url = '/pages/appointments/appointments?member=' + (this._member ? '1' : '0') + '&id=' + t.id;
     if (t.type === 'ENTRY') url = this._member ? '/pages/member-points/member-points?entryId=' + t.id : links.valid(t.patientId) ? '/pages/points/points?entryId=' + t.id + '&patientId=' + t.patientId + '&noticeId=' + this._id : null;
     if (['REQUEST', 'REDEMPTION'].includes(t.type)) url = '/pages/exchanges/exchanges?member=' + (this._member ? '1' : '0') + '&' + (t.type === 'REQUEST' ? 'requestId=' : 'redemptionId=') + t.id;
     if (url) this.move(url + (this._scene ? '&scene=' + encodeURIComponent(this._scene) : ''));
