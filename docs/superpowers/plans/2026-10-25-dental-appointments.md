@@ -1,6 +1,6 @@
 # WP6.1：单次预约与开放范围实施子计划及验收用例
 
-日期：2026-10-25。版本：v0.1。状态：**待非作者独立计划复审，未改应用代码/DDL，新增用例全部待执行**。起点 `47263b8b1ff1e4e8a51062854c85ef8f22bf7229`，main/clean。根 Codex 为本轮计划及证据唯一写入者，工具 Codex，模型沿会话配置（未取得具体 ID，不补造），非独立放行者。用户要求先展开子计划和验收用例、交独立子 Agent 复审，通过后再开发；计划 PASS 不等于实现或现场通过。
+日期：2026-10-25。版本：v0.1。状态：**非作者 Astra/xhigh 独立计划 PASS，无未闭合实质问题；未改应用代码/DDL，55组新增用例全部待执行**。已审正文固定于 `ad836bd729d07e326830e0490eb86f0dc862d2ac`，原始文件SHA256及核查见[独立报告](../../../notes/2026-10-25-wp6-1-plan-independent-review.md)；本次仅同步状态，不改已审规则/用例。起点 `47263b8b1ff1e4e8a51062854c85ef8f22bf7229`，main/clean。根 Codex 为本轮计划及证据唯一写入者，工具 Codex，模型沿会话配置（未取得具体 ID，不补造），非独立放行者。用户要求先展开子计划和验收用例、交独立子 Agent 复审，通过后再开发；计划 PASS 不等于实现或现场通过。
 
 依据：[校准路线 C2/WP6.1](2026-09-06-business-path-to-gate-one.md)、[需求 §3/6/9](../../../notes/2026-10-08-business-requirements.md)、[UI/UX §3–5](../../../notes/2026-10-09-business-design.md)、[补充契约 v0.3 §3–4/6–8](../specs/2026-10-09-dental-business-contract.md)、已通过身份 v19.1 / 内核 v19、[协作规划](2026-09-07-agent-development-workflow.md)。界面称“客户”，Patient/Member 技术名称保留。
 
