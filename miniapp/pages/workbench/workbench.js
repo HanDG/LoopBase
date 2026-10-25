@@ -97,6 +97,7 @@ Page({
       else this.setData({ exchangeCount: null });
     } });
   },
+  openNotices() { if (this._visible && this.data.isOwner && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/notices/notices?member=0' }); } },
   openExchanges() {
     if (!this._visible || !this.data.isOwner || this.data.state !== 'ready') return;
     this._invalidate();wx.navigateTo({ url: '/pages/exchanges/exchanges' });

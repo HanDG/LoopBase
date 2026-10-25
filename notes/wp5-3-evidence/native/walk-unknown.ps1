@@ -1,0 +1,52 @@
+. (Join-Path $PSScriptRoot 'tools.ps1')
+$NativeProject=$NativeProjects.owner
+Native-Nav '/pages/workbench/workbench'
+Native-State 'ready'
+Native-Find '13800009001'
+Native-Tap 'button[aria-label="客户 Point"]'
+Native-State 'ready'
+Native-Tap 'button[aria-label="补加 Point"]'
+Native-Input 'input[aria-label="调整 Point 数量"]' '1'
+Native-Input 'textarea[aria-label="调整原因"]' '模拟发送未知结果的实际保存，不是消费数据'
+Native-Tap 'button[aria-label="保存 Point"]'
+Native-State 'ready'
+Native-Nav '/pages/workbench/workbench'
+Native-State 'ready'
+Native-Tap 'button[aria-label="通知情况"]'
+Native-State 'ready'
+$items=Native-Data 'items'
+Native-Assert ($items.Count -eq 1 -and $items[0].state -eq 'UNKNOWN') 'One fake provider UNKNOWN notice needs separate contact'
+Native-Tap ('.notice-row[data-id="'+$items[0].id+'"]')
+Native-State 'ready'
+Native-Assert ((Native-Data 'detail').attempts.Count -eq 1) 'No automatic retry after unknown outcome'
+Native-Tap 'button[data-action="retry"]'
+Native-Tap 'button[aria-label="确认通知操作"]'
+Native-Assert ((Native-Data 'errorMessage') -match '核实') 'Unknown retry requires written verification'
+Native-Input 'textarea[aria-label="联系备注或核实依据"]' '已电话核实未收到；仅为本地模拟'
+Invoke-Native 'automation_wx_api' @('--action','mock','--method','request','--result-file',(Join-Path $PSScriptRoot '../../wp5-2-evidence/native/write-unavailable.json'))|Out-Null
+try{Confirm-Tap 'button[aria-label="确认通知操作"]';Native-Assert ((Native-Data 'unknown') -eq $true) 'Controlled500 keeps original retry operation pending'}
+finally{Invoke-Native 'automation_wx_api' @('--action','restore','--method','request')|Out-Null}
+Native-Screen '08-owner-visible-reconcile.png'
+Native-Tap 'button[aria-label="核对本次通知操作"]'
+Native-State 'ready'
+Native-Tap 'button[aria-label="刷新通知"]'
+Native-State 'ready'
+Native-Assert ((Native-Data 'detail').attempts.Count -eq 2 -and (Native-Data 'detail').state -eq 'UNKNOWN') 'Explicit original-op reconciliation creates only one additional fake attempt'
+Native-Tap 'button[data-action="contact"]'
+Native-Input 'textarea[aria-label="联系备注或核实依据"]' '已微信联系，内部13911112222'
+Confirm-Tap 'button[aria-label="确认通知操作"]'
+Native-Assert ((Native-Data 'detail').state -eq 'UNKNOWN' -and !(Native-Data 'detail').needsContact) 'Contact ends follow-up without changing UNKNOWN into delivered'
+Native-Screen '09-contact-keeps-original-unknown.png'
+Native-Tap 'button[aria-label="通知首页"]'
+Native-Page 'pages/workbench/workbench'
+Native-State 'ready'
+Native-Assert ((Native-Data 'exchangeCount') -ceq '1') 'Contact/read/retry did not close or multiply pending exchange'
+$NativeProject=$NativeProjects.customer
+Native-Nav '/pages/notices/notices?member=1&scene=clinic-a'
+Native-State 'ready'
+$n=(Native-Data 'items')[0]
+Native-Tap ('.notice-row[data-id="'+$n.id+'"]')
+Native-State 'ready'
+Native-Assert (((Native-Data 'detail')|ConvertTo-Json -Depth 20) -notmatch '13911112222|actions|UNKNOWN|核实') 'Customer cannot see internal diagnosis or contact notes'
+Native-Screen '10-customer-change-no-internal-details.png'
+'PASS D04 native unknown verification, visible500 reconciliation, original-op retry, contact audit and unchanged application. Mock prevented original HTTP; actual lost-success replay is backend-tested.'

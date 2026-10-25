@@ -1,0 +1,71 @@
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Wrong customer deep link returns empty DTO (DevTools represents null as empty object)
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Same person in clinicB cannot read clinicA history
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Cross-tenant direct notice link denied
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Dentist workbench does not gain owner notification management
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: Direct dentist notification route fails closed
+[wechatide] skill-call: client=Codex tool=simulator_screenshot
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS: OWNER empty-stack back returns workbench, not customer home
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_navigate
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_element_action
+[wechatide] skill-call: client=Codex tool=automation_runtime_info
+[wechatide] skill-call: client=Codex tool=automation_page_action
+[wechatide] skill-call: client=Codex tool=automation_page_action
+PASS D05 final-source wrong-person/two-clinic/dentist isolation and both empty-stack returns; combined with walk-access.log owner latest and authorized deep-link return.

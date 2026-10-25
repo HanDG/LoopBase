@@ -186,6 +186,12 @@ class LoginConfirmationIT extends AbstractPostgresIT {
      */
     private LockTxn holdLockThen(String lockSql, String updateSql, String relation,
                                  long minWaiters, CountDownLatch locked, long commitDelayMillis) {
+        return holdLockThen(lockSql, updateSql, relation, minWaiters, locked, commitDelayMillis, null);
+    }
+
+    private LockTxn holdLockThen(String lockSql, String updateSql, String relation,
+                                 long minWaiters, CountDownLatch locked, long commitDelayMillis,
+                                 String expiryProbe) {
         List<Throwable> failures = new CopyOnWriteArrayList<>();
         Thread t = new Thread(() -> {
             try (Connection conn = openConnection()) {
@@ -197,7 +203,23 @@ class LoginConfirmationIT extends AbstractPostgresIT {
                     }
                     locked.countDown();
                     awaitNBlockedOnOurLock(st, relation, minWaiters);
-                    if (commitDelayMillis > 0) {
+                    if (expiryProbe != null) {
+                        // A fixed Java sleep does not prove that the database's clock crossed its deadline.
+                        long began = System.nanoTime();
+                        while (true) {
+                            boolean expired;
+                            try (ResultSet probe = st.executeQuery(expiryProbe)) {
+                                assertTrue(probe.next(), "过期探针必须命中本次确认记录");
+                                expired = probe.getBoolean("is_expired");
+                                if (expired) System.out.println("CLOCK_BOUNDARY db=" + probe.getString("current_time")
+                                        + " expires=" + probe.getString("deadline") + " monotonicMs="
+                                        + TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - began));
+                            }
+                            if (expired) break;
+                            assertTrue(System.nanoTime() - began < TimeUnit.SECONDS.toNanos(30), "等待数据库实际过期超过30秒");
+                            Thread.sleep(20);
+                        }
+                    } else if (commitDelayMillis > 0) {
                         Thread.sleep(commitDelayMillis);
                     }
                 }
@@ -1098,8 +1120,8 @@ class LoginConfirmationIT extends AbstractPostgresIT {
         String wrongCode = "000000".equals(code) ? "999999" : "000000";
         String restrictedToken = (String) initiation.get("token");
 
-        // 每段：过期缩至 4s → 钉确认行（探测到该语句阻塞后逗留 4.5s 才提交，提交必晚于
-        // expires_at——逗留起点 = 语句已阻塞 ≥ 语句发出时刻 > 缩短时刻，恒不等式成立）
+        // 每段：过期缩至4s→钉确认行→探测到语句真实阻塞→同连接确认DB时钟已经越过原期限才提交。
+        // 不修改期限来制造过期，否则旧版绑定Java时间的错误实现也可能通过。
         // → 语句发出（锁前读见 PENDING 未过期）→ 阻塞在持锁者的行锁上（中语句）→
         // 释放后 EPQ 重评估拒绝
         List<ResponseEntity<Map<String, Object>>> correct = new CopyOnWriteArrayList<>();
@@ -1118,7 +1140,10 @@ class LoginConfirmationIT extends AbstractPostgresIT {
                             + "' FOR UPDATE",
                     "UPDATE login_confirmation SET fail_count = fail_count WHERE pc_attempt_id = '"
                             + attemptId + "'",
-                    "login_confirmation", 1, locked, 4_500L);
+                    "login_confirmation", 1, locked, 0L,
+                    "SELECT clock_timestamp()::text AS current_time, expires_at::text AS deadline, "
+                            + "clock_timestamp() >= expires_at AS is_expired FROM login_confirmation WHERE pc_attempt_id = '"
+                            + attemptId + "'");
             assertTrue(locked.await(5, TimeUnit.SECONDS), "持锁事务未就绪");
 
             List<Throwable> failures = new CopyOnWriteArrayList<>();
@@ -1134,6 +1159,8 @@ class LoginConfirmationIT extends AbstractPostgresIT {
             caller.join(20_000);
             assertTrue(txn.failures().isEmpty(), "持锁事务不得异常: " + txn.failures());
             assertEquals(List.of(), failures, "被测调用线程无异常");
+            assertEquals(List.of("PENDING"), confirmationField(attemptId, "status"), "本段过期更新不得迁移状态");
+            assertEquals(List.of("0"), confirmationField(attemptId, "fail_count::text"), "本段过期错码不得计失败");
         }
         assertEquals(1, correct.size(), "正码确认恰一笔响应");
         assertEquals(1, wrong.size(), "错码确认恰一笔响应");

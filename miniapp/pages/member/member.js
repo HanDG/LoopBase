@@ -1,5 +1,6 @@
 const config = require('../../config.js');
 const request = require('../../utils/request.js');
+const noticeLink = require('../../utils/notice-link.js');
 const operation = () => Date.now().toString(36) + '_' + Math.random().toString(36).slice(2) + '_' + Math.random().toString(36).slice(2);
 
 Page({
@@ -9,7 +10,7 @@ Page({
   _generation: 0,
   _visible: false,
   _flow: null,
-  onLoad(options) { this._chooseClinic = options && options.choose === '1'; this.changeScene(options && options.scene || ''); },
+  onLoad(options) { this._chooseClinic = options && options.choose === '1'; this.changeScene(options && options.scene || '');this._noticeId = noticeLink.id(options); },
   onShow() { this._visible = true; },
   onHide() { this._invalidate(); },
   onUnload() { this._invalidate(); },
@@ -20,6 +21,7 @@ Page({
       phoneAttempt, phoneButtons: [{ attempt: phoneAttempt }] });
   },
   changeScene(scene) {
+    if (this.data.scene && this.data.scene !== scene) this._noticeId = '';
     const visible = this._visible;
     this._invalidate(); this._visible = visible; this.setData({ scene });
   },
@@ -134,7 +136,7 @@ Page({
     this.setData({ busy: true, state: 'reading', errorMessage: '' });
     this._api(ctx, '/api/member/me', 'GET', null, true, me => {
       this.setData({ busy: false, state: 'ready', me, name: '', errorMessage: '' });
-      if (this._owns(ctx)) wx.redirectTo({ url: '/pages/member-home/member-home?scene=' + encodeURIComponent(ctx.scene), fail: () => {
+      if (this._owns(ctx)) wx.redirectTo({ url: this._noticeId ? noticeLink.page(this._noticeId, true, ctx.scene) : '/pages/member-home/member-home?scene=' + encodeURIComponent(ctx.scene), fail: () => {
         if (this._owns(ctx)) this.setData({ busy: false, state: 'read-error', me: null, errorMessage: '资料已关联，暂时无法打开首页。请重新读取后重试。' });
       } });
     }, res => {
@@ -170,11 +172,13 @@ Page({
   },
   chooseClinic(e) { this._chooseClinic = false; this.changeScene(e.currentTarget.dataset.scene); this.reconnect(); },
   cancel() {
+    this._noticeId = '';
     const submitted = this.data.busy;
     this._invalidate(); this._visible = true;
     if (submitted) this.setData({ errorMessage: '已返回。如刚才已提交，可重新登录核对结果。' });
   },
   logout() {
+    this._noticeId = '';
     const token = wx.getStorageSync(config.storage.token);
     this._invalidate(); this._visible = true;
     if (token) request({ url: '/api/session/logout', method: 'POST', isCurrent: () => false, success() {}, fail() {} });

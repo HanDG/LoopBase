@@ -36,6 +36,7 @@
       class="workbench-page__button workbench-page__button--primary"
       bindtap="openStaff">员工管理</button>
     <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="Point 查看权限" bindtap="openPointSettings">Point 查看权限</button>
+    <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="通知情况" bindtap="openNotices">通知情况</button>
     <button
       wx:if="{{canConfirmLogin}}"
       class="workbench-page__button"

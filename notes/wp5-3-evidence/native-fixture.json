@@ -1,0 +1,10 @@
+{
+  "database": "loopbase_wp53_20261025",
+  "port": 18953,
+  "patients": [
+    "1",
+    "2",
+    "3"
+  ],
+  "pointOrNoticeSeeded": false
+}

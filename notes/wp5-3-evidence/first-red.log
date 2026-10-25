@@ -1,0 +1,126 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------< [0;36mcom.loopbase:loopbase-backend[0;1m >--------------------[m
+[[1;34mINFO[m] [1mBuilding loopbase-backend 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:resources[m [1m(default-resources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Copying 1 resource from src/main/resources to target/classes
+[[1;34mINFO[m] Copying 21 resources from src/main/resources to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:testResources[m [1m(default-testResources)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] skip non existing resourceDirectory /mnt/d/Project/LoopBase/backend/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged source code[m.
+[[1;34mINFO[m] Compiling 29 source files with javac [debug parameters release 17] to target/test-classes
+[[1;34mINFO[m] /mnt/d/Project/LoopBase/backend/src/test/java/com/loopbase/channel/auth/MiniappAuthIT.java: Some input files use unchecked or unsafe operations.
+[[1;34mINFO[m] /mnt/d/Project/LoopBase/backend/src/test/java/com/loopbase/channel/auth/MiniappAuthIT.java: Recompile with -Xlint:unchecked for details.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m] Running com.loopbase.channel.member.[1mNotificationIT[m
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-10-25T07:24:44.099+08:00  INFO 49507 --- [loopbase] [           main] c.l.channel.member.NotificationIT        : Starting NotificationIT using Java 17.0.20.1 with PID 49507 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-10-25T07:24:44.105+08:00  INFO 49507 --- [loopbase] [           main] c.l.channel.member.NotificationIT        : No active profile set, falling back to 1 default profile: "default"
+2026-10-25T07:24:49.929+08:00  INFO 49507 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-10-25T07:24:49.964+08:00  INFO 49507 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-25T07:24:49.964+08:00  INFO 49507 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-10-25T07:24:50.065+08:00  INFO 49507 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-10-25T07:24:50.066+08:00  INFO 49507 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 5900 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-10-25T07:24:50.726+08:00  INFO 49507 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-25T07:24:51.259+08:00  INFO 49507 --- [loopbase] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@67c21bf
+2026-10-25T07:24:51.271+08:00  INFO 49507 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-25T07:24:51.370+08:00  INFO 49507 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-25T07:24:51.664+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 7 migrations (execution time 00:00.208s)
+2026-10-25T07:24:51.692+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 7
+2026-10-25T07:24:51.696+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T07:24:55.593+08:00  INFO 49507 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 44711 (http) with context path '/'
+2026-10-25T07:24:55.604+08:00  INFO 49507 --- [loopbase] [           main] c.l.channel.member.NotificationIT        : Started NotificationIT in 12.646 seconds (process running for 18.101)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-25T07:24:57.641+08:00  INFO 49507 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-25T07:24:57.720+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 7 migrations (execution time 00:00.072s)
+2026-10-25T07:24:57.734+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 7
+2026-10-25T07:24:57.735+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T07:24:58.675+08:00  INFO 49507 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-25T07:24:58.675+08:00  INFO 49507 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-25T07:24:58.676+08:00  INFO 49507 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-10-25T07:24:59.013+08:00  WARN 49507 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800009001 openid=张三
+2026-10-25T07:24:59.505+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 7 migrations (execution time 00:00.064s)
+2026-10-25T07:24:59.517+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 7
+2026-10-25T07:24:59.518+08:00  INFO 49507 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-25T07:24:59.743+08:00  WARN 49507 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=2 phone=13800009001 openid=张三
+2026-10-25T07:24:59.993+08:00  WARN 49507 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800009002 openid=王五
+[[1;31mERROR[m] [1;31mTests [0;1mrun: [0;1m2[m, [1;31mFailures: [0;1;31m2[m, Errors: 0, Skipped: 0, Time elapsed: 19.77 s[1;31m <<< FAILURE![m -- in com.loopbase.channel.member.[1mNotificationIT[m
+[[1;31mERROR[m] com.loopbase.channel.member.NotificationIT.savedAdjustmentCreatesExactlyOnePrivateNoticeAndReplaysWithoutDuplicates -- Time elapsed: 3.784 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: {"error":"not_found","message":"资源不存在"} ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.member.NotificationIT.get(NotificationIT.java:44)
+	at com.loopbase.channel.member.NotificationIT.savedAdjustmentCreatesExactlyOnePrivateNoticeAndReplaysWithoutDuplicates(NotificationIT.java:59)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] com.loopbase.channel.member.NotificationIT.customerCannotReadAnotherCustomersNoticeOrOwnerManagement -- Time elapsed: 0.717 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: {"error":"not_found","message":"资源不存在"} ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.member.NotificationIT.get(NotificationIT.java:44)
+	at com.loopbase.channel.member.NotificationIT.customerCannotReadAnotherCustomersNoticeOrOwnerManagement(NotificationIT.java:65)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;31mERROR[m] [1;31mFailures: [m
+[[1;31mERROR[m] [1;31m  NotificationIT.customerCannotReadAnotherCustomersNoticeOrOwnerManagement:65->get:44 {"error":"not_found","message":"资源不存在"} ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31m  NotificationIT.savedAdjustmentCreatesExactlyOnePrivateNoticeAndReplaysWithoutDuplicates:59->get:44 {"error":"not_found","message":"资源不存在"} ==> expected: <200> but was: <404>[m
+[[1;34mINFO[m] 
+[[1;31mERROR[m] [1;31mTests run: 2, Failures: 2, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;31mBUILD FAILURE[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  40.759 s
+[[1;34mINFO[m] Finished at: 2026-10-25T07:25:00+08:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;31mERROR[m] Failed to execute goal [32morg.apache.maven.plugins:maven-surefire-plugin:3.2.5:test[m [1m(default-test)[m on project [36mloopbase-backend[m: [1;31mThere are test failures.[m
+[[1;31mERROR[m] [1;31m[m
+[[1;31mERROR[m] [1;31mPlease refer to /mnt/d/Project/LoopBase/backend/target/surefire-reports for the individual test results.[m
+[[1;31mERROR[m] [1;31mPlease refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.[m
+[[1;31mERROR[m] -> [1m[Help 1][m
+[[1;31mERROR[m] 
+[[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the [1m-e[m switch.
+[[1;31mERROR[m] Re-run Maven using the [1m-X[m switch to enable full debug logging.
+[[1;31mERROR[m] 
+[[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+[[1;31mERROR[m] [1m[Help 1][m http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

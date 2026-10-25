@@ -13,6 +13,7 @@ Page({
       });
     });
   },
+  openNotices() { if (this.owns(this._ctx) && !this.data.busy) this.move('/pages/notices/notices?member=1' + (this._scene ? '&scene=' + encodeURIComponent(this._scene) : '')); },
   openPoints() {
     if (!this._visible) return;
     if (this.data.state !== 'ready' || !this.owns(this._ctx)) { this.reload(); return; }

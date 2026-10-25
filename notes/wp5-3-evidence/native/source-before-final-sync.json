@@ -1,0 +1,242 @@
+[
+  {
+    "path": "miniapp/app.js",
+    "sha256": "1AB645C73BCEA61604F9CC4805A752AB9BA8FB66813D8C57CAD34328C0CE4109"
+  },
+  {
+    "path": "miniapp/app.json",
+    "sha256": "49B11A339319D57B76B1102196A217EA6AB4E1620764D83385A6A21A1DF8D987"
+  },
+  {
+    "path": "miniapp/project.config.json",
+    "sha256": "1F0366A2390C5577D299572FB2BB4838036140FEC71FF4A83D70B5C1E4367331"
+  },
+  {
+    "path": "miniapp/project.private.config.json",
+    "sha256": "972F8AB007DFD1A1698E23EB9F281461E0A4050DD3C24FE163B1130E620D0B14"
+  },
+  {
+    "path": "miniapp/pages/exchanges/exchanges.js",
+    "sha256": "B465624679C83E53B346C7877EA2AE2BF12D673EB12520B84B55829FC252908B"
+  },
+  {
+    "path": "miniapp/pages/exchanges/exchanges.json",
+    "sha256": "5A0136D1C6B425AE8AABA591C2427E27B8236A95A37FD1D8827CCA580BEB2BDF"
+  },
+  {
+    "path": "miniapp/pages/exchanges/exchanges.wxml",
+    "sha256": "CCF7BE72E652A4F80C1A9E8B2AC1C8A3DBC333B93C5B185FDC0AAB76FAEA6DC1"
+  },
+  {
+    "path": "miniapp/pages/exchanges/exchanges.wxss",
+    "sha256": "D04B9B253701D1DBAC4E9A8BA56C155272E756A307E9B31D9A50601B258A9127"
+  },
+  {
+    "path": "miniapp/pages/index/index.js",
+    "sha256": "DBB37B880FB92F0EA7E15892579D22653B38E0DCD321C6A7C7FF599DEFB765A3"
+  },
+  {
+    "path": "miniapp/pages/index/index.json",
+    "sha256": "69CF61BE268A97EDA90C5DF0CD1B5F0105551C11D36827EBA8316FDF08FD7CF8"
+  },
+  {
+    "path": "miniapp/pages/index/index.wxml",
+    "sha256": "D738A8A5DB321765E25EEBA0DC098B94E772DA307E09AB067CD666C3579FCBAA"
+  },
+  {
+    "path": "miniapp/pages/index/index.wxss",
+    "sha256": "2D5FFFC72E5169DA01CB4AA340D76EF50EA33918F0A6C72AC65026273B01D6E9"
+  },
+  {
+    "path": "miniapp/pages/login-confirm/login-confirm.js",
+    "sha256": "73724ECA9D1CE0B9A52967F6E33C015C043CA7B9A4A638F5E6D800EAB1D18F65"
+  },
+  {
+    "path": "miniapp/pages/login-confirm/login-confirm.json",
+    "sha256": "DC386DBB8A7BC23BA106FB305F2EEE32F8A1EC4F3FA968AC50A6F6342BB0B441"
+  },
+  {
+    "path": "miniapp/pages/login-confirm/login-confirm.wxml",
+    "sha256": "BE7C2877FA5F76D059BF86FD96A306E56D2B52E0E3BA3C9DBCEE3D85F77E9A46"
+  },
+  {
+    "path": "miniapp/pages/login-confirm/login-confirm.wxss",
+    "sha256": "7B9F6AA7ED0E1958C6AB73A04E9BB6099EC039C64BFFC62E47928FFA6EC651C3"
+  },
+  {
+    "path": "miniapp/pages/member/member.js",
+    "sha256": "331D6475DB7410949787092E4890899DFB0AE61007FAC4832838979D1101893B"
+  },
+  {
+    "path": "miniapp/pages/member/member.json",
+    "sha256": "2F03B0C6B1513749BA819B65C98E7F7D6A43450E823B66209808C6D7BCA73E18"
+  },
+  {
+    "path": "miniapp/pages/member/member.wxml",
+    "sha256": "D1107D5C8AA356816B1CA0BBA6E2E04AB3B2EE0B2FDC59B8525FA6DEA427B299"
+  },
+  {
+    "path": "miniapp/pages/member/member.wxss",
+    "sha256": "C89A8141FE53CB9AFE315E2B7077684ACD97B187B67B6A69B843A8C48A6BC1FF"
+  },
+  {
+    "path": "miniapp/pages/member-home/member-home.js",
+    "sha256": "B408EFB7675E25E6DFBC9970DFBE405568BEFB35F7A18D29DCE2732A1440CE7F"
+  },
+  {
+    "path": "miniapp/pages/member-home/member-home.json",
+    "sha256": "7E0C6716B56B6AD3611BB537B2B031784E062393CE9D380D46F4F0671E0E7055"
+  },
+  {
+    "path": "miniapp/pages/member-home/member-home.wxml",
+    "sha256": "0C913B2AEAD4ECDFF98E420FB58F59DD7F652E4AB2EC905974B9F1C80529629F"
+  },
+  {
+    "path": "miniapp/pages/member-home/member-home.wxss",
+    "sha256": "FB65CB6846AF71AF9FC806B7E8498AADA344FEEFF5CF742F93002D802DF58F60"
+  },
+  {
+    "path": "miniapp/pages/member-points/member-points.js",
+    "sha256": "9276BE29CA681300B4EFDBEF493114F1D3ACD3500402DB827237F4B8066D585F"
+  },
+  {
+    "path": "miniapp/pages/member-points/member-points.json",
+    "sha256": "DF2AB102C9EBA12FDCAAC7BC2F92F261EAABE13FD5E7722C1ED975589FF53C92"
+  },
+  {
+    "path": "miniapp/pages/member-points/member-points.wxml",
+    "sha256": "A2EE80E1D40B7BA44C715282C4EB38222936BA3F9AEB5D83487488F96A3ADD3D"
+  },
+  {
+    "path": "miniapp/pages/member-points/member-points.wxss",
+    "sha256": "5EE293F8D95A808982EB9C1745B1998E88481A0D2071304E955D04A96669A1E0"
+  },
+  {
+    "path": "miniapp/pages/notices/notices.js",
+    "sha256": "4D446ECF1803AF8199AE05B60B75FA5063F4C4A431ADCD58A4D686E8892C4275"
+  },
+  {
+    "path": "miniapp/pages/notices/notices.json",
+    "sha256": "D3260F7890CD5ABB0A34DF5352A1139A4A76FC8411692756490890BE3E65FB39"
+  },
+  {
+    "path": "miniapp/pages/notices/notices.wxml",
+    "sha256": "E7DBCFE02B50D23BF438A140471198DDCD6D6845437D9AB5A0F110B6C55C36F3"
+  },
+  {
+    "path": "miniapp/pages/notices/notices.wxss",
+    "sha256": "62A545733FC71C083ACFDA6F30595116A4DC63CA5137EA225AD258F41533EB29"
+  },
+  {
+    "path": "miniapp/pages/patients/patients.js",
+    "sha256": "99FA1BB325212F6351542CFB57A8F30DE3709F1657A61C20023FE39BDFC8A3F6"
+  },
+  {
+    "path": "miniapp/pages/patients/patients.json",
+    "sha256": "3EB230C80476724D4BE69CBFE7429ECCD3F068AE2E4A8AAAE8E1EA4FC19C9786"
+  },
+  {
+    "path": "miniapp/pages/patients/patients.wxml",
+    "sha256": "87DC7D067DE7C002487A6CF8F9B622586A49C6F2704818EFE3D6DDF659763359"
+  },
+  {
+    "path": "miniapp/pages/patients/patients.wxss",
+    "sha256": "3805281B4D2ABEF9C72F0E9C2A175446B85A1A06592ADFE231F82FC1DE7E9011"
+  },
+  {
+    "path": "miniapp/pages/points/points.js",
+    "sha256": "0B7889FF9DE47C3F9B9902FFD2D95191D02D465BAEE514C8F6795861F5E4439D"
+  },
+  {
+    "path": "miniapp/pages/points/points.json",
+    "sha256": "5D442C814D173D4D470752A200978557A7D7C6A3735455CBE6193A9BA36728D5"
+  },
+  {
+    "path": "miniapp/pages/points/points.wxml",
+    "sha256": "DBC33FA618781BD0FDC136C36A9E259DAE005EB7B36920CC69AB4F6282A347EF"
+  },
+  {
+    "path": "miniapp/pages/points/points.wxss",
+    "sha256": "EC4D7D513DC8E39A925E550AE5BF7C611C4D60CB96B83AD8F9E4664C5545B24B"
+  },
+  {
+    "path": "miniapp/pages/profile/profile.js",
+    "sha256": "0F74A05CDB5641F1A44DA9BE2CFB9D8287A4BFF74498FAB9C0BD3B6149F64263"
+  },
+  {
+    "path": "miniapp/pages/profile/profile.json",
+    "sha256": "10E378ECA9EB2B638533413015E9CCF7FD8AA0371C4FFBE5C162C3DEA9D155DF"
+  },
+  {
+    "path": "miniapp/pages/profile/profile.wxml",
+    "sha256": "AABEE808C265D7D93D83CCE1D1066975978E187EA934D14CCB4B2695D23A8D71"
+  },
+  {
+    "path": "miniapp/pages/profile/profile.wxss",
+    "sha256": "AF2CA04ACE430A030309E5AACF45C0EA109C0FDD56268BDDDD7AB68EEF0DAE79"
+  },
+  {
+    "path": "miniapp/pages/staff/staff.js",
+    "sha256": "B6D72379C5717E62523A87B4C065ECFCD0318589975C1093F79C1E668B3BCA3F"
+  },
+  {
+    "path": "miniapp/pages/staff/staff.json",
+    "sha256": "EE942B1D9661712A5F25399A746F6F09B5A9ABCABF2C3512F143B1F4DB522275"
+  },
+  {
+    "path": "miniapp/pages/staff/staff.wxml",
+    "sha256": "6E00FE40F16654C9A4F29DA2FC3331E2DC57A16212E340ECD6055B4C25C89DF8"
+  },
+  {
+    "path": "miniapp/pages/staff/staff.wxss",
+    "sha256": "D0A48A9FA632ED48D75AE42B370EB17EA31C291EBCFF9927825D68F91128817E"
+  },
+  {
+    "path": "miniapp/pages/tenants/tenants.js",
+    "sha256": "400ED2E9530B1D248CE6CDEF15A1235B267FC944A550343AA350912D3F07AE27"
+  },
+  {
+    "path": "miniapp/pages/tenants/tenants.json",
+    "sha256": "81CA683F37D71605589FCAD47D17D967844B8B86DC09914ADE6A5EA439F3BEB9"
+  },
+  {
+    "path": "miniapp/pages/tenants/tenants.wxml",
+    "sha256": "B264BE57B4D0125E23E9EC34D0FAEC5141E7144C87A8BB714B2F98FDB7E58378"
+  },
+  {
+    "path": "miniapp/pages/tenants/tenants.wxss",
+    "sha256": "6E2B58740F5002F4496C5973E3C7F2D92D102FD5BAF41A46CEDAF378FD156A3C"
+  },
+  {
+    "path": "miniapp/pages/workbench/workbench.js",
+    "sha256": "63FD2EA8ED2DFCFECA1BCA50095C74ED2E2813089489A8483EF131793CE5230E"
+  },
+  {
+    "path": "miniapp/pages/workbench/workbench.json",
+    "sha256": "0F54420611FF679F0FBC9BFA62D6232383D3AB8F1278C908E32E661E4D1EF8A7"
+  },
+  {
+    "path": "miniapp/pages/workbench/workbench.wxml",
+    "sha256": "5EFDA05A938309DE136BC8FAAE21499EBB2E1E0FB133B4728AF39D9B6D7EB5B9"
+  },
+  {
+    "path": "miniapp/pages/workbench/workbench.wxss",
+    "sha256": "219FFD46C37ED89FA9C279026470536D33D7A95584B2C034B31553952AABEAF3"
+  },
+  {
+    "path": "miniapp/utils/member-read.js",
+    "sha256": "D1F8D80095E3B8FFFC78F97697148D3E64C83A7B5552EAAEBBC2186F283BF950"
+  },
+  {
+    "path": "miniapp/utils/notice-link.js",
+    "sha256": "4286B84F11AAC30109D73CDBBCB6F777D58C2A182FB450DC8C00470A1BFF50C5"
+  },
+  {
+    "path": "miniapp/utils/point-number.js",
+    "sha256": "02B5A0742E6C188D2018BA6CFF2FDC85E0092DE53994B972590478A7E91C4724"
+  },
+  {
+    "path": "miniapp/utils/request.js",
+    "sha256": "EC11804271E5A05043E6B134FE7A7E6DAB31C37B9FC05D1118A76DF26D531EF1"
+  }
+]

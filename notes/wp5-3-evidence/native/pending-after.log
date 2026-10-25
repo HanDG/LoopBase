@@ -1,0 +1,1 @@
+PASS committed PENDING survives process restart and is consumed exactly once; original FAILED attempt retained; account/ledger/request/redemption unchanged.

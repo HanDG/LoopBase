@@ -1,5 +1,6 @@
 const config = require('../../config.js');
 const request = require('../../utils/request.js');
+const noticeLink = require('../../utils/notice-link.js');
 
 Page({
   data: {
@@ -15,6 +16,7 @@ Page({
 
   onLoad(options) {
     this._forceChoice = options && options.mode === 'choose';
+    this._noticeId = noticeLink.id(options);
   },
 
   onShow() {
@@ -55,6 +57,7 @@ Page({
     this.setData({ state: 'loading', errorMessage: '' });
     request({
       url: '/api/me',
+      isCurrent: () => this._isCurrent(gen, token),
       success: me => {
         if (!this._isCurrent(gen, token)) return;
         if (me.kind !== 'PLATFORM' && me.kind !== 'PLATFORM_ADMIN') {
@@ -70,6 +73,7 @@ Page({
   loadMerchantList(gen, token, kind) {
     request({
       url: '/api/me/tenants',
+      isCurrent: () => this._isCurrent(gen, token),
       success: merchants => {
         if (!this._isCurrent(gen, token)) return;
         const list = Array.isArray(merchants) ? merchants : [];
@@ -110,12 +114,13 @@ Page({
     request({
       url: '/api/session/select-tenant',
       method: 'POST',
+      isCurrent: () => this._isCurrent(gen, token),
       data: { tenantId },
       success: issued => {
         if (!this._isCurrent(gen, token)) return;
         wx.setStorageSync(config.storage.token, issued.token);
         if (!this._isCurrent(gen, issued.token)) return;
-        wx.reLaunch({ url: '/pages/workbench/workbench' });
+        wx.reLaunch({ url: this._noticeId ? noticeLink.page(this._noticeId, false, '') : '/pages/workbench/workbench' });
       },
       fail: res => this.onLoadFailure(res, gen, token)
     });

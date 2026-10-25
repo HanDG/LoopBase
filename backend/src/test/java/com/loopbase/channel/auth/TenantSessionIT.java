@@ -202,7 +202,7 @@ class TenantSessionIT extends AbstractPostgresIT {
         String token = issuePlatformToken(identityId);
         List<Map<String, Object>> merchants = myTenants(token);
         assertEquals(1, merchants.size(), "仅 A院（active 角色 × active 租户）可见");
-        assertEquals(tenantA, ((Number) merchants.get(0).get("tenantId")).longValue());
+        assertEquals(Long.toString(tenantA), merchants.get(0).get("tenantId"));
         assertEquals("A院", merchants.get(0).get("name"));
         assertEquals("OWNER", merchants.get(0).get("roleType"));
     }
@@ -224,7 +224,7 @@ class TenantSessionIT extends AbstractPostgresIT {
 
         List<Map<String, Object>> merchants = myTenants(issuePlatformToken(identityId));
         assertEquals(1, merchants.size(), "MEMBER 租户不出现在我的商户");
-        assertEquals(tenantA, ((Number) merchants.get(0).get("tenantId")).longValue());
+        assertEquals(Long.toString(tenantA), merchants.get(0).get("tenantId"));
         assertEquals("OWNER", merchants.get(0).get("roleType"));
     }
 
@@ -288,7 +288,7 @@ class TenantSessionIT extends AbstractPostgresIT {
         assertEquals(200, status(response));
         Map<String, Object> body = mapOfBody(response);
         assertEquals("TENANT", body.get("kind"));
-        assertEquals(tenantId, ((Number) body.get("tenantId")).longValue());
+        assertEquals(Long.toString(tenantId), body.get("tenantId"));
         String tenantToken = (String) body.get("token");
         assertNotNull(tenantToken, "换发返回新 token");
 
@@ -405,7 +405,7 @@ class TenantSessionIT extends AbstractPostgresIT {
         // 管理员会话见本人商户（v3.1：管理员兼商户角色者同页见本人商户）
         List<Map<String, Object>> merchants = myTenants(adminToken);
         assertEquals(1, merchants.size());
-        assertEquals(tenantId, ((Number) merchants.get(0).get("tenantId")).longValue());
+        assertEquals(Long.toString(tenantId), merchants.get(0).get("tenantId"));
 
         // 进入本人商户：select-tenant → TENANT
         ResponseEntity<Map<String, Object>> intoTenant = postSelectTenant(adminToken, tenantId);

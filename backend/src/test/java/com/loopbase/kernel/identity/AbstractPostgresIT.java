@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * PostgreSQL 集成测试基类（实施计划 v3.1 T1）。
@@ -23,6 +25,15 @@ import org.junit.jupiter.api.BeforeEach;
  * 开发库 loopbase 不经过本类。
  */
 public abstract class AbstractPostgresIT {
+    // Cached test contexts must not dispatch another test's queue; notification IT drives tick explicitly.
+    @DynamicPropertySource
+    static void deterministicDispatch(DynamicPropertyRegistry properties) {
+        properties.add("loopbase.notifications.scheduled", () -> false);
+        // Several isolated DevTools servers remain running; cached contexts must not each reserve ten idle slots.
+        properties.add("spring.datasource.hikari.minimum-idle", () -> 0);
+        properties.add("spring.datasource.hikari.maximum-pool-size", () -> 6);
+        properties.add("spring.datasource.hikari.idle-timeout", () -> 10000);
+    }
 
     protected static final String JDBC_URL = "jdbc:postgresql://localhost:55432/loopbase_test";
     protected static final String DB_USER = "loopbase";
@@ -45,7 +56,7 @@ public abstract class AbstractPostgresIT {
 
     /** FK 安全序清库：子表在前；九表同属一条 TRUNCATE（引用表全部在内，无悬挂引用）。 */
     private void truncateAllInFkSafeOrder() throws SQLException {
-        exec("TRUNCATE TABLE member_patient_link, member_operation, member_authorization, point_entry, point_operation, point_redemption, point_exchange_request, point_account, clinic_point_setting, patient_operation, patient_history, clinic_patient, session, admin_audit, login_confirmation, platform_admin_grant, "
+        exec("TRUNCATE TABLE notice_action, notice_attempt, business_notice, member_patient_link, member_operation, member_authorization, point_entry, point_operation, point_redemption, point_exchange_request, point_account, clinic_point_setting, patient_operation, patient_history, clinic_patient, session, admin_audit, login_confirmation, platform_admin_grant, "
                 + "invitation, role, wechat_credential, tenant, identity RESTART IDENTITY");
     }
 

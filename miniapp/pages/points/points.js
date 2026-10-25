@@ -15,6 +15,7 @@ Page({
     this._trail = [];
     this._patientId = String(options.patientId || '') || null;
     this._initialEntryId = String(options.entryId || '') || null;
+    this._noticeOrigin = quantity.valid(options.noticeId);
     this._settings = options.settings === '1';
     this._initialTab = options.tab === 'source' ? 'source' : 'received';
   },
@@ -25,7 +26,11 @@ Page({
     const returnRoute = this._route();
     this.setData({ state: 'loading', canWrite: false, canView: false, patient: null, context: null,
       detail: null, result: null, items: [], form: fresh(), balance: '0', busy: false, errorMessage: '', tenantName: '', unknown: false });
-    this._api('/api/me', 'GET', null, me => {
+    this._api(this._noticeOrigin ? '/api/clinic/notice-context' : '/api/me', 'GET', null, current => {
+      if (this._noticeOrigin && (current.role !== 'OWNER' || !quantity.valid(current.actorId) || !quantity.valid(current.tenantId))) {
+        this._denied('无法核对当前老板身份。');return;
+      }
+      const me = this._noticeOrigin ? { ...current, identityId: current.actorId, kind: 'TENANT', roleType: current.role } : current;
       if (me.kind !== 'TENANT' || !['OWNER', 'FRONTDESK'].includes(me.roleType)) {
         this.setData({ state: 'error', errorMessage: '请从诊所工作台进入。' }); return;
       }
@@ -71,7 +76,7 @@ Page({
   _owns(gen, token) { return this._visible && this._generation === gen && wx.getStorageSync(config.storage.token) === token; },
   _scopeReady() { return this._visible && !!this._verifiedToken && this._verifiedToken === wx.getStorageSync(config.storage.token); },
   _api(path, method, data, success, failure) {
-    if (path !== '/api/me' && !this._scopeReady()) return;
+    if (path !== '/api/me' && path !== '/api/clinic/notice-context' && !this._scopeReady()) return;
     const gen = ++this._generation, token = wx.getStorageSync(config.storage.token);
     if (!token) { wx.reLaunch({ url: '/pages/index/index' }); return; }
     request({ url: path, method, data, isCurrent: () => this._owns(gen, token),

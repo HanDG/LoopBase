@@ -1,5 +1,6 @@
 const config = require('../../config.js');
 const request = require('../../utils/request.js');
+const noticeLink = require('../../utils/notice-link.js');
 
 const PHONE_RE = /^\d{6,20}$/;
 
@@ -32,9 +33,10 @@ Page({
   loginGen: 0,
 
   onLoad(options) {
+    this._noticeId = noticeLink.id(options);
     if (options && options.scene) {
       this._memberEntry = true; this.loginGen++;
-      wx.reLaunch({ url: '/pages/member/member?scene=' + encodeURIComponent(options.scene) });
+      wx.reLaunch({ url: '/pages/member/member?scene=' + encodeURIComponent(options.scene) + (this._noticeId ? '&' + noticeLink.query(this._noticeId) : '') });
       return;
     }
     this.setData({ simIdentity: wx.getStorageSync(config.storage.simIdentity) || '' });
@@ -47,6 +49,9 @@ Page({
     // 从登录确认页返回时重新走自动登录，保持会话新鲜
     this.autoLogin();
   },
+
+  onHide() { this.loginGen++;this._loginInFlight = false;this._noticeId = ''; },
+  onUnload() { this.onHide(); },
 
   /** 取本次提交的 code：fake 面板选中 → dev:openid:<所选>；否则 wx.login 实时取新 code。 */
   getCode(cb, gen) {
@@ -111,7 +116,7 @@ Page({
     // 登录、首绑都只签发平台会话；商户页再以 /api/me/tenants 的服务端事实决定
     // 单商户自动进入还是显示列表。代次和 token 归属均仍匹配才跳转。
     if (gen !== this.loginGen || wx.getStorageSync(config.storage.token) !== data.token) return;
-    wx.reLaunch({ url: '/pages/tenants/tenants' });
+    wx.reLaunch({ url: '/pages/tenants/tenants' + (this._noticeId ? '?' + noticeLink.query(this._noticeId) : '') });
   },
 
   onPhoneInput(e) {
@@ -160,6 +165,7 @@ Page({
 
   onSelectIdentity(e) {
     const id = e.currentTarget.dataset.id;
+    if (this.data.simIdentity && this.data.simIdentity !== id) this._noticeId = '';
     // 切换身份必须清除既有本地会话（不得双身份并行持 token，§6.6 v3.1）；
     // force=true：即使旧身份请求仍在途也立即以新代次发起——旧代次回调会被丢弃，
     // 不会把旧身份 token 写回（Sol 复审高项 3）
@@ -174,6 +180,7 @@ Page({
   },
 
   logout() {
+    this._noticeId = '';
     // 捕获发起时代次：退出在途时切换身份/重新登录（loginGen 自增）→ 旧退出回包
     // 不清新身份 token、不触发重登（Sol 复审 P1：迟到 200/401 均不得清掉 B）
     const gen = this.loginGen;

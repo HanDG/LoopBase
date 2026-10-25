@@ -22,10 +22,11 @@ public class PointExchangeService {
     private final MemberProofService proofs;
     private final PlatformAdminGrantService grants;
     private final PointService ledger;
+    private final com.loopbase.kernel.notification.NoticeEvents notices;
     private record Actor(long source,long identity,long tenant,Long patient,RoleType role,boolean member) { }
     public PointExchangeService(JdbcTemplate db,ObjectMapper json,SessionService sessions,SessionMapper rows,
-            IdentityMapper identities,MemberProofService proofs,PlatformAdminGrantService grants,PointService ledger) {
-        this.db=db;this.json=json;this.sessions=sessions;this.rows=rows;this.identities=identities;this.proofs=proofs;this.grants=grants;this.ledger=ledger;
+            IdentityMapper identities,MemberProofService proofs,PlatformAdminGrantService grants,PointService ledger,com.loopbase.kernel.notification.NoticeEvents notices) {
+        this.db=db;this.json=json;this.sessions=sessions;this.rows=rows;this.identities=identities;this.proofs=proofs;this.grants=grants;this.ledger=ledger;this.notices=notices;
     }
     private PointService.Rejected reject(int status,String message) {return new PointService.Rejected(status,"exchange_rejected",message);}
     private SessionService.SessionView valid(long source) {return sessions.validateById(source).orElseThrow(()->reject(401,"访问已失效，请重新进入"));}
@@ -211,7 +212,7 @@ public class PointExchangeService {
                 Long.class,c.tenant(),c.identity(),c.role().name(),payload.path("form").path("operationId").asText(),payload.path("kind").asText(),c.patient(),request,redemption,payload.toString(),facts.toString());
     }
     private JsonNode saved(Actor c,long op,JsonNode result) {
-        db.update("UPDATE point_operation SET result=?::jsonb WHERE id=?",result.toString(),op);finish(c);return result;
+        db.update("UPDATE point_operation SET result=?::jsonb WHERE id=?",result.toString(),op);notices.record(c.tenant(),op);finish(c);return result;
     }
     private void version(Map<String,Object> r,long expected) {if(number(r,"version")!=expected)throw reject(409,"记录已变化，请重新读取后核对");}
     @Transactional public JsonNode apply(long source,JsonNode raw) {

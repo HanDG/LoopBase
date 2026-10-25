@@ -29,9 +29,10 @@ public class PointService {
     private final IdentityMapper identities;
     private final PlatformAdminGrantService grants;
     private final SessionService sessions;
+    private final com.loopbase.kernel.notification.NoticeEvents notices;
     public PointService(JdbcTemplate db, ObjectMapper json, IdentityMapper identities,
-                        PlatformAdminGrantService grants, SessionService sessions) {
-        this.db=db; this.json=json; this.identities=identities; this.grants=grants; this.sessions=sessions;
+                        PlatformAdminGrantService grants, SessionService sessions,com.loopbase.kernel.notification.NoticeEvents notices) {
+        this.db=db; this.json=json; this.identities=identities; this.grants=grants; this.sessions=sessions;this.notices=notices;
     }
     private Rejected reject(int status, String code, String message) { return new Rejected(status,code,message); }
     private RoleType authorize(Context c, boolean write, boolean capability) {
@@ -204,7 +205,7 @@ public class PointService {
         var out=operationView(c,batch);var entries=out.putArray("entries");
         if(a!=null)entries.add(append(c,batch,direct,"REWARD","DIRECT",a,null));
         if(b!=null)entries.add(append(c,batch,indirect,"REWARD","INDIRECT",b,null));
-        remember(c,batch,out);finishSession(c);return out;
+        remember(c,batch,out);notices.record(c.tenantId(),batch);finishSession(c);return out;
     }
     public JsonNode rewards(Context c,long patient,Long beforeId) {
         authorize(c,false,false);patient(c,patient);
@@ -239,7 +240,7 @@ public class PointService {
         var source=json.createObjectNode().put("reason",reason).put("historicalOutstanding",historical);source.set("patient",patient(c,patientId));
         long operation=operation(c,kind,null,op,payload,source);
         var out=operationView(c,operation);out.putArray("entries").add(append(c,operation,patientId,kind,null,kind.equals("ADD")?amount:-amount,original));
-        remember(c,operation,out);finishSession(c);return out;
+        remember(c,operation,out);notices.record(c.tenantId(),operation);finishSession(c);return out;
     }
     public JsonNode entries(Context c,long patientId,Long beforeId,String kind) {
         authorize(c,false,false);patient(c,patientId);

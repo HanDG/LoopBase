@@ -88,7 +88,8 @@ public class SessionController {
             return forbidden("该端点仅限平台会话");
         }
         Long identityId = (Long) request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
-        return ResponseEntity.ok(roleService.activeMerchantRoles(identityId));
+        return ResponseEntity.ok(roleService.activeMerchantRoles(identityId).stream().map(e -> java.util.Map.of(
+                "tenantId",Long.toString(e.tenantId()),"name",e.name(),"roleType",e.roleType())).toList());
     }
 
     /** 换发租户会话（D2 TENANT 唯一入口，接受 PLATFORM 与 PLATFORM_ADMIN，v3.1）。 */
@@ -102,7 +103,7 @@ public class SessionController {
         try {
             SessionService.IssuedSession issued = sessionService.selectTenant(sessionId, body.tenantId());
             return ResponseEntity.ok(Map.of("token", issued.token(), "expiresAt", issued.expiresAt(),
-                    "kind", SessionKind.TENANT.name(), "tenantId", body.tenantId()));
+                    "kind", SessionKind.TENANT.name(), "tenantId", Long.toString(body.tenantId())));
         } catch (SessionRotationException e) {
             return forbidden(e.getMessage());
         }

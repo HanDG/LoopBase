@@ -5,6 +5,7 @@
     "pages/member-home/member-home",
     "pages/member-points/member-points",
     "pages/exchanges/exchanges",
+    "pages/notices/notices",
     "pages/login-confirm/login-confirm",
     "pages/tenants/tenants",
     "pages/workbench/workbench",

@@ -627,7 +627,7 @@ class TenantGovernanceIT extends AbstractPostgresIT {
                 "重新入职 = 新 active 行（旧行保持停用，不复活）");
         List<Map<String, Object>> merchants = myTenants(rehiredToken);
         assertEquals(1, merchants.size(), "重新入职后我的商户重新可见");
-        assertEquals(tenantId, ((Number) merchants.get(0).get("tenantId")).longValue());
+        assertEquals(Long.toString(tenantId), merchants.get(0).get("tenantId"));
         assertEquals("FRONTDESK", merchants.get(0).get("roleType"));
 
         // 旧 roleId 撤新行（identity 级撤权语义）：管理员视角停留在旧行 id 上再撤一次，
