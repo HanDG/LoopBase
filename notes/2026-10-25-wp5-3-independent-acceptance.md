@@ -27,4 +27,20 @@ P2：老板停止客户本人访问后，待发通知仍可领取并调用发送
 
 修复后[官方 DevTools 复走](wp5-3-evidence/native/walk-role-fix.log)验证停用 BLOCKED/零 attempt、停用时显式重试仍阻止、恢复不自动发送、恢复后手动重试仅一次模拟受理。API 明确准备 +1 和撤权/恢复，原生真实点击核对详情及重试；截图24/25由根实际查看。[最终 jar](wp5-3-evidence/native/role-fix-jar-verified.log)174 编译类/迁移匹配。业务演示数据 A53→54/申请60，追加快照另存，没有覆盖原快照。
 
-独立定向复核尚未返回前，本报告保持待修复复核，不自报 PASS。固定修复提交见进度，独立结论返回后在本节追加。
+## 最终独立结论：本地 Task PASS，P2 已关闭
+
+同一非作者验收者对 `e994f92..357d85d4eb344c9a57e131a815770008993b3d23` 做定向复核，未重新全面审查或改写产品源码。角色检查仍在原 grant → identity → tenant → notice 锁前缀内，和实际停止/恢复操作串行一致，无新增逆向锁。
+
+| 修复后独立实际检查 | 结果 |
+|---|---|
+| [当前 NotificationIT](wp5-3-evidence/independent/role-fix-notification.log) | **46/0失败/0错误/0跳过** |
+| [保留的首审独立 HTTP 反例＋当前生产源码](wp5-3-evidence/independent/role-original-probe-green.log) | **1/0/0/0**，`BLOCKED, attempts=0` |
+| [仅在 /tmp 源码副本移除角色检查](wp5-3-evidence/independent/role-fix-negative.log) | **4项，预期3失败/0错误/0跳过**；三个撤权先行情形重现错误 ACCEPTED，领取先行仍通过 |
+
+独立命令在 WSL 串行运行：仓库 `backend/` 执行 `mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=NotificationIT`；源码逐字匹配副本 `/tmp/wp53-independent-role-recheck-bm6w3b02` 执行同命令并筛选 `NotificationIT#revokedMemberMustBlockPreviouslyPendingNotification`；负对照副本 `/tmp/wp53-independent-role-negative-4i59ufi4` 筛选 `NotificationIT#revokedMemberMustBlockPreviouslyPendingNotification+revokedMemberBlocksPendingUntilRestoredAndExplicitlyRetried+actualMemberRevocationAndDispatchBothOrders`。负对照没有改共享源文件。
+
+独立确认真实 REVOKE 先完成时阻止发送、领取先完成的合法外部调用边界、RESTORE 不自动发、显式重试一次受理、旧 token 不复活。首审反例在当前源码通过、恢复旧逻辑后失败，缺陷闭环成立。已再次独立核对新 jar 174 项匹配及 SHA256 `be0dcbfe4a42fbe5fc9e23f1720178105509cdc56b16aa4b3930581dbd3ad4a7`，实际查看24/25截图及作者原生操作/HTTP fixture 边界。
+
+**结合首审，WP5.3 本地 Task 通过。** 独立者没有重做原生点击、没有重复首审729项全量；完整729＋修复后46项定向分别留证，不冒称当前732项完整门禁已跑。所有测试停止后根接回文档写入，恢复测试自动重写但值不变的旧 `id-http.json` 键顺序，归档本报告/日志并提交，未改旧计划勾选或 dashboard。
+
+真实公众号 E01/E02 继续外部未就绪；320原生宽度/有效测量及真机未验。本地 PASS 不等于真实发送、诊所试用、M5 或生产放行；没有 push、发布或部署。

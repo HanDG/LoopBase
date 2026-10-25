@@ -1,6 +1,6 @@
 # WP5.3 实现、测试及开发者工具证据
 
-2026-10-25。依据[已审子计划v0.2](../../docs/superpowers/plans/2026-10-25-dental-notifications.md)，起点`d39b726`。根Codex为唯一实现/证据写入者，工具Codex、模型沿会话（未取得具体ID不补造），非产品经理及独立放行者。**作者实现、自测及本地原生实操完成，待全新非作者独立验收；本页不自报独立PASS。**
+2026-10-25。依据[已审子计划v0.2](../../docs/superpowers/plans/2026-10-25-dental-notifications.md)，起点`d39b726`。根Codex为唯一实现/证据写入者，工具Codex、模型沿会话（未取得具体ID不补造），非产品经理及独立放行者。**当前：独立非作者Astra/xhigh首审发现P2，修复`357d85d`后定向复核PASS，本地Task通过。** [最终独立报告](../2026-10-25-wp5-3-independent-acceptance.md)。以下保留各轮实际计数与证据边界。
 
 用户明确真实公众号发送暂不验收，单独记外部未就绪：已注册、未认证服务号；模板、当前官方能力、收件关联及真机未核验。本期无真实适配器、真实发送、转账、认证支出、发布或部署。
 
@@ -74,8 +74,10 @@
 
 独立非作者`/root/wp53_implementation_acceptance`（Astra/xhigh）在`e994f92`实际重跑[完整729项/22IT](independent/backend-full.log)、[页面回归](independent/pages.log)通过，但[新增真实撤权反例](independent/role-revoked-red.log)证明：MEMBER已停用、旧GET401，待发通知仍受理。首轮判待修复，不能以原有绿测代替该反例。[独立报告](../2026-10-25-wp5-3-independent-acceptance.md)。
 
-根仅在claim已有锁前缀增加当前ACTIVE MEMBER检查；不改业务账及状态机。新增真实REVOKE/RESTORE、显式重试、旧token不复活、实际撤权与领取两序/真实锁等待、已领取外部调用不可撤回边界。[当前NotificationIT46项](role-fix-green.log)零失败/错误/跳过，等待原独立者定向复核；不冒称已跑当前732项全量。
+根仅在claim已有锁前缀增加当前ACTIVE MEMBER检查；不改业务账及状态机。新增真实REVOKE/RESTORE、显式重试、旧token不复活、实际撤权与领取两序/真实锁等待、已领取外部调用不可撤回边界。[作者NotificationIT46项](role-fix-green.log)零失败/错误/跳过，不冒称已跑当前732项全量。
 
 修复后重新打包并只重启本任务服务。[当前jar比对](native/role-fix-jar-verified.log)174编译类/迁移匹配，SHA256 `be0dcbfe4a42fbe5fc9e23f1720178105509cdc56b16aa4b3930581dbd3ad4a7`；前述旧jar校准仍为首轮历史证据。小程序代码未变，60/120副本manifest继续适用。[原生复走](native/walk-role-fix.log)：API明确准备A补加1及REVOKE，原生老板详情BLOCKED/零attempt，仍停用时显式重试保持BLOCKED/零attempt，API RESTORE不自动发送，再原生显式重试只有一次模拟受理。已查看24/25截图，累计归档25张。
 
 追加实操是原静态快照之后的明确业务操作：A53→54、申请60不变，B余额不变；notice65/attempt66/action7（两次显式重试，一次被阻止、一次受理）。[新增快照](native/snapshot-role-fix.json)独立命名，不覆盖先前重启配对材料。真实公众号及320原生/真机边界不变。
+
+原独立者随后对固定修复提交定向复核：[独立46项](independent/role-fix-notification.log)全过，[首审原反例＋当前源码](independent/role-original-probe-green.log)1项通过、BLOCKED/零attempt；[临时副本仅移除检查](independent/role-fix-negative.log)4项预期3失败、领取先行仍通过。独立核对新jar并查看24/25截图，确认P2关闭、结合首审本地Task PASS；未重做原生点击或重复完整729门禁，外部边界保留。
