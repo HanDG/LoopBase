@@ -1,0 +1,1 @@
+First parser asserted sender.send in the Mockito failure text and raised AssertionError. Actual XML: 1 test, 1 failure, 0 errors, 0 skips; NeverWantedButInvoked at outboundSender.send and NoticeService.dispatch. The assertion string was corrected without another Maven run.

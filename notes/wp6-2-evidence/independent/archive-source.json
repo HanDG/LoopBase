@@ -1,0 +1,10 @@
+{
+  "archive": "/tmp/wp62-independent-20261026/wp62-independent-acceptance-20261026.tar.gz",
+  "bytes": 264433,
+  "sha256": "fe02deb9125a648226c97a0c8d45c40613aed3a594d59b3c583a439c557537e8",
+  "entries": 108,
+  "report": "/tmp/wp62-independent-20261026/evidence/independent-acceptance.md",
+  "testDatabaseReleased": true,
+  "finalReadOnlyAudit": "PASS",
+  "supersedesArchiveSha256": "3351f5c5feb6f00ef1de520566bbf7599ff6138bb3fe4971a0fae20832e14864"
+}

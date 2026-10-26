@@ -1,0 +1,51 @@
+{
+  "mavenCommands": [
+    {
+      "command": "bash scripts/backend-pg-tests.sh",
+      "log": "backend-full.log",
+      "tests": 818,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "concreteIT": 24
+    },
+    {
+      "command": "mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=IndependentVisitPlanIT",
+      "log": "supplemental-first.log",
+      "tests": 24,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "meaning": "independent fixture failure"
+    },
+    {
+      "command": "mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=IndependentVisitPlanIT",
+      "log": "supplemental-corrected.log",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "command": "mvn -ntp test -Dloopbase.postgres.enabled=true -Dtest=VisitPlanIT#reminderClaimRechecksStartAfterEventWasAlreadyQueued",
+      "directory": "negative/backend",
+      "log": "reminder-claim-negative-independent.log",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "meaning": "expected mutation failure"
+    }
+  ],
+  "nodeCommands": {
+    "suite": "bash notes/wp6-2-evidence/run-pages.sh",
+    "positiveInvocations": 19,
+    "expectedFailureInvocations": 1,
+    "freshHttpRerun": "node notes/wp6-2-evidence/plan-page-check.cjs",
+    "freshHttpRerunInvocations": 1,
+    "total": 21
+  },
+  "doNotAddOverlappingCounts": true,
+  "database": "loopbase_test",
+  "nativeDatabaseReadOnly": "loopbase_wp62_20261026"
+}

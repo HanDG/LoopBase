@@ -1,0 +1,19 @@
+-------------------------------------------------------------------------------
+Test set: com.loopbase.channel.member.VisitPlanIT
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 6.889 s <<< FAILURE! -- in com.loopbase.channel.member.VisitPlanIT
+com.loopbase.channel.member.VisitPlanIT.reminderClaimRechecksStartAfterEventWasAlreadyQueued -- Time elapsed: 1.346 s <<< FAILURE!
+org.mockito.exceptions.verification.NeverWantedButInvoked: 
+
+outboundSender.send(<any>);
+Never wanted here:
+-> at com.loopbase.channel.wechat.LocalNoticeSender.send(LocalNoticeSender.java:9)
+But invoked here:
+-> at com.loopbase.kernel.notification.NoticeService.dispatch(NoticeService.java:140) with arguments: [Message[attemptId=1, identityId=3, account=LOCAL_SIMULATION, content={"date": "2026-10-28", "time": "10:00", "title": "来诊提醒", "timeZone": "Asia/Shanghai", "appointmentId": "1", "durationMinutes": "30", "appointmentState": "BOOKED"}]]
+
+	at com.loopbase.channel.wechat.LocalNoticeSender.send(LocalNoticeSender.java:9)
+	at com.loopbase.channel.member.VisitPlanIT.reminderClaimRechecksStartAfterEventWasAlreadyQueued(VisitPlanIT.java:75)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

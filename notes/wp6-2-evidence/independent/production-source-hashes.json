@@ -1,0 +1,1250 @@
+{
+  "backend/src/main/java/com/loopbase/channel/admin/AdminAuditController.java": {
+    "worktreeSha256": "a37b322a4d03fd060f5f036fed48777a3f4aac8124024dd6d7fe44f4b31dcf7b",
+    "independentCopySha256": "194892d6390839e0f28f6c979cb214471ac1dfb31f2caaa0f1267a2f105dc7d4",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/admin/AdminIdentityController.java": {
+    "worktreeSha256": "f44f74ef88b18c52c72888a9447b4466bd179d24e5b6dc6bba281f8f5d071342",
+    "independentCopySha256": "9a115652e40eaf71fcb38ff8267ce3ed2ccfed26696aacece92a5526b1e9f18f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/admin/AdminTenantController.java": {
+    "worktreeSha256": "ec8d383004d4484cbd843f63a320219a0d8f5e4c10285d336c81b94c45c8749f",
+    "independentCopySha256": "7ed02323cc7b1ba3268d9f9551ad6598ae420b3786051874b3b96fdc5fb99cf9",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/auth/AuthController.java": {
+    "worktreeSha256": "899c0f9d2a066dbf0efed9fc9e87b3949a078d984def2c3b3671f93b4f7e3071",
+    "independentCopySha256": "1deac6748d8cb59c3a9137d645dfa37a9fb794b280fa104d01ba6e8fa9ecc889",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/auth/IdentityController.java": {
+    "worktreeSha256": "cb61295a2374bd60619410c58f9391fc48b73ca2369bd2fc7c806ba6d5887959",
+    "independentCopySha256": "7fb6506b02b547d6a1c5a8b33943bbb6c37fe420d40e1b34e6527f4268555093",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/auth/LoginConfirmationController.java": {
+    "worktreeSha256": "25bdcba50421bf2d19e71b282b5b8e442043bce5d88013aa2cb310cd077e3e94",
+    "independentCopySha256": "9e0a2983729dcaf555719385462e133e44d52e2bac2e03b771ddfd203777d39c",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/auth/MiniappAuthController.java": {
+    "worktreeSha256": "f7fa1921324b2a3ee3b26d45deb99960d918e43f5570d2f32f002679c96cfd4d",
+    "independentCopySha256": "ed92df775928973672670ccc91c94929902a081a97f2941dc8dceccdae340c04",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/auth/SessionController.java": {
+    "worktreeSha256": "3eb053ce5069137c799a082250188706ad59838e6df97866b8eea9164c9aeb55",
+    "independentCopySha256": "58ead8b5f18a1273a436ab30692d71f876d038a0ef4d2f6d2ee7154358d058c8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/clinic/ClinicPatientController.java": {
+    "worktreeSha256": "2df7b3a494782f517c7da2054e17d1e278f17437dd2a24755d508368512ce618",
+    "independentCopySha256": "b8d41f30e77e26b78cab7986d76511bfc4863df963f0e071ea65c53791c03490",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/clinic/ClinicPointController.java": {
+    "worktreeSha256": "d36053b160e0b610afaebf6810cbba709c1e5e85c8d5193ac7e7ccb05c916173",
+    "independentCopySha256": "191ab3a9f7c0ad6f556ef8d1ac8e0130af0127b6498b58f56470a4fc73178b44",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/member/AppointmentController.java": {
+    "worktreeSha256": "b4ab499b2299f59494bcc4403295c63df6efef95c7787f3aa5acabf5b0a0379d",
+    "independentCopySha256": "3a7862919760d3a10af712e62f3fad7c6d5830d4c8d35932bb9d86b12228a19f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/member/MemberController.java": {
+    "worktreeSha256": "b91fd1036c7459a5a4dc76bffdb168d0a33e969dacb0323a030e935b3425db58",
+    "independentCopySha256": "beac351c2fd03a4d6ec4f07cbdba8b561c31161783d53ce8ecb3337090f460ac",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/member/MemberPointController.java": {
+    "worktreeSha256": "05160982b897d1d0669b7ceb6aae2210ebf0b4a0b49720bb2841ede4884be887",
+    "independentCopySha256": "ba6408e83f7e71f36a741cb183d03aaef36eb0529eb792c665f84fecd1f7476e",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/member/NoticeController.java": {
+    "worktreeSha256": "d05c66b7edd22208b3e41353212c1ef8f6d94e44a6c166690dc838c55cc9a89c",
+    "independentCopySha256": "b6dc72387dcd5fefbf6c33c47b48ebbe9b3f2e876f8d5e9ad4f371616cb1a8bd",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/member/PointExchangeController.java": {
+    "worktreeSha256": "14b45d58ef5671b730fc3f7945a4be9e434714213f8ce604776a4f1d45f3a76d",
+    "independentCopySha256": "a13c4805ee21048a566af777e1dafa5270b9acbc7047b0cec2dcc13e593e7095",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/member/VisitPlanController.java": {
+    "worktreeSha256": "373e490a5b7ac6e70ae2cca07f9625d6e7dd42a53296fa656c36a8396f2a9640",
+    "independentCopySha256": "0395a55fd3067a7d3fc9181c57073bad03700e31c4df7a3945e0a47d96499219",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/shared/AdminGuard.java": {
+    "worktreeSha256": "b953aa0463afcb557e31db628d0b3251065fef4ddcdab19930c4e0a8e26c58df",
+    "independentCopySha256": "cf73397c73305f0554adfffb9f8a5d8394ea65c31a5849b028562ab11c0f1b87",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/shared/ApiError.java": {
+    "worktreeSha256": "501b4b09776c95569dbe3b86c0cf53aacb0d02158451a2bc6160d7ac4613cdc5",
+    "independentCopySha256": "f04212c601d9d8cbebfe2ef19d873a0eb8d98017c76cc52ce06eafa9b504fe13",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/shared/AuthTokenFilter.java": {
+    "worktreeSha256": "497d6a0ad3f3c24a4c872a5b684bf69573726395d8f48e66b86760336d0b9173",
+    "independentCopySha256": "fbd342142258a3e7a9b14994c6ea468e806159639690530e3d062c3fc8bcb304",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/shared/GlobalExceptionHandler.java": {
+    "worktreeSha256": "9b726f234c5ffa5f24f902a6954055c2421477ce67d6f850688e02ba44c0f2ff",
+    "independentCopySha256": "fda4278df72b099fff69fc438f47a140125c5eb54dbdca7498252aff4081e8fa",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/tenant/TenantRoleController.java": {
+    "worktreeSha256": "12eebd683fc5c736184085501957bdfe55aff84c7cf0ed91ed83576f7b1fe482",
+    "independentCopySha256": "99c6e3888179f83eb6ac771814acaf02be03d43de545788eac873e8a9f9ad3f5",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/wechat/FakeMiniappSessionExchange.java": {
+    "worktreeSha256": "a9b0c35961f951dd20620aaed98d03544eee154b1676b304cae28b8206c8e541",
+    "independentCopySha256": "3453097fea8c8af9ccd7de0145043bd64467c7a69021c621069081ade7ff3bf1",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/wechat/LocalMemberPhoneAuthorization.java": {
+    "worktreeSha256": "e63a9270ec45d1e8d0f3da4f6b327b798b0c69bfc2b18a40302181f01c125e94",
+    "independentCopySha256": "1955b4f9214783d91763e0005af2130fcb82718653ceed2128dab090bce3dbb6",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/wechat/LocalNoticeSender.java": {
+    "worktreeSha256": "3f149eb0042332720e4fe8560ee864b9a5a84931c7e11bb46d51966baaa33182",
+    "independentCopySha256": "c07ec60431428fa264f6a039b13bc706afd60b4ae9196f3d26472d95bd6fe5ba",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/channel/wechat/WeChatMiniappSessionExchange.java": {
+    "worktreeSha256": "efc6acfced1b54806a9f065dd2e45c00e647829c1f98e5c7f50fe3cf05a3814b",
+    "independentCopySha256": "86614477a4fb4812041502edf1123b539422725a6edef815d7f46905bf3abf1b",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/AdminAudit.java": {
+    "worktreeSha256": "9ceabae242aafcefa2522c946ea468b59e1f1f6fe98717ae36d4a39fa2be7dcc",
+    "independentCopySha256": "396622286fc6eebced521421f4a1fb9c5aeef2317d1b5c9e953cb3d6b94db50a",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/AdminAuditOpCode.java": {
+    "worktreeSha256": "b22484fbcff0b0c7d681b7e3ce34fa18202ac39297153d2ea346be56e72a7209",
+    "independentCopySha256": "030a0035592ca9256480ebfa90e0b767e69990f265e7e37f4c2bb72da568ad86",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/AdminOperatorKind.java": {
+    "worktreeSha256": "63bd80e9d2a8a24922685b5eab67fb995b5a7c76bc6589732a98669a81e98cac",
+    "independentCopySha256": "3212890ac434ee8aac4f43c3e6c20ab556b4a649170efe73086f4c9957495746",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/AuditScope.java": {
+    "worktreeSha256": "24bba8a0c0c2fecd2bf9c99fba30d8bc93e2a79a0641229e252f749245aa90a9",
+    "independentCopySha256": "d81ba1aaf5993513caa2518c4bf59209bcaadbe979c68fa9a00fbf10883f7323",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/CredentialStatus.java": {
+    "worktreeSha256": "b83a0af41c95fe332e663973575009acd9f208ac4fcaa61d9a563e5f63ee1e14",
+    "independentCopySha256": "034b8866394c06191aad7db3014372c291610e53377c560dc6865cb557169523",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/GrantStatus.java": {
+    "worktreeSha256": "769c7cd2a45f2a8d889989bb97cf5a531f68e0d6006f4ab428d5a87ff087051b",
+    "independentCopySha256": "ab452b08888a287cc192fe64e9522e2b8ccb01f22dbc7ddeb2a43deab4540612",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/GrantorKind.java": {
+    "worktreeSha256": "1a2f845733e9b62788e0f9ff82cd4593ca9ad8a438e9e9a70eecdb51ed65ce3e",
+    "independentCopySha256": "a1cadbb05d9aba26f0fadc976a8848e15416c3d74cfa43d654f2d483b369106d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/Identity.java": {
+    "worktreeSha256": "8add08bae83d18cd0564a8848ae513565dc99834ee10cf5f09955ccd8dc04775",
+    "independentCopySha256": "d199f25e759cdcff48c5fb968ab8f7940c6883c34021be6acc5cd80cf497a271",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/IdentityStatus.java": {
+    "worktreeSha256": "e419e4e9f9cca943b1280dcf006597c89a48b64e55785e361102fe63fd4d6402",
+    "independentCopySha256": "096d8edb0ab25216155f03e7ba6b73bf2c3f97eb4d3142e48c5bb839400a85eb",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/Invitation.java": {
+    "worktreeSha256": "ecdfeb4169240e0ac13077aa2db249571bbb729c4ae853d63647c66cb63af00b",
+    "independentCopySha256": "3274de8babb1200a42447535b66dafa012d8b2fbbfd6c8dd3fd9bdc5e070cd19",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/InvitationInvalidateReason.java": {
+    "worktreeSha256": "9b34468c4be3425db33681ebad45ade511706ffe2995776f86150bff83c78315",
+    "independentCopySha256": "55f5bdf78e006164b74b7e2d48f7d850fddfe18a623a824583cabc2bafa99b81",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/InvitationStatus.java": {
+    "worktreeSha256": "a565a8a60d62fdfc7f948a62b7027989d75dfdc7690f8012971d86257edb0699",
+    "independentCopySha256": "8af82b3fbb62533524926a57f1cec4c5c208350b681098f84342b4885d4ce66d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/LoginConfirmation.java": {
+    "worktreeSha256": "820fc11fbd9f885cb657e4e05468910a9250a1f095894ff13c2b03b9f8324718",
+    "independentCopySha256": "009a67a5c6b0028451e9b68710874f6f36c28e609c2e908e6a04c35e8414879d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/LoginConfirmationStatus.java": {
+    "worktreeSha256": "2a680b4166f51ba7aacdc696f8377b4ea8d91b97c9c14aa4f9db0a3344f0943b",
+    "independentCopySha256": "f6489c831be5acd0522e4625998efbe69873d0db2606e9e1cab8dad01e2ed51f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/PlatformAdminGrant.java": {
+    "worktreeSha256": "64e26f2ebd52b6643ff402a1ab9de4f6e2ce4105935d8d4a1bfe52080c3c5838",
+    "independentCopySha256": "1674eed305a224aaafaf56e57eba7482365213e9f5f02a786cc429c1f72e3c10",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/Role.java": {
+    "worktreeSha256": "a01ec1ad5ec7a6f29528eae973e6b07e66a818dcff2a4281e65e5c72d2243694",
+    "independentCopySha256": "17672746a7d3a737147e677420e63bfb531300e81368c56f43d4d645826661c4",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/RoleStatus.java": {
+    "worktreeSha256": "cbecc08683f83a37894d2fe7dc281c99c08f0d6341796c1d59bcbf079f0c1e1b",
+    "independentCopySha256": "f2ceb6fab6cf9aecf873caa7d2c8bf5979bdfe33af33385e662e474eff10af81",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/RoleType.java": {
+    "worktreeSha256": "3c5c4cdf327377b183a249bb983481a7185ff4bc24a010ee15971b04addf1dec",
+    "independentCopySha256": "effa7489d4f343535cb3f58da6b6a95b9fc364edafae3aad0b0fed11f89363d3",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/Session.java": {
+    "worktreeSha256": "7e67bc29bcdefc57b9925ac13aa037b896051b6c604c9b975a3a8d633d13ffd0",
+    "independentCopySha256": "f137ecb21397d5de43d7155376b3d0ba6432471a92abe34651fcf99fd4dfff25",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/SessionChannel.java": {
+    "worktreeSha256": "bc804c937c849e02ca673480f25b72f82ca8aabf2bb614ca44818a234b9fdaa0",
+    "independentCopySha256": "d6da08b2a017c2703c4c3077fd8b284fd05794ed9a6f0d4360c7d53c206762ef",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/SessionKind.java": {
+    "worktreeSha256": "f341d4d5b621bf250b0b29a985b186bd9caa34fab2a4e7ee3c0fcf2477d1b04f",
+    "independentCopySha256": "beaa107dc65ebacb34831327a6e297aef89e9689b4a0c62b39367c261c8de3f7",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/Tenant.java": {
+    "worktreeSha256": "c9afc663261330164d00c41c610f42b858a0c3e28e2c98fae2dfddcdcb18cdc8",
+    "independentCopySha256": "bd44b82839de32b2050c10194dc332fa0fab41f7eddcdeb63ccf8a8401d6df24",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/TenantStatus.java": {
+    "worktreeSha256": "be0045b2bc7b858a283aa76da07f21ed22f22f23f6b74ff88d6b412e2a83d2a7",
+    "independentCopySha256": "c8d8912016a6d8578ba646314f2bfd7cba806ef5976243481a533696fc242700",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/WechatApplication.java": {
+    "worktreeSha256": "27b528db74bcb1bdad16d52e21f1d6622f58f41211f97edd2113693221dbf31c",
+    "independentCopySha256": "069a267ba26b82bb3cc28d5d63891b9343c0a806207f9b196af62fdc64888e21",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/domain/WechatCredential.java": {
+    "worktreeSha256": "3f9fe47367180ebbad520a62cb3d08d8f13f8af4218b84be47b1bb31edbf142c",
+    "independentCopySha256": "69f7056d822bec814b6b5f3136d43073c7dc401689a02b077b237065af41f121",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/AdminAuditMapper.java": {
+    "worktreeSha256": "3946d429a71c0d0a9ccc463f5816736a035dc84f048f38946f102460ca142ca7",
+    "independentCopySha256": "203fd742067e9fca4ede7eb38d24c71e65843c86321d5b09091c6e9e698fe5ae",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/IdentityMapper.java": {
+    "worktreeSha256": "0ac3da298110888a88f453b4998cf2b19e226bc14c3bbaf751698a22eb6c0acf",
+    "independentCopySha256": "0abb331f4244b6c12835ae784c276e0799ec7909daccd47ba9fad71cc02e6d19",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/InvitationMapper.java": {
+    "worktreeSha256": "51b494f80d513529a586fdea5809b0c21e76e16d328f05ff33820c33059f6460",
+    "independentCopySha256": "2776ead83cb834f01de6d29ee49c0f7fedf02d438adda3e932441d3d36d090f7",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/LoginConfirmationMapper.java": {
+    "worktreeSha256": "181ff3aa8e5bb6c2cc51772958ef572c3a01de22fec012bd3340f77eb995e075",
+    "independentCopySha256": "a9a7ebdf6c2c9972f158fe993edc7529574b7242d2f1d4c6bbef916ce69eadec",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/LongArrayTypeHandler.java": {
+    "worktreeSha256": "ecbea4791c3c7edfde8131c26871f7747c7b370515951b066314e4dae39c3bc9",
+    "independentCopySha256": "fb817b432ea8641be41f22dfaa09bcd1f987f20ed2c6435c78e32e97650e5c15",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/PlatformAdminGrantMapper.java": {
+    "worktreeSha256": "b3b54158920f04e2431e6d416a7f4e9e3ab92659c323696b2bfa9528d347a7c8",
+    "independentCopySha256": "1f602fe08a581a7a23cec48004544e25367e5b2fa2546e45b1cd6b13c89eddfe",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/RoleMapper.java": {
+    "worktreeSha256": "bba1a33ac3a21bf8d5669ca4a083f34cc3e7e8ffa2536d7c596cd68d56ca4f31",
+    "independentCopySha256": "772f7334f49b45d998e33b97717eca8b5c663aaa57526ecd48092e5c1f6f601e",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/SessionMapper.java": {
+    "worktreeSha256": "50114e4f94156f81ceb6a1c5090d455cd89c8f004c40a5d492536130363f2413",
+    "independentCopySha256": "62a6f0d67a1a2339b88c493ccae2d04565ad1b36365af22e74e1fc5dfbb10e84",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/TenantMapper.java": {
+    "worktreeSha256": "1e5c1b60bd9cb5ded8ce09d961dedc72747b408ff5f265dba43ce433dd9b7530",
+    "independentCopySha256": "ba1771b696edf60d7a9f1cb18bce9eca634e62f240859a53718fc1bdc1164ba1",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/mapper/WechatCredentialMapper.java": {
+    "worktreeSha256": "856b43b87bb223d02966fcbf3c14fa2be39f29e3831bc39964422dcb9ed1a3a7",
+    "independentCopySha256": "f09a9bee0ea943156968313316dccf2078a22329d8bf7103e1e0df9886c769c0",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/port/IdentityMergeGuard.java": {
+    "worktreeSha256": "813cb8b790f34cf0cf86905d2cec6c7705ab6aa63f2e2a1a41a7145b52ccc335",
+    "independentCopySha256": "b82d96215e475e387799bd84d3d0c78f70728ee5ca0b2dbb58af67ab56b0681f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/port/MemberPhoneAuthorization.java": {
+    "worktreeSha256": "da872a7638fe9ce0b8ac631750ff3aaa03b9cc359f9d0b0279de301ee1212d46",
+    "independentCopySha256": "365b793f5dc1d2be35bf562b33635098a4c1b6b114cb03b92b8f46da340aafef",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/port/MiniappExchangeException.java": {
+    "worktreeSha256": "994f4f2dbf76d2c62821606105a5490b438410f7af4b664d4afc359d0272226b",
+    "independentCopySha256": "4cfdb4492626e91d16a158e29e89cb733814dbba736936315af4ecc16dff472a",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/port/MiniappSessionExchange.java": {
+    "worktreeSha256": "42000a3869574795fbd3b96b11b87bf3843dc0cdd5f0a0709004d73a01314575",
+    "independentCopySha256": "9cca76aee08704088577cdf9f730d76c4296dfb9248d570b695012713669da9b",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/AdminAuditService.java": {
+    "worktreeSha256": "81b2af9f01c714930dda8c15ff15c9ece44e3cb2ec3b7844bdac411e2f7b387e",
+    "independentCopySha256": "90e15f682ebbc11672e81014b8c122983c2151a8a2031a7d9df61029c9085e1e",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/AdminGrantException.java": {
+    "worktreeSha256": "0b97f23cbd0583838137d11c8c6657c6c41e911e90a3f4d7d063ae6912f92af3",
+    "independentCopySha256": "1ac458b80cc34351a4b326097f2c1c38686726b1969320cf9a6f544a42d945d8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/BindingRejectedException.java": {
+    "worktreeSha256": "84a835fc347cef0eba6c5ce27d0fdda3ab054f2a3ff45b655a41abdc478934a6",
+    "independentCopySha256": "f6076adafab8e6f4ec569bf49314b21091f715ecf7f6130acf23a20a2d2275d3",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/BindingService.java": {
+    "worktreeSha256": "675f223b006c19e6175f84955277aaccc7a0004a443cf97be632d60d57137899",
+    "independentCopySha256": "ac583d42139f4a6d2c580cfd95c79d7eb09bd6f476d983b57ecaecb841db40f8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/CredentialConflictMergeException.java": {
+    "worktreeSha256": "ca7e811483ae59d4ea66e3167a201c11ec8463b10f0ef8645be50b746222c378",
+    "independentCopySha256": "82ecd0c999baf0381930486ed0eaee0fe71be2b19bcce2dac981b0e7c3c21a49",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/CredentialService.java": {
+    "worktreeSha256": "cda5dd76ea8d822bcdc72e3fd4e59b8219603a561e42f1dfbfef24ec3abec5db",
+    "independentCopySha256": "bae73cc80f0b375cc1f99088ab349ada3952ce60e64df2c5cc57c1d2540f611d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/CredentialUnbindException.java": {
+    "worktreeSha256": "ec9fabf9187c5e088440ee31629612e8fa22e8e12e62b0bfa4a6abf464716be2",
+    "independentCopySha256": "41b113666fe70fe3007e45c983fd97505176cc6b6c414ed2cae0b98960945003",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/CredentialUnbindService.java": {
+    "worktreeSha256": "e1de65d613da7370dc1393d1f1b1adc234e07540c41db2003fba6420f956a162",
+    "independentCopySha256": "9bf7d26a103feb6d9ea7158114e5c562894c75ca9d54ab0e817ea8231445eeb3",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/IdentityService.java": {
+    "worktreeSha256": "896278d64414deef774d1cc54c593a9b1a966dd810a945548c0ba8d5a0fc8a14",
+    "independentCopySha256": "c949f832760ca98ef0b41013db4fcd6d91bf309eacb7c293fbfc05267be8f989",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/InvitationOperationException.java": {
+    "worktreeSha256": "28f11ab6fde003b90b6f95244dacbacc3ad58cf8ad6482c3f48cc56eab4beffc",
+    "independentCopySha256": "1760da0bc9de4644ac60e0d848972cfca21af5651f6cceb479d2014f67344afb",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/InvitationService.java": {
+    "worktreeSha256": "051dc4a8941ae463e29ee3b9ae9d5f0279603158d733be1253817ee53e4a031f",
+    "independentCopySha256": "f3cae27c7e7b7c3e5d99f508f5c29165fcf2cce3b1ade5ccb0a8429aeac9db04",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/LoginConfirmationService.java": {
+    "worktreeSha256": "5d79a486688b1e1fe4152937283a1eb4c9eb9086a1d460af3c7604d0c13a74d1",
+    "independentCopySha256": "4782bf261d8662efcce19e440dfd05030ed1bf4e282774b7ca0787f05f5ee216",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/MemberAccessException.java": {
+    "worktreeSha256": "bf3b607549824faf6b18a21f644693615a7df57409765a4a22242bae211d66f1",
+    "independentCopySha256": "ba408eac4ffd962edb87fe5f7d1804e9d5d4c9324e4807e9df6ccb5f58b67121",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/MemberAuthorizationService.java": {
+    "worktreeSha256": "e281926bd9280d3e163c5105d4bb640284d5bf9a161ddc47ac022ae799593fe7",
+    "independentCopySha256": "80a1d270431bb1b3bd3e89371918039f42b7404dece9890ce51a79628336794c",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/MemberForms.java": {
+    "worktreeSha256": "42fc38cb20810d8c16fe08130e76eb76b0677cf77c4e7a9671a6681e6fa35dbb",
+    "independentCopySha256": "a9dd02d38a30f3cf18a09ada7d0bb6911aa1852cdf93243cd2ec1531083ffb08",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/MemberProofService.java": {
+    "worktreeSha256": "ed2148be7291ec293e9317e3bd666946667d6faff49f1c85e9a5aad999845797",
+    "independentCopySha256": "f851ed6682a20cc07c888e19ad62996f4e9d4ac265c9fec865d5e4069841eec7",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/MemberSettings.java": {
+    "worktreeSha256": "7bbc4c0b3a2dfb516fae510f591d00d717f4e1de3f0cd5abb3691aa8623db6be",
+    "independentCopySha256": "f08c58e0ce2e132befe64277c9ff504341bc2eb0029fb78d24e087c49515bda6",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/MergeException.java": {
+    "worktreeSha256": "0b8b3b8f405221d10dccfe0f61e7d8aa38c39dd47213826836efc259feab96dc",
+    "independentCopySha256": "a75b1f9f173bc4a563f5a2e5f55e27060bb8b6e311695567ce9f3920e3f472a5",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/MergeService.java": {
+    "worktreeSha256": "c0a25ed42a3b609ecf0b99b3a11dcc3810bfc6ab43ed59b3fed2bd7a7b1a0d7c",
+    "independentCopySha256": "f361c0b54ed8c695da4e5e8d9cf5378e0f18ef94b2c3845d262a068bca3f6f06",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/PcLoginRateLimitedException.java": {
+    "worktreeSha256": "78d86a7178ebe62301a8f230e4cc0bd4b508a5e3430fd9ab361cfc7fe5e2122c",
+    "independentCopySha256": "81f93a5d056520721322f63510766ce4d99f1ce040bd55f974c5b20652cf1b2c",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/PcLoginRejectedException.java": {
+    "worktreeSha256": "1a653e0d3faa2d86f890e8b7142e91d964b0dc9148c43494bfa1a118e68d9116",
+    "independentCopySha256": "92221abd1ac1968156a01275402a843cbeb8663ff9101bd6ce1a6b1362f552b4",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/PhoneChangeException.java": {
+    "worktreeSha256": "03236ca04ccff35f71d5efa763148e949b003dbdb55e84a29b217712801c39c9",
+    "independentCopySha256": "60ee98b82f7294e988741a5f5930712bbe7b0debb846067342b242891e267ff3",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/PlatformAdminGrantService.java": {
+    "worktreeSha256": "bf98f330c4ed0fe48ac1aa25ee2f05bf60a4b9b94e50faef2ebdea542aa7fb89",
+    "independentCopySha256": "48f7aad5ef0408e9fa6577fcaba162331fe4e53eded6989b7c16bb1dd20cadb5",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/PlatformAlerts.java": {
+    "worktreeSha256": "6292117ef569c921f7a329925915d63638c9fb6ace2665644a1ead7dc979fc8a",
+    "independentCopySha256": "82230aef271c2b27bf713394dd8149653f17daea46b7d95d44802f50fe4b61fe",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/RoleService.java": {
+    "worktreeSha256": "df8296ea06ec9413a18db649c00b436bdbfdfdef95df33aedbe2a05c2882c1c7",
+    "independentCopySha256": "c7ccb4b303f968ab72186cd5da6eed9457b9a268136c9b30981ce367169c1c11",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/SessionRotationException.java": {
+    "worktreeSha256": "a90c35b4c6d4ef2a5f21be140f5a9090c3fb5e9ee48eb1de5e25ee9ba7e23698",
+    "independentCopySha256": "2843ba077debea3eba440fd1715582e705a820016d4d03521db14dd5101b7bd7",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/SessionService.java": {
+    "worktreeSha256": "3ea55e9241d714c6303620010a1bf179fc22a3de4b25242ec3baaf4913424f41",
+    "independentCopySha256": "dabc7c460c9b1e1f037d2348407b13297a0cc77c4e6620065cb61d1e9e78802f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/TenantOperationException.java": {
+    "worktreeSha256": "5b29530802f20bb2c088db535d02710b57e1294e8c5fe360c894471082b8a5bf",
+    "independentCopySha256": "b9d78e8c5b97c3c75307da67cf22edaa5b35336c8fdc87e3409e67b30f459bd9",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/TenantService.java": {
+    "worktreeSha256": "643ff36275d7aca33ca847c33ec4b75bc88dc0f2386a98df2ced7410555f2b9a",
+    "independentCopySha256": "d94ca9bf06d41101113747c0cef254341ecc7df7978e037d4c8119f28a0fc7f6",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/TokenGenerator.java": {
+    "worktreeSha256": "567be8047cb596e288ad10df38da0c38d16561962f1f477acefa28c9d77ba6fd",
+    "independentCopySha256": "ea059d5bf31b7f0216e03fd85cdf1f05bf40654edfa27b96218293f5941781dd",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/identity/service/UnboundException.java": {
+    "worktreeSha256": "c500b000684d540bd68d4c32279053f8e2b45de3413d19f4e6d103d6c0d060eb",
+    "independentCopySha256": "c1e44558d46f173a3ea60a6da5ddd62666a8ea290ad68563777b428758c550eb",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/ledger/MemberPointService.java": {
+    "worktreeSha256": "e5fceb76576efe7ab4021ba92737d0fc314fc7de015fbe8c3c47b196e21e340f",
+    "independentCopySha256": "9b44cc71fd66305a449e3743af5a0716efc9e9bea541381212127c96aa8a38c5",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/ledger/PointExchangeService.java": {
+    "worktreeSha256": "95a18690c760ea6fd52857156af75d102242178ebfc180fe4280c0c74cde56ca",
+    "independentCopySha256": "691eee64e8ccbb9fd398dc18079260d9156aeecfda6515c1f4918a216d06dd5c",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/ledger/PointService.java": {
+    "worktreeSha256": "84889b46acced3c360772d8a2c6eb4d367413d61c55f513c1934f1be2c69f15b",
+    "independentCopySha256": "99f597c400e0b69f0c070b769cc312c4be87c5aad155ff5f3eba153a10898425",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/memory/AppointmentService.java": {
+    "worktreeSha256": "0a1919d9086885922e22eb440874c15f14021f78e0aba2e50b8840cc3bf7d9e1",
+    "independentCopySha256": "509d800c90ee388afabb42ce3f5b583271efdbe1b72ca71509ddab4601a895e4",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/memory/MemberEntryService.java": {
+    "worktreeSha256": "964800805fa2f3cf82dc9001a05a05c9397c6f9a4003f5fb7f5b0ebb57f0ef74",
+    "independentCopySha256": "e79cb891c7d87103e51252d3ba1b496469837215bba9118244dd41cbc902035e",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/memory/PatientException.java": {
+    "worktreeSha256": "06414ac4808e10777f6e0eeab2ec00dc4e533bb9c8ecf21aa64c47fc9ed33807",
+    "independentCopySha256": "08d8ac8d1b8e1f2c745d2c4635bd96227426a3012fce1ccd74f6ba1f67582546",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/memory/PatientMergeGuard.java": {
+    "worktreeSha256": "e33b72bad81b8b8deb8564b206ffbd005225f8b6b0a1947b95a6ad1e3ec3f829",
+    "independentCopySha256": "4e70dca754a2c90ab51dc05df988f2e66c154971893b7a6c8058ee80c1e27e6e",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/memory/PatientService.java": {
+    "worktreeSha256": "59398fbdebdf37b5a81826fe0f1a225ae4922cd4aaea201e7b20d30841de0d9e",
+    "independentCopySha256": "d5bf2a864c2aa518c284233b08c2114774a35512271663eb32ec569e76fb03d1",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/memory/VisitAccess.java": {
+    "worktreeSha256": "b6a26524c49fc316d4823c59083a826729ae2b41a9ad4f6620d7f0eea511fdda",
+    "independentCopySha256": "63e85f4c690767191472d4fcab0d8cfa7174e9cfa943b9c490c8b3fdf2ccfc22",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/memory/VisitPlanService.java": {
+    "worktreeSha256": "368bf0b375d1ccaa637faec1178d4d119126a49a4e1e3a47e0cacf1e503d08cc",
+    "independentCopySha256": "bea030e83c1b689cdb40821f1699b2bad548daf54ea4e0f54ffd6dd4199cd81a",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/notification/NoticeEvents.java": {
+    "worktreeSha256": "33bb5c3ba25c7648c8440e2fa4de9261e100ffac0bffe44864918edd44008a14",
+    "independentCopySha256": "3e1cad84194a727b174e80ebaefd5f686dffadc1c029bf88d4c1a35e6900de03",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/notification/NoticeService.java": {
+    "worktreeSha256": "1d9b8f6d101064a5ae8fd995c5347ff10f0d7fb9569710107bd5eb964929e7c2",
+    "independentCopySha256": "9e105f36f13f2eb1a3d33517f7152c91048fa78d7c8c20eda248b3a83b680e36",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/notification/OutboundSender.java": {
+    "worktreeSha256": "815d44f888912621d863e7adc83afdd95046fc4a6fccbb4b9cd274db41fe494c",
+    "independentCopySha256": "f67f0dbbba33f1f5b334e3a1df239f914e3321a491f70f9893ef53313485303d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/notification/ReminderClock.java": {
+    "worktreeSha256": "82b57a1285c17718d6207c5c9060a6ba17c90a60ec0f936f67e4f371234fb946",
+    "independentCopySha256": "e096197054e5ca1a245f3ee5ca23ffc580b1c082f121f600fb002b169170be5d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/kernel/notification/ReminderService.java": {
+    "worktreeSha256": "e72f9d81d8af01c25b32480f933bec1342e509f6b6f786c76b2c229405345e61",
+    "independentCopySha256": "36c79dfbaac219d567a51a6c33f9412f8c5103b9cd7ae6cbf77058b58c0fa4a0",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/platform/LoopBaseApplication.java": {
+    "worktreeSha256": "b71e7e8aa40fdee5c3504e52faf3c71384a487e2793ee6313c11120722b6deb3",
+    "independentCopySha256": "cb4aa6c932ae991770bc729be5b5e0fa16a3e515d2c161a313c22a532cafd01e",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/platform/NotificationConfig.java": {
+    "worktreeSha256": "8fa232c547e6073447ffd11c5e958d82d48a651cbcc5032302555c5e88327f3e",
+    "independentCopySha256": "871e1805b124e85c7f1f7f6261e7ff6850c7e291dbd4943fbfe19744732e74e1",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/java/com/loopbase/platform/WebConfig.java": {
+    "worktreeSha256": "64c5e9bdb9318e710f98a82d2e7f415be87789646bb20f681adb66dec9e5e999",
+    "independentCopySha256": "b125b221af8c1b18361c8b095cc2298e416457f47a1bde6ae98f156b82721d8c",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/application.yml": {
+    "worktreeSha256": "d2e4e6eb1039b2710c0f1d481c5e74dcb0490144d201c3815a73af16f02fddfd",
+    "independentCopySha256": "704547e55429fb3bcff9d8544faddaf564f5a448268353a467f473cc1256192f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V10__visit_plans_and_reminders.sql": {
+    "worktreeSha256": "963e69399d58731622afc8fbb7e3ac12a760323a3010835ba0e3975283c48034",
+    "independentCopySha256": "2096b3c077f5844d61d94c19f20458b877b9828fd252f3da9518beeb813ca6f0",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V1__identity_tenancy.sql": {
+    "worktreeSha256": "41d15eb67768088ce6b6bc03407568b5ef56c212785f467fcee64f8213ac7e95",
+    "independentCopySha256": "a19af84f84be5ebb85345a9a2ec102fb948d95ada248fec384d7110a4670af87",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V2__session_openid.sql": {
+    "worktreeSha256": "4053aef9bff388a0e2799dd096127095ae8e09eeb44f4fb13795a40f4a7ddb82",
+    "independentCopySha256": "7503cf02416cce73fa89d4ed0327e6afad9c1f6e7ff878a41a62380d03b1ca57",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V3__login_confirmation_restricted_session.sql": {
+    "worktreeSha256": "a851c9d41817cefdee6817efd0dc454cef830afb4f03d5c02b890c4b00983746",
+    "independentCopySha256": "86acf97087fabe45d124349233bd5da1587ff9a8bc960e5a6d10e868480794b5",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V4__clinic_patients.sql": {
+    "worktreeSha256": "f13c073cb2bb1ce65c684f693d503152666e2d09b2dbb4f38272932ea819fbbb",
+    "independentCopySha256": "825adec8ef48b60f8bb091b09d71513c3c2414705811ef6c0953f5bb21cf7522",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V5__clinic_points.sql": {
+    "worktreeSha256": "3416782a5fed4ec0a74e7d4fb08462e0097384b933c5889b3f100614f20e5567",
+    "independentCopySha256": "df15cfe4043e0ff68a74e7daaa98ed73f769d2c049603afae584dfb60aa6e8db",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V6__member_access.sql": {
+    "worktreeSha256": "0bc3a904d94afb070abfbb7e7bdf708cf92a84d23cd08c0ae6c4eec9349b0be8",
+    "independentCopySha256": "9d63908ae466118853c74dc7f544874b5f25f804380f2f90ed8b29989f3cd77f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V7__point_exchange.sql": {
+    "worktreeSha256": "db0ce00275d775f1d715eb1958faa0f77068d83a76047da62ab266f59e3fce6c",
+    "independentCopySha256": "192a4d226d08599f359a4d92c409194d98135d3ded0f3c0eba3b5cf46f62d612",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V8__business_notices.sql": {
+    "worktreeSha256": "ff6c5cf1a9f8c70d7b3ef8573bcdadb7901f387ebb7dea9cd899d939eda718c4",
+    "independentCopySha256": "577adf3a8d67c0467f4996fdb21da1df653bce29e2e47114bbff8622c72186a2",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/db/migration/V9__clinic_appointments.sql": {
+    "worktreeSha256": "91ec91b2364b4ed9997eff067d6a75f1ab584733dd927e92e435b239e9d9ac77",
+    "independentCopySha256": "149fd74fb485c2916f582358461fb1bde41421340cf135efc20ea09e0bac364b",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/adjudicate.html": {
+    "worktreeSha256": "5816d9db5e4a65ddaf89e6a75e2516ee44c3c6ea4cb0bb074721505070847585",
+    "independentCopySha256": "79977301f6c5fb9a4f755a54a7af0a842ca61c872f61f36e996a35a1e4fa6717",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/adjudicate.js": {
+    "worktreeSha256": "ec2ca35d77c318e6553e94a2b67f675815e253ccf1b114d1b4585eeb0e470261",
+    "independentCopySha256": "8a94e8b9e64ec4ffd782900958d5d0bf789df521f984f45a1245acf25d7e7416",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/admins.html": {
+    "worktreeSha256": "36c9d9a3ced85884b934e9f7b1c10abc471c0ca2e338238aac8db111a91d2946",
+    "independentCopySha256": "e202c64bf56b516868520a4c459785e9d49b352c02a271a03bac0dd07a237c92",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/admins.js": {
+    "worktreeSha256": "5b846449e7b1f18fcaf9060d4e8cb323b0ac6e600475cd3dcdcb046e373ce926",
+    "independentCopySha256": "87420a74bdb7c1b16c6d26b08733cfc967b1671cba0c9ef5cae759ad0a6854b8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/api.js": {
+    "worktreeSha256": "8271857937de2847be7c5151797c4f838fbec130948102a8365c66e051c9c955",
+    "independentCopySha256": "64f67ca2efed54052d41ab30dd50131d19a0f31586ca1a5a3579d657be077411",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/app.js": {
+    "worktreeSha256": "61ea4841689c8ac9ef520fd979bb18a362f0ca3a256ed50d9d7df764c8958289",
+    "independentCopySha256": "88116ba2034869c52e166ee735027631179f544e4e3dd043308d6f24d7ca35a3",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/audit.html": {
+    "worktreeSha256": "381ad025b09ba879a4a1a352cc63a8c462e7b0ae34391d073585476f84b36162",
+    "independentCopySha256": "7e2167b2d69fbbe3b6c995e8bc9853c3c6da6f2b6a190e5be375a2de45a76e86",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/audit.js": {
+    "worktreeSha256": "9cebfb198216d7a1be00c42d52677d95889b2d3da7cf2e61531486ea5f54275a",
+    "independentCopySha256": "34cab7b9df39a29657059fe3fc64c0b6b100657dc503182a269501624a9f8544",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/login.html": {
+    "worktreeSha256": "122224aecbee06da0c1f7a1cb0de731f0cad09799f33e981dfe86978f79bd73d",
+    "independentCopySha256": "288307f0815318993b4f3ea885b8e08a788542cd414c4cadfd6712f90af52d6a",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/roles.html": {
+    "worktreeSha256": "bd324f6679f9e21956b4151b0e528512cf232805cb64d871b2b640330908a4c0",
+    "independentCopySha256": "fbe0f06d81868e3a46037a7c4b343b3e2de65db4f68d68ad2cf37d4d1c30da41",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/roles.js": {
+    "worktreeSha256": "3a5ad599da059a3aef2a595904c32eb52fdce16a842923f623566b4b53e43d32",
+    "independentCopySha256": "bcf3d7e04411fa1807888bff1f006476df0215a3ec78066df4b4f333404a487d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/style.css": {
+    "worktreeSha256": "c4097a3604689e3d70260f3884aa2a43a3dffc27e75a4c113afdd60d89020e3b",
+    "independentCopySha256": "c990779e744e3d97b5ccece02a560c31f1764e593f677d0c29c742faf0ccc4df",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/tenants.html": {
+    "worktreeSha256": "99cb5c5fecb61e705329b2c389f602b70e6529d97f0ca94b9ddb196fa18b6f85",
+    "independentCopySha256": "8595d9a975eff7925bb0bbd05e454d9d12eb3ab153942b51690e220fc883a2b8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "backend/src/main/resources/static/tenants.js": {
+    "worktreeSha256": "46d3c005306ff52c2ff4d03a2057984a2990eaf6ec3cf8b29f7730045a49e784",
+    "independentCopySha256": "9c391a3abbb8c8719bc533f869f5cf7af2c04a436a4c004e894a05fef90345be",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/app.js": {
+    "worktreeSha256": "ae4099b3b67d7ab00ec8ed432aa5482495009e1676cda7403c4525a55ec33e41",
+    "independentCopySha256": "1ab645c73bcea61604f9cc4805a752ab9ba8fb66813d8c57cad34328c0ce4109",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/app.json": {
+    "worktreeSha256": "4bc40d746e0cfa9841d512322c3e118d0b63791df8b65847f510a404eaa60537",
+    "independentCopySha256": "a586caecdf190a95dea306666e21c8dc560633fef88eaebdf8a99bb37b81f666",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/config.js": {
+    "worktreeSha256": "0c62d40810b5ca0490fd2f988e775eb7bcbeb2cd98774d9e3af75530f77dcdcd",
+    "independentCopySha256": "8b7c6fa85a8bd0063249b90b6b495d9115d95d17700765cccd79fec1bfb1f715",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/appointments/appointments.js": {
+    "worktreeSha256": "bb00fc17037d74792231b966df69f36b8a6fd89ac6ecf84fde2029531b0e7d54",
+    "independentCopySha256": "2060057f8e65f722f8a22dc97359818f2a7e372d0f7f96a6cce5740061b70d1d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/appointments/appointments.json": {
+    "worktreeSha256": "8400e2d83f93526a6428a1fce4afce979f4dfd57ea7e7a99c02003e1ecc2df40",
+    "independentCopySha256": "5f997aea6e2d7bf8977a9290acec1ead031a0bdfd849f03ba0b0b65249d44188",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/appointments/appointments.wxml": {
+    "worktreeSha256": "d0380a3d0b7d1fb4e60beba76a386b76886a6b987ebfbe5fb41d654e1be043c2",
+    "independentCopySha256": "0539263551cccc7fd406ff7835c04ccf6f2a7b1decd1253099c591babd8bb409",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/appointments/appointments.wxss": {
+    "worktreeSha256": "f85ab7a354b8e65c3f7ac7b0e6a2e0163f8a842179b4a91d005c515dd27cbe66",
+    "independentCopySha256": "668324f43bc3c33d2f0d682fc557e2d533341b79f487256fc483899beb5ab5d1",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/exchanges/exchanges.js": {
+    "worktreeSha256": "d5b8cdde4a464846d4080d61467f16ce029b64b0eb4c2cdaf67df40e0b9592d0",
+    "independentCopySha256": "b465624679c83e53b346c7877ea2ae2bf12d673eb12520b84b55829fc252908b",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/exchanges/exchanges.json": {
+    "worktreeSha256": "101fc0853a06bc15a2ba49df8c622200c67495d021b2ab91ef7108e6d1eb414c",
+    "independentCopySha256": "5a0136d1c6b425ae8aaba591c2427e27b8236a95a37fd1d8827cca580beb2bdf",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/exchanges/exchanges.wxml": {
+    "worktreeSha256": "6f974b29b35f5803fd59249075dc6921bb9bd75bfff57566fda0f47a877cc638",
+    "independentCopySha256": "ccf7be72e652a4f80c1a9e8b2ac1c8a3dbc333b93c5b185fdc0aab76faea6dc1",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/exchanges/exchanges.wxss": {
+    "worktreeSha256": "6c28b3b9c145c83c8f495235d81a97c83eb4696d5ce8bf65716667e5b6bb0bbc",
+    "independentCopySha256": "d04b9b253701d1dbac4e9a8ba56c155272e756a307e9b31d9a50601b258a9127",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/index/index.js": {
+    "worktreeSha256": "5060cbd7ad2edab6f3a3c779156acc978328a04316ea6c332fd35c41bdf54064",
+    "independentCopySha256": "dbb37b880fb92f0ea7e15892579d22653b38e0dcd321c6a7c7ff599defb765a3",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/index/index.json": {
+    "worktreeSha256": "38cb570523ea4ea27e1a47f2e56560b4d4fd989454933d36ddf2b5e46dda5684",
+    "independentCopySha256": "69cf61be268a97eda90c5df0cd1b5f0105551c11d36827eba8316fdf08fd7cf8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/index/index.wxml": {
+    "worktreeSha256": "f6333d1c75ed76ba908986c8c2157617258519aa196dac571512e2c2699e3864",
+    "independentCopySha256": "d738a8a5db321765e25eeba0dc098b94e772da307e09ab067cd666c3579fcbaa",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/index/index.wxss": {
+    "worktreeSha256": "d79c2fcb30f18c9e75167882409f0a19953cb6a6de557d600486aba98e5a8524",
+    "independentCopySha256": "2d5fffc72e5169da01cb4aa340d76ef50ea33918f0a6c72ac65026273b01d6e9",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/login-confirm/login-confirm.js": {
+    "worktreeSha256": "01fcda94fd2c66f5ff7117fd9431ff1c44d07debaa9bde6f0a22f8f8af6414c1",
+    "independentCopySha256": "73724eca9d1ce0b9a52967f6e33c015c043ca7b9a4a638f5e6d800eab1d18f65",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/login-confirm/login-confirm.json": {
+    "worktreeSha256": "4106e9b5d7de9bcedcb88c0b59422034c7d88ac299eb1c12e28584e9ccf92d8c",
+    "independentCopySha256": "dc386dbb8a7bc23ba106fb305f2eee32f8a1ec4f3fa968ac50a6f6342bb0b441",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/login-confirm/login-confirm.wxml": {
+    "worktreeSha256": "48e7dc4604325fc31fb8c7ba08240088a406c04e8ad9b789671d323fa0a1ced3",
+    "independentCopySha256": "be7c2877fa5f76d059bf86fd96a306e56d2b52e0e3ba3c9dbcee3d85f77e9a46",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/login-confirm/login-confirm.wxss": {
+    "worktreeSha256": "f720fe024b86c6449d55473d60a9ffc6fa0e5e7379e60657c7bd2b935b8cf31b",
+    "independentCopySha256": "7b9f6aa7ed0e1958c6ab73a04e9bb6099ec039c64bffc62e47928ffa6ec651c3",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member/member.js": {
+    "worktreeSha256": "9e0e924e1b4f163c4c700a02159aea79dfa61e5e31c6695b3a7005503920cf61",
+    "independentCopySha256": "331d6475db7410949787092e4890899dfb0ae61007fac4832838979d1101893b",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member/member.json": {
+    "worktreeSha256": "15ece73c52f056886347dfb2f18f3f77d22394e0a8fc662f47201d0fe48406e7",
+    "independentCopySha256": "2f03b0c6b1513749ba819b65c98e7f7d6a43450e823b66209808c6d7bca73e18",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member/member.wxml": {
+    "worktreeSha256": "60ef6bf67d66be0c83d566a48993a8dd381ffa110c8b53676c66f8e463da370a",
+    "independentCopySha256": "d1107d5c8aa356816b1ca0bba6e2e04ab3b2ee0b2fdc59b8525fa6dea427b299",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member/member.wxss": {
+    "worktreeSha256": "a76e42a36578441baf77a0bdb4c6aac95ff2d0a2da7c4c148649f05c322c0eb1",
+    "independentCopySha256": "c89a8141fe53cb9afe315e2b7077684acd97b187b67b6a69b843a8c48a6bc1ff",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member-home/member-home.js": {
+    "worktreeSha256": "7030c9a52975e9c78b6df87af7ffd4a0cf10c8f03bc8981e62bac877ce6cd087",
+    "independentCopySha256": "1d50b74f92b6f041af0baed736fc5d234d52a68db7d48c2732c3b9aad2d258a7",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member-home/member-home.json": {
+    "worktreeSha256": "cf9b2a60060ca2b70993bfd134fdbaf011a47408f271c44eb670bf039fcc1207",
+    "independentCopySha256": "7e0c6716b56b6ad3611bb537b2b031784e062393ce9d380d46f4f0671e0e7055",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member-home/member-home.wxml": {
+    "worktreeSha256": "3b869708179099e1aa37c5df80e8fa865277086d8cb56e75df6b145be31f5802",
+    "independentCopySha256": "c6e52a5747b5b65ecf9d4d26a68ef29846b69e7d8de73757120b310e797ed92b",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member-home/member-home.wxss": {
+    "worktreeSha256": "35417eda9dcac7da7077bf99c0ff95151e8b61df5ea65d0e398f8cbf4529e73b",
+    "independentCopySha256": "4c5c7409c08bec024c095ab5454498be24388ebd3c757a8b63c1d6da0a869989",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member-points/member-points.js": {
+    "worktreeSha256": "425319698ac83a2b6a917be03f25193d390ebc2e4c1e93553717bcc6ead7262c",
+    "independentCopySha256": "9276be29ca681300b4efdbef493114f1d3acd3500402db827237f4b8066d585f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member-points/member-points.json": {
+    "worktreeSha256": "e63c0047e9b3ced8d9fe0f9b8b47eab4052ed9f02731e22f4e6390f616eea854",
+    "independentCopySha256": "df2ab102c9eba12fdcaac7bc2f92f261eaabe13fd5e7722c1ed975589ff53c92",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member-points/member-points.wxml": {
+    "worktreeSha256": "ae1f9d740cba4f4f4379bec4b354f4dbd959ee23e53cffa0f591e33cf19f1377",
+    "independentCopySha256": "a2ee80e1d40b7ba44c715282c4eb38222936ba3f9aeb5d83487488f96a3add3d",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/member-points/member-points.wxss": {
+    "worktreeSha256": "46cd0de3f611ace811976f4c027cbf7375a07e5aeb0c126cc0da97fb1f141b39",
+    "independentCopySha256": "5ee293f8d95a808982eb9c1745b1998e88481a0d2071304e955d04a96669a1e0",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/notices/notices.js": {
+    "worktreeSha256": "1a89549121138d89e572ccdecd9d0e61a0a30fe6d74fbf9d12ff610a2936e58f",
+    "independentCopySha256": "c487dd2bba526e7e805d53fb2801d461a8ba3489dfcf7f0adf65d2d0ccaecec8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/notices/notices.json": {
+    "worktreeSha256": "b7ab5196152bc3cae3a07f8fe8c9fac11413a2e2870cf900896e4b1e5ac27572",
+    "independentCopySha256": "d3260f7890cd5abb0a34df5352a1139a4a76fc8411692756490890be3e65fb39",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/notices/notices.wxml": {
+    "worktreeSha256": "2d7455e72e43a511488d9482ca1ef9b956c9c242db74ee1d4473dfcd6ab8263b",
+    "independentCopySha256": "bcc4091e8f01cb8626337233f7d7878f2fc63d3080a94a61546389d4f64758b8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/notices/notices.wxss": {
+    "worktreeSha256": "c52916c0c0aa0a0447cf8416f66d36d47e77af66e018fc8e7899a01520609389",
+    "independentCopySha256": "62a545733fc71c083acfda6f30595116a4dc63ca5137ea225ad258f41533eb29",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/patients/patients.js": {
+    "worktreeSha256": "1e844517744faec2b64842d66306bf7af5631db89dffaec9e73a0cbabb08d9a5",
+    "independentCopySha256": "97b0125420f640e127fb5d40d1f4816121037882d43e231f3661df092a32e904",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/patients/patients.json": {
+    "worktreeSha256": "55160ac6c9f0aa62082afadd555edd5ee218fb38364704dfc3b30fdfbd4a36dd",
+    "independentCopySha256": "3eb230c80476724d4be69cbfe7429eccd3f068ae2e4a8aaae8e1ea4fc19c9786",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/patients/patients.wxml": {
+    "worktreeSha256": "18a25897df73e68a2774b75ee735192e0aff03ad38cf55b3ad6b00ca5f75d04d",
+    "independentCopySha256": "5f8d56c2737f100c5c86bd17070f2a238f6f67c0abd8961561854b0258827591",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/patients/patients.wxss": {
+    "worktreeSha256": "73ac3dbc907301e84937c5fcb38590d21a9302266516465f5e17f4d1ece7ba86",
+    "independentCopySha256": "3805281b4d2abef9c72f0e9c2a175446b85a1a06592adfe231f82fc1de7e9011",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/points/points.js": {
+    "worktreeSha256": "d057dedaf018f92c5c73a0a01c2aae629cf26f6a6ba3c5982541596726ec7876",
+    "independentCopySha256": "d015c74384e978130b37543cd2e7b3e3fdec713fe423d335f79625d01c2aa2c6",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/points/points.json": {
+    "worktreeSha256": "9dc508a7a941c62801795d21df7b34849063e867eb9173a8f5916dddfa833859",
+    "independentCopySha256": "5d442c814d173d4d470752a200978557a7d7c6a3735455cbe6193a9ba36728d5",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/points/points.wxml": {
+    "worktreeSha256": "92b69c27d59453b492a5fb7ccd07d9c5019c4c3d4948f687301442dc66b308c5",
+    "independentCopySha256": "dbc33fa618781bd0fdc136c36a9e259dae005eb7b36920cc69ab4f6282a347ef",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/points/points.wxss": {
+    "worktreeSha256": "2e3d3f07a8d1fb38efc40f631659502ca19dc1a85a62cdaaf2002b7af31bf88f",
+    "independentCopySha256": "ec4d7d513dc8e39a925e550ae5bf7c611c4d60cb96b83ad8f9e4664c5545b24b",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/profile/profile.js": {
+    "worktreeSha256": "4772bba82ba422517b22a76ff3722956c168397ec2a3ffc8e8608db67f380bb6",
+    "independentCopySha256": "0f74a05cdb5641f1a44da9be2cfb9d8287a4bff74498fab9c0bd3b6149f64263",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/profile/profile.json": {
+    "worktreeSha256": "d131d13d4024304d67fa2c25da171fe5e8e31364e317cc6094b12876c580ef58",
+    "independentCopySha256": "10e378eca9eb2b638533413015e9ccf7fd8aa0371c4ffbe5c162c3dea9d155df",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/profile/profile.wxml": {
+    "worktreeSha256": "bd48c5287fbd4e59f0af74f64a7535f2e9025e6b1d93d0fb711298b9b5f1bc2c",
+    "independentCopySha256": "aabee808c265d7d93d83cce1d1066975978e187ea934d14ccb4b2695d23a8d71",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/profile/profile.wxss": {
+    "worktreeSha256": "ebfa962a44018dc0c28528af995d1ef6f603a09d850ffcbb7348a25fe069344d",
+    "independentCopySha256": "af2ca04ace430a030309e5aacf45c0ea109c0fdd56268bdddd7ab68eef0dae79",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/staff/staff.js": {
+    "worktreeSha256": "51a9ee42d04d55a724c0db0690ea07eead3f3924052a9ffdeff2394cd8f98ae6",
+    "independentCopySha256": "b6d72379c5717e62523a87b4c065ecfcd0318589975c1093f79c1e668b3bca3f",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/staff/staff.json": {
+    "worktreeSha256": "1a3da4d29847610e6d8a60bca6fde0479a999eaa621a1381bd3eb2bc5ccb6593",
+    "independentCopySha256": "ee942b1d9661712a5f25399a746f6f09b5a9abcabf2c3512f143b1f4db522275",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/staff/staff.wxml": {
+    "worktreeSha256": "eaf404271b3470ae2f3362e0684c3a55a280e160f184d490ff7f0e1d694452d4",
+    "independentCopySha256": "6e00fe40f16654c9a4f29da2fc3331e2dc57a16212e340ecd6055b4c25c89df8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/staff/staff.wxss": {
+    "worktreeSha256": "6be859bbac6cc912c1b3a7bfc9f58fddf84c0a8d0a86ab39cf0ac89aa2ef689d",
+    "independentCopySha256": "d0a48a9fa632ed48d75ae42b370eb17ea31c291ebcff9927825d68f91128817e",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/tenants/tenants.js": {
+    "worktreeSha256": "1dbef92252a3b49d0309a3b2597070411a9792adf27c1f5b1c556cdc2e58b8d5",
+    "independentCopySha256": "400ed2e9530b1d248ce6cdef15a1235b267fc944a550343aa350912d3f07ae27",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/tenants/tenants.json": {
+    "worktreeSha256": "541a8d4175258aad049ee72819a31b3a37d7f806809308324863646aed03404e",
+    "independentCopySha256": "81ca683f37d71605589fcad47d17d967844b8b86dc09914ade6a5ea439f3beb9",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/tenants/tenants.wxml": {
+    "worktreeSha256": "3ff3ff98767f99c94a57b2ab12d455e18da9c166245b19aa31a5265b0b77ea0c",
+    "independentCopySha256": "b264be57b4d0125e23e9ec34d0faec5141e7144c87a8bb714b2f98fdb7e58378",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/tenants/tenants.wxss": {
+    "worktreeSha256": "a27e0a52c0eae024e20218c9552fe781edb91e4f8ced534d9ef04cc98efbe53b",
+    "independentCopySha256": "6e2b58740f5002f4496c5973e3c7f2d92d102fd5baf41a46cedaf378fd156a3c",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/visit-plans/visit-plans.js": {
+    "worktreeSha256": "a7b0dbab01e0fb663a1ab6a39d0ebdf9bfa8fcfccd4c2411f1df2ddc550bbd46",
+    "independentCopySha256": "9e0af90603630ee27d320114e9f13ff41b73a1732d7127729fa0153067920bfc",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/visit-plans/visit-plans.json": {
+    "worktreeSha256": "a57f50ff7350681141a8271ba042a0599efe7f76ef7cbad9144768013b50b4a2",
+    "independentCopySha256": "6c5cd8c8f8470c80aa0d751257af14f90b52709a583e098d48e0a8d1f621580c",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/visit-plans/visit-plans.wxml": {
+    "worktreeSha256": "5171126982c813bc1df8ea5df74130a3d6001e38ed5d125a28930b337de9de9a",
+    "independentCopySha256": "ca2f67f799415d6f09efb492482822b951f478ee0407bae2176a5be661511137",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/visit-plans/visit-plans.wxss": {
+    "worktreeSha256": "15ce79a07db1355f49830df5923d5fa44b18cc3cdf845c3dc9bf1d81db92d9d8",
+    "independentCopySha256": "5515af4a0f7979f1bc6c6b2cca0d4e8d9cfb4a977dbecba9c68c062b0aee95d8",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/workbench/business-flow.prototype.html": {
+    "worktreeSha256": "9a20da1ddb5050460559a402b179cb852b385cc2eea90db2ace2d356ea35681f",
+    "independentCopySha256": "9a20da1ddb5050460559a402b179cb852b385cc2eea90db2ace2d356ea35681f",
+    "byteEqual": true,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/workbench/workbench.js": {
+    "worktreeSha256": "4775043d63f1240dce34a3ab8d88282199b4ef7c339b496a5ac135d7686ead60",
+    "independentCopySha256": "8c1d0565d85ed5ad31b822d566efa86abe9d5c138588d46fa893960fb91e0dec",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/workbench/workbench.json": {
+    "worktreeSha256": "5214f5454f033ddf521cf731e159439671a3dd75eb23b7b01206b53bce35c013",
+    "independentCopySha256": "0f54420611ff679f0fbc9bfa62d6232383d3ab8f1278c908e32e661e4d1ef8a7",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/workbench/workbench.wxml": {
+    "worktreeSha256": "6602c888db0d132186a5faf75b85eddc45b743c6ed3011bb5a4f41575e168cbe",
+    "independentCopySha256": "f0691315c1015068c492a26c4c5844bbadbf20b23a80fddea5e41b79b6fc1194",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/pages/workbench/workbench.wxss": {
+    "worktreeSha256": "f5003edc7fc8ad3e40857e3fa26eed46ab7ee2e300bbbe4f91483034b85d5072",
+    "independentCopySha256": "76113e57614d2e044f9ada48b4130486f86b2b645b0e1e640d136748778a4ae7",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/project.config.json": {
+    "worktreeSha256": "c3d2431a30263df667b7cf8b570b9c37d6cfc5822ce11e4f33a4c9d2eb274034",
+    "independentCopySha256": "1f0366a2390c5577d299572fb2bb4838036140fec71ff4a83d70b5c1e4367331",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/project.private.config.json": {
+    "worktreeSha256": "972f8ab007dfd1a1698e23eb9f281461e0a4050dd3c24fe163b1130e620d0b14",
+    "independentCopySha256": "972f8ab007dfd1a1698e23eb9f281461e0a4050dd3c24fe163b1130e620d0b14",
+    "byteEqual": true,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/utils/member-read.js": {
+    "worktreeSha256": "feff4076b092431fc68fa852616bf4cd9756933c445e3ae255397733c049a6e4",
+    "independentCopySha256": "d1f8d80095e3b8fffc78f97697148d3e64c83a7b5552eaaebbc2186f283bf950",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/utils/notice-link.js": {
+    "worktreeSha256": "28176410b4396775d56fad84e530771e35b63347811d6cb668464eec00e6b5b5",
+    "independentCopySha256": "4286b84f11aac30109d73cdbbcb6f777d58c2a182fb450dc8c00470a1bff50c5",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/utils/point-number.js": {
+    "worktreeSha256": "bcd5bed70a269c9b7c590a5631fadf27bb1338b2b77a0e1a44d92c705864ee6c",
+    "independentCopySha256": "02b5a0742e6c188d2018ba6cff2fdc85e0092de53994b972590478a7e91c4724",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  },
+  "miniapp/utils/request.js": {
+    "worktreeSha256": "78d266e344d7b029468fe97fa7a53ce7279da76994f08f6ecbc44b9fcb24bdb4",
+    "independentCopySha256": "ec11804271e5a05043e6b134fe7a7e6dab31c37b9fc05d1118a76df26d531ef1",
+    "byteEqual": false,
+    "equalAfterLfNormalization": true
+  }
+}

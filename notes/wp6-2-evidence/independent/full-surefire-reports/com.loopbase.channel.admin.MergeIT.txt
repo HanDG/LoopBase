@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.loopbase.channel.admin.MergeIT
+-------------------------------------------------------------------------------
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.676 s -- in com.loopbase.channel.admin.MergeIT

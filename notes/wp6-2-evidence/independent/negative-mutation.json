@@ -1,0 +1,7 @@
+{
+  "file": "/tmp/wp62-independent-20261026/negative/backend/src/main/java/com/loopbase/kernel/notification/NoticeService.java",
+  "replacedOnce": "boolean currentReminder=reminders.lockForNotice(target);",
+  "with": "boolean currentReminder=true;",
+  "productionHead": "08521a29403e71f2de6de06f8f5491081707fae3",
+  "sharedSourceChanged": false
+}

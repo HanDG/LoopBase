@@ -1,0 +1,33 @@
+{
+  "fixedHead": "08521a29403e71f2de6de06f8f5491081707fae3",
+  "independentCompiledEntriesMatch": 184,
+  "sourceCopies": [
+    {
+      "project": "main",
+      "files": 68
+    },
+    {
+      "project": "initial",
+      "files": 68
+    }
+  ],
+  "snapshotTables": 20,
+  "beforeAfterAndLiveReadEqual": true,
+  "jarSha256": "1cf459218e9ddefd01ba6dc8a713d26bcccc233b20304c27cf1701d3cf0ff2f7",
+  "runningWp62Pids": [
+    88943
+  ],
+  "nativeSessionEntries": 694,
+  "nativeToolCounts": {
+    "open_project_window": 2,
+    "simulator_open_page": 3,
+    "automation_runtime_info": 32,
+    "automation_element_action": 186,
+    "automation_page_action": 346,
+    "automation_wx_api": 49,
+    "simulator_screenshot": 34,
+    "automation_navigate": 42
+  },
+  "screenshotCount": 32,
+  "independentlyClickedDevTools": false
+}

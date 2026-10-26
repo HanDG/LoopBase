@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/wp62-independent-20261026/evidence/verify-evidence.py", line 24, in <module>
+    data=(repo/item['path']).read_bytes();blob=subprocess.check_output(['git','-C',str(repo),'show',old+':'+item['path']]);assert sha(blob).upper()==item['sha256'];assert blob==(folder/item['path']).read_bytes();assert data.replace(b'\r\n',b'\n')==blob.replace(b'\r\n',b'\n');
+                                                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

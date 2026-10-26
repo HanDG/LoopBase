@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.loopbase.channel.clinic.ClinicPatientIT
+-------------------------------------------------------------------------------
+Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.256 s -- in com.loopbase.channel.clinic.ClinicPatientIT

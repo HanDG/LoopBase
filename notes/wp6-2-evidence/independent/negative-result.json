@@ -1,0 +1,12 @@
+{
+  "junit": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failureType": "org.mockito.exceptions.verification.NeverWantedButInvoked",
+  "expectedFailureConfirmed": true,
+  "mavenNonzeroExitAlreadyVerified": true,
+  "firstCheckerFailure": "Expected lowercase sender.send string, but Mockito emitted outboundSender.send; JUnit failure was valid. Fixed parser only; Maven was not rerun."
+}

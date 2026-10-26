@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.loopbase.channel.member.IndependentVisitPlanIT" time="23.175" tests="24" errors="0" skipped="0" failures="1">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/tmp/wp62-independent-20261026/backend/target/test-classes:/tmp/wp62-independent-20261026/backend/target/classes:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.3.13/spring-boot-starter-web-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter/3.3.13/spring-boot-starter-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot/3.3.13/spring-boot-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.3.13/spring-boot-starter-logging-3.3.13.jar:/home/hermes/.m2/repository/ch/qos/logback/logback-classic/1.5.18/logback-classic-1.5.18.jar:/home/hermes/.m2/repository/ch/qos/logback/logback-core/1.5.18/logback-core-1.5.18.jar:/home/hermes/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.23.1/log4j-to-slf4j-2.23.1.jar:/home/hermes/.m2/repository/org/apache/logging/log4j/log4j-api/2.23.1/log4j-api-2.23.1.jar:/home/hermes/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/hermes/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/hermes/.m2/repository/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.3.13/spring-boot-starter-json-3.3.13.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.17.3/jackson-databind-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.17.3/jackson-annotations-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.17.3/jackson-datatype-jdk8-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.17.3/jackson-datatype-jsr310-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.17.3/jackson-module-parameter-names-2.17.3.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.3.13/spring-boot-starter-tomcat-3.3.13.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.42/tomcat-embed-core-10.1.42.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.42/tomcat-embed-el-10.1.42.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.42/tomcat-embed-websocket-10.1.42.jar:/home/hermes/.m2/repository/org/springframework/spring-web/6.1.21/spring-web-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-beans/6.1.21/spring-beans-6.1.21.jar:/home/hermes/.m2/repository/io/micrometer/micrometer-observation/1.13.15/micrometer-observation-1.13.15.jar:/home/hermes/.m2/repository/io/micrometer/micrometer-commons/1.13.15/micrometer-commons-1.13.15.jar:/home/hermes/.m2/repository/org/springframework/spring-webmvc/6.1.21/spring-webmvc-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-aop/6.1.21/spring-aop-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-context/6.1.21/spring-context-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-expression/6.1.21/spring-expression-6.1.21.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring-boot3-starter/3.5.9/mybatis-plus-spring-boot3-starter-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus/3.5.9/mybatis-plus-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-core/3.5.9/mybatis-plus-core-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-annotation/3.5.9/mybatis-plus-annotation-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring/3.5.9/mybatis-plus-spring-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-extension/3.5.9/mybatis-plus-extension-3.5.9.jar:/home/hermes/.m2/repository/org/mybatis/mybatis/3.5.16/mybatis-3.5.16.jar:/home/hermes/.m2/repository/org/mybatis/mybatis-spring/3.0.4/mybatis-spring-3.0.4.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring-boot-autoconfigure/3.5.9/mybatis-plus-spring-boot-autoconfigure-3.5.9.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.3.13/spring-boot-autoconfigure-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.3.13/spring-boot-starter-jdbc-3.3.13.jar:/home/hermes/.m2/repository/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar:/home/hermes/.m2/repository/org/springframework/spring-jdbc/6.1.21/spring-jdbc-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-tx/6.1.21/spring-tx-6.1.21.jar:/home/hermes/.m2/repository/org/flywaydb/flyway-core/10.10.0/flyway-core-10.10.0.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-toml/2.17.3/jackson-dataformat-toml-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.17.3/jackson-core-2.17.3.jar:/home/hermes/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/hermes/.m2/repository/org/flywaydb/flyway-database-postgresql/10.10.0/flyway-database-postgresql-10.10.0.jar:/home/hermes/.m2/repository/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar:/home/hermes/.m2/repository/org/checkerframework/checker-qual/3.49.3/checker-qual-3.49.3.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.3.13/spring-boot-starter-test-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-test/3.3.13/spring-boot-test-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.3.13/spring-boot-test-autoconfigure-3.3.13.jar:/home/hermes/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/hermes/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.2/jakarta.xml.bind-api-4.0.2.jar:/home/hermes/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar:/home/hermes/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/hermes/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/hermes/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/hermes/.m2/repository/org/assertj/assertj-core/3.25.3/assertj-core-3.25.3.jar:/home/hermes/.m2/repository/net/bytebuddy/byte-buddy/1.14.19/byte-buddy-1.14.19.jar:/home/hermes/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/hermes/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.5/junit-jupiter-5.10.5.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.5/junit-jupiter-api-5.10.5.jar:/home/hermes/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/hermes/.m2/repository/org/junit/platform/junit-platform-commons/1.10.5/junit-platform-commons-1.10.5.jar:/home/hermes/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.5/junit-jupiter-params-5.10.5.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.5/junit-jupiter-engine-5.10.5.jar:/home/hermes/.m2/repository/org/junit/platform/junit-platform-engine/1.10.5/junit-platform-engine-1.10.5.jar:/home/hermes/.m2/repository/org/mockito/mockito-core/5.11.0/mockito-core-5.11.0.jar:/home/hermes/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar:/home/hermes/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/hermes/.m2/repository/org/mockito/mockito-junit-jupiter/5.11.0/mockito-junit-jupiter-5.11.0.jar:/home/hermes/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/hermes/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/hermes/.m2/repository/org/springframework/spring-core/6.1.21/spring-core-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-jcl/6.1.21/spring-jcl-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-test/6.1.21/spring-test-6.1.21.jar:/home/hermes/.m2/repository/org/xmlunit/xmlunit-core/2.9.1/xmlunit-core-2.9.1.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/client5/httpclient5/5.3.1/httpclient5-5.3.1.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/core5/httpcore5/5.2.5/httpcore5-5.2.5.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/core5/httpcore5-h2/5.2.5/httpcore5-h2-5.2.5.jar:/home/hermes/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5/1.3.0/archunit-junit5-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-api/1.3.0/archunit-junit5-api-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit/1.3.0/archunit-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-engine/1.3.0/archunit-junit5-engine-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-engine-api/1.3.0/archunit-junit5-engine-api-1.3.0.jar:"/>
+    <property name="java.vm.vendor" value="Ubuntu"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="catalina.useNaming" value="false"/>
+    <property name="java.vendor.url" value="https://ubuntu.com/"/>
+    <property name="user.timezone" value="Asia/Shanghai"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="17"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/java-17-openjdk-amd64/lib"/>
+    <property name="sun.java.command" value="/tmp/wp62-independent-20261026/backend/target/surefire/surefirebooter-20261026150559403_3.jar /tmp/wp62-independent-20261026/backend/target/surefire 2026-10-26T15-05-59_304-jvmRun1 surefire-20261026150559403_1tmp surefire_0-20261026150559403_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/tmp/wp62-independent-20261026/backend/target/test-classes:/tmp/wp62-independent-20261026/backend/target/classes:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.3.13/spring-boot-starter-web-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter/3.3.13/spring-boot-starter-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot/3.3.13/spring-boot-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.3.13/spring-boot-starter-logging-3.3.13.jar:/home/hermes/.m2/repository/ch/qos/logback/logback-classic/1.5.18/logback-classic-1.5.18.jar:/home/hermes/.m2/repository/ch/qos/logback/logback-core/1.5.18/logback-core-1.5.18.jar:/home/hermes/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.23.1/log4j-to-slf4j-2.23.1.jar:/home/hermes/.m2/repository/org/apache/logging/log4j/log4j-api/2.23.1/log4j-api-2.23.1.jar:/home/hermes/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/hermes/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/hermes/.m2/repository/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.3.13/spring-boot-starter-json-3.3.13.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.17.3/jackson-databind-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.17.3/jackson-annotations-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.17.3/jackson-datatype-jdk8-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.17.3/jackson-datatype-jsr310-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.17.3/jackson-module-parameter-names-2.17.3.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.3.13/spring-boot-starter-tomcat-3.3.13.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.42/tomcat-embed-core-10.1.42.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.42/tomcat-embed-el-10.1.42.jar:/home/hermes/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.42/tomcat-embed-websocket-10.1.42.jar:/home/hermes/.m2/repository/org/springframework/spring-web/6.1.21/spring-web-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-beans/6.1.21/spring-beans-6.1.21.jar:/home/hermes/.m2/repository/io/micrometer/micrometer-observation/1.13.15/micrometer-observation-1.13.15.jar:/home/hermes/.m2/repository/io/micrometer/micrometer-commons/1.13.15/micrometer-commons-1.13.15.jar:/home/hermes/.m2/repository/org/springframework/spring-webmvc/6.1.21/spring-webmvc-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-aop/6.1.21/spring-aop-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-context/6.1.21/spring-context-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-expression/6.1.21/spring-expression-6.1.21.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring-boot3-starter/3.5.9/mybatis-plus-spring-boot3-starter-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus/3.5.9/mybatis-plus-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-core/3.5.9/mybatis-plus-core-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-annotation/3.5.9/mybatis-plus-annotation-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring/3.5.9/mybatis-plus-spring-3.5.9.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-extension/3.5.9/mybatis-plus-extension-3.5.9.jar:/home/hermes/.m2/repository/org/mybatis/mybatis/3.5.16/mybatis-3.5.16.jar:/home/hermes/.m2/repository/org/mybatis/mybatis-spring/3.0.4/mybatis-spring-3.0.4.jar:/home/hermes/.m2/repository/com/baomidou/mybatis-plus-spring-boot-autoconfigure/3.5.9/mybatis-plus-spring-boot-autoconfigure-3.5.9.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.3.13/spring-boot-autoconfigure-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.3.13/spring-boot-starter-jdbc-3.3.13.jar:/home/hermes/.m2/repository/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar:/home/hermes/.m2/repository/org/springframework/spring-jdbc/6.1.21/spring-jdbc-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-tx/6.1.21/spring-tx-6.1.21.jar:/home/hermes/.m2/repository/org/flywaydb/flyway-core/10.10.0/flyway-core-10.10.0.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-toml/2.17.3/jackson-dataformat-toml-2.17.3.jar:/home/hermes/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.17.3/jackson-core-2.17.3.jar:/home/hermes/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/hermes/.m2/repository/org/flywaydb/flyway-database-postgresql/10.10.0/flyway-database-postgresql-10.10.0.jar:/home/hermes/.m2/repository/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar:/home/hermes/.m2/repository/org/checkerframework/checker-qual/3.49.3/checker-qual-3.49.3.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.3.13/spring-boot-starter-test-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-test/3.3.13/spring-boot-test-3.3.13.jar:/home/hermes/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.3.13/spring-boot-test-autoconfigure-3.3.13.jar:/home/hermes/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/hermes/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.2/jakarta.xml.bind-api-4.0.2.jar:/home/hermes/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar:/home/hermes/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/hermes/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/hermes/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/hermes/.m2/repository/org/assertj/assertj-core/3.25.3/assertj-core-3.25.3.jar:/home/hermes/.m2/repository/net/bytebuddy/byte-buddy/1.14.19/byte-buddy-1.14.19.jar:/home/hermes/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/hermes/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.5/junit-jupiter-5.10.5.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.5/junit-jupiter-api-5.10.5.jar:/home/hermes/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/hermes/.m2/repository/org/junit/platform/junit-platform-commons/1.10.5/junit-platform-commons-1.10.5.jar:/home/hermes/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.5/junit-jupiter-params-5.10.5.jar:/home/hermes/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.5/junit-jupiter-engine-5.10.5.jar:/home/hermes/.m2/repository/org/junit/platform/junit-platform-engine/1.10.5/junit-platform-engine-1.10.5.jar:/home/hermes/.m2/repository/org/mockito/mockito-core/5.11.0/mockito-core-5.11.0.jar:/home/hermes/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar:/home/hermes/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/hermes/.m2/repository/org/mockito/mockito-junit-jupiter/5.11.0/mockito-junit-jupiter-5.11.0.jar:/home/hermes/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/hermes/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/hermes/.m2/repository/org/springframework/spring-core/6.1.21/spring-core-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-jcl/6.1.21/spring-jcl-6.1.21.jar:/home/hermes/.m2/repository/org/springframework/spring-test/6.1.21/spring-test-6.1.21.jar:/home/hermes/.m2/repository/org/xmlunit/xmlunit-core/2.9.1/xmlunit-core-2.9.1.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/client5/httpclient5/5.3.1/httpclient5-5.3.1.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/core5/httpcore5/5.2.5/httpcore5-5.2.5.jar:/home/hermes/.m2/repository/org/apache/httpcomponents/core5/httpcore5-h2/5.2.5/httpcore5-h2-5.2.5.jar:/home/hermes/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5/1.3.0/archunit-junit5-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-api/1.3.0/archunit-junit5-api-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit/1.3.0/archunit-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-engine/1.3.0/archunit-junit5-engine-1.3.0.jar:/home/hermes/.m2/repository/com/tngtech/archunit/archunit-junit5-engine-api/1.3.0/archunit-junit5-engine-api-1.3.0.jar:"/>
+    <property name="test" value="IndependentVisitPlanIT"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/home/hermes"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-08-18"/>
+    <property name="java.home" value="/usr/lib/jvm/java-17-openjdk-amd64"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/tmp/wp62-independent-20261026/backend"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="loopbase.postgres.enabled" value="true"/>
+    <property name="FILE_LOG_CHARSET" value="UTF-8"/>
+    <property name="java.awt.headless" value="true"/>
+    <property name="surefire.real.class.path" value="/tmp/wp62-independent-20261026/backend/target/surefire/surefirebooter-20261026150559403_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="17.0.20.1+1-1-24.04-Ubuntu"/>
+    <property name="user.name" value="hermes"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="6.6.87.2-microsoft-standard-WSL2"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="localRepository" value="/home/hermes/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugs.launchpad.net/ubuntu/+source/openjdk-17"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="catalina.home" value="/tmp/tomcat.0.1669833619511600755"/>
+    <property name="com.zaxxer.hikari.pool_number" value="1"/>
+    <property name="java.version" value="17.0.20.1"/>
+    <property name="user.dir" value="/tmp/wp62-independent-20261026/backend"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="PID" value="92878"/>
+    <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
+    <property name="catalina.base" value="/tmp/tomcat.0.1669833619511600755"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib"/>
+    <property name="java.vendor" value="Ubuntu"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="java.vm.version" value="17.0.20.1+1-1-24.04-Ubuntu"/>
+    <property name="java.specification.maintenance.version" value="1"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="61.0"/>
+    <property name="LOGGED_APPLICATION_NAME" value="[loopbase] "/>
+  </properties>
+  <testcase name="independentTwoDueWorkersEmitOneEvent" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="1.466">
+    <system-out><![CDATA[
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-10-26T15:06:00.729+08:00  INFO 92878 --- [loopbase] [           main] c.l.c.member.IndependentVisitPlanIT      : Starting IndependentVisitPlanIT using Java 17.0.20.1 with PID 92878 (started by hermes in /tmp/wp62-independent-20261026/backend)
+2026-10-26T15:06:00.731+08:00  INFO 92878 --- [loopbase] [           main] c.l.c.member.IndependentVisitPlanIT      : No active profile set, falling back to 1 default profile: "default"
+2026-10-26T15:06:01.945+08:00  INFO 92878 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-10-26T15:06:01.961+08:00  INFO 92878 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-26T15:06:01.962+08:00  INFO 92878 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-10-26T15:06:02.026+08:00  INFO 92878 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-10-26T15:06:02.027+08:00  INFO 92878 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1281 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-10-26T15:06:02.266+08:00  INFO 92878 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-26T15:06:02.435+08:00  INFO 92878 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-26T15:06:02.496+08:00  INFO 92878 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-26T15:06:02.595+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.061s)
+2026-10-26T15:06:02.633+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:02.636+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:05.955+08:00  INFO 92878 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 34403 (http) with context path '/'
+2026-10-26T15:06:05.981+08:00  INFO 92878 --- [loopbase] [           main] c.l.c.member.IndependentVisitPlanIT      : Started IndependentVisitPlanIT in 5.52 seconds (process running for 6.535)
+2026-10-26T15:06:06.148+08:00  INFO 92878 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-26T15:06:06.191+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.022s)
+2026-10-26T15:06:06.225+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:06.226+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:06.717+08:00  INFO 92878 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-26T15:06:06.717+08:00  INFO 92878 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-26T15:06:06.719+08:00  INFO 92878 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-10-26T15:06:06.904+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=fae3b05d-ddf0-4709-8af9-d665a722b64a
+]]></system-out>
+  </testcase>
+  <testcase name="independentTerminalAndRebookBothOrders(String, boolean)[1]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.936">
+    <system-out><![CDATA[2026-10-26T15:06:07.561+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.012s)
+2026-10-26T15:06:07.577+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:07.579+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:07.948+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=3519b359-ccee-448c-a1b7-49ba4e25224f
+]]></system-out>
+  </testcase>
+  <testcase name="independentTerminalAndRebookBothOrders(String, boolean)[2]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.731">
+    <system-out><![CDATA[2026-10-26T15:06:08.492+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.009s)
+2026-10-26T15:06:08.505+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:08.506+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:08.790+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-3] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=39509c6f-2628-4a5f-a1fd-42c09251fd80
+]]></system-out>
+  </testcase>
+  <testcase name="independentTerminalAndRebookBothOrders(String, boolean)[3]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.788">
+    <system-out><![CDATA[2026-10-26T15:06:09.228+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.010s)
+2026-10-26T15:06:09.242+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:09.243+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:09.536+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=8f672af9-fa64-40f2-a6c8-fa8e7355c955
+]]></system-out>
+  </testcase>
+  <testcase name="independentTerminalAndRebookBothOrders(String, boolean)[4]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.713">
+    <system-out><![CDATA[2026-10-26T15:06:10.015+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.008s)
+2026-10-26T15:06:10.031+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:10.032+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:10.355+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-2] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=c8f67015-b997-40ca-bae4-f74f88878a99
+]]></system-out>
+  </testcase>
+  <testcase name="independentTerminalAndRebookBothOrders(String, boolean)[5]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.674">
+    <system-out><![CDATA[2026-10-26T15:06:10.731+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.009s)
+2026-10-26T15:06:10.744+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:10.745+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:11.044+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=8df33e1f-ffb5-4187-9603-32ebb7f91c61
+]]></system-out>
+  </testcase>
+  <testcase name="independentTerminalAndRebookBothOrders(String, boolean)[6]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.643">
+    <system-out><![CDATA[2026-10-26T15:06:11.403+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.007s)
+2026-10-26T15:06:11.419+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:11.420+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:11.712+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=b338a39c-e652-4253-82c2-184e41a001c3
+]]></system-out>
+  </testcase>
+  <testcase name="independentQueuedReminderChangeAndClaimBothOrders(String, boolean)[1]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.622">
+    <system-out><![CDATA[2026-10-26T15:06:12.050+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.007s)
+2026-10-26T15:06:12.063+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:12.063+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:12.345+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=9aaf3d25-4ad9-49a7-aeed-544e0b7ff1da
+]]></system-out>
+  </testcase>
+  <testcase name="independentQueuedReminderChangeAndClaimBothOrders(String, boolean)[2]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.574">
+    <system-out><![CDATA[2026-10-26T15:06:12.677+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.008s)
+2026-10-26T15:06:12.691+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:12.692+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:12.965+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=2811bfd0-89b0-40e9-a26a-cda693ed649f
+]]></system-out>
+  </testcase>
+  <testcase name="independentQueuedReminderChangeAndClaimBothOrders(String, boolean)[3]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.656">
+    <system-out><![CDATA[2026-10-26T15:06:13.255+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.008s)
+2026-10-26T15:06:13.266+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:13.266+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:13.545+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-7] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=26d48628-d561-474f-b148-4b1a4e0da01f
+]]></system-out>
+  </testcase>
+  <testcase name="independentQueuedReminderChangeAndClaimBothOrders(String, boolean)[4]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.652">
+    <system-out><![CDATA[2026-10-26T15:06:13.919+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.007s)
+2026-10-26T15:06:13.937+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:13.938+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:14.268+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-9] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=73abc979-2617-41e5-956f-405073174ede
+]]></system-out>
+  </testcase>
+  <testcase name="independentQueuedReminderChangeAndClaimBothOrders(String, boolean)[5]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.636">
+    <system-out><![CDATA[2026-10-26T15:06:14.565+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.008s)
+2026-10-26T15:06:14.579+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:14.580+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:14.863+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=81e2da87-7aab-4a6c-ab6d-a1ef0e65ce3c
+]]></system-out>
+  </testcase>
+  <testcase name="independentQueuedReminderChangeAndClaimBothOrders(String, boolean)[6]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.592">
+    <system-out><![CDATA[2026-10-26T15:06:15.197+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:15.208+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:15.209+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:15.482+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=16ee9a23-5ff7-4c95-a980-673c4956f2dc
+]]></system-out>
+  </testcase>
+  <testcase name="independentTemplatePaginationAndHistory" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="2.027">
+    <system-out><![CDATA[2026-10-26T15:06:15.794+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:15.806+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:15.806+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+]]></system-out>
+  </testcase>
+  <testcase name="independentRealMemberRevocationAndClaimBothOrders(boolean)[1]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.555">
+    <system-out><![CDATA[2026-10-26T15:06:17.825+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.006s)
+2026-10-26T15:06:17.839+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:17.840+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:18.132+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=72ece6c6-ffe0-499d-b0a2-07772abe1fe6
+]]></system-out>
+  </testcase>
+  <testcase name="independentRealMemberRevocationAndClaimBothOrders(boolean)[2]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.56">
+    <system-out><![CDATA[2026-10-26T15:06:18.380+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:18.390+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:18.391+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:18.687+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=db253493-6acf-4fe4-bb28-d7359efb7d21
+]]></system-out>
+  </testcase>
+  <testcase name="independentCompleteAndBookBothOrders(boolean)[1]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.547">
+    <system-out><![CDATA[2026-10-26T15:06:18.941+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:18.956+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:18.957+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:19.231+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=7a9353d7-ed73-4d56-b4f1-ebea8d4aebae
+]]></system-out>
+  </testcase>
+  <testcase name="independentCompleteAndBookBothOrders(boolean)[2]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.576">
+    <system-out><![CDATA[2026-10-26T15:06:19.489+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:19.501+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:19.501+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:19.779+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=9f957815-83b5-42ce-9379-a75d07604241
+]]></system-out>
+  </testcase>
+  <testcase name="independentOpeningAndPlanBookingBothOrders(boolean)[1]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.564">
+    <system-out><![CDATA[2026-10-26T15:06:20.066+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:20.076+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:20.076+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:20.359+08:00  WARN 92878 --- [loopbase] [-auto-1-exec-10] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=13405a31-715b-4fd1-bf10-26bf1de7e313
+]]></system-out>
+  </testcase>
+  <testcase name="independentOpeningAndPlanBookingBothOrders(boolean)[2]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.527">
+    <failure message="expected: &lt;200&gt; but was: &lt;409&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <200> but was: <409>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.loopbase.channel.member.IndependentVisitPlanIT.independentOpeningAndPlanBookingBothOrders(IndependentVisitPlanIT.java:209)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:992)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.stream.ReferencePipeline$7$1.accept(ReferencePipeline.java:276)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1625)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.stream.ReferencePipeline$7$1.accept(ReferencePipeline.java:276)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1625)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+]]></failure>
+    <system-out><![CDATA[2026-10-26T15:06:20.631+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:20.641+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:20.642+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:20.923+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-4] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=8eb82127-6142-4eb4-824d-79792741b0de
+]]></system-out>
+  </testcase>
+  <testcase name="independentSameOperationConcurrentReplay(String)[1]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.471">
+    <system-out><![CDATA[2026-10-26T15:06:21.163+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:21.173+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:21.174+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:21.444+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-6] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=3ac34ae1-2c10-4344-aeec-a5b8745ff1f4
+]]></system-out>
+  </testcase>
+  <testcase name="independentSameOperationConcurrentReplay(String)[2]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.568">
+    <system-out><![CDATA[2026-10-26T15:06:21.636+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:21.646+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:21.646+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:21.931+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=6f745a73-e766-47df-a6fb-7fc7e39ae2ec
+]]></system-out>
+  </testcase>
+  <testcase name="independentEditAndCompleteBothOrders(boolean)[1]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.558">
+    <system-out><![CDATA[2026-10-26T15:06:22.210+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.007s)
+2026-10-26T15:06:22.224+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:22.225+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:22.582+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-5] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=2a419129-ea25-4626-a182-920046c6eb97
+]]></system-out>
+  </testcase>
+  <testcase name="independentEditAndCompleteBothOrders(boolean)[2]" classname="com.loopbase.channel.member.IndependentVisitPlanIT" time="0.451">
+    <system-out><![CDATA[2026-10-26T15:06:22.762+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.005s)
+2026-10-26T15:06:22.772+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-10-26T15:06:22.773+08:00  INFO 92878 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-26T15:06:23.045+08:00  WARN 92878 --- [loopbase] [o-auto-1-exec-1] PlatformAlerts                           : event=first_bind_completed identityId=3 phone=13800006201 openid=c8fe86b5-380d-428e-87bb-77e1568b7e1c
+]]></system-out>
+  </testcase>
+</testsuite>

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/wp62-independent-20261026/evidence/verify-evidence.py", line 23, in <module>
+    data=(repo/item['path']).read_bytes();assert sha(data).upper()==item['sha256'];assert data==(folder/item['path']).read_bytes()
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

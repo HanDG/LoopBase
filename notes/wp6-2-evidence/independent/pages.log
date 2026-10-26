@@ -1,0 +1,132 @@
+notes/wp3-2-evidence/member-home-page-check.cjs
+PASS home: exact balance, failed reads never show zero, current 401 clears data, 30 same-token in-flight boundaries, direct entry and read-only recovery.
+notes/wp3-2-evidence/member-points-page-check.cjs
+PASS points: exact IDs, tabs, cursor retry, duplicate clicks, restored list/scroll, 60 same-token boundaries, source-aware detail/original/back and identity cache clearing.
+notes/wp3-2-evidence/entry-home-check.cjs
+PASS: current authorized me opens customer home and preserves clinic entry; no extra write.
+notes/wp2-2-evidence/member-page-check.cjs
+PASS U01/U02/U03/U04: consent, double click, name validation, same enter operation, GET-only me retry.
+PASS U05/U08: 30 in-flight stage/boundary combinations cannot store, clear, repaint, request or navigate.
+PASS U05: an old same-token 401 cannot clear a new authorization flow.
+PASS U03: ordinary-platform recovery may enter, admin-platform recovery requires fresh consent.
+PASS U03/U08: unknown result does not replay consumed materials or cross a scene boundary. No new timer exists.
+PASS U01: an unavailable real authorization adapter is shown as unavailable, without claiming a save or falling back to a phone claim.
+notes/wp2-2-evidence/phone-event-check.cjs
+PASS: 12 same-token/same-scene restarts reject stale consent and denial; keyed fresh callback works once.
+notes/wp2-2-evidence/owner-access-page-check.cjs
+PASS U07/U08: owner reason, confirmation cancel, in-flight guard, exact unknown replay under original customer, true MEMBER source.
+PASS U07: dentist has no access-management handler capability.
+PASS U07: confirmation returned after hide/resume cannot submit under a new page flow.
+PASS U01/U08: direct MEMBER workbench route rejects the customer role and clears all staff context.
+notes/first-flow-evidence/patient-page-check.cjs
+PASS: actual miniapp handlers create, keep unknown-result form, retry same operation, and read saved patient.
+PASS: starting another registration does not exclude the previously viewed patient as referrer.
+PASS: invalid input, repeated clicks, same-token late 401 and re-entering an unresolved save.
+PASS: another identity/clinic sees no prior draft and late save does not update the new session.
+PASS: successful PUT plus failed detail read retries only GET, never a new write.
+PASS: direct entry with a single page returns to workbench.
+PASS: clearing a referrer clears its old date without a confusing rejected save.
+PASS: old clinic name and role are hidden during new-session load and failure.
+PASS: failed or abandoned scope validation cannot replay an earlier identity or clinic pending write.
+PASS: workbench header and management permissions clear before a changed session loads.
+PASS: late same-token 401 from old workbench reads and returns cannot cancel the new flow.
+notes/wp5-1-evidence/point-page-check.cjs
+PASS U02/U03: invalid values retained, single in-flight save, same operation retry, GET-only detail recovery.
+PASS U04: same-scope unsent form recovers on resume.
+PASS U03: pending write is always restored under its original patient.
+PASS U04: old-flow same-token 401 and switched-identity success cannot clear or repaint the current flow.
+PASS U05: dentist is read-only; disabling access clears cached Point, source and form data on resume.
+PASS U01/U02: exact adjustment preview, required reason, original reward link and source-aware back navigation.
+PASS U03: permission writes preserve and recover the exact original operation after a lost result.
+PASS: integer strings remain exact at 64-bit limits; no whole-balance floating conversion.
+PASS U01: repeated new rewards do not accumulate unreturnable intermediate result routes.
+PASS U02/U04: resuming an unsent adjustment preserves inputs and refreshes the balance and preview.
+PASS U01: source reward list identifies actual one-level/two-level recipients and exact Point quantities.
+PASS U01/U02: reward detail opens the exact recipient entry; adjustment cancellation and back preserve the original reward.
+PASS U01/U04: direct entry routes reject mismatched patient context instead of displaying another patient record.
+notes/t10-evidence/t10-miniapp-page-state-check.js
+S0 OK fake 未选身份停在选择面板，选择后才以指定身份登录
+S1 OK 登录成功进入商户选择页
+S2 OK 选择商户在途被切换身份收口，迟到回包不覆盖 B
+S3 OK 返回在途被隐藏收口，迟到回包不覆盖 B
+S4 OK 邀请在途离页收口，重显不残留 submitting
+S5 OK FRONTDESK 无员工管理入口，直达 staff 被拒绝
+S6 OK 重复 PENDING 邀请显示已有待消费邀请
+S7 OK 员工与待加入列表只使用服务端读取模型
+S8 OK 管理员兼商户角色在单商户和多商户入口均可进入登录确认
+S9 OK 单商户主动返回停在选择页，明确点击才再次进入
+S10 OK 返回轮换防重入且首个成功 token 不丢失
+S11 OK 当前失败才恢复，迟到 401 不影响新会话
+notes/t7-evidence/t7-miniapp-state-check.js
+S1 OK  首次 onShow 发起 autoLogin（loginCalls=1, sessionCalls=1）
+S2 OK  切换身份丢弃旧回调（存储最终 = token-for-sim-boss，非旧身份）
+S3 OK  getCode 失败后 binding=false（按钮不再残留 disabled）
+S4 OK  切换后旧取码成功不发 /bind（防服务端副作用）
+S5 OK  request.js 401 按捕获 token 守卫（旧 A 迟到不清 B；当前 401 正常清）
+S6 OK  logout 在途切换：迟到 200/401 均不清新 token、不重登（真实 logout 调用方）
+S7 OK  confirm 400 复核收口 → failed 终态卡片 + 消息保留
+S8 OK  错码复核在途 → 确认/拒绝成功：旧复核迟到（空/旧快照）均不覆盖终态
+S9 OK  confirm/reject 全局互斥（busy）：重复/交叉点击不发第二请求；过期回包零副作用
+S10 OK  终态刷新 timer 与生命周期：onHide/onUnload 取消、旧回包不复活卡片/不跳转
+S11a OK  连续两次 submitBind → 一次取码/一条 bind（同步守卫防重入）
+S11b OK  bind 成功跳商户选择；第二个旧 bind 迟到失败不覆盖当前 token/状态、不重跳
+S11c OK 身份切换后旧 bind 迟到 success/fail 不覆盖 token/状态、不重跳
+
+全部通过：T7 修复轮 miniapp 状态机自检 OK（S1..S10 + S11 绑定互斥组）
+PASS unknown result reuses the same operation and payload; confirmed POST followed by failed GET retries only GET.
+PASS all four forms restore original minimal pending after verified scope, never auto-POST; successful write/local-clear failure reconciles the same operation.
+PASS validation, duplicate clicks and cancelled confirmation do not save or lose typed input.
+PASS 80 same-token POST boundaries: apply/cancel/redeem/correct x refresh/hide/unload/logout/entry x success/401/500/network.
+PASS 100 same-token GET boundaries across me/scope/list/request/redemption; old 401 never clears the new flow.
+PASS legacy me numeric collision cannot choose pending: current exact server scope is required, invalid scope fails closed.
+PASS correction uses net exact difference without interim overflow; hidden views and failed local operation persistence cannot write.
+PASS version/context conflict preserves input and requires explicit new association; returning restores loaded pages and cursor without repeated clicks.
+PASS empty-stack back uses the role home; both roles with a source page still navigate back normally.
+PASS real workbench bell reads one request count, has an actual entry, and stale count/401 cannot repaint or clear a new session.
+PASS actual HTTP JSON fixture: adjacent unsafe legacy numbers collide; exact scope separates member/owner pending, patient search/detail/Point and entry/cursor links retain every digit.
+PASS both OWNER actions x500/network/local-clear: actual WXML reconcile visible, same operation and payload; saved POST/failed GET never auto-POST.
+PASS 40 same-token POST boundaries, including stale 401; no view/token/navigation/timer effects.
+PASS stale context GETs and same-token ownership; no asynchronous timer is scheduled in notice views.
+PASS explicit verification, cancel, role/empty-stack back, owner latest target, pending recovery and canonical string scope.
+PASS notice Page self-check complete.
+PASS actual HTTP unsafe tenant JSON -> unauthenticated owner notice link -> one automatic/multiple explicit selection -> string POST/response -> bounded notice return.
+PASS MEMBER authorized completion returns only to an allowlisted notice; cancelled/hidden login response cannot restore old intent; arbitrary URLs rejected.
+PASS owner notice -> existing Point page uses canonical protected scope before touching any pending storage.
+T-A OK  串行轮询：maxInFlight=1, completeCount=1（旧实现会 2 并发 2 complete）→ 跳转 tenants.html
+T-B OK  status 403 → 停止轮询 + 「登录确认已不可用」提示
+T-C OK  旧 status VOIDED 迟到 → 新流程（B-token/TB/等待视图）不受影响
+T-D OK  旧 status 401 迟到 → 新 token 保留、新流程继续
+T-E OK  旧 complete 迟到回包 → 新流程 token/attemptId/视图不变、不跳转
+T-F OK  旧发起迟到 500 → 新流程保持 waiting，不被覆盖为 failed
+T-G OK  迟到取消回包 → 新流程 token/attemptId/视图保持
+T-H OK  tenants 迟到退出 → 期间换入的新 token 保留、不跳转；同 token 退出正常清除
+T-I OK  tenants 迟到 /api/me 不覆盖新会话信息；当前会话（延迟回包）正常渲染
+T-P OK  换入后点退出 → 零 logout 请求、B-token 保留、只回登录页
+T-U OK 同页开通接管在途退出 → 同 token 保留、不跳登录
+T-V OK 换入后提交开通 → 零 POST、B-token 保留、只回登录页；同 token 正常开通（POST 携带本页 token）
+T-W OK 守卫后中途变值 → POST Authorization 仍锚定本页 pageToken；迟到回包不落地、不误跳登录
+401 OK  A 迟到 401 收口 → B-token 保留、A 显示失效视图
+VOIDED OK  A 迟到 VOIDED 收口 → B-token 保留、A 显示失效视图
+CANCELLED OK  A 迟到 CANCELLED 收口 → B-token 保留、A 显示失效视图
+T-K OK  本标签 token 未被替换 → VOIDED 收口正常清除（正向对照）
+T-L OK  B 换入后 A 下一轮 → 零新 status 请求、B-token 保留、A 失效收口
+T-M OK  CONFIRMED 后 B 换入 → 零 complete 请求、B-token 保留、A 失效收口、不跳转
+T-N OK  B 换入后旧 A 点取消 → 零 cancel 请求、B-token 保留、A 失效收口
+T-O OK  complete 在途换入 → 成功回包不覆盖 B-token、不跳转、A 失效收口
+T-Q OK  取消在途 status CONFIRMED → 零 complete、无全权 token 写入、不跳转；cancel 回包后正常回表单
+T-R OK  取消点击即停已排定轮询 → timer 到点零 status/零 complete、无 token 写入、不跳转；cancel 回包后回表单
+T-S OK  发起免鉴权：零 Authorization 头、他标签全权 token 保留、只显示统一失败文案
+
+全部通过：T7 修复轮 PC 自检 OK（T-A..T-I + T-J 跨标签三收口 + T-K 正向对照 + T-L/T-M/T-N 越权请求守卫 + T-O complete 在途换入 + T-P tenants 退出归属 + T-Q 取消在途旧 CONFIRMED 不 complete + T-R 取消即停已排定轮询 + T-S 发起免鉴权 + T-U 同 token 开通接管在途退出 + T-V 换入后开通提交归属守卫 + T-W 守卫后中途变值 POST 归属锚不漂移；无残留定时器）
+PASS six writes x network/500/local-clear: actual WXML recovery reachable, same op/payload; successful POST/failed GET only re-reads.
+PASS 120 same-token in-flight POST boundaries, stale401/network cannot mutate view/token/navigation.
+PASS explicit confirmations/cancel, current scope-only pending, canonical large IDs, choose patient, role/empty-stack navigation and 409 draft preservation.
+PASS appointment Page self-check complete; no page timer exists.
+PASS member-home new visit summary: stale success/401/403/500 after every owner boundary has no effect; current401 clears private summary.
+PASS workbench new visit summary: stale success/401/403/500 after every owner boundary has no effect; current401 clears private summary.
+PASS five plan/template writes x network/500/local-clear, actual WXML recovery and original op; successful POST/failed GET only rereads.
+PASS 125 same-token POST boundaries; old 401/403/network cannot mutate new view/token/navigation.
+PASS actual HTTP large plan/step/version strings, delete-middle stable IDs, confirmation cancel, 409 draft, member permissions, scope-only pending and empty-stack navigation.
+PASS plan-linked booking sends server step/version and uncertain committed plan remains recoverable even when plan already has BOOKED.
+PASS actual WXML current-step and adjustment-preview labels prioritize matching booking; old-step booking does not label new step booked.
+PASS process-only plan ownership mutation failed as expected (1); shared source unchanged
