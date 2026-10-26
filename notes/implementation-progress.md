@@ -2966,3 +2966,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 全新非作者`/root/wp41_plan_independent`（Codex/gpt-6-astra/xhigh）上轮因用量限制中断、未给结论；用户继续后核对`3543d135b4fa3f1f85f9ce32ed2eb25f8e5f52be`/clean及原计划SHA`37D105B79F1A85E206B731BB59741BED633456579025DF308A2CE460A1FF551C`，恢复首审，给1项P2、**尚不PASS**：[原报告](2026-10-26-wp4-1-plan-independent-review.md)。26组和8个引用通过定向文档核对，不算实现执行。
 - 问题为新版精确actor/tenant/role scope不能自动找到旧patients共享pending key，服务端旧CONTACT op回放本身不足。独立者停写后根接回文档修订v0.2：补旧前缀及member_access兼容、受保护精确context/原op与登记证据核对；确证才恢复原payload/op，缺版本不补号/换op，NOT_FOUND不当未提交证明；归属/role/旧大ID无法确证则保留隔离及可见提示、不回显旧私有内容、不自动发送/删除。必要时只补窄只读核对接缝，不建迁移平台。
 - U03扩充升级前未知结果的已提交/未执行两类、搬移存储失败/双key、REGISTER/REFERRAL/member_access不丢及旧核对回包失效；C01原op不清后续新日期规则保留。无应用/DDL/Page/DB/DevTools测试或配置变化。修订固定提交后根再次停写，仅交原独立者定向复核；未收到最终PASS不编码、不勾旧计划/dashboard、不push。
+
+### WP4.1独立计划最终复审通过（2026-10-27）
+
+- 原非作者`/root/wp41_plan_independent`（Codex/gpt-6-astra/xhigh）只读定向核对`3543d13..f5a865b6f6c125e522aec2416a116237949af575`、原计划SHA `0A91A07E3852C90CF9E7012FE05BAA9F18042C0F82266127A366A2022A11902F`及首尾main/clean，**v0.2独立计划最终PASS，首审唯一P2闭合，无剩余计划阻塞项**。[首审及最终原结论](2026-10-26-wp4-1-plan-independent-review.md)。
+- 确认旧pending识别、精确归属/原payload及op保留、缺版本零写、歧义隔离、搬移失败恢复和U03升级场景闭合；C01不清后续日期断言保留，未扩大成旧页全面升级平台。未重审未受影响范围，不将静态反例记成已实现故障或已跑用例。
+- 独立者停写后根仅接回原结论追加报告、同步子计划头部/路线及反馈状态；已审正文固定于f5a865b，业务/用例不变。26组仍全部待实现执行，没有应用/DDL、WSL后端/DB/Page/DevTools、真实模型/公众号或部署/试用运行；计划PASS不等于实现Task/真实送达或生产GO。不勾历史任务/dashboard、不push，下一步可按子计划P1–P5另行进入实施及非作者最终验收。
