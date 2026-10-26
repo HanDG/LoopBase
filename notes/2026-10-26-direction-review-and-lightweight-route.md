@@ -141,6 +141,32 @@ WP4.1-L（事实版简报）→ WP7.1-L（部署 + 一日走查）→ WP7.2-L（
 - 表单统一用 `JsonNode` 手动解析，控制器统一返回 `Object`，缺少类型化的请求和响应对象，接口契约只能靠测试反推。
 - 这些不影响试用，暂不处理；试用后若需要较大改动，再结合实际修改点逐步整理，不单独发起重构。
 
+### 5.4 Vibe coding 抽查（2026-10-26）
+
+抽查对象：`AppointmentService`、`PointExchangeService`、`AppointmentIT`、小程序 `pages/*`，并对全仓做 grep 扫描。
+
+**没问题的部分：**
+- 无 SQL 注入：`PointExchangeService.find/target` 拼接的表名只来自代码内写死的 `point_exchange_request` / `point_redemption`。
+- 无吞异常（catch 都会转成明确的业务拒绝或 `IllegalStateException`），无 TODO 或调试输出。
+- 测试扎实：连真实 PostgreSQL，用 `pg_blocking_pids` 构造真实并发交错，断言具体；`Thread.sleep` 只用于并发测试中的等待。
+
+**发现的坑：**
+
+| # | 问题 | 证据 | 影响 |
+|---|---|---|---|
+| V1 | 一个项目两套写法 | 身份模块用 MyBatis + 领域类，格式正常；业务模块（memory / ledger / notification）用 `JdbcTemplate` + `Map<String,Object>` + 手拼 `ObjectNode`，且压成超长单行（16 个文件用 JdbcTemplate，9 个用 BaseMapper） | 新人或新 agent 不知道该照哪套写，会继续分叉 |
+| V2 | 工具函数复制粘贴 | `parse/id/date/text/number` 在 6 个 Service 各写一遍，报错文案不一；小程序 `operationId` 生成复制 7 处、3 种格式（`visit-`、`exchange-`、`notice-`、`plan-`、无前缀） | 规则改一处漏多处 |
+| V3 | 全靠字符串和 Map 传数据 | `row.get("x").toString()`；`start()` 用 `instanceof OffsetDateTime ? … : (Timestamp)` 两头兜底 | 字段改名或类型变化只能在运行时暴露 |
+| V4 | 隐性跨模块耦合 | `PointService.Rejected` 被预约、计划等模块当通用业务异常 | memory → ledger 依赖，与内核分包意图不符 |
+| V5 | 小性能坑 | `AppointmentService.view()` 每行查一次客户姓名，`now()` 每次都查库；一页 50 条约多 100 次查询 | 诊所规模下可接受，简报汇总查询时勿照搬 |
+| V6 | 代码注释记录复审过程 | `main/java` 中 33 处 “Sol P1 / Astra 修复 / M1 修复轮” 等注释 | 注释只该解释代码本身，复审过程应留在提交信息和 notes 里 |
+
+**处理建议（不重写，WP4.1-L 开工前完成）：**
+1. 随 5.1 一起格式化。
+2. 抽出后端公共的表单校验工具和业务异常（如 `kernel/shared/Forms`、`BusinessRejected`），各 Service 改为调用；小程序新增 `utils/op-id.js` 统一生成 `operationId`。纯重构，跑全量测试后单独提交。
+3. 确定新代码约定：业务模块统一用 `JdbcTemplate` + Java `record` 作为行模型与响应 DTO，不再新增 `Map<String,Object>` 或手拼 JSON；WP4.1-L 简报查询按此写法实现。存量代码只在修改时顺带迁移。
+4. 新增注释不再写复审轮次；存量注释顺带清理，不单独发起。
+
 ## 6. 待裁定
 
 | # | 事项 | 建议 |
@@ -150,4 +176,5 @@ WP4.1-L（事实版简报）→ WP7.1-L（部署 + 一日走查）→ WP7.2-L（
 | D3 | LLM provider、月预算，以及客户姓名是否出站 | 先用代号出站 |
 | D4 | 部署位置（云服务器或诊所电脑） | 云服务器，便于备份和远程维护 |
 | D5 | 客户侧是否进入首轮试用 | 视真实授权核验结果决定，不阻塞老板单边试用 |
-| D6 | 何时执行 5.1 格式化和 5.2 配置加固 | 在 WP4.1-L 开工前完成，各自单独提交 |
+| D6 | 何时执行 5.1 格式化、5.2 配置加固和 5.4 公共工具抽取 | 在 WP4.1-L 开工前完成，各自单独提交 |
+| D7 | 新代码约定（5.4 第 3 条） | 采纳 JdbcTemplate + record |
