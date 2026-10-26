@@ -2960,3 +2960,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 保留累计/期间直接二级人数、C实际推荐日与未知历史口径、Point分类/实际兑现/余额与申请余量、今日变化、事实摘要及覆盖说明。首页少量主要事项，详情分区；两个独立默认关闭查看项及服务端裁剪，不能从简报漏出Point。联系约定版本、处理清当前日期及CONTACT_PROCESS历史、旧op兼容纳入；拟V11窄改动及1张设置审计表，不动账本/预约事实，不先做公共工具平台或全仓重构。
 - 26组H12/C4/U6/D2/R1/E1全部待执行；真实锁等待、未知恢复、JOIN放大/精度、旧页处理新约定、权限四组合、迁移/原生与外部边界分列。WSL脚本/DB与官方DevTools各自留证，不以先前818项当本轮测试。
 - 计划/路线/反馈/主记录固定提交后根停写，交全新非作者Codex/gpt-6-astra/xhigh定向独立计划复审，实质问题修改后复核，未收到PASS不写应用/DDL。实现及最终独立验收角色另行实施时指定；本轮无后端/DB/DevTools/模型/真实公众号运行、部署/付费/试用，不勾旧计划/dashboard，不push。
+
+### WP4.1首审P2修订，待独立定向复核（2026-10-27）
+
+- 全新非作者`/root/wp41_plan_independent`（Codex/gpt-6-astra/xhigh）上轮因用量限制中断、未给结论；用户继续后核对`3543d135b4fa3f1f85f9ce32ed2eb25f8e5f52be`/clean及原计划SHA`37D105B79F1A85E206B731BB59741BED633456579025DF308A2CE460A1FF551C`，恢复首审，给1项P2、**尚不PASS**：[原报告](2026-10-26-wp4-1-plan-independent-review.md)。26组和8个引用通过定向文档核对，不算实现执行。
+- 问题为新版精确actor/tenant/role scope不能自动找到旧patients共享pending key，服务端旧CONTACT op回放本身不足。独立者停写后根接回文档修订v0.2：补旧前缀及member_access兼容、受保护精确context/原op与登记证据核对；确证才恢复原payload/op，缺版本不补号/换op，NOT_FOUND不当未提交证明；归属/role/旧大ID无法确证则保留隔离及可见提示、不回显旧私有内容、不自动发送/删除。必要时只补窄只读核对接缝，不建迁移平台。
+- U03扩充升级前未知结果的已提交/未执行两类、搬移存储失败/双key、REGISTER/REFERRAL/member_access不丢及旧核对回包失效；C01原op不清后续新日期规则保留。无应用/DDL/Page/DB/DevTools测试或配置变化。修订固定提交后根再次停写，仅交原独立者定向复核；未收到最终PASS不编码、不勾旧计划/dashboard、不push。
