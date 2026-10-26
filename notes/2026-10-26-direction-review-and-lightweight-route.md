@@ -116,7 +116,32 @@ WP4.1-L（事实版简报）→ WP7.1-L（部署 + 一日走查）→ WP7.2-L（
 3. 截图、surefire 报告等大体积证据不再提交进 git（notes 目录已约 54MB），改放会话目录、发布附件或 LFS；仓库只保留结论与命令摘要。
 4. 以 git 提交和本文件这类短记录为进度依据，不再为每个 WP 单独维护多轮复审记录。
 
-## 5. 待裁定
+## 5. 已开发代码的定向审查
+
+不做全面代码审查：各 WP 已有独立复审与验收，重复审行为逻辑收益很低。以下三项是逐个 WP 验收覆盖不到的，建议定向处理。
+
+### 5.1 可维护性：压缩成超长单行的代码（优先）
+
+- 后端主代码按 `wc -l` 统计 8.4k 行，实际体积 518KB，行数严重低估代码量。
+- 典型文件：`kernel/memory/VisitPlanService.java` 56 行 / 21KB（平均每行约 380 字符）；`kernel/memory/AppointmentService.java` 98 行 / 22KB，最长一行 1185 字符，超过 200 字符的行有 39 行。`NoticeService`、`ReminderService`、`NoticeEvents` 及 `AppointmentController`、`VisitPlanController` 情况类似；小程序 `pages/*.js` 单文件约 18–21KB，也有超长行。
+- 影响：难以 diff、审查和修改。WP4.1-L 简报要从预约、计划、Point 读取数据，正好会碰到这些文件。
+- 处理：用 `google-java-format`（Java）和 prettier（小程序 JS/WXML）做一次**纯格式化**，不改行为；跑全量后端测试和小程序 harness 后单独提交。之后在构建中加入格式检查，防止再次出现。
+
+### 5.2 部署前配置安全（WP7.1-L 前必须完成）
+
+- `application.yml` 默认 `loopbase.wechat.mode: fake`；`FakeMiniappSessionExchange` 带 `@ConditionalOnProperty(..., havingValue = "fake", matchIfMissing = true)`，未配置时也启用模拟登录。部署时若漏配，线上会以模拟登录运行。
+- 处理：
+  1. 默认值改为 `real`，`matchIfMissing` 改为 `false`；fake 只通过本地 profile 或环境变量显式开启。
+  2. 启动时检查：非本地 profile 下出现 `wechat.mode=fake` 或 `notifications.mode=fake` 时拒绝启动。
+  3. 部署清单列出必须注入的环境变量：`appid`、`secret`、`bootstrap-phone`、数据库连接。
+
+### 5.3 跨模块一致性（记录，试用后再整理）
+
+- 预约与计划模块的报错复用了 `PointService.Rejected`，形成 memory → ledger 的跨模块耦合；可抽出一个公共业务异常。
+- 表单统一用 `JsonNode` 手动解析，控制器统一返回 `Object`，缺少类型化的请求和响应对象，接口契约只能靠测试反推。
+- 这些不影响试用，暂不处理；试用后若需要较大改动，再结合实际修改点逐步整理，不单独发起重构。
+
+## 6. 待裁定
 
 | # | 事项 | 建议 |
 |---|---|---|
@@ -125,3 +150,4 @@ WP4.1-L（事实版简报）→ WP7.1-L（部署 + 一日走查）→ WP7.2-L（
 | D3 | LLM provider、月预算，以及客户姓名是否出站 | 先用代号出站 |
 | D4 | 部署位置（云服务器或诊所电脑） | 云服务器，便于备份和远程维护 |
 | D5 | 客户侧是否进入首轮试用 | 视真实授权核验结果决定，不阻塞老板单边试用 |
+| D6 | 何时执行 5.1 格式化和 5.2 配置加固 | 在 WP4.1-L 开工前完成，各自单独提交 |
