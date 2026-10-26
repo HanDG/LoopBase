@@ -80,6 +80,7 @@ Page({
     if (!this._hasScope() || this.data.busy || !this._patientId) return;
     wx.navigateTo({ url: '/pages/points/points?patientId=' + this._patientId + (e.currentTarget.dataset.source ? '&tab=source' : '') });
   },
+  openPlans() { if(!this._hasScope()||this.data.busy||!this._patientId)return;const id=this._patientId;this._invalidate();wx.navigateTo({url:'/pages/visit-plans/visit-plans?patientId='+id}); },
   openVisits() {
     if (!this._hasScope() || this.data.busy || !this._patientId) return;
     const id = this._patientId;this._invalidate();wx.navigateTo({ url: '/pages/appointments/appointments?patientId=' + id });

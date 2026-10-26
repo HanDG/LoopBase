@@ -1,0 +1,101 @@
+{
+  "id": "1",
+  "title": "连续来诊参考",
+  "version": "1",
+  "steps": [
+    {
+      "days": "0",
+      "title": "第1次来诊",
+      "durationMinutes": "45"
+    },
+    {
+      "days": "7",
+      "title": "第2次来诊",
+      "durationMinutes": "30"
+    },
+    {
+      "days": "14",
+      "title": "第3次来诊",
+      "durationMinutes": "20"
+    },
+    {
+      "days": "3",
+      "title": "第4次来诊",
+      "durationMinutes": "15"
+    }
+  ],
+  "history": [
+    {
+      "id": "1",
+      "action": "TEMPLATE_CREATE",
+      "recordedAt": "2026-10-26 13:50:58.446767",
+      "actorId": "1",
+      "actorRole": "OWNER",
+      "form": {
+        "steps": [
+          {
+            "days": "0",
+            "title": "第1次来诊",
+            "durationMinutes": "45"
+          },
+          {
+            "days": "7",
+            "title": "第2次来诊",
+            "durationMinutes": "30"
+          },
+          {
+            "days": "14",
+            "title": "第3次来诊",
+            "durationMinutes": "20"
+          },
+          {
+            "days": "3",
+            "title": "第4次来诊",
+            "durationMinutes": "15"
+          }
+        ],
+        "title": "连续来诊参考",
+        "action": "TEMPLATE_CREATE",
+        "target": null,
+        "actorRole": "OWNER",
+        "operationId": "plan-1792993858367-ia8c3mai97e"
+      },
+      "before": null,
+      "after": {
+        "id": "1",
+        "steps": [
+          {
+            "days": "0",
+            "title": "第1次来诊",
+            "durationMinutes": "45"
+          },
+          {
+            "days": "7",
+            "title": "第2次来诊",
+            "durationMinutes": "30"
+          },
+          {
+            "days": "14",
+            "title": "第3次来诊",
+            "durationMinutes": "20"
+          },
+          {
+            "days": "3",
+            "title": "第4次来诊",
+            "durationMinutes": "15"
+          }
+        ],
+        "title": "连续来诊参考",
+        "version": "1"
+      }
+    }
+  ],
+  "historyHasMore": false,
+  "nextHistoryId": null,
+  "current": {
+    "days": "0",
+    "title": "第1次来诊",
+    "durationMinutes": "45"
+  },
+  "statusText": "进行中"
+}

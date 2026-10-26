@@ -26,16 +26,17 @@ public class NoticeService {
     private final PlatformAdminGrantService grants;
     private final MemberSettings members;
     private final OutboundSender sender;
+    private final ReminderService reminders;
     private final TransactionTemplate tx;
     private final boolean simulated,scheduled;
     private record Actor(long source,long identity,long tenant,Long patient,boolean member) { }
     private record Delivery(long notice,long attempt,long version,long identity,String content) { }
     public NoticeService(JdbcTemplate db,ObjectMapper json,SessionService sessions,SessionMapper sessionRows,
             IdentityMapper identities,MemberProofService proofs,PlatformAdminGrantService grants,MemberSettings members,
-            OutboundSender sender,PlatformTransactionManager manager,@Value("${loopbase.notifications.mode:disabled}") String mode,
+            OutboundSender sender,ReminderService reminders,PlatformTransactionManager manager,@Value("${loopbase.notifications.mode:disabled}") String mode,
             @Value("${loopbase.notifications.scheduled:true}") boolean scheduled) {
         this.db=db;this.json=json;this.sessions=sessions;this.sessionRows=sessionRows;this.identities=identities;this.proofs=proofs;
-        this.grants=grants;this.members=members;this.sender=sender;this.tx=new TransactionTemplate(manager);this.simulated=mode.equals("fake");this.scheduled=scheduled;
+        this.grants=grants;this.members=members;this.sender=sender;this.reminders=reminders;this.tx=new TransactionTemplate(manager);this.simulated=mode.equals("fake");this.scheduled=scheduled;
     }
     private PointService.Rejected reject(int status,String message){return new PointService.Rejected(status,"notice_rejected",message);}
     private JsonNode parse(Object value){try{return json.readTree(value.toString());}catch(Exception e){throw new IllegalStateException(e);}}
@@ -110,7 +111,8 @@ public class NoticeService {
         var c=actor(source,false,true);
         var old=db.queryForList("SELECT payload,result FROM notice_action WHERE tenant_id=? AND actor_id=? AND operation_id=?",c.tenant(),c.identity(),op);
         if(!old.isEmpty()) {if(!parse(old.get(0).get("payload")).equals(payload))throw reject(409,"这次提交编号已用于其他内容");finish(c);return parse(old.get(0).get("result"));}
-        var row=find(c,notice,true);if(number(row,"version")!=expected)throw reject(409,"通知情况已变化，请重新读取后核对");
+        boolean currentReminder=reminders.lockForNotice(notice);
+        var row=find(c,notice,true);if(action.equals("RETRY") && !currentReminder)throw reject(409,"该提醒已停止或预约已变化，不能重新发送");if(number(row,"version")!=expected)throw reject(409,"通知情况已变化，请重新读取后核对");
         String state=row.get("state").toString();
         if(action.equals("CONTACT")){
             if(!raw.path("confirmedContact").isBoolean() || !raw.path("confirmedContact").asBoolean())throw reject(400,"请确认确已另行联系");
@@ -147,7 +149,9 @@ public class NoticeService {
         Long recipient=recipients.size()==1?recipients.get(0):null;
         boolean active=recipient!=null && "ACTIVE".equals(identities.lockStatusByIdNoKeyUpdate(recipient));
         db.queryForList("SELECT id FROM tenant WHERE id=? FOR NO KEY UPDATE",tenant);
+        boolean currentReminder=reminders.lockForNotice(target);
         var row=db.queryForMap("SELECT * FROM business_notice WHERE id=? FOR UPDATE",target);if(!row.get("state").equals("PENDING"))return null;
+        if(!currentReminder){db.update("UPDATE business_notice SET state='SUPERSEDED',needs_contact=false,version=version+1 WHERE id=?",target);return null;}
         boolean eligible=active && db.queryForObject("SELECT count(*) FROM tenant WHERE id=? AND status='ACTIVE'",Long.class,tenant)==1;
         if(!owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM role WHERE tenant_id=? AND identity_id=? AND role_type='MEMBER' AND status='ACTIVE'",Long.class,tenant,recipient)==1;
         if(!owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM member_authorization a JOIN member_patient_link l ON l.authorization_id=a.id JOIN wechat_credential c ON c.id=a.credential_id JOIN identity i ON i.id=a.identity_id "
@@ -167,7 +171,7 @@ public class NoticeService {
         tx.executeWithoutResult(s->{
             db.queryForList("SELECT id FROM business_notice WHERE id=? FOR UPDATE",d.notice());
             db.update("UPDATE notice_attempt SET state=?,result_code=?,finished_at=clock_timestamp() WHERE id=?",state,code,d.attempt());
-            db.update("UPDATE business_notice SET state=?,needs_contact=?,version=version+1 WHERE id=? AND current_attempt_id=? AND version=? AND state='SENDING'",state,!state.equals("ACCEPTED"),d.notice(),d.attempt(),d.version());
+            db.update("UPDATE business_notice SET state=?,needs_contact=(? AND (reminder_id IS NULL OR EXISTS(SELECT 1 FROM appointment_reminder r WHERE r.id=business_notice.reminder_id AND r.state='EMITTED'))),version=version+1 WHERE id=? AND current_attempt_id=? AND version=? AND state='SENDING'",state,!state.equals("ACCEPTED"),d.notice(),d.attempt(),d.version());
         });
     }
     public void expireSending(){
@@ -176,7 +180,7 @@ public class NoticeService {
             var rows=db.queryForList("SELECT n.id,n.current_attempt_id FROM business_notice n WHERE n.id=? AND n.state='SENDING' AND EXISTS(SELECT 1 FROM notice_attempt a WHERE a.id=n.current_attempt_id AND a.started_at<clock_timestamp()-interval '60 seconds') FOR UPDATE",id);
             if(rows.isEmpty())return;
             db.update("UPDATE notice_attempt SET state='UNKNOWN',result_code='INTERRUPTED',finished_at=clock_timestamp() WHERE id=?",rows.get(0).get("current_attempt_id"));
-            db.update("UPDATE business_notice SET state='UNKNOWN',needs_contact=true,version=version+1 WHERE id=?",id);
+            db.update("UPDATE business_notice SET state='UNKNOWN',needs_contact=(reminder_id IS NULL OR EXISTS(SELECT 1 FROM appointment_reminder r WHERE r.id=business_notice.reminder_id AND r.state='EMITTED')),version=version+1 WHERE id=?",id);
         });
     }
 }

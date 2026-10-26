@@ -1,0 +1,82 @@
+PASS five plan/template writes x network/500/local-clear, actual WXML recovery and original op; successful POST/failed GET only rereads.
+PASS 125 same-token POST boundaries; old 401/403/network cannot mutate new view/token/navigation.
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   action: 'complete',
++   body: {
++     actualCompletedDate: '2026-10-10',
++     confirmed: true,
++     expectedVersion: '9007199254740994',
++     operationId: 'plan-1792993057665-zd2iaqs4958',
++     stepId: '9007199254740993'
++   },
++   form: {
++     actualCompletedDate: '2026-10-10',
++     firstExpectedDate: '',
++     note: '',
++     steps: [
++       {
++         days: '0',
++         durationMinutes: '30',
++         previewDate: '',
++         title: ''
++       }
++     ],
++     title: ''
++   },
++   id: '9007199254740993',
++   patient: '1',
++   scope: 'visit-plan-pending:9007199254740992:9007199254740993:OWNER'
++ }
+- null
+
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp6-2-evidence/plan-page-check.cjs:29:266)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    scope: 'visit-plan-pending:9007199254740992:9007199254740993:OWNER',
+    action: 'complete',
+    id: '9007199254740993',
+    patient: '1',
+    form: {
+      title: '',
+      firstExpectedDate: '',
+      note: '',
+      actualCompletedDate: '2026-10-10',
+      steps: [
+        {
+          title: '',
+          days: '0',
+          durationMinutes: '30',
+          previewDate: ''
+        }
+      ]
+    },
+    body: {
+      expectedVersion: '9007199254740994',
+      stepId: '9007199254740993',
+      actualCompletedDate: '2026-10-10',
+      confirmed: true,
+      operationId: 'plan-1792993057665-zd2iaqs4958'
+    }
+  },
+  expected: null,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

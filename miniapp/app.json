@@ -7,6 +7,7 @@
     "pages/exchanges/exchanges",
     "pages/notices/notices",
     "pages/appointments/appointments",
+    "pages/visit-plans/visit-plans",
     "pages/login-confirm/login-confirm",
     "pages/tenants/tenants",
     "pages/workbench/workbench",

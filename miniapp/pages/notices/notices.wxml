@@ -12,14 +12,14 @@
       <view wx:for="{{items}}" wx:key="id" class="card notice-row" data-id="{{item.id}}" bindtap="open" role="button" aria-label="打开通知">
         <text class="section-title">{{item.content.title}}</text><text wx:if="{{!member}}">{{item.patientName}} · {{item.statusText}}</text><text class="hint">{{item.displayTime}}</text>
         <text wx:if="{{item.content.delta}}">本次变动 {{item.content.signedDelta}} Point</text><text wx:if="{{item.content.requested}}">申请 {{item.content.requested}} Point</text>
-        <text wx:if="{{item.content.appointmentId}}">{{item.content.date}} {{item.content.time}} · 单次来诊</text>
+        <text wx:if="{{item.content.appointmentId}}">{{item.content.date}} {{item.content.time}} · 来诊安排</text>
       </view>
       <button wx:if="{{hasMore}}" aria-label="更多通知" bindtap="more" disabled="{{busy}}">查看更多</button>
     </block>
     <block wx:elif="{{detail}}">
       <view class="card"><text class="title">{{detail.content.title}}</text><text class="hint">{{detail.displayTime}} · 历史登记消息</text><text wx:if="{{!member}}">{{detail.patientName}}</text></view>
       <view class="card"><text wx:if="{{detail.content.delta}}">本次变动 {{detail.content.signedDelta}} Point</text><text wx:if="{{!detail.content.appointmentId}}">登记后剩余 {{detail.content.balance}} Point</text>
-        <block wx:if="{{detail.content.appointmentId}}"><text>{{detail.content.date}} {{detail.content.time}}</text><text>单次来诊 · 预计 {{detail.content.durationMinutes}} 分钟</text><text wx:if="{{detail.content.appointmentState === 'CANCELLED'}}">这次预约已取消</text><text wx:if="{{detail.content.previousDate}}">原安排 {{detail.content.previousDate}} {{detail.content.previousTime}}</text></block>
+        <block wx:if="{{detail.content.appointmentId}}"><text>{{detail.content.date}} {{detail.content.time}}</text><text>来诊安排 · 预计 {{detail.content.durationMinutes}} 分钟</text><text wx:if="{{detail.content.appointmentState === 'CANCELLED'}}">这次预约已取消</text><text wx:if="{{detail.content.previousDate}}">原安排 {{detail.content.previousDate}} {{detail.content.previousTime}}</text></block>
         <text wx:if="{{detail.content.actualPoints}}">核对后的实际兑现 {{detail.content.actualPoints}} Point</text>
         <block wx:if="{{detail.content.requestId}}"><text>原申请 {{detail.content.requested}} Point · 已登记兑现 {{detail.content.redeemed}} Point</text><text>待处理 {{detail.content.pending}} Point · {{detail.content.requestState === 'OPEN' ? '申请中' : '已结束'}}</text></block>
         <text wx:if="{{detail.content.insufficient}}" class="error">登记时余额不足以处理当前申请余量 {{detail.content.activePending}} Point，请联系诊所。</text>

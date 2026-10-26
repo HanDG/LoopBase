@@ -1,0 +1,29 @@
+PASS five plan/template writes x network/500/local-clear, actual WXML recovery and original op; successful POST/failed GET only rereads.
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: template-create/reload/200
++ actual - expected
+
++ '{"state":"loading","busy":true,"member":false,"templates":true,"view":"detail","items":[],"detail":null,"form":{"title":"","firstExpectedDate":"","note":"","actualCompletedDate":"","steps":[{"title":"","days":"0","durationMinutes":"30"}]},"unknown":false,"errorMessage":"","successMessage":"来诊安排已保存。","templateOptions":[],"templateIndex":0,"historyExpanded":false,"history":[],"filter":"ALL","patientScope":false,"me":null,"balance":null,"activeRequest":null,"hasMore":false,"nextBeforeId":null,"scope":null,"formKind":"template-create"}'
+- '{"state":"loading","busy":true,"member":false,"templates":true,"view":"form","items":[],"detail":null,"form":{"title":"来诊参考","firstExpectedDate":"","note":"","actualCompletedDate":"","steps":[{"title":"第1次来诊","days":"0","durationMinutes":"30","previewDate":""}]},"unknown":false,"errorMessage":"","successMessage":"","templateOptions":[],"templateIndex":0,"historyExpanded":false,"history":[],"filter":"ALL","patientScope":false,"me":null,"balance":null,"activeRequest":null,"hasMore":false,"nextBeforeId":null,"scope":null,"formKind":"template-create"}'
+
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp6-2-evidence/plan-page-check.cjs:23:438)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '{"state":"loading","busy":true,"member":false,"templates":true,"view":"detail","items":[],"detail":null,"form":{"title":"","firstExpectedDate":"","note":"","actualCompletedDate":"","steps":[{"title":"","days":"0","durationMinutes":"30"}]},"unknown":false,"errorMessage":"","successMessage":"来诊安排已保存。","templateOptions":[],"templateIndex":0,"historyExpanded":false,"history":[],"filter":"ALL","patientScope":false,"me":null,"balance":null,"activeRequest":null,"hasMore":false,"nextBeforeId":null,"scope":null,"formKind":"template-create"}',
+  expected: '{"state":"loading","busy":true,"member":false,"templates":true,"view":"form","items":[],"detail":null,"form":{"title":"来诊参考","firstExpectedDate":"","note":"","actualCompletedDate":"","steps":[{"title":"第1次来诊","days":"0","durationMinutes":"30","previewDate":""}]},"unknown":false,"errorMessage":"","successMessage":"","templateOptions":[],"templateIndex":0,"historyExpanded":false,"history":[],"filter":"ALL","patientScope":false,"me":null,"balance":null,"activeRequest":null,"hasMore":false,"nextBeforeId":null,"scope":null,"formKind":"template-create"}',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

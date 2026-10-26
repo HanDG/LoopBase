@@ -22,6 +22,7 @@ Page({
     request({ url: '/api/member/appointment-summary', isCurrent: () => this.owns(ctx), success: value => { if (this.owns(ctx)) this.setData({ visitSummary: value }); }, fail: res => { if (res.statusCode === 401 && this._visible && this._ctx === ctx && !wx.getStorageSync(config.storage.token)) ctx.token = '';if (!this.owns(ctx)) return;if ([401,403].includes(res.statusCode)) { this.clear();this.setData({ state: 'expired', errorMessage: '本人访问已失效，请重新进入。' }); }else this.setData({ visitSummary: null, visitError: '来诊安排暂时无法读取，请重新读取。' }); } });
   },
   openVisits(e) { if (this.owns(this._ctx) && !this.data.busy) { const args = ['member=1'];if (this._scene) args.push('scene=' + encodeURIComponent(this._scene));if (e.currentTarget.dataset.action === 'book') args.push('action=book');if (e.currentTarget.dataset.id) args.push('id=' + e.currentTarget.dataset.id);this.move('/pages/appointments/appointments?' + args.join('&')); } },
+  openPlans(e) { if(this.owns(this._ctx)&&!this.data.busy)this.move('/pages/visit-plans/visit-plans?member=1'+(this._scene?'&scene='+encodeURIComponent(this._scene):'')+(e&&e.currentTarget.dataset.id?'&id='+e.currentTarget.dataset.id:'')); },
   openNotices() { if (this.owns(this._ctx) && !this.data.busy) this.move('/pages/notices/notices?member=1' + (this._scene ? '&scene=' + encodeURIComponent(this._scene) : '')); },
   openPoints() {
     if (!this._visible) return;

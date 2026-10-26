@@ -1,0 +1,37 @@
+{
+  "id" : "9007199254740993",
+  "title" : "个人安排",
+  "version" : "9007199254740994",
+  "firstExpectedDate" : null,
+  "templateId" : null,
+  "templateVersion" : null,
+  "patientId" : "1",
+  "steps" : [ {
+    "id" : "9007199254740993",
+    "title" : "第1次来诊",
+    "days" : "0",
+    "durationMinutes" : "45",
+    "hasAppointments" : false,
+    "actualCompletedDate" : null,
+    "expectedDate" : null
+  }, {
+    "id" : "9007199254740994",
+    "title" : "第2次来诊",
+    "days" : "7",
+    "durationMinutes" : "45",
+    "hasAppointments" : false,
+    "actualCompletedDate" : null,
+    "expectedDate" : null
+  }, {
+    "id" : "9007199254740995",
+    "title" : "第3次来诊",
+    "days" : "14",
+    "durationMinutes" : "45",
+    "hasAppointments" : false,
+    "actualCompletedDate" : null,
+    "expectedDate" : null
+  } ],
+  "currentStepId" : "9007199254740993",
+  "state" : "ACTIVE",
+  "bookedAppointment" : null
+}

@@ -2,7 +2,7 @@ const read = require('../../utils/member-read.js');
 const request = require('../../utils/request.js');
 const config = require('../../config.js');
 const links = require('../../utils/notice-link.js');
-const states = { PENDING: '待发送', SENDING: '发送中', ACCEPTED: '通道已受理（不代表已送达）', FAILED: '未发送成功', UNKNOWN: '发送结果未知', BLOCKED: '发送条件未就绪' };
+const states = { PENDING: '待发送', SENDING: '发送中', ACCEPTED: '通道已受理（不代表已送达）', FAILED: '未发送成功', UNKNOWN: '发送结果未知', BLOCKED: '发送条件未就绪', SUPERSEDED:'旧提醒已停止' };
 Page({
   ...read,
   data: { state: 'loading', busy: false, items: [], detail: null, member: true, filter: 'CONTACT', isDetail: false,

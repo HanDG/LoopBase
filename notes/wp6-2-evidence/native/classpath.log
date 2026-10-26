@@ -1,0 +1,14 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------< [0;36mcom.loopbase:loopbase-backend[0;1m >--------------------[m
+[[1;34mINFO[m] [1mBuilding loopbase-backend 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-dependency-plugin:3.6.1:build-classpath[m [1m(default-cli)[m @ [36mloopbase-backend[0;1m ---[m
+[[1;34mINFO[m] Wrote classpath file '/tmp/loopbase-wp62-build-20261026/classpath'.
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  15.880 s
+[[1;34mINFO[m] Finished at: 2026-10-26T13:46:56+08:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

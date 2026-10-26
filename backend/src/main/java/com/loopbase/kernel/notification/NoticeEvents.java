@@ -15,6 +15,14 @@ public class NoticeEvents {
     private final ObjectMapper json;
     public NoticeEvents(JdbcTemplate db,ObjectMapper json){this.db=db;this.json=json;}
     @Transactional(propagation=Propagation.MANDATORY)
+    public void reminder(long tenant,long reminder){
+        var row=db.queryForMap("SELECT * FROM appointment_reminder WHERE tenant_id=? AND id=?",tenant,reminder);
+        Object value=row.get("starts_at");var instant=value instanceof java.time.OffsetDateTime at?at.toInstant():((java.sql.Timestamp)value).toInstant();var start=instant.atZone(java.time.ZoneId.of("Asia/Shanghai"));
+        var content=json.createObjectNode().put("title","来诊提醒").put("appointmentId",row.get("appointment_id").toString()).put("date",start.toLocalDate().toString()).put("time",start.toLocalTime().toString()).put("timeZone","Asia/Shanghai").put("appointmentState","BOOKED");
+        content.put("durationMinutes",db.queryForObject("SELECT duration_minutes::text FROM clinic_appointment WHERE tenant_id=? AND id=?",String.class,tenant,row.get("appointment_id")));
+        db.update("INSERT INTO business_notice(tenant_id,reminder_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id) VALUES (?,?,?,?,'MEMBER','APPOINTMENT_REMINDER',?::jsonb,'APPOINTMENT',?)",tenant,reminder,row.get("patient_id"),row.get("recipient_identity_id"),content.toString(),row.get("appointment_id"));
+    }
+    @Transactional(propagation=Propagation.MANDATORY)
     public void appointment(long tenant,long operation) {
         var row=db.queryForMap("SELECT o.action,o.appointment_id,o.patient_id,o.recorded_at,o.before_data,a.identity_id,a.starts_at,a.duration_minutes,a.status FROM appointment_operation o JOIN clinic_appointment a ON a.id=o.appointment_id AND a.tenant_id=o.tenant_id WHERE o.id=? AND o.tenant_id=?",operation,tenant);
         String action=row.get("action").toString();

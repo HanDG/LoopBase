@@ -4,6 +4,7 @@ const config = require('../../config.js');
 const valid = value => typeof value === 'string' && /^[1-9][0-9]{0,18}$/.test(value);
 const labels = { BOOKED: '待来诊', CANCELLED: '已取消', ARRIVED: '已到诊', NO_SHOW: '未到诊' };
 const actions = { BOOK: '登记预约', RESCHEDULE: '沟通后改约', CANCEL: '取消预约', ARRIVE: '记录到诊', NO_SHOW: '标记未到诊' };
+const reminderLabels = { NOT_SCHEDULED:'无待发24小时提醒（不足24小时不补发）', WAITING:'等待提醒时间', EMITTED:'提醒消息已生成', SUPERSEDED:'旧提醒已停止', SKIPPED:'预约时间已过，未补发提醒' };
 const empty = () => ({ date: '', time: '09:00', durationMinutes: '30', actualDate: '', note: '', consent: false });
 Page({
   ...read,
@@ -12,7 +13,7 @@ Page({
     form: empty(), formKind: '', unknown: false, errorMessage: '', successMessage: '', history: [], historyExpanded: false, hasMore: false },
   onLoad(options) {
     options = options || {};this.init(options);this._member = options.member === '1';this._id = valid(options.id) ? options.id : '';
-    this._patient = valid(options.patientId) ? options.patientId : '';this._scope = '';this._pending = null;this._loadedPages = 1;this._scroll = 0;
+    this._patient = valid(options.patientId) ? options.patientId : '';this._plan = valid(options.planId) ? options.planId : '';this._scope = '';this._pending = null;this._loadedPages = 1;this._scroll = 0;
     this._view = options.opening === '1' ? 'opening' : this._id ? 'detail' : options.action === 'book' ? this._patient || this._member ? 'form' : 'choose' : 'list';
     this.setData({ member: this._member, view: this._view, patientScope: !!this._patient, formKind: this._view === 'form' ? 'book' : '' });
   },
@@ -21,19 +22,19 @@ Page({
   onPageScroll(e) { this._scroll = e.scrollTop; },
   base() { return this._member ? '/api/member' : '/api/clinic'; },
   suffixFor(extra = {}) { const args = { member: this._member ? '1' : '0', ...extra };if (this._scene) args.scene = this._scene;return '?' + Object.keys(args).map(k => k + '=' + encodeURIComponent(args[k])).join('&'); },
-  display(row) { return { ...row, statusText: labels[row.state] || '', when: row.date + ' ' + row.time }; },
+  display(row) { return { ...row, visitLabel:row.planId?'计划来诊':'单次来诊', reminderText:row.reminder?(row.reminder.noticeState==='SUPERSEDED'?'旧提醒已停止':reminderLabels[row.reminder.state]||''):'', statusText: labels[row.state] || '', when: row.date + ' ' + row.time }; },
   reload(restore = false) {
     const pages = restore === true ? this._loadedPages : 1;const ctx = this.begin();if (!ctx) return;
     this.get(ctx, this.base() + '/appointment-context', scope => {
       if (!valid(scope.actorId) || !valid(scope.tenantId) || (this._member ? scope.role !== 'MEMBER' || !valid(scope.patientId) : !['OWNER','FRONTDESK'].includes(scope.role))) { this.setData({ state: 'expired', busy: false, errorMessage: '无法核对当前访问身份。' });return; }
       const key = 'appointment-pending:' + scope.actorId + ':' + scope.tenantId + ':' + scope.role;
-      if (this._scope && this._scope !== key) { this._id = '';this._patient = '';this._view = 'list';this._loadedPages = 1;this._scroll = 0;this.setData({ form: empty(), openingDraft: null, formKind: '', date: scope.today, successMessage: '', patientScope: false }); }
+      if (this._scope && this._scope !== key) { this._id = '';this._patient = '';this._plan = '';this._view = 'list';this._loadedPages = 1;this._scroll = 0;this.setData({ form: empty(), openingDraft: null, formKind: '', date: scope.today, successMessage: '', patientScope: false }); }
       this._scope = key;this.setData({ scope, date: this.data.date || scope.today });
       try { this._pending = wx.getStorageSync(key) || null; } catch (_) { this.setData({ state: 'error', busy: false, errorMessage: '无法读取上次提交，请重试。' });return; }
       if (this._pending) {
         const p = this._pending;
         if (p.scope !== key || !p.body || typeof p.body.operationId !== 'string' || !['book','reschedule','cancel','arrive','no-show','opening'].includes(p.action) || (p.id && !valid(p.id)) || (p.patient && !valid(p.patient))) { this.setData({ state: 'error', busy: false, errorMessage: '上次提交无法核对，请联系诊所。' });return; }
-        this._id = p.id || '';this._patient = p.patient || '';this._view = p.action === 'opening' ? 'opening' : 'form';
+        this._id = p.id || '';this._patient = p.patient || '';this._plan=p.body.planId||'';this._view = p.action === 'opening' ? 'opening' : 'form';
         this.setData({ view: this._view, formKind: p.action, unknown: true, form: { ...empty(), ...(p.form || {}) } });
       }
       this.get(ctx, this.base() + '/opening', opening => {
@@ -55,7 +56,12 @@ Page({
     this.setData({ state: 'ready', busy: false, view: this._view, unknown: !!this._pending, ...(this._pending ? { errorMessage: '上次操作结果待核对，请使用原提交编号。' } : {}) });
   },
   prepareBook(ctx) {
-    const finish = () => { const f = this.data.form;this.setData({ formKind: 'book', form: { ...f, date: f.date || this.data.scope.today, durationMinutes: f.durationMinutes === '30' ? this.data.opening.durationMinutes : f.durationMinutes } });this.finishRead(ctx); };
+    if (this._pending) { this.finishRead(ctx);return; }
+    const finish = () => {
+      const ready = plan => { const f=this.data.form;this.setData({plan:plan||null,formKind:'book',form:{...f,date:f.date||this.data.scope.today,durationMinutes:plan?plan.current.durationMinutes:f.durationMinutes==='30'?this.data.opening.durationMinutes:f.durationMinutes}});this.finishRead(ctx); };
+      if(!this._plan){ready(null);return;}
+      this.get(ctx,this.base()+'/plans/'+this._plan,p=>{const current=p.steps.find(s=>s.id===p.currentStepId);if(!current||p.bookedAppointment){this.setData({state:'error',busy:false,errorMessage:'这个计划已完成或已有待来诊预约，请返回计划核对。'});return;}ready({...p,current});});
+    };
     if (this._member) finish();else if (this._patient) this.get(ctx, '/api/clinic/patients/' + this._patient, p => { this.setData({ patient: { id: p.id, name: p.name } });finish(); });
     else { this._view = 'choose';this.chooseRead(ctx); }
   },
@@ -86,7 +92,9 @@ Page({
   filter(e) { if (this.data.busy || !this.owns(this._ctx)) return;const filter = e.currentTarget.dataset.filter;if (!['BOOKED','ALL','HISTORY'].includes(filter)) return;this._scroll = 0;this.setData({ filter });this.reload(); },
   onDate(e) { if (!this.data.busy && this.owns(this._ctx)) { this._scroll = 0;this.setData({ date: e.detail.value });this.reload(); } },
   open(e) { const id = e.currentTarget.dataset.id;if (valid(id) && !this.data.busy && this.owns(this._ctx)) this.move('/pages/appointments/appointments' + this.suffixFor({ id })); },
-  startBook() { if (this.data.busy || !this.owns(this._ctx) || this._pending) return;this.move('/pages/appointments/appointments' + this.suffixFor({ action: 'book', ...(this._patient ? { patientId: this._patient } : {}) })); },
+  startBook() { if(this.data.detail&&this.data.detail.planId){this.openPlan();return;}if (this.data.busy || !this.owns(this._ctx) || this._pending) return;this.move('/pages/appointments/appointments' + this.suffixFor({ action: 'book', ...(this._patient ? { patientId: this._patient } : {}) })); },
+  openPlans() { if(this.owns(this._ctx)&&!this.data.busy)this.move('/pages/visit-plans/visit-plans'+this.suffixFor(this._patient?{patientId:this._patient}:{})); },
+  openPlan() { const p=this.data.detail;if(p&&valid(p.planId)&&this.owns(this._ctx)&&!this.data.busy)this.move('/pages/visit-plans/visit-plans'+this.suffixFor({id:p.planId})); },
   openOpening() { if (!this.data.busy && this.owns(this._ctx) && !this._member) this.move('/pages/appointments/appointments' + this.suffixFor({ opening: '1' })); },
   onQuery(e) { if (!this.data.busy) this.setData({ query: e.detail.value }); },
   chooseRead(ctx) { this.get(ctx, '/api/clinic/patients?query=' + encodeURIComponent(this.data.query.trim()), value => { this.setData({ patients: value.patients, coverageText: value.coverageText });this.finishRead(ctx); }); },
@@ -110,12 +118,12 @@ Page({
       if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date) || !/^\d{2}:\d{2}$/.test(f.time)) { this.setData({ errorMessage: '请选择日期和时间。' });return; }
       if (!this.data.opening.configured) { this.setData({ errorMessage: '诊所尚未设置可预约时间，请联系诊所。' });return; }
       if (kind === 'reschedule' && !f.consent) { this.setData({ errorMessage: '请先联系客户并确认已取得同意。' });return; }
-      if (!this._member && kind === 'book' && (!/^[1-9]\d*$/.test(f.durationMinutes) || f.durationMinutes.length > 10 || Number(f.durationMinutes) > 2147483647)) { this.setData({ errorMessage: '预计时长请填写可保存的正整数分钟。' });return; }
+      if (!this._member && !this._plan && kind === 'book' && (!/^[1-9]\d*$/.test(f.durationMinutes) || f.durationMinutes.length > 10 || Number(f.durationMinutes) > 2147483647)) { this.setData({ errorMessage: '预计时长请填写可保存的正整数分钟。' });return; }
     }
     if (kind === 'arrive' && !/^\d{4}-\d{2}-\d{2}$/.test(f.actualDate)) { this.setData({ errorMessage: '请填写实际到诊日期。' });return; }
     if (f.note.length > 2000) { this.setData({ errorMessage: '备注最多2000字。' });return; }
     let body, message;
-    if (kind === 'book') { body = { date: f.date, time: f.time, expectedOpeningVersion: this.data.opening.version, ...(!this._member ? { durationMinutes: f.durationMinutes } : {}) };message = '确认预约 ' + f.date + ' ' + f.time + '？提交后默认成功，特殊情况由诊所沟通改约。'; }
+    if (kind === 'book') { body = { date: f.date, time: f.time, expectedOpeningVersion: this.data.opening.version, ...(this.data.plan?{planId:this.data.plan.id,stepId:this.data.plan.currentStepId,expectedPlanVersion:this.data.plan.version}:!this._member?{durationMinutes:f.durationMinutes}:{}) };message = '确认预约 ' + f.date + ' ' + f.time + '？提交后默认成功，特殊情况由诊所沟通改约。'; }
     else {
       if (!d || !['reschedule','cancel','arrive','no-show'].includes(kind)) return;
       body = { expectedVersion: d.version, note: f.note, ...(kind === 'reschedule' ? { date: f.date, time: f.time, expectedOpeningVersion: this.data.opening.version, confirmedConsent: true } : { confirmed: true }), ...(kind === 'arrive' ? { actualDate: f.actualDate } : {}) };

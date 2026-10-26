@@ -1,0 +1,1 @@
+PASS 20 business tables: counts and row hashes byte-equal before/after own-jar restart and fresh native readback; auth/session excluded; no duplicate reminder or UNKNOWN retry.

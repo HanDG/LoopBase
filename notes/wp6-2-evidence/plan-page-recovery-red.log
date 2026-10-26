@@ -1,0 +1,29 @@
+PASS five plan/template writes x network/500/local-clear, actual WXML recovery and original op; successful POST/failed GET only rereads.
+PASS 125 same-token POST boundaries; old 401/403/network cannot mutate new view/token/navigation.
+PASS actual HTTP large plan/step/version strings, delete-middle stable IDs, confirmation cancel, 409 draft, member permissions, scope-only pending and empty-stack navigation.
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: unknown already-booked plan must not block original-op recovery
+
+'error' !== 'ready'
+
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp6-2-evidence/plan-page-check.cjs:36:368)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'error',
+  expected: 'ready',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

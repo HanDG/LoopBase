@@ -103,6 +103,7 @@ Page({
     request({ url: '/api/clinic/appointment-summary', isCurrent: () => this._isCurrent(gen, token), success: value => { if (this._isCurrent(gen, token)) this.setData({ visitSummary: value }); }, fail: res => { if (!this._canHandleFailure(res, gen, token)) return;this.setData({ visitSummary: null, visitError: '当天预约暂时无法读取，请从预约页重新核对。', ...([401,403].includes(res.statusCode) ? { state: 'error', isOwner: false, errorMessage: '诊所访问已变化，请重新进入。' } : {}) }); } });
   },
   openVisits() { if (this._visible && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/appointments/appointments' }); } },
+  openTemplates() { if(this._visible&&this.data.state==='ready'){this._invalidate();wx.navigateTo({url:'/pages/visit-plans/visit-plans?templates=1'});} },
   openNotices() { if (this._visible && this.data.isOwner && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/notices/notices?member=0' }); } },
   openExchanges() {
     if (!this._visible || !this.data.isOwner || this.data.state !== 'ready') return;

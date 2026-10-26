@@ -237,7 +237,7 @@ class NotificationIT extends AbstractPostgresIT {
         try{exec("INSERT INTO tenant(name,business_type,status) VALUES ('旧诊所','CLINIC','ACTIVE')");exec("INSERT INTO identity(phone,status) VALUES ('13800009000','ACTIVE')");
             exec("INSERT INTO role(identity_id,tenant_id,role_type,status) VALUES (1,1,'OWNER','ACTIVE')");
             exec("INSERT INTO point_operation(tenant_id,actor_id,actor_role,operation_id,kind,payload,source_snapshot,result) VALUES (1,1,'OWNER','pre-v8','SETTING','{}','{}','{}')");
-            var historical=db.queryForList("SELECT to_jsonb(t)::text FROM point_operation t");assertEquals(2,FLYWAY.migrate().migrationsExecuted);assertEquals(historical,db.queryForList("SELECT to_jsonb(t)::text FROM point_operation t"));assertEquals(0,db.queryForObject("SELECT count(*) FROM business_notice",Integer.class));
+            var historical=db.queryForList("SELECT to_jsonb(t)::text FROM point_operation t");assertEquals(3,FLYWAY.migrate().migrationsExecuted);assertEquals(historical,db.queryForList("SELECT to_jsonb(t)::text FROM point_operation t"));assertEquals(0,db.queryForObject("SELECT count(*) FROM business_notice",Integer.class));
         }finally{FLYWAY.migrate();}
     }
     @Test void concurrentContactVersionConflictAndOriginalOperationReplay() throws Exception {
@@ -275,7 +275,7 @@ class NotificationIT extends AbstractPostgresIT {
     @Test void configuredDisabledChannelBlocksEvenAnOtherwiseValidLocalRecipient() {
         var a=customer();adjust(a,"100","ADD");long id=notice(a).path("id").asLong();
         var disabled=new NoticeService(db,json,sessions,beans.getBean(com.loopbase.kernel.identity.mapper.SessionMapper.class),beans.getBean(com.loopbase.kernel.identity.mapper.IdentityMapper.class),
-            beans.getBean(com.loopbase.kernel.identity.service.MemberProofService.class),beans.getBean(com.loopbase.kernel.identity.service.PlatformAdminGrantService.class),beans.getBean(com.loopbase.kernel.identity.service.MemberSettings.class),sender,manager,"disabled",false);
+            beans.getBean(com.loopbase.kernel.identity.service.MemberProofService.class),beans.getBean(com.loopbase.kernel.identity.service.PlatformAdminGrantService.class),beans.getBean(com.loopbase.kernel.identity.service.MemberSettings.class),sender,beans.getBean(ReminderService.class),manager,"disabled",false);
         disabled.dispatch(id);assertEquals("BLOCKED",ownerDetail(Long.toString(id)).path("state").asText());assertEquals(0,ownerDetail(Long.toString(id)).path("attempts").size());verify(sender,never()).send(any());
     }
     void awaitBlocked(int holder) throws Exception {
