@@ -3013,3 +3013,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户明确不能绑定DeepSeek，应通过配置文件设置provider/BaseURL/model/api_key。根接回文档写入，起点`a5b2040`/clean，修[子计划v0.2](../docs/superpowers/plans/2026-10-27-dental-ai-summary.md)及路线；DeepSeek仅示例，首期一个Chat Completions兼容客户端，不预建厂商路由平台，不承诺跨协议只改URL。
 - 通用`loopbase.ai.provider/base-url/model/api-key`及本期必要能力配置，替代口头DeepSeek专属Key字段；不给其他provider自动复用旧字段。启动加载整套配置、同请求不串URL/key，能力差异不强发DeepSeek字段；地址校验/禁重定向、来源含非秘密配置指纹、原op/旧结果及换provider不清日预算/旧预留纳入原H02/H08/H11/C04/E01/E02，29组编号不新增。
 - 真实客户及其派生值对任何provider继续禁止出站；预算/对应凭证/当次调用授权仍未齐则零调用，一家通过不当全部provider通过。未读写实际密钥文件、无应用/DDL/后端/DB/Page/DevTools/API/费用操作；旧v0.1报告保留历史结论，v0.2待原非作者独立定向复核。冻结后根停写，不push/部署或进入实现。
+
+### WP4.2可配置provider独立计划通过及本地env准备（2026-10-28）
+
+- 原非作者`/root/wp42_plan_independent`（调用配置Codex/gpt-6-astra/xhigh）对`a5b2040..0efd597c7a9a9697355cb7b2ea8568cb5e4ac01a`独立增量复核，v0.2原SHA256 `83EE3E0EE35AC66AC66D37F9D9326629E06F46173A038C56B97C8CEAE3A0019B`，**最终计划PASS，无实质P1/P2/P3**。[增量报告](2026-10-27-wp4-2-plan-independent-review.md)。29组及8个本地引用完整，三份文档一致；未开展产品测试或真实调用。
+- 独立者停写交回后根仅归档报告、计划头部/路线最新入口及本主记录，已审正文保持`0efd597`不变。用户随后明确要求将DeepSeek配置写入`D:\Project\LoopBase\loopbase-local.env`；已确认该文件忽略且未跟踪、不是链接，保留其他配置及既有Key，将旧厂商专属Key字段迁为通用`loopbase.ai.api-key`，不展示/记录值。
+- 本地env设置通用provider=deepseek、base-url=https://api.deepseek.com、model=deepseek-flash及json-output=true/thinking=disabled，**mode=disabled**。只核对配置完整、Key原值保留及Git忽略，不验证凭证有效性；实际env不入Git或证据文件。不因用户要求写配置而启动应用、外发数据或产生费用。
+- 本期仍只有计划及本地配置准备，无应用/DDL实现、后端/DB/Page/DevTools或真实API运行。每日预算/币种及当次调用次数/总额授权待明确，真实客户及派生数据对任何provider继续禁止；后续另行授权实施，计划PASS不等于实现或真实模型验收，不push/部署/试用、不勾历史任务/dashboard。

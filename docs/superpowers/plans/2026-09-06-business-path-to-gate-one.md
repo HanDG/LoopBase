@@ -12,7 +12,7 @@
 
 2026-10-27 计划入口：[WP4.1子计划v0.2](2026-10-26-dental-briefing.md)已获[非作者Astra/xhigh独立计划最终PASS](../../../notes/2026-10-26-wp4-1-plan-independent-review.md)，唯一P2旧本地pending升级兼容已闭合，正文固定提交`f5a865b`。26组仍全部待执行，未实现；本次不勾历史任务/dashboard、不放行部署或生产，外部边界维持。
 
-2026-10-27 最新实施/计划入口：WP4.1已获[独立实现最终本地Task PASS](../../../notes/2026-10-27-wp4-1-independent-acceptance.md)，实现/修复/归档提交为`c39d487`/`0d6d005`/`48476d4`。[WP4.2子计划v0.2](2026-10-27-dental-ai-summary.md)按用户要求改为provider/baseURL/model/api_key后端可配置，DeepSeek仅当前示例；v0.1曾获[独立计划PASS](../../../notes/2026-10-27-wp4-2-plan-independent-review.md)，本次增量待定向复审。未开发，29组用例待执行；每日上限待定，真实客户及其派生数据暂禁出站，适用于任何provider。预算/对应凭证及当次调用授权未齐则零真实调用，不把一家的测试结论当全部provider通过；前面各日期段保留为历史快照。
+2026-10-28 最新实施/计划入口：WP4.1已获[独立实现最终本地Task PASS](../../../notes/2026-10-27-wp4-1-independent-acceptance.md)，实现/修复/归档提交为`c39d487`/`0d6d005`/`48476d4`。[WP4.2子计划v0.2](2026-10-27-dental-ai-summary.md)按用户要求改为provider/baseURL/model/api_key后端可配置，DeepSeek仅当前配置；v0.2冻结`0efd597`已获[独立增量计划最终PASS](../../../notes/2026-10-27-wp4-2-plan-independent-review.md)。未开发，29组用例待执行；按用户要求本地env已保存DeepSeek配置/保留原Key且disabled，未真实调用或验证Key有效性。每日上限待定，真实客户及其派生数据对任何provider暂禁出站，预算及当次调用授权未齐则零真实调用，不把一家的测试结论当全部provider通过；前面各日期段保留为历史快照。
 
 ## C1. 依据、实际状态与变更作用域
 
