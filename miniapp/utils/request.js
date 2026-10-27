@@ -10,7 +10,9 @@ const config = require('../config.js');
 function request(options) {
   const header = { 'Content-Type': 'application/json' };
   const auth = options.needAuth !== false;
-  const token = auth ? wx.getStorageSync(config.storage.token) : '';
+  const pinned = options.capturedToken !== undefined;
+  const token = auth ? (pinned ? options.capturedToken : wx.getStorageSync(config.storage.token)) : '';
+  if (pinned && (wx.getStorageSync(config.storage.token) !== token || options.isCurrent && !options.isCurrent())) return;
   if (token) {
     header.Authorization = 'Bearer ' + token;
   }

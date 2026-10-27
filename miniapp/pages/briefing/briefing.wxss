@@ -1,0 +1,2 @@
+@import "../patients/patients.wxss";
+.facts-row{padding:22rpx 0;border-bottom:1rpx solid #e4eae7;display:flex;flex-direction:column;gap:10rpx}.tabs{flex-wrap:wrap}.tabs button{min-width:120rpx}.metric{font-size:38rpx;color:#246b59;overflow-wrap:anywhere}.title{margin-bottom:16rpx}.hint{display:block;overflow-wrap:anywhere}.switch{gap:20rpx}button{white-space:normal}

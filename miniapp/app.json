@@ -11,6 +11,7 @@
     "pages/login-confirm/login-confirm",
     "pages/tenants/tenants",
     "pages/workbench/workbench",
+    "pages/briefing/briefing",
     "pages/patients/patients",
     "pages/points/points",
     "pages/staff/staff",

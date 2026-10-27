@@ -61,9 +61,10 @@ public class PatientService {
         ObjectNode out = json.createObjectNode();
         for (String field : List.of("id", "identity_id")) out.put(field.equals("identity_id") ? "identityId" : field, r.getString(field));
         out.put("name", r.getString("name")).put("phone", r.getString("phone")).put("note", r.getString("note"));
-        out.put("createdAt", r.getString("created_at")).put("createdBy", r.getLong("created_by"));
+        out.put("createdAt", r.getString("created_at")).put("createdBy", r.getString("created_by"));
         out.put("createdRole", r.getString("created_role")).put("registeredPhone", r.getString("registered_phone"));
         out.put("contactDate", r.getString("contact_date")).put("referralDate", r.getString("referral_date"));
+        out.put("contactVersion", r.getString("contact_version"));
         out.put("historical", r.getBoolean("historical"));
         Long ref = r.getObject("referrer_id", Long.class);
         if (ref == null) out.putNull("referrerId"); else out.put("referrerId", Long.toString(ref));
@@ -97,8 +98,8 @@ public class PatientService {
                         + "JOIN identity i ON i.id=h.actor_id WHERE h.tenant_id=? AND h.patient_id=? ORDER BY h.id DESC",
                 (r, n) -> {
                     ObjectNode row = json.createObjectNode();
-                    row.put("id", r.getLong("id")).put("action", r.getString("action"))
-                            .put("actorId", r.getLong("actor_id")).put("actorRole", r.getString("actor_role"))
+                    row.put("id", r.getString("id")).put("action", r.getString("action"))
+                            .put("actorId", r.getString("actor_id")).put("actorRole", r.getString("actor_role"))
                             .put("actorPhone", r.getString("actor_phone")).put("recordedAt", r.getString("recorded_at"));
                     row.set("form", parse(r.getString("form")));
                     row.set("before", parse(r.getString("before_data")));
@@ -117,7 +118,7 @@ public class PatientService {
         grants.lockGrantDomain();
         JsonNode payload = payload("REGISTER", null, form);
         JsonNode replay = replay(c, op, payload);
-        if (replay != null) { lock(c, null, null); authorize(c); return replay; }
+        if (replay != null) { lock(c, null, null); finish(c,authorize(c)); return replay; }
         Identity target = identities.locateOrCreateByPhone(phone);
         lock(c, target.getId(), null);
         Identity current = identityMapper.selectById(target.getId());
@@ -144,7 +145,7 @@ public class PatientService {
             record(c, id, actorRole, "REGISTER", form, null, saved);
         }
         remember(c, op, payload, saved);
-        authorize(c);
+        finish(c,actorRole);
         return saved;
     }
 
@@ -153,7 +154,8 @@ public class PatientService {
         authorize(c);
         fields(form, action.equals("REFERRAL")
                 ? Set.of("operationId", "referrerId", "referralDate", "historical", "reason")
-                : Set.of("operationId", "note", "contactDate"));
+                : action.equals("CONTACT_PROCESS") ? Set.of("operationId","expectedContactVersion","expectedContactDate","confirmed","note")
+                : Set.of("operationId", "note", "contactDate","expectedContactVersion"));
         if (action.equals("REFERRAL")) text(form, "reason", 2000, false);
         String op = operation(form);
         grants.lockGrantDomain();
@@ -162,15 +164,24 @@ public class PatientService {
         RoleType role = authorize(c);
         JsonNode payload = payload(action, id, form);
         JsonNode replay = replay(c, op, payload);
-        if (replay != null) return replay;
+        if (replay != null) { finish(c,role); return replay; }
         ObjectNode before = read(c.tenantId(), id);
         if (action.equals("REFERRAL")) setReferral(c, id, form, before);
-        else db.update("UPDATE clinic_patient SET note=?,contact_date=? WHERE tenant_id=? AND id=?",
-                text(form, "note", 2000, false), date(form, "contactDate", false), c.tenantId(), id);
+        else {
+            String version=text(form,"expectedContactVersion",19,true);
+            if(!version.matches("[1-9][0-9]{0,18}"))throw new PatientException(400,"请重新读取联系记录，核对版本后保存");
+            if(!version.equals(before.path("contactVersion").asText()))throw new PatientException(409,"联系约定已变化，请保留草稿并重新核对");
+            if(action.equals("CONTACT_PROCESS")){
+                if(!form.path("confirmed").isBoolean()||!form.path("confirmed").asBoolean())throw new PatientException(400,"请确认处理这次联系约定");
+                String expected=text(form,"expectedContactDate",10,true);date(form,"expectedContactDate",false);text(form,"note",2000,false);
+                if(!before.hasNonNull("contactDate")||!expected.equals(before.path("contactDate").asText()))throw new PatientException(409,"当前联系约定已变化或已处理，请重新核对");
+                db.update("UPDATE clinic_patient SET contact_date=NULL,contact_version=contact_version+1 WHERE tenant_id=? AND id=?",c.tenantId(),id);
+            }else db.update("UPDATE clinic_patient SET note=?,contact_date=?,contact_version=contact_version+1 WHERE tenant_id=? AND id=?",text(form,"note",2000,false),date(form,"contactDate",false),c.tenantId(),id);
+        }
         ObjectNode saved = read(c.tenantId(), id);
         record(c, id, role, action, form, before, saved);
         remember(c, op, payload, saved);
-        authorize(c);
+        finish(c,role);
         return saved;
     }
 
@@ -183,8 +194,38 @@ public class PatientService {
         }
         db.queryForList("SELECT id FROM tenant WHERE id=? FOR NO KEY UPDATE", c.tenantId());
         if (patientId != null) db.queryForList("SELECT id FROM clinic_patient WHERE tenant_id=? AND id=? FOR UPDATE", c.tenantId(), patientId);
-        db.queryForList("SELECT id FROM session WHERE id=? FOR UPDATE", c.sessionId());
     }
+
+    private void finish(Context c,RoleType role){
+        db.queryForList("SELECT id FROM session WHERE id=? FOR UPDATE",c.sessionId());
+        if(authorize(c)!=role||db.queryForObject("SELECT count(*) FROM session WHERE id=? AND NOT revoked AND expires_at>clock_timestamp()",Long.class,c.sessionId())!=1)throw new PatientException(401,"访问已失效，本次未保存");
+    }
+
+    /** Only proves a committed original operation; absence never authorizes another submission. */
+    @Transactional public JsonNode recover(Context c,JsonNode f){
+        RoleType role=authorize(c);fields(f,Set.of("mode","patientId","payload"));String mode=text(f,"mode",20,true);
+        if(!Set.of("create","referral","contact","access").contains(mode))throw new PatientException(400,"无法核对原提交");
+        JsonNode form=f.path("payload");String op=operation(form);lock(c,null,null);if(authorize(c)!=role)throw new PatientException(403,"当前角色已变化");
+        var stored=db.queryForList("SELECT payload::text,result::text FROM patient_operation WHERE tenant_id=? AND actor_id=? AND operation_id=?",c.tenantId(),c.actorId(),op);
+        boolean matched=false;String id=null;
+        if(!stored.isEmpty()){
+            JsonNode old=parse(stored.get(0).get("payload").toString());
+            if(mode.equals("access")){
+                if(role!=RoleType.OWNER)throw new PatientException(403,"只有老板可以核对访问管理");
+                long target=recoveryId(f.path("patientId"));
+                var expected=json.createObjectNode().put("patientId",target).put("action",form.path("action").asText()).put("reason",form.path("reason").asText());
+                id=Long.toString(target);matched=effective(old).equals(effective(expected))&&db.queryForObject("SELECT count(*) FROM patient_history WHERE tenant_id=? AND actor_id=? AND actor_role='OWNER' AND patient_id=? AND action=? AND form=?::jsonb",Long.class,c.tenantId(),c.actorId(),target,"ACCESS_"+form.path("action").asText(),old.toString())>0;
+            }else{
+                String action=mode.equals("create")?"REGISTER":mode.equals("contact")?"CONTACT":"REFERRAL";
+                Long target=mode.equals("create")?null:recoveryId(f.path("patientId"));
+                id=parse(stored.get(0).get("result").toString()).path("id").asText();
+                matched=effective(old).equals(effective(payload(action,target,form)))&&db.queryForObject("SELECT count(*) FROM patient_history WHERE tenant_id=? AND actor_id=? AND actor_role=? AND patient_id=? AND action=? AND form->>'operationId'=?",Long.class,c.tenantId(),c.actorId(),role.name(),Long.parseLong(id),action,op)>0;
+            }
+        }
+        finish(c,role);var result=json.createObjectNode().put("matched",matched);
+        if(matched)result.put("patientId",id).put("mode",mode);return result;
+    }
+    private long recoveryId(JsonNode value){if(!value.isTextual()||!value.asText().matches("[1-9][0-9]{0,18}"))throw new PatientException(400,"无法核对原客户编号");try{return Long.parseLong(value.asText());}catch(NumberFormatException e){throw new PatientException(400,"无法核对原客户编号");}}
 
     private JsonNode payload(String action, Long id, JsonNode form) {
         ObjectNode payload = json.createObjectNode().put("action", action);
@@ -241,6 +282,7 @@ public class PatientService {
     }
     private JsonNode effective(JsonNode raw) {
         var copy=raw.deepCopy();
+        if(copy instanceof ObjectNode node && node.hasNonNull("patientId"))node.put("patientId",node.path("patientId").asText());
         if(copy.path("form") instanceof ObjectNode f && f.hasNonNull("referrerId"))f.put("referrerId",f.path("referrerId").asText());
         return copy;
     }

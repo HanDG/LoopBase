@@ -18,7 +18,7 @@ module.exports = {
   owns(ctx) { return !!ctx && this._visible && this._ctx === ctx && ctx.seq === this._seq && (wx.getStorageSync(config.storage.token) || '') === ctx.token; },
   get(ctx, path, success) {
     if (!this.owns(ctx)) return;
-    request({ url: path, isCurrent: () => this.owns(ctx), success: data => { if (this.owns(ctx)) success(data); }, fail: res => {
+    request({ url: path, capturedToken: ctx.token, isCurrent: () => this.owns(ctx), success: data => { if (this.owns(ctx)) success(data); }, fail: res => {
       if (res.statusCode === 401 && this._visible && this._ctx === ctx && ctx.seq === this._seq && !wx.getStorageSync(config.storage.token)) ctx.token = '';
       if (!this.owns(ctx)) return;
       if (res.statusCode === 401 || res.statusCode === 403) {

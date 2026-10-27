@@ -86,7 +86,7 @@ class ClinicPatientIT extends AbstractPostgresIT {
         assertEquals("张三", saved.getBody().path("referrerName").asText());
         assertTrue(saved.getBody().path("referralDate").isNull());
         assertEquals(200, call(HttpMethod.PUT, "/" + li + "/contact", token,
-                Map.of("operationId", UUID.randomUUID().toString(), "note", "下周电话联系。", "contactDate", "2026-11-01")).getStatusCode().value());
+                Map.of("operationId", UUID.randomUUID().toString(), "expectedContactVersion", "1", "note", "下周电话联系。", "contactDate", "2026-11-01")).getStatusCode().value());
         var history = call(HttpMethod.GET, "/" + li + "/history", token, null).getBody();
         assertEquals(2, history.size());
         assertEquals("接待时说是张三介绍的，具体日期未知。", history.get(0).path("before").path("note").asText());
@@ -164,7 +164,7 @@ class ClinicPatientIT extends AbstractPostgresIT {
         assertEquals(1, secondHistory.size());
         assertEquals("FRONTDESK", secondHistory.get(0).path("actorRole").asText());
         assertEquals(200, call(HttpMethod.PUT, "/" + a + "/contact", first,
-                Map.of("operationId", UUID.randomUUID().toString(), "note", "只更新甲诊所。",
+                Map.of("operationId", UUID.randomUUID().toString(), "expectedContactVersion", "1", "note", "只更新甲诊所。",
                         "contactDate", "2026-11-01")).getStatusCode().value());
         var firstAfter = call(HttpMethod.GET, "/" + a, first, null).getBody();
         assertEquals("甲诊所姓名", firstAfter.path("name").asText());
@@ -389,7 +389,7 @@ class ClinicPatientIT extends AbstractPostgresIT {
         long ref = call(HttpMethod.POST, "", token, patient("张三", "13800002002")).getBody().path("id").asLong();
         var form = new java.util.HashMap<String, Object>();
         form.put("operationId", UUID.randomUUID().toString());
-        if (edit.equals("contact")) form.put("note", "第一次联系情况"); else form.put("referrerId", ref);
+        if (edit.equals("contact")) { form.put("expectedContactVersion", "1"); form.put("note", "第一次联系情况"); } else form.put("referrerId", ref);
         var saved = call(HttpMethod.PUT, "/" + id + "/" + edit, token, form);
         assertEquals(200, saved.getStatusCode().value());
         var replay = call(HttpMethod.PUT, "/" + id + "/" + edit, token, form);

@@ -1,0 +1,66 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-10-27T06:12:46.467+08:00  INFO 96593 --- [loopbase] [           main] com.loopbase.channel.clinic.BriefingIT   : Starting BriefingIT using Java 17.0.20.1 with PID 96593 (started by hermes in /mnt/d/Project/LoopBase/backend)
+2026-10-27T06:12:46.471+08:00  INFO 96593 --- [loopbase] [           main] com.loopbase.channel.clinic.BriefingIT   : No active profile set, falling back to 1 default profile: "default"
+2026-10-27T06:12:52.779+08:00  INFO 96593 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-10-27T06:12:52.807+08:00  INFO 96593 --- [loopbase] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-27T06:12:52.808+08:00  INFO 96593 --- [loopbase] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-10-27T06:12:52.913+08:00  INFO 96593 --- [loopbase] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-10-27T06:12:52.914+08:00  INFO 96593 --- [loopbase] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 6380 ms
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-10-27T06:12:53.479+08:00  INFO 96593 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-27T06:12:53.876+08:00  INFO 96593 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-27T06:12:53.958+08:00  INFO 96593 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-27T06:12:54.167+08:00  INFO 96593 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 11 migrations (execution time 00:00.156s)
+2026-10-27T06:12:54.199+08:00  INFO 96593 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 11
+2026-10-27T06:12:54.202+08:00  INFO 96593 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-27T06:12:56.928+08:00  INFO 96593 --- [loopbase] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 35451 (http) with context path '/'
+2026-10-27T06:12:56.956+08:00  INFO 96593 --- [loopbase] [           main] com.loopbase.channel.clinic.BriefingIT   : Started BriefingIT in 11.384 seconds (process running for 15.499)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-27T06:12:58.740+08:00  INFO 96593 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_test (PostgreSQL 16.14)
+2026-10-27T06:12:58.869+08:00  INFO 96593 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 11 migrations (execution time 00:00.120s)
+2026-10-27T06:12:58.883+08:00  INFO 96593 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 11
+2026-10-27T06:12:58.884+08:00  INFO 96593 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-27T06:12:59.866+08:00  INFO 96593 --- [loopbase] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-27T06:12:59.866+08:00  INFO 96593 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-27T06:12:59.868+08:00  INFO 96593 --- [loopbase] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[[1;31mERROR[m] [1;31mTests [0;1mrun: [0;1m1[m, [1;31mFailures: [0;1;31m1[m, Errors: 0, Skipped: 0, Time elapsed: 17.10 s[1;31m <<< FAILURE![m -- in com.loopbase.channel.clinic.[1mBriefingIT[m
+[[1;31mERROR[m] com.loopbase.channel.clinic.BriefingIT.correctedGraphHasDistinctPeopleAndPeriodUsesTheLastReferralDate -- Time elapsed: 3.639 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: {"error":"not_found","message":"资源不存在"} ==> expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.loopbase.channel.clinic.BriefingIT.ok(BriefingIT.java:38)
+	at com.loopbase.channel.clinic.BriefingIT.get(BriefingIT.java:39)
+	at com.loopbase.channel.clinic.BriefingIT.correctedGraphHasDistinctPeopleAndPeriodUsesTheLastReferralDate(BriefingIT.java:53)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[[1;31mERROR[m] [1;31mFailures: [m
+[[1;31mERROR[m] [1;31m  BriefingIT.correctedGraphHasDistinctPeopleAndPeriodUsesTheLastReferralDate:53->get:39->ok:38 {"error":"not_found","message":"资源不存在"} ==> expected: <200> but was: <404>[m
+[[1;31mERROR[m] [1;31mTests run: 1, Failures: 1, Errors: 0, Skipped: 0[m
+[[1;31mERROR[m] Failed to execute goal [32morg.apache.maven.plugins:maven-surefire-plugin:3.2.5:test[m [1m(default-test)[m on project [36mloopbase-backend[m: [1;31mThere are test failures.[m
+[[1;31mERROR[m] [1;31m[m
+[[1;31mERROR[m] [1;31mPlease refer to /mnt/d/Project/LoopBase/backend/target/surefire-reports for the individual test results.[m
+[[1;31mERROR[m] [1;31mPlease refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.[m
+[[1;31mERROR[m] -> [1m[Help 1][m
+[[1;31mERROR[m] 
+[[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the [1m-e[m switch.
+[[1;31mERROR[m] Re-run Maven using the [1m-X[m switch to enable full debug logging.
+[[1;31mERROR[m] 
+[[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+[[1;31mERROR[m] [1m[Help 1][m http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

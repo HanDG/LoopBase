@@ -10,7 +10,7 @@ Page({
     canConfirmLogin: false,
     returning: false,
     errorMessage: '',
-    exchangeCount: null
+    exchangeCount: null, briefing: null, briefingAllowed: false, briefingError: ''
   },
 
   _flowGen: 0,
@@ -53,7 +53,7 @@ Page({
       return;
     }
     this.setData({ state: 'loading', errorMessage: '', tenantName: '', roleType: '',
-      isOwner: false, canConfirmLogin: false, visitSummary: null, visitError: '' });
+      isOwner: false, canConfirmLogin: false, visitSummary: null, visitError: '', exchangeCount:null, briefing:null, briefingAllowed:false, briefingError:'' });
     request({
       url: '/api/me',
       isCurrent: () => this._isCurrent(gen, token),
@@ -74,8 +74,7 @@ Page({
           isOwner: me.roleType === 'OWNER',
           canConfirmLogin: me.canConfirmLogin === true
         });
-        if (me.roleType === 'OWNER') this.loadExchangeBell(gen, token);
-        this.loadVisits(gen, token);
+        this.loadBriefing(gen,token);
       },
       fail: res => {
         if (!this._canHandleFailure(res, gen, token)) return;
@@ -102,6 +101,19 @@ Page({
     this.setData({ visitSummary: null, visitError: '' });
     request({ url: '/api/clinic/appointment-summary', isCurrent: () => this._isCurrent(gen, token), success: value => { if (this._isCurrent(gen, token)) this.setData({ visitSummary: value }); }, fail: res => { if (!this._canHandleFailure(res, gen, token)) return;this.setData({ visitSummary: null, visitError: '当天预约暂时无法读取，请从预约页重新核对。', ...([401,403].includes(res.statusCode) ? { state: 'error', isOwner: false, errorMessage: '诊所访问已变化，请重新进入。' } : {}) }); } });
   },
+  loadBriefing(gen,token){
+    request({url:'/api/clinic/briefing-context',isCurrent:()=>this._isCurrent(gen,token),success:scope=>{
+      if(!this._isCurrent(gen,token))return;
+      this.setData({briefingAllowed:scope.allowBriefing});
+      if(!scope.allowBriefing){this.loadVisits(gen,token);return;}
+      request({url:'/api/clinic/briefing',isCurrent:()=>this._isCurrent(gen,token),success:value=>{if(this._isCurrent(gen,token))this.setData({briefing:value,briefingError:'',exchangeCount:this.data.isOwner?value.requestsCount:null});},fail:res=>{
+        if(!this._canHandleFailure(res,gen,token))return;
+        this.setData({briefing:null,briefingError:'事实摘要暂时无法读取，请重新核对。',visitError:'当天安排暂时无法读取，请从预约页核对。',...([401,403].includes(res.statusCode)?{briefingAllowed:false,state:'error',errorMessage:'查看权限已变化，请重新进入。'}:{})});
+      }});
+    },fail:res=>{if(this._canHandleFailure(res,gen,token))this.setData({briefing:null,briefingError:'暂时无法核对简报查看权限。',visitError:'当天安排暂时无法读取，请从预约页核对。',...([401,403].includes(res.statusCode)?{state:'error',errorMessage:'诊所访问已变化，请重新进入。'}:{})});}});
+  },
+  openBriefing(e){if(this._visible&&this.data.state==='ready'){const section=e.currentTarget.dataset.section||'',settings=e.currentTarget.dataset.settings==='1';this._invalidate();wx.navigateTo({url:'/pages/briefing/briefing'+(settings?'?settings=1':section?'?section='+section:'')});}},
+  openBriefPatient(e){const id=String(e.currentTarget.dataset.id||'');if(this._visible&&this.data.state==='ready'&&/^[1-9][0-9]{0,18}$/.test(id)){this._invalidate();wx.navigateTo({url:'/pages/patients/patients?id='+id});}},
   openVisits() { if (this._visible && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/appointments/appointments' }); } },
   openTemplates() { if(this._visible&&this.data.state==='ready'){this._invalidate();wx.navigateTo({url:'/pages/visit-plans/visit-plans?templates=1'});} },
   openNotices() { if (this._visible && this.data.isOwner && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/notices/notices?member=0' }); } },

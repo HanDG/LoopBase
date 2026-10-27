@@ -26,8 +26,16 @@
 
   <!-- 当前首流：只展示已接通的客户资料入口。 -->
   <view class="workbench-page__card" wx:elif="{{state === 'ready'}}">
-    <view class="workbench-page__title">工作台</view>
-    <view class="visit-summary"><view class="workbench-page__title">当天来诊</view><block wx:if="{{visitSummary}}"><view>待来诊 {{visitSummary.appointmentCount}} 笔 · {{visitSummary.customerCount}} 位客户</view><view wx:for="{{visitSummary.items}}" wx:key="id">{{item.time}} · {{item.patientName}} · 预计 {{item.durationMinutes}} 分钟</view></block><view wx:else>{{visitError || '正在读取当天预约…'}}</view><button class="workbench-page__button workbench-page__button--primary" aria-label="诊所预约" bindtap="openVisits">查看预约 / 登记单次来诊</button><button class="workbench-page__button workbench-page__button--secondary" aria-label="公共来诊模板" bindtap="openTemplates">公共来诊模板</button></view>
+    <view wx:if="{{briefingError}}" class="brief-section error">{{briefingError}}<button bindtap="loadWorkbench">重新读取</button></view>
+    <block wx:if="{{briefingAllowed && briefing}}">
+      <view class="brief-section"><view class="workbench-page__title">事实摘要 · {{briefing.today}}</view><text class="brief-hint">仅依据已登记事实，不代表已联系、已兑现或已到诊。</text><text class="brief-hint">更新于 {{briefing.generatedAt}}</text></view>
+      <view class="brief-section"><view class="workbench-page__title">到期联系 {{briefing.contactsCount}} 位</view><text wx:if="{{!briefing.contacts.length}}">当前没有到期联系约定。</text><button wx:for="{{briefing.contacts}}" wx:key="id" class="brief-row" data-id="{{item.id}}" bindtap="openBriefPatient">{{item.name}} · 原约定 {{item.contactDate}} ›</button><button data-section="contacts" bindtap="openBriefing">查看全部联系约定</button></view>
+      <view wx:if="{{briefing.allowPoints}}" class="brief-section"><view class="workbench-page__title">待处理申请 {{briefing.requestsCount}} 笔</view><text wx:if="{{!briefing.requests.length}}">当前没有待处理申请。</text><view wx:for="{{briefing.requests}}" wx:key="id" class="brief-row">{{item.name}} · 尚余 {{item.remaining}} Point{{item.insufficient ? ' · 余额不足，原余量保留' : ''}}</view><button data-section="requests" bindtap="openBriefing">查看原申请</button><button data-section="points" bindtap="openBriefing">查看 Point 概况</button><text class="brief-hint">铃铛、简报与通知对应同一笔申请；阅读不表示处理。</text></view>
+      <view wx:else class="brief-section brief-hint">Point / 申请概况：老板尚未开放查看。</view>
+    </block>
+    <view class="brief-section visit-summary"><view class="workbench-page__title">当天来诊</view><block wx:if="{{briefing}}"><view>待来诊 {{briefing.bookedAppointmentsCount}} 笔 · {{briefing.bookedCustomerCount}} 位客户</view><view wx:for="{{briefing.bookedAppointments}}" wx:key="id">{{item.time}} · {{item.name}} · 预计 {{item.durationMinutes}} 分钟</view></block><block wx:elif="{{visitSummary}}"><view>待来诊 {{visitSummary.appointmentCount}} 笔 · {{visitSummary.customerCount}} 位客户</view><view wx:for="{{visitSummary.items}}" wx:key="id">{{item.time}} · {{item.patientName}} · 预计 {{item.durationMinutes}} 分钟</view></block><view wx:else>{{visitError || '正在读取当天预约…'}}</view><button class="workbench-page__button workbench-page__button--primary" aria-label="诊所预约" bindtap="openVisits">查看预约 / 登记单次来诊</button><button wx:if="{{briefingAllowed}}" data-section="changes" bindtap="openBriefing">查看今日改约与取消 {{briefing ? briefing.changesCount : '—'}} 条</button></view>
+    <view wx:if="{{briefingAllowed && briefing}}" class="brief-section"><view class="workbench-page__title">可考虑保持联络</view><text class="brief-hint">{{briefing.attentionText}}</text><view wx:for="{{briefing.attention}}" wx:key="id" class="brief-row">{{item.name}} · 直接 {{item.directCount}} 人 · 二级 {{item.indirectCount}} 人<text class="brief-hint">{{item.contactText}}</text></view><button aria-label="推荐统计与来源" bindtap="openBriefing">查看推荐统计与来源</button><text class="brief-hint">{{briefing.coverageText}}</text></view>
+    <view class="brief-section"><view class="workbench-page__title">常用操作</view><button class="workbench-page__button workbench-page__button--secondary" aria-label="公共来诊模板" bindtap="openTemplates">公共来诊模板</button></view>
     <view class="workbench-page__placeholder">客户资料与推荐登记</view>
     <button class="workbench-page__button workbench-page__button--primary" aria-label="登记客户" bindtap="registerPatient">＋ 登记客户</button>
     <button class="workbench-page__button" aria-label="查找客户" bindtap="openPatients">查找客户</button>
@@ -37,6 +45,7 @@
       class="workbench-page__button workbench-page__button--primary"
       bindtap="openStaff">员工管理</button>
     <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="Point 查看权限" bindtap="openPointSettings">Point 查看权限</button>
+    <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="简报查看权限" data-settings="1" bindtap="openBriefing">简报查看权限</button>
     <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="通知情况" bindtap="openNotices">通知情况</button>
     <button
       wx:if="{{canConfirmLogin}}"

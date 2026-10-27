@@ -1,0 +1,1 @@
+PASS negative control: disabling only contact version guard in an isolated source copy makes real HTTP regression fail 409 vs200; workspace unmodified.

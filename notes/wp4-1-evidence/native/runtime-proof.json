@@ -1,0 +1,335 @@
+{
+  "jarSha256": "01924105E2409B921884A6F90596CE5D2A1D0A416C37D3154BFBAB9C147AFA4C",
+  "entries": [
+    {
+      "path": "com/loopbase/kernel/memory/BriefingService.class",
+      "sha256": "2A844B244E395502EC963B53A5723EF57F641AAA22D748DEF23B629CD857E573",
+      "matchesCurrentBuild": true
+    },
+    {
+      "path": "com/loopbase/kernel/memory/PatientService.class",
+      "sha256": "DC8C0FBB2FBA7D2218A5B3877A1A4F4D9A7318A59ACCFFAE8CE6298D2B9D9833",
+      "matchesCurrentBuild": true
+    },
+    {
+      "path": "com/loopbase/channel/clinic/ClinicBriefingController.class",
+      "sha256": "EE0DFDE54078A0AD9914A8BFE27848F7DD73247A551B940A8E86FB52533D94DC",
+      "matchesCurrentBuild": true
+    },
+    {
+      "path": "com/loopbase/channel/clinic/ClinicPatientController.class",
+      "sha256": "3CC920D2836381DF2F473E237665408BD00AE73C3B14FBC6BF2F7E0338BE3CAE",
+      "matchesCurrentBuild": true
+    },
+    {
+      "path": "com/loopbase/channel/shared/AuthTokenFilter.class",
+      "sha256": "3D0296A0AF44BA8FDD11BF49D2238B5DA5170C26870614E19B8C0ABAF0B97FC5",
+      "matchesCurrentBuild": true
+    },
+    {
+      "path": "briefing.sql",
+      "sha256": "FD405D0E36E034E4B1B578BD79417AF6E4863D626F27F59CB9CDACB2EA357D50",
+      "matchesCurrentBuild": true
+    },
+    {
+      "path": "db/migration/V11__briefing_contacts.sql",
+      "sha256": "C8561A4B7C046E41B3913EAFDAAF7DCE913C0F4845FB108B2123900D09A8A640",
+      "matchesCurrentBuild": true
+    }
+  ],
+  "ui": [
+    {
+      "path": "miniapp/app.js",
+      "sha256": "AE4099B3B67D7AB00EC8ED432AA5482495009E1676CDA7403C4525A55EC33E41"
+    },
+    {
+      "path": "miniapp/app.json",
+      "sha256": "0267DF3CE8ED3DE68C4FA97128CDA7B6FA04ECC993DE2A65FE3BA025C857F330"
+    },
+    {
+      "path": "miniapp/project.config.json",
+      "sha256": "C3D2431A30263DF667B7CF8B570B9C37D6CFC5822CE11E4F33A4C9D2EB274034"
+    },
+    {
+      "path": "miniapp/project.private.config.json",
+      "sha256": "972F8AB007DFD1A1698E23EB9F281461E0A4050DD3C24FE163B1130E620D0B14"
+    },
+    {
+      "path": "miniapp/utils/member-read.js",
+      "sha256": "58C8E60C054D52EC79E9C5720FA09DD350D978E3DC47E18F65FB90CF98288F59"
+    },
+    {
+      "path": "miniapp/utils/notice-link.js",
+      "sha256": "28176410B4396775D56FAD84E530771E35B63347811D6CB668464EEC00E6B5B5"
+    },
+    {
+      "path": "miniapp/utils/point-number.js",
+      "sha256": "BCD5BED70A269C9B7C590A5631FADF27BB1338B2B77A0E1A44D92C705864EE6C"
+    },
+    {
+      "path": "miniapp/utils/request.js",
+      "sha256": "EF9BCF587B43495DF4D523807E8569DB85CDA5E36382A03C1437C21CD67D079B"
+    },
+    {
+      "path": "miniapp/pages/appointments/appointments.js",
+      "sha256": "BB00FC17037D74792231B966DF69F36B8A6FD89AC6ECF84FDE2029531B0E7D54"
+    },
+    {
+      "path": "miniapp/pages/appointments/appointments.json",
+      "sha256": "8400E2D83F93526A6428A1FCE4AFCE979F4DFD57EA7E7A99C02003E1ECC2DF40"
+    },
+    {
+      "path": "miniapp/pages/appointments/appointments.wxml",
+      "sha256": "D0380A3D0B7D1FB4E60BEBA76A386B76886A6B987EBFBE5FB41D654E1BE043C2"
+    },
+    {
+      "path": "miniapp/pages/appointments/appointments.wxss",
+      "sha256": "F85AB7A354B8E65C3F7AC7B0E6A2E0163F8A842179B4A91D005C515DD27CBE66"
+    },
+    {
+      "path": "miniapp/pages/briefing/briefing.js",
+      "sha256": "8B49E07B780F24D7BCA39747C56A8DDE68706855D5E374E99AE223B9456E68A4"
+    },
+    {
+      "path": "miniapp/pages/briefing/briefing.json",
+      "sha256": "8104DFACF799035E1735024D16058AADE7AB1E6F164722E91201BA3CB2481F75"
+    },
+    {
+      "path": "miniapp/pages/briefing/briefing.wxml",
+      "sha256": "ABC77C7EFB42F2C69B021B3A5F1B6CE0A30F18BBDE6CFB088DCED5F618AB182F"
+    },
+    {
+      "path": "miniapp/pages/briefing/briefing.wxss",
+      "sha256": "E4F377549A3AB7F3A96D1209E5237E5CC6D6452A5E9AE59AB774E5F169DD73E3"
+    },
+    {
+      "path": "miniapp/pages/exchanges/exchanges.js",
+      "sha256": "D5B8CDDE4A464846D4080D61467F16CE029B64B0EB4C2CDAF67DF40E0B9592D0"
+    },
+    {
+      "path": "miniapp/pages/exchanges/exchanges.json",
+      "sha256": "101FC0853A06BC15A2BA49DF8C622200C67495D021B2AB91EF7108E6D1EB414C"
+    },
+    {
+      "path": "miniapp/pages/exchanges/exchanges.wxml",
+      "sha256": "6F974B29B35F5803FD59249075DC6921BB9BD75BFFF57566FDA0F47A877CC638"
+    },
+    {
+      "path": "miniapp/pages/exchanges/exchanges.wxss",
+      "sha256": "6C28B3B9C145C83C8F495235D81A97C83EB4696D5CE8BF65716667E5B6BB0BBC"
+    },
+    {
+      "path": "miniapp/pages/index/index.js",
+      "sha256": "5060CBD7AD2EDAB6F3A3C779156ACC978328A04316EA6C332FD35C41BDF54064"
+    },
+    {
+      "path": "miniapp/pages/index/index.json",
+      "sha256": "38CB570523EA4EA27E1A47F2E56560B4D4FD989454933D36DDF2B5E46DDA5684"
+    },
+    {
+      "path": "miniapp/pages/index/index.wxml",
+      "sha256": "F6333D1C75ED76BA908986C8C2157617258519AA196DAC571512E2C2699E3864"
+    },
+    {
+      "path": "miniapp/pages/index/index.wxss",
+      "sha256": "D79C2FCB30F18C9E75167882409F0A19953CB6A6DE557D600486ABA98E5A8524"
+    },
+    {
+      "path": "miniapp/pages/login-confirm/login-confirm.js",
+      "sha256": "01FCDA94FD2C66F5FF7117FD9431FF1C44D07DEBAA9BDE6F0A22F8F8AF6414C1"
+    },
+    {
+      "path": "miniapp/pages/login-confirm/login-confirm.json",
+      "sha256": "4106E9B5D7DE9BCEDCB88C0B59422034C7D88AC299EB1C12E28584E9CCF92D8C"
+    },
+    {
+      "path": "miniapp/pages/login-confirm/login-confirm.wxml",
+      "sha256": "48E7DC4604325FC31FB8C7BA08240088A406C04E8AD9B789671D323FA0A1CED3"
+    },
+    {
+      "path": "miniapp/pages/login-confirm/login-confirm.wxss",
+      "sha256": "F720FE024B86C6449D55473D60A9FFC6FA0E5E7379E60657C7BD2B935B8CF31B"
+    },
+    {
+      "path": "miniapp/pages/member/member.js",
+      "sha256": "9E0E924E1B4F163C4C700A02159AEA79DFA61E5E31C6695B3A7005503920CF61"
+    },
+    {
+      "path": "miniapp/pages/member/member.json",
+      "sha256": "15ECE73C52F056886347DFB2F18F3F77D22394E0A8FC662F47201D0FE48406E7"
+    },
+    {
+      "path": "miniapp/pages/member/member.wxml",
+      "sha256": "60EF6BF67D66BE0C83D566A48993A8DD381FFA110C8B53676C66F8E463DA370A"
+    },
+    {
+      "path": "miniapp/pages/member/member.wxss",
+      "sha256": "A76E42A36578441BAF77A0BDB4C6AAC95FF2D0A2DA7C4C148649F05C322C0EB1"
+    },
+    {
+      "path": "miniapp/pages/member-home/member-home.js",
+      "sha256": "7030C9A52975E9C78B6DF87AF7FFD4A0CF10C8F03BC8981E62BAC877CE6CD087"
+    },
+    {
+      "path": "miniapp/pages/member-home/member-home.json",
+      "sha256": "CF9B2A60060CA2B70993BFD134FDBAF011A47408F271C44EB670BF039FCC1207"
+    },
+    {
+      "path": "miniapp/pages/member-home/member-home.wxml",
+      "sha256": "3B869708179099E1AA37C5DF80E8FA865277086D8CB56E75DF6B145BE31F5802"
+    },
+    {
+      "path": "miniapp/pages/member-home/member-home.wxss",
+      "sha256": "35417EDA9DCAC7DA7077BF99C0FF95151E8B61DF5EA65D0E398F8CBF4529E73B"
+    },
+    {
+      "path": "miniapp/pages/member-points/member-points.js",
+      "sha256": "425319698AC83A2B6A917BE03F25193D390EBC2E4C1E93553717BCC6EAD7262C"
+    },
+    {
+      "path": "miniapp/pages/member-points/member-points.json",
+      "sha256": "E63C0047E9B3CED8D9FE0F9B8B47EAB4052ED9F02731E22F4E6390F616EEA854"
+    },
+    {
+      "path": "miniapp/pages/member-points/member-points.wxml",
+      "sha256": "AE1F9D740CBA4F4F4379BEC4B354F4DBD959EE23E53CFFA0F591E33CF19F1377"
+    },
+    {
+      "path": "miniapp/pages/member-points/member-points.wxss",
+      "sha256": "46CD0DE3F611ACE811976F4C027CBF7375A07E5AEB0C126CC0DA97FB1F141B39"
+    },
+    {
+      "path": "miniapp/pages/notices/notices.js",
+      "sha256": "1A89549121138D89E572CCDECD9D0E61A0A30FE6D74FBF9D12FF610A2936E58F"
+    },
+    {
+      "path": "miniapp/pages/notices/notices.json",
+      "sha256": "B7AB5196152BC3CAE3A07F8FE8C9FAC11413A2E2870CF900896E4B1E5AC27572"
+    },
+    {
+      "path": "miniapp/pages/notices/notices.wxml",
+      "sha256": "2D7455E72E43A511488D9482CA1EF9B956C9C242DB74EE1D4473DFCD6AB8263B"
+    },
+    {
+      "path": "miniapp/pages/notices/notices.wxss",
+      "sha256": "C52916C0C0AA0A0447CF8416F66D36D47E77AF66E018FC8E7899A01520609389"
+    },
+    {
+      "path": "miniapp/pages/patients/patients.js",
+      "sha256": "071D949A0EED445E5F36F5C968AF5F44742F92263DB13FBD655A7B2F05F56D16"
+    },
+    {
+      "path": "miniapp/pages/patients/patients.json",
+      "sha256": "55160AC6C9F0AA62082AFADD555EDD5EE218FB38364704DFC3B30FDFBD4A36DD"
+    },
+    {
+      "path": "miniapp/pages/patients/patients.wxml",
+      "sha256": "0A48BB3D58A56744FC986641C74F11A3FAA08D118E781155687499933FD99BC9"
+    },
+    {
+      "path": "miniapp/pages/patients/patients.wxss",
+      "sha256": "73AC3DBC907301E84937C5FCB38590D21A9302266516465F5E17F4D1ECE7BA86"
+    },
+    {
+      "path": "miniapp/pages/points/points.js",
+      "sha256": "D057DEDAF018F92C5C73A0A01C2AAE629CF26F6A6BA3C5982541596726EC7876"
+    },
+    {
+      "path": "miniapp/pages/points/points.json",
+      "sha256": "9DC508A7A941C62801795D21DF7B34849063E867EB9173A8F5916DDDFA833859"
+    },
+    {
+      "path": "miniapp/pages/points/points.wxml",
+      "sha256": "92B69C27D59453B492A5FB7CCD07D9C5019C4C3D4948F687301442DC66B308C5"
+    },
+    {
+      "path": "miniapp/pages/points/points.wxss",
+      "sha256": "2E3D3F07A8D1FB38EFC40F631659502CA19DC1A85A62CDAAF2002B7AF31BF88F"
+    },
+    {
+      "path": "miniapp/pages/profile/profile.js",
+      "sha256": "4772BBA82BA422517B22A76FF3722956C168397EC2A3FFC8E8608DB67F380BB6"
+    },
+    {
+      "path": "miniapp/pages/profile/profile.json",
+      "sha256": "D131D13D4024304D67FA2C25DA171FE5E8E31364E317CC6094B12876C580EF58"
+    },
+    {
+      "path": "miniapp/pages/profile/profile.wxml",
+      "sha256": "BD48C5287FBD4E59F0AF74F64A7535F2E9025E6B1D93D0FB711298B9B5F1BC2C"
+    },
+    {
+      "path": "miniapp/pages/profile/profile.wxss",
+      "sha256": "EBFA962A44018DC0C28528AF995D1EF6F603A09D850FFCBB7348A25FE069344D"
+    },
+    {
+      "path": "miniapp/pages/staff/staff.js",
+      "sha256": "51A9EE42D04D55A724C0DB0690EA07EEAD3F3924052A9FFDEFF2394CD8F98AE6"
+    },
+    {
+      "path": "miniapp/pages/staff/staff.json",
+      "sha256": "1A3DA4D29847610E6D8A60BCA6FDE0479A999EAA621A1381BD3EB2BC5CCB6593"
+    },
+    {
+      "path": "miniapp/pages/staff/staff.wxml",
+      "sha256": "EAF404271B3470AE2F3362E0684C3A55A280E160F184D490FF7F0E1D694452D4"
+    },
+    {
+      "path": "miniapp/pages/staff/staff.wxss",
+      "sha256": "6BE859BBAC6CC912C1B3A7BFC9F58FDDF84C0A8D0A86AB39CF0AC89AA2EF689D"
+    },
+    {
+      "path": "miniapp/pages/tenants/tenants.js",
+      "sha256": "1DBEF92252A3B49D0309A3B2597070411A9792ADF27C1F5B1C556CDC2E58B8D5"
+    },
+    {
+      "path": "miniapp/pages/tenants/tenants.json",
+      "sha256": "541A8D4175258AAD049EE72819A31B3A37D7F806809308324863646AED03404E"
+    },
+    {
+      "path": "miniapp/pages/tenants/tenants.wxml",
+      "sha256": "3FF3FF98767F99C94A57B2AB12D455E18DA9C166245B19AA31A5265B0B77EA0C"
+    },
+    {
+      "path": "miniapp/pages/tenants/tenants.wxss",
+      "sha256": "A27E0A52C0EAE024E20218C9552FE781EDB91E4F8CED534D9EF04CC98EFBE53B"
+    },
+    {
+      "path": "miniapp/pages/visit-plans/visit-plans.js",
+      "sha256": "A7B0DBAB01E0FB663A1AB6A39D0EBDF9BFA8FCFCCD4C2411F1DF2DDC550BBD46"
+    },
+    {
+      "path": "miniapp/pages/visit-plans/visit-plans.json",
+      "sha256": "A57F50FF7350681141A8271BA042A0599EFE7F76EF7CBAD9144768013B50B4A2"
+    },
+    {
+      "path": "miniapp/pages/visit-plans/visit-plans.wxml",
+      "sha256": "5171126982C813BC1DF8EA5DF74130A3D6001E38ED5D125A28930B337DE9DE9A"
+    },
+    {
+      "path": "miniapp/pages/visit-plans/visit-plans.wxss",
+      "sha256": "15CE79A07DB1355F49830DF5923D5FA44B18CC3CDF845C3DC9BF1D81DB92D9D8"
+    },
+    {
+      "path": "miniapp/pages/workbench/workbench.js",
+      "sha256": "EC209935FB1E8B289C681A3265ED11DD07EE03C499B21EFC8784660D63BAD8CF"
+    },
+    {
+      "path": "miniapp/pages/workbench/workbench.json",
+      "sha256": "5214F5454F033DDF521CF731E159439671A3DD75EB23B7B01206B53BCE35C013"
+    },
+    {
+      "path": "miniapp/pages/workbench/workbench.wxml",
+      "sha256": "90FEF43B68E8EBD30A4BA998F6891442E3CF259352EC3642FC17D76D18F26ED4"
+    },
+    {
+      "path": "miniapp/pages/workbench/workbench.wxss",
+      "sha256": "EF668B437F44411DEE9C24E62998974F3E7C7307B3FE9D1A0A16E60C783A3785"
+    }
+  ],
+  "processId": "108997",
+  "database": "loopbase_wp41_20261027",
+  "migrations": "11",
+  "businessTables": "33",
+  "realOutbound": false
+}

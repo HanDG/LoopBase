@@ -1,0 +1,17 @@
+/mnt/d/Project/LoopBase/miniapp/pages/briefing/briefing.js:43
+      if(this.data.me.role!=='OWNER'){this.setData({state:'error',busy:false,errorMessage:'只有老板可以设置。'});return;}
+                      ^
+
+TypeError: Cannot read properties of null (reading 'role')
+    at Object.load (/mnt/d/Project/LoopBase/miniapp/pages/briefing/briefing.js:43:23)
+    at Object.success (/mnt/d/Project/LoopBase/miniapp/pages/briefing/briefing.js:95:98)
+    at Object.success (/mnt/d/Project/LoopBase/miniapp/utils/request.js:34:17)
+    at reply (/mnt/d/Project/LoopBase/notes/wp4-1-evidence/page-check.cjs:15:65)
+    at Object.<anonymous> (/mnt/d/Project/LoopBase/notes/wp4-1-evidence/page-check.cjs:28:55)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+
+Node.js v22.22.2

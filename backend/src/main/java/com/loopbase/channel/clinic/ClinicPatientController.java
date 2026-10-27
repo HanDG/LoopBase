@@ -33,6 +33,13 @@ public class ClinicPatientController {
     public JsonNode referrer(HttpServletRequest r, @PathVariable long id, @RequestBody JsonNode form) { return patients.update(context(r), id, "REFERRAL", form); }
     @PutMapping("/{id}/contact")
     public JsonNode contact(HttpServletRequest r, @PathVariable long id, @RequestBody JsonNode form) { return patients.update(context(r), id, "CONTACT", form); }
+    @PostMapping("/{id}/contact-process")
+    public JsonNode process(HttpServletRequest r,@PathVariable String id,@RequestBody JsonNode form){
+        if(!r.getParameterMap().isEmpty()||!id.matches("[1-9][0-9]{0,18}"))throw new PatientException(400,"请核对客户编号或查询条件");
+        try{return patients.update(context(r),Long.parseLong(id),"CONTACT_PROCESS",form);}catch(NumberFormatException e){throw new PatientException(400,"请核对客户编号");}
+    }
+    @PostMapping("/operation-recovery")
+    public JsonNode recovery(HttpServletRequest r,@RequestBody JsonNode form){if(!r.getParameterMap().isEmpty())throw new PatientException(400,"请核对查询条件");return patients.recover(context(r),form);}
     @ExceptionHandler(PatientException.class)
     public ResponseEntity<?> rejected(PatientException e) {
         var body = new LinkedHashMap<String, Object>();
