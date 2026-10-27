@@ -1,6 +1,6 @@
 # WP4.2：有依据的自然语言整理实施子计划与验收用例
 
-日期：2026-10-27。版本：v0.1。状态：**待独立计划复审，未授权本轮编码或真实调用**。起点`48476d4`（WP4.1最终归档），开始main/clean。根Codex为本轮计划/归档唯一写入者，具体模型ID未取得，不补造；不是独立验收者或产品经理。本轮只写计划与主记录，冻结后停写，交全新非作者Codex/Astra（依协作规则选择gpt-6-astra/xhigh）定向复审；报告位置`notes/2026-10-27-wp4-2-plan-independent-review.md`。实现与测试执行者在用户另行授权实施时指定；实现最终验收仍须全新非作者代理，不能用本次计划PASS代替。
+日期：2026-10-27。版本：v0.1。状态：**独立计划最终PASS；未编码或真实调用，29组用例全部待执行**。起点`48476d4`（WP4.1最终归档），开始main/clean。根Codex为本轮计划/归档唯一写入者，具体模型ID未取得，不补造；不是独立验收者或产品经理。本轮只写文档，冻结提交`7a7591afeff2b30ddd923816dedd12b319878f0b`、原工作文件SHA256 `F72E560A7DC67CE552B819E0A8E5BBE33D58D22847530EB72AEF53F3B468D545`经全新非作者`/root/wp42_plan_independent`定向复审通过（调用配置Codex/gpt-6-astra/xhigh）。[独立报告](../../../notes/2026-10-27-wp4-2-plan-independent-review.md)保留原结论及实施检查点；本次只同步头部状态，以下已审正文不变。实现与测试执行者在用户另行授权实施时指定；实现最终验收仍须全新非作者代理，不能用本次计划PASS代替。预算/凭证/当次调用授权仍未齐，真实客户及其派生数据出站继续禁止。
 
 依据：[工作路线C2/C2.1](2026-09-06-business-path-to-gate-one.md)、[已确认轻量化反馈§0](../../../notes/2026-10-26-direction-review-and-lightweight-route.md)、[需求§3.1/4.1/7/9](../../../notes/2026-10-08-business-requirements.md)、[UI/UX§3.1](../../../notes/2026-10-09-business-design.md)、[补充契约§3/7](../specs/2026-10-09-dental-business-contract.md)、[协作规则](2026-09-07-agent-development-workflow.md)、[WP4.1独立实现最终PASS](../../../notes/2026-10-27-wp4-1-independent-acceptance.md)。当前V11/33业务表，模型客户端/整理表尚不存在；不是沿旧五工序/队列/对话路线直接编码。
 
