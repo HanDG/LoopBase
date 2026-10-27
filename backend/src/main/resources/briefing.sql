@@ -44,7 +44,7 @@ SELECT jsonb_build_object(
  'patients',coalesce((SELECT jsonb_agg(jsonb_build_object('id',p.id::text,'name',p.name,'referrerId',p.referrer_id::text,'referralDate',p.referral_date::text,
      'directCount',coalesce(c.direct_count,0)::text,'indirectCount',coalesce(c.indirect_count,0)::text,
      'contactDate',p.contact_date::text,'contactVersion',p.contact_version::text,
-     'contactText',CASE WHEN h.patient_id IS NULL THEN '尚未记录联系情况' WHEN p.contact_date IS NOT NULL THEN '下次联系 '||p.contact_date::text ELSE '已有联系记录，当前无待处理约定' END) ORDER BY p.id)
+     'contactText',CASE WHEN p.contact_date IS NOT NULL THEN '下次联系 '||p.contact_date::text WHEN h.patient_id IS NOT NULL THEN '已有联系记录，当前无待处理约定' WHEN nullif(btrim(p.note),'') IS NOT NULL THEN '已有情况备注，当前无待处理约定' ELSE '尚未记录联系情况' END) ORDER BY p.id)
    FROM p LEFT JOIN counts c ON c.root=p.id LEFT JOIN contacts h ON h.patient_id=p.id),'[]'::jsonb),
  'edges',coalesce((SELECT jsonb_agg(jsonb_build_object('root',root::text,'child',child::text,'level',level,'referralDate',referral_date::text)) FROM edges,input i WHERE i.first_day IS NULL OR referral_date BETWEEN i.first_day AND i.last_day),'[]'::jsonb),
  'points',(SELECT value FROM points),

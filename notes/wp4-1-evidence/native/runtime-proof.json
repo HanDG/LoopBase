@@ -1,5 +1,5 @@
 {
-  "jarSha256": "01924105E2409B921884A6F90596CE5D2A1D0A416C37D3154BFBAB9C147AFA4C",
+  "jarSha256": "C535F13551A13434596A10719B350145B9ECAC4CEC80A504425CC6C343C63CBC",
   "entries": [
     {
       "path": "com/loopbase/kernel/memory/BriefingService.class",
@@ -28,7 +28,7 @@
     },
     {
       "path": "briefing.sql",
-      "sha256": "FD405D0E36E034E4B1B578BD79417AF6E4863D626F27F59CB9CDACB2EA357D50",
+      "sha256": "305A8CD14E517A9C30C5EF901608F7CFCD41CF6F0E947A306025905FC94431A4",
       "matchesCurrentBuild": true
     },
     {
@@ -327,7 +327,7 @@
       "sha256": "EF668B437F44411DEE9C24E62998974F3E7C7307B3FE9D1A0A16E60C783A3785"
     }
   ],
-  "processId": "108997",
+  "processId": "111241",
   "database": "loopbase_wp41_20261027",
   "migrations": "11",
   "businessTables": "33",

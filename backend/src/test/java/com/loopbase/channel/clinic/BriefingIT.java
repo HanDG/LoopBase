@@ -62,6 +62,30 @@ class BriefingIT extends AbstractPostgresIT {
         r=get("referral-statistics",owner);assertEquals("3",r.path("items").get(0).path("directCount").asText());assertEquals("0",r.path("items").get(0).path("indirectCount").asText());
         var brief=get("briefing",owner);assertEquals("事实摘要",brief.path("title").asText());assertEquals("0",brief.path("points").path("balance").asText());
     }
+    @ParameterizedTest @CsvSource({"true,true", "true,false", "false,true", "false,false"})
+    void registeredContactDetailsAreReportedWithoutInventingContactHistory(boolean hasNote,boolean hasDate){
+        String today=get("briefing",owner).path("today").asText();
+        String ref=patient("推荐人","13800004178",null,null).path("id").asText();
+        var f=form("operationId",op(),"name","登记联系情况","phone","13800004177","referrerId",ref);
+        if(hasNote)f.put("note","客户约定当天晚饭后再联系");
+        if(hasDate)f.put("contactDate",today);
+        String id=ok(HttpMethod.POST,"patients",owner,f).path("id").asText();
+        var detail=get("patients/"+id,owner);
+        if(hasNote)assertEquals("客户约定当天晚饭后再联系",detail.path("note").asText());
+        var row=get("referral-statistics/"+ref+"/sources",owner).path("items").get(0);
+        assertEquals(hasDate?"下次联系 "+today:hasNote?"已有情况备注，当前无待处理约定":"尚未记录联系情况",row.path("contactText").asText());
+        var brief=get("briefing",owner);
+        assertEquals(hasDate?"1":"0",brief.path("contactsCount").asText());
+        if(hasDate)assertEquals("下次联系 "+today,brief.path("contacts").get(0).path("contactText").asText());
+        var history=get("patients/"+id+"/history",owner);
+        assertEquals(1,history.size());assertEquals("REGISTER",history.get(0).path("action").asText());
+        if(hasDate){
+            var saved=ok(HttpMethod.POST,"patients/"+id+"/contact-process",owner,form("operationId",op(),"expectedContactVersion","1","expectedContactDate",today,"confirmed",true,"note","未接通"));
+            assertTrue(saved.path("contactDate").isNull());assertEquals(detail.path("note"),saved.path("note"));
+            row=get("referral-statistics/"+ref+"/sources",owner).path("items").get(0);
+            assertEquals("已有联系记录，当前无待处理约定",row.path("contactText").asText());
+        }
+    }
     @Test void contactProcessingEndsOnlyTheVersionTheUserConfirmed(){
         var p=patient("联系客户","13800004101",null,null);String id=p.path("id").asText();
         var edit=form("operationId",op(),"expectedContactVersion","1","contactDate","2026-01-01","note","请下午联络");

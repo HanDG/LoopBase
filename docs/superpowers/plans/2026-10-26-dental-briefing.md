@@ -2,7 +2,7 @@
 
 日期：2026-10-26；修订：2026-10-27。版本：v0.2。状态：**独立计划PASS；WP4.1已实现并完成作者测试/原生实操，待独立实现验收**。已审正文固定于`f5a865b6f6c125e522aec2416a116237949af575`，原工作字节SHA256 `0A91A07E3852C90CF9E7012FE05BAA9F18042C0F82266127A366A2022A11902F`；本次仅同步状态。起点`47b3d29`，带入本对话已获授权的路线、处理反馈和主记录改动，归属根Codex；不覆盖其他代理成果。当前根为计划/归档唯一写入者，工具Codex、具体模型ID沿会话未知。用户要求先展开子计划和用例、独立复审后再开发，此段为原计划阶段背景；2026-10-27实施与26组证据映射见[作者验证](../../../notes/2026-10-27-wp4-1-implementation-verification.md)。正文保留复审版语境，不将计划PASS当作实现PASS。
 
-[独立复审报告](../../../notes/2026-10-26-wp4-1-plan-independent-review.md)保留v0.1首审/P2反例及v0.2定向最终结论。独立代理`/root/wp41_plan_independent`未参与计划或修订；正文中的“未开发/待执行”为计划复审时语境；当前26组执行结果见作者验证映射，不以计划PASS代替实现/原生或生产验收。
+[独立复审报告](../../../notes/2026-10-26-wp4-1-plan-independent-review.md)保留v0.1首审/P2反例及v0.2定向最终结论。独立代理`/root/wp41_plan_independent`未参与计划或修订；正文中的“未开发/待执行”为计划复审时语境；当前26组执行结果见作者验证映射，不以计划PASS代替实现/原生或生产验收。[独立实现验收](../../../notes/2026-10-27-wp4-1-independent-acceptance.md)首审1个P2已修复，当前待定向复核；不修改下方已审计划正文或用例。
 
 依据：[路线C2/C2.1](2026-09-06-business-path-to-gate-one.md)、[用户确认的处理反馈§0](../../../notes/2026-10-26-direction-review-and-lightweight-route.md)、[需求§3/7/9](../../../notes/2026-10-08-business-requirements.md)、[UI/UX§3](../../../notes/2026-10-09-business-design.md)、[补充契约§3.1](../specs/2026-10-09-dental-business-contract.md)、[协作规则](2026-09-07-agent-development-workflow.md)。WP6.2已[独立本地Task PASS](../../../notes/2026-10-26-wp6-2-independent-acceptance.md)，目前V10/32表；818项是前轮证据，不算本轮执行。
 

@@ -47,6 +47,22 @@
       "referral_date": "2026-02-01",
       "contact_version": 1,
       "registered_phone": "13800004103"
+    },
+    {
+      "id": 4,
+      "name": "登记联系验证",
+      "note": "客户约定当天晚饭后再联系",
+      "tenant_id": 1,
+      "created_at": "2026-10-27T13:11:06.111041+00:00",
+      "created_by": 1,
+      "historical": false,
+      "identity_id": 6,
+      "referrer_id": null,
+      "contact_date": "2026-10-27",
+      "created_role": "OWNER",
+      "referral_date": null,
+      "contact_version": 1,
+      "registered_phone": "13800004177"
     }
   ],
   "patient_history": [
@@ -611,42 +627,81 @@
         "referrerPhoneTail": null
       },
       "recorded_at": "2026-10-27T07:39:57.845071+00:00"
+    },
+    {
+      "id": 13,
+      "form": {
+        "name": "登记联系验证",
+        "note": "客户约定当天晚饭后再联系",
+        "phone": "13800004177",
+        "historical": false,
+        "referrerId": null,
+        "contactDate": "2026-10-27",
+        "operationId": "mvqpeuvf_hhc5p6ffkm7_zv97js95rdn"
+      },
+      "action": "REGISTER",
+      "actor_id": 1,
+      "tenant_id": 1,
+      "actor_role": "OWNER",
+      "after_data": {
+        "id": "4",
+        "name": "登记联系验证",
+        "note": "客户约定当天晚饭后再联系",
+        "phone": "13800004177",
+        "createdAt": "2026-10-27 21:11:06.111041+08",
+        "createdBy": "1",
+        "historical": false,
+        "identityId": "6",
+        "referrerId": null,
+        "contactDate": "2026-10-27",
+        "createdRole": "OWNER",
+        "referralDate": null,
+        "referrerName": null,
+        "contactVersion": "1",
+        "registeredPhone": "13800004177",
+        "referrerPhoneTail": null
+      },
+      "patient_id": 4,
+      "before_data": null,
+      "recorded_at": "2026-10-27T13:11:06.12875+00:00"
     }
   ],
   "patient_operation": [
     {
       "result": {
-        "id": "1",
-        "name": "张三",
-        "note": "我的待核对草稿",
-        "phone": "13800004101",
-        "createdAt": "2026-10-27 06:25:02.393623+08",
-        "createdBy": 1,
+        "id": "4",
+        "name": "登记联系验证",
+        "note": "客户约定当天晚饭后再联系",
+        "phone": "13800004177",
+        "createdAt": "2026-10-27 21:11:06.111041+08",
+        "createdBy": "1",
         "historical": false,
-        "identityId": "3",
+        "identityId": "6",
         "referrerId": null,
-        "contactDate": "2026-10-28",
+        "contactDate": "2026-10-27",
         "createdRole": "OWNER",
         "referralDate": null,
         "referrerName": null,
-        "contactVersion": "7",
-        "registeredPhone": "13800004101",
+        "contactVersion": "1",
+        "registeredPhone": "13800004177",
         "referrerPhoneTail": null
       },
       "payload": {
         "form": {
-          "note": "我的待核对草稿",
-          "contactDate": "2026-10-28",
-          "operationId": "mvqdkzy9_ej8evhpzwd_zztecjzww9l",
-          "expectedContactVersion": "6"
+          "name": "登记联系验证",
+          "note": "客户约定当天晚饭后再联系",
+          "phone": "13800004177",
+          "historical": false,
+          "referrerId": null,
+          "contactDate": "2026-10-27",
+          "operationId": "mvqpeuvf_hhc5p6ffkm7_zv97js95rdn"
         },
-        "action": "CONTACT",
-        "patientId": 1
+        "action": "REGISTER"
       },
       "actor_id": 1,
       "tenant_id": 1,
-      "recorded_at": "2026-10-27T07:39:57.845974+00:00",
-      "operation_id": "mvqdkzy9_ej8evhpzwd_zztecjzww9l"
+      "recorded_at": "2026-10-27T13:11:06.130086+00:00",
+      "operation_id": "mvqpeuvf_hhc5p6ffkm7_zv97js95rdn"
     },
     {
       "result": {
@@ -924,6 +979,40 @@
       "result": {
         "id": "1",
         "name": "张三",
+        "note": "我的待核对草稿",
+        "phone": "13800004101",
+        "createdAt": "2026-10-27 06:25:02.393623+08",
+        "createdBy": 1,
+        "historical": false,
+        "identityId": "3",
+        "referrerId": null,
+        "contactDate": "2026-10-28",
+        "createdRole": "OWNER",
+        "referralDate": null,
+        "referrerName": null,
+        "contactVersion": "7",
+        "registeredPhone": "13800004101",
+        "referrerPhoneTail": null
+      },
+      "payload": {
+        "form": {
+          "note": "我的待核对草稿",
+          "contactDate": "2026-10-28",
+          "operationId": "mvqdkzy9_ej8evhpzwd_zztecjzww9l",
+          "expectedContactVersion": "6"
+        },
+        "action": "CONTACT",
+        "patientId": 1
+      },
+      "actor_id": 1,
+      "tenant_id": 1,
+      "recorded_at": "2026-10-27T07:39:57.845974+00:00",
+      "operation_id": "mvqdkzy9_ej8evhpzwd_zztecjzww9l"
+    },
+    {
+      "result": {
+        "id": "1",
+        "name": "张三",
         "note": "",
         "phone": "13800004101",
         "createdAt": "2026-10-27 06:25:02.393623+08",
@@ -967,40 +1056,6 @@
         "createdRole": "OWNER",
         "referralDate": null,
         "referrerName": null,
-        "contactVersion": "6",
-        "registeredPhone": "13800004101",
-        "referrerPhoneTail": null
-      },
-      "payload": {
-        "form": {
-          "note": "另一位牙医的新安排",
-          "contactDate": "2026-10-28",
-          "operationId": "761dc06d-11dd-439a-9e56-13664a520334",
-          "expectedContactVersion": "5"
-        },
-        "action": "CONTACT",
-        "patientId": 1
-      },
-      "actor_id": 2,
-      "tenant_id": 1,
-      "recorded_at": "2026-10-27T07:39:46.638267+00:00",
-      "operation_id": "761dc06d-11dd-439a-9e56-13664a520334"
-    },
-    {
-      "result": {
-        "id": "1",
-        "name": "张三",
-        "note": "另一位牙医的新安排",
-        "phone": "13800004101",
-        "createdAt": "2026-10-27 06:25:02.393623+08",
-        "createdBy": 1,
-        "historical": false,
-        "identityId": "3",
-        "referrerId": null,
-        "contactDate": "2026-10-28",
-        "createdRole": "OWNER",
-        "referralDate": null,
-        "referrerName": null,
         "contactVersion": "5",
         "registeredPhone": "13800004101",
         "referrerPhoneTail": null
@@ -1019,6 +1074,40 @@
       "tenant_id": 1,
       "recorded_at": "2026-10-26T22:53:22.502623+00:00",
       "operation_id": "d35dba67-491e-45b0-91cd-4578165f3fea"
+    },
+    {
+      "result": {
+        "id": "1",
+        "name": "张三",
+        "note": "另一位牙医的新安排",
+        "phone": "13800004101",
+        "createdAt": "2026-10-27 06:25:02.393623+08",
+        "createdBy": 1,
+        "historical": false,
+        "identityId": "3",
+        "referrerId": null,
+        "contactDate": "2026-10-28",
+        "createdRole": "OWNER",
+        "referralDate": null,
+        "referrerName": null,
+        "contactVersion": "6",
+        "registeredPhone": "13800004101",
+        "referrerPhoneTail": null
+      },
+      "payload": {
+        "form": {
+          "note": "另一位牙医的新安排",
+          "contactDate": "2026-10-28",
+          "operationId": "761dc06d-11dd-439a-9e56-13664a520334",
+          "expectedContactVersion": "5"
+        },
+        "action": "CONTACT",
+        "patientId": 1
+      },
+      "actor_id": 2,
+      "tenant_id": 1,
+      "recorded_at": "2026-10-27T07:39:46.638267+00:00",
+      "operation_id": "761dc06d-11dd-439a-9e56-13664a520334"
     }
   ],
   "clinic_point_setting": [
