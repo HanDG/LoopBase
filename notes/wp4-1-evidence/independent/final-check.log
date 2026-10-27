@@ -1,0 +1,1 @@
+PASS independent targeted HTTP/PG tests: {'tests': 5, 'failures': 0, 'errors': 0, 'skipped': 0}; runtime 7 entries match independent compilation; 72 UI files equal native copy plus verified isolated config; V11/33 tables; 14 fact tables equal before/after/current read-only DB; patient4 note/date/version1 and REGISTER-only history preserved.

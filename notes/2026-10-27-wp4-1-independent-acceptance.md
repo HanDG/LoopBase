@@ -1,6 +1,10 @@
 # WP4.1 独立实现验收
 
-日期：2026-10-27。结论：**本地 Task 不 PASS，待修复 1 个 P2**。这不是外部账号或真机阻塞；已经发现可重复的本地事实摘要错误。按交接要求，确认反例后停止测试和扩大审查，将修复权交回作者。
+最新状态：**原独立代理定向最终验收已 PASS，唯一 P2 已闭合**，详见末节“定向复核与最终结论”。以下首审失败及当时证据边界按原貌保留，不作为当前未解决状态。
+
+**最终更新（2026-10-27）：本地 Task 最终 PASS，唯一 P2 已定向闭合。** 最终验收提交 `0d6d005dc0cab4ee8730f75cdb5dc717720da549`；详细定向执行、原生证据补核与外部边界见文末“定向复核与最终结论”。以下保留首审记录和当时26组结论，不将首审失败或未执行项改写成当时已经通过。
+
+首审日期：2026-10-27。首审结论：**本地 Task 不 PASS，待修复 1 个 P2**。这不是外部账号或真机阻塞；已经发现可重复的本地事实摘要错误。按交接要求，确认反例后停止测试和扩大审查，将修复权交回作者。
 
 ## 身份、基线和权限
 
@@ -121,3 +125,57 @@ mvn test -Dtest=BriefingIT#independentRegisteredContactDetailsMustNotBeReportedA
 - WP4.2 智能整理、真实模型、模板临床认可、部署/生产GO均不在本次实现验收。
 
 **已停止应用/测试写入与测试执行；仅新增本报告，未提交。根作者可在接回写入权后修复 P2。** 修复后先定向闭合该反例；尚未独立重算的原生哈希/持久事实证据可由后续复核补核，不能把本报告直接改为全项 PASS。
+
+## 定向复核与最终结论（2026-10-27）
+
+**最终结论：WP4.1 本地 Task PASS。唯一 P2 已闭合；本次定向复核未发现新的实质问题。** 结论覆盖已批准的统计、联系提醒和只读事实简报本地范围，不表示真实公众号发送、真实微信/真机、WP4.2、生产或试用 GO。
+
+### 本轮基线、独立性与范围
+
+- 仍由首审独立代理 `/root/wp41_implementation_acceptance` 执行，未参与修复。具体模型ID/推理档位仍未向本代理暴露，不补造。
+- 首审提交 `c39d487f2cacc6fa48686cfbd22c036cfca2da77`；本次冻结、实际核验 HEAD 均为 `0d6d005dc0cab4ee8730f75cdb5dc717720da549`。开始工作树 clean，根作者已停止写入与测试。
+- 读过原报告、本轮 backend diff、作者“独立首审及P2修复交回”节和证据 README。产品修复仅 `briefing.sql` 的 CASE 一行，测试增加四组合；没有改变到期筛选、版本、历史、Point或预约事实。
+- 本代理只更新本报告并新增 `notes/wp4-1-evidence/independent/final-*` 四份最小脚本/日志/JSON证据；其余应用与原证据只读，没有 commit、push、部署、改写原生数据库或重启其进程。
+
+### P2 闭合与真实执行计数
+
+修复表达顺序为：当前有明确日期→显示下次联系日期；已有 CONTACT/CONTACT_PROCESS→说明已有联系记录且当前无约定；当前非空备注→说明已有情况备注；其余→尚未记录联系情况。当前备注没有被说成实际已联系，空 REGISTER 也没有一律变成有联系记录。查询仍只读，无回填/补写 CONTACT。
+
+本轮创建新的独立临时副本 `/tmp/loopbase-wp41-independent-final-20261027`，从最终 HEAD 复制 `pom.xml` 和 `src`，将首审原独立反例原样迁入测试类，再执行原反例和作者四组合：
+
+```sh
+cd /tmp/loopbase-wp41-independent-final-20261027/backend
+mvn -ntp test -Dtest=BriefingIT#independentRegisteredContactDetailsMustNotBeReportedAsUnrecorded+registeredContactDetailsAreReportedWithoutInventingContactHistory -Dloopbase.postgres.enabled=true
+```
+
+**独立实际执行：5 项，0 失败、0 错误、0 跳过。** 包含原独立反例1项、备注/日期四组合4项；四组合同时断言来源文案、到期数量、历史只有 REGISTER，以及有日期的处理后原话保留、日期结束、CONTACT_PROCESS表达正确。Maven用授权 `loopbase_test`，原生库不参与写测试。
+
+执行入口与证据：
+
+- [final-check.py](wp4-1-evidence/independent/final-check.py)：独立副本、原反例迁入、定向执行和只读原生核对代码。实际在 Ubuntu-Hermes 运行；为保护已有证据，重复执行前需要另选一个新的临时目录，而不是覆盖原目录。
+- [final-focused-tests.log](wp4-1-evidence/independent/final-focused-tests.log)：Maven命令和5项完整原始结果。
+- [final-check.log](wp4-1-evidence/independent/final-check.log)：后端及原生证据核对摘要。
+- [final-runtime-and-db-proof.json](wp4-1-evidence/independent/final-runtime-and-db-proof.json)：独立编译/运行包、全部页面文件、14表逐表摘要和本轮测试名/计数。
+
+已读作者 red/green 原始输出：旧SQL四组合4项3失败，修后 BriefingIT 31项全通过；`contact-fix-page.log` 116项及额外断言通过。作者数据与本代理独立5项分开记录，不相加成“修后全套849/850”。首轮独立49项、Page116及调用页/T7/T10保留为首轮证据；本轮SQL文本判定未更动这些调用链，故未重复执行。
+
+### 原生链路与持久事实的独立补核
+
+本代理没有再次点按全流程或重启，而是亲看31–34实际截图并沿原始session条目和当前文件/数据库核对：
+
+1. **截图与记录**：31清楚显示同一客户的约定日期与“尚未记录联系情况”矛盾；32已显示“下次联系 2026-10-27”；33保留原话“客户约定当天晚饭后再联系”与日期；34只显示接待登记及原表单。session记录中的客户为 `id=4`、`contactVersion="1"`，历史只有 REGISTER，与下述当前库一致。
+2. **运行包**：从当前 HEAD 在独立临时副本重新编译。运行PID `111241` 的命令行指向本轮专用Jar与properties；Jar内5个关键class及 `briefing.sql`、V11共7个条目，逐字等于本代理独立编译结果，也等于仓库当前编译结果。Jar整体SHA256、PID与当前作者 `runtime-proof.json` 一致。
+3. **UI副本**：仓库 miniapp 的72个 `.js/.json/.wxml/.wxss` 文件（除环境专用 `config.js`）逐字等于当前原生工程副本，重新计算的哈希集合与作者proof一致。另单独检查 `config.js`：共享storage键一致，仅隔离本轮18941地址、fake身份/授权及固定模拟材料配置不同，不能把该文件说成逐字相同或真实微信配置。
+4. **数据库**：仅对 `loopbase_wp41_20261027` 开启一次 `REPEATABLE READ READ ONLY` 事务，确认 `transaction_read_only=on`、V11和33业务表。14张业务事实表在单个只读快照中读取；逐表内容同时等于保存的 snapshot-before 和 snapshot-after，两份快照文件字节也相等。JSON证据保存逐表行数与SHA256，没有修改数据。
+5. **P2相关事实**：当前客户4的原话、2026-10-27日期、版本1仍在；该客户恰好一条 REGISTER 历史，无额外CONTACT。证明修复是显示口径变化，不是靠补业务事实消除原反例。
+
+这补齐了首审 D01/D02 中尚未独立重算的运行包、UI副本及14表证据；不把作者的全部tap/input、身份切换或重启动作改称本代理独立实操。
+
+### 对26组结论的最终增量与交回
+
+- H06、U01：首审由唯一P2造成的“不通过”现改为**已定向闭合/通过**；其余状态/版本/只读交互证据沿首审记录。
+- D01、D02：补充上述独立运行字节、UI副本、当前只读DB和31–34截图核验。全旅程动作仍采用作者官方工具实操证据。
+- H01–H05、H07–H12、C01–C04、U02–U06、R01：沿首审逐项结论和已记录证据，没有新增阻塞、没有重开全仓/全套检查；R01另增加本轮独立5项定向通过。
+- E01：外部边界不变。真实服务号尚未认证/模板未就绪，真实发送不验收；保存和fake不等于送达。320、真机、真实手机号授权/模板认可、真实模型与WP4.2、部署/生产GO均仍未验收。
+
+收尾 HEAD 仍为 `0d6d005dc0cab4ee8730f75cdb5dc717720da549`。工作树仅本报告修改和四份 `independent/final-*` 新文件；未发现残留Maven/Surefire进程。**本代理现已停止写入和测试，写入权交回根作者/归档者。**

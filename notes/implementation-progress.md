@@ -2986,3 +2986,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 独立者停止后根接回唯一写入，只改集合SQL的联系表达优先级：当前日期→既有联系历史→当前非空情况备注→未记录，不把普通备注说成已联系、不补写事实。HTTP四组合在原SQL下3失败，修复后BriefingIT31项全通过，Page116复核通过；旧845完整集合保留为修复前证据，未因定向测试冒称新全套。证据见[作者修复交接](2026-10-27-wp4-1-implementation-verification.md)。
 - 官方DevTools旧包实际登记第4位客户后复现，再换修复包只读核对同一条：日期/原话/版本1保留、历史仅REGISTER。最新运行包/副本证明与14表重启相等快照已更新，旧包日志/证明/快照另存pre-contact-fix-*；截图31–34。无真实发送或业务SQL补写。
 - 修复固定提交后根再次停写停测，交原非作者定向复核；仍待独立最终验收。真实公众号、320/真机/诊所模板认可边界保留，不push/部署、不进WP4.2、不勾历史计划/dashboard。
+
+### WP4.1独立最终本地验收通过（2026-10-27）
+
+- 原非作者`/root/wp41_implementation_acceptance`（调用配置Codex/gpt-6-astra/xhigh）对修复提交`0d6d005dc0cab4ee8730f75cdb5dc717720da549`定向复核，**本地Task最终PASS，唯一P2闭合，无新实质问题**。[最终独立报告](2026-10-27-wp4-1-independent-acceptance.md)/[独立原始证据](wp4-1-evidence/independent/final-check.log)。产品初次实现`c39d487f2cacc6fa48686cfbd22c036cfca2da77`，任务base仍`2a8df3891505e48dc2e48b0a6c00e3f410e7c17e`。
+- 独立新副本真实HTTP/PG复跑原反例+四组合**5项全通过**；首轮独立49项、116 Page及调用页/T7/T10分别保留，不叠加冒称修后全套。作者修复后31项BriefingIT/116 Page全绿，845完整集合仍为修前分段补齐证据。
+- 独立编译与当前运行Jar/仓库编译7条目逐字相同，72 UI文件与原生副本逐字相同，fake config隔离差异单独核对；14表before/after/当前单次REPEATABLE READ READ ONLY快照相同、V11/33表，客户4原话/日期/版本1/仅REGISTER历史保留；亲看31–34，未把作者点按全流程或重启动作当独立实操。
+- 独立者停写停测后根仅接回报告/4份final-*证据及本期状态归档，不改产品或重复已通过测试。真实公众号依用户决定继续外部未就绪/本轮暂不验收；320、真机/真实手机号授权、诊所模板认可未验，本地Task PASS不等于真实送达、M5或生产GO。不push/发布/部署、不进WP4.2、不勾历史计划/dashboard。
