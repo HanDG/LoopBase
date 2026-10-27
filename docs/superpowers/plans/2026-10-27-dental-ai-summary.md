@@ -1,14 +1,14 @@
 # WP4.2：有依据的自然语言整理实施子计划与验收用例
 
-日期：2026-10-27。版本：v0.1。状态：**独立计划最终PASS；未编码或真实调用，29组用例全部待执行**。起点`48476d4`（WP4.1最终归档），开始main/clean。根Codex为本轮计划/归档唯一写入者，具体模型ID未取得，不补造；不是独立验收者或产品经理。本轮只写文档，冻结提交`7a7591afeff2b30ddd923816dedd12b319878f0b`、原工作文件SHA256 `F72E560A7DC67CE552B819E0A8E5BBE33D58D22847530EB72AEF53F3B468D545`经全新非作者`/root/wp42_plan_independent`定向复审通过（调用配置Codex/gpt-6-astra/xhigh）。[独立报告](../../../notes/2026-10-27-wp4-2-plan-independent-review.md)保留原结论及实施检查点；本次只同步头部状态，以下已审正文不变。实现与测试执行者在用户另行授权实施时指定；实现最终验收仍须全新非作者代理，不能用本次计划PASS代替。预算/凭证/当次调用授权仍未齐，真实客户及其派生数据出站继续禁止。
+日期：2026-10-27。版本：v0.2。状态：**provider可配置修订待独立定向复审；未编码或真实调用，29组用例全部待执行**。本轮起点`a5b2040`、main/clean，根Codex为计划/归档唯一写入者，具体模型ID未取得，不补造；不是独立验收者或产品经理。v0.1冻结`7a7591a`及原SHA256 `F72E560A7DC67CE552B819E0A8E5BBE33D58D22847530EB72AEF53F3B468D545`曾获非作者`/root/wp42_plan_independent`计划PASS；用户随后明确不能绑定DeepSeek，应由配置文件设置provider/baseURL/model/api_key，本次据此修订。[独立报告](../../../notes/2026-10-27-wp4-2-plan-independent-review.md)保留原结论及本次增量复核，不把旧PASS当新正文通过。实现与测试执行者待另行授权实施时指定，最终实现仍须非作者验收。预算/凭证/当次调用授权未齐，真实客户及其派生数据出站继续禁止。
 
 依据：[工作路线C2/C2.1](2026-09-06-business-path-to-gate-one.md)、[已确认轻量化反馈§0](../../../notes/2026-10-26-direction-review-and-lightweight-route.md)、[需求§3.1/4.1/7/9](../../../notes/2026-10-08-business-requirements.md)、[UI/UX§3.1](../../../notes/2026-10-09-business-design.md)、[补充契约§3/7](../specs/2026-10-09-dental-business-contract.md)、[协作规则](2026-09-07-agent-development-workflow.md)、[WP4.1独立实现最终PASS](../../../notes/2026-10-27-wp4-1-independent-acceptance.md)。当前V11/33业务表，模型客户端/整理表尚不存在；不是沿旧五工序/队列/对话路线直接编码。
 
 ## 1. 用户已确认的外部边界
 
-2026-10-27本轮问答：**服务商DeepSeek，模型`deepseek-flash`；每日费用上限待定；暂不允许真实客户数据出站。** 后一项优先于此前提出的“脱敏后发送”建议：真实数据即使删去姓名、换成代号、只剩统计、日期、备注或事实哈希，也不因此获准发送。不得把诊所数据换名搬进测试库后称人工样例。
+2026-10-27用户先选DeepSeek/`deepseek-flash`，随后明确：**LLM不能绑定DeepSeek，provider/baseURL/model/api_key应由配置文件设置。** DeepSeek只是当前可用配置示例，不是写死的厂商、模型或域名；首期支持同一种Chat Completions兼容协议，切换兼容服务不改业务代码，不承诺仅改URL即可兼容其他协议。每日费用上限待定，**暂不允许真实客户数据出站**；后者适用于任何provider，优先于此前“脱敏后发送”建议：真实数据即使删去姓名、换代号、只剩统计、日期、备注或事实哈希，也不因此获准发送。不得把诊所数据换名搬进测试库后称人工样例。
 
-- 本轮计划无需密钥，不检查/创建/记录任何密钥，不调用模型。模型服务选择不等于授权付费调用。预算、可用DeepSeek密钥及本次真实测试的次数/总额在首次真实调用前明确；缺任何一项则零调用，不选替代模型。
+- 本轮计划无需密钥，不检查/创建/记录任何密钥，不调用模型。配置某provider不等于授权付费调用。预算、该provider的有效凭证及本次真实测试的次数/总额在首次真实调用前明确；缺任何一项则零调用，不自动切换厂商/模型或复用另一家的凭证。
 - 可以开发并验收本地确定性保护、状态和明确标注的测试替身。真实调用只用从零人工编写、经人工核对的虚构样例，不含真实诊所或客户的数据及其派生值。该样例真调用证据与客户现场效果分开。
 - 当前正式业务数据来源固定为`DATABASE`，外部整理策略固定`DENY_REAL_DATA`。真实适配器对该来源一律不发送；HTTP参数、tenant名称、historical、fake登录、配置一个“synthetic=true”或仅改数据库名均不能改变来源。不能凭客户端声明绕过。未来开放真实客户整理须用户另行授权信息范围及定向校准，不是本计划默认后续开关。
 - WP4.2本次不恢复对话/追问、语音、自动联系、公众号发送、临床内容、客户评分/收入推断、通用Agent、后台队列或新报表中心。配置安全/部署/备份/试用仍在WP7；本任务自身密钥、目的地址和出站拒绝必须在本任务落实。
@@ -37,7 +37,7 @@
 
 输入从服务端当前记录生成，只接收目标/范围，不接收客户端facts、prompt、姓名、金额或任意URL。业务ID、版本、人数、Point均保持十进制字符串。真实数据的本地sourceHash/别名映射也不出站；人工样例外部包只含本次必要事实和临时代号，姓名/手机号/诊所名称、会话/凭证/内部ID、完整历史/自由内部原因不发送。
 
-来源版本取规范化JSON的SHA-256：kind/目标、上海日期、确定性可见事实、note/contactVersion、必要关系及历史依据ID、当前有效角色/两个查看项、prompt/schema版本、provider/model、出站策略版本。排序固定；请求时间/generatedAt等每次变化的非事实字段不入事实哈希。模型不生成或决定此哈希。另保存sourceAsOf和服务端生成的sourceRef→受保护原记录映射，不能把模型返回的URL当依据入口。
+来源版本取规范化JSON的SHA-256：kind/目标、上海日期、确定性可见事实、note/contactVersion、必要关系及历史依据ID、当前有效角色/两个查看项、prompt/schema版本、provider/baseURL/model及能力/计价配置的非秘密指纹、出站策略版本。排序固定；请求时间/generatedAt等每次变化的非事实字段不入事实哈希，api_key及其派生指纹不入来源/响应/日志。模型不生成或决定此哈希。另保存sourceAsOf和服务端生成的sourceRef→受保护原记录映射，不能把模型返回的URL当依据入口。
 
 ### 3.2 结构输出与验收真实性
 
@@ -62,7 +62,7 @@
 状态GET提供当前sourceHash，POST须核对。简报采用OWNER/已获简报权限的FRONTDESK；Point继续按独立查看项裁剪。备注摘要沿已有客户详情O/D权限，不因简报开关关闭而禁止原资料入口，也不增加Point/本人访问权限。
 
 1. **短事务准备**：重验实际source会话、当前actor/tenant/role/权限；按既有identity→tenant→session锁序，组装一致来源快照。隐私、缺配置、预算、空note等先判定，不满足则零provider调用。准备阶段将原op、来源版本及预算预留持久化后提交；业务原记录不改。
-2. **无锁网络**：事务/数据库行锁全部释放后调用一次端口；总期限20s（连接3s、读取/总期限受同一截止时间约束），请求体上限32KiB、响应上限64KiB、输出上限1024tokens。真实适配器不自动重试、不流式回显、不调工具/搜索/文件接口、不自动跳转或换provider。
+2. **无锁网络**：事务/数据库行锁全部释放后调用一次端口；总期限20s（连接3s、读取/总期限受同一截止时间约束），请求体上限32KiB、响应上限64KiB、输出上限1024tokens。本次调用固定准备时的整套provider配置，不能临时拿新的baseURL配旧key。真实适配器不自动重试、不流式回显、不调工具/搜索/文件接口、不自动跳转或换provider。
 3. **短事务完成**：重取同样的当前权限/来源快照，比较sourceHash、作用域、策略版本及原source会话仍有效且未过截止时间，再保存校验后的结果/用量。撤权、登出、停诊、改记录/跨上海午夜等先提交则丢弃整理，不能借新会话或旧事实保存为当前结果；保留安全状态供原操作核对。若完成先线性化、之后才改记录，下一次读取须立即判STALE/无权。无网络等待或输入等待占用grant/identity/tenant/session锁。
 4. 同tenant/actor/role/op同请求只执行一次；并发重复返回同一RUNNING/结果，同op异请求409。已完成重放也须重验当前权限和来源；不能重放旧受限正文。同op超时/未知结果只查原操作，不再次发送；确需再试由人明确重新整理产生新op，重新占预算。
 
@@ -72,30 +72,32 @@
 
 ### 5.1 一张有限表，非通用生成平台
 
-拟V12仅加`clinic_ai_interpretation`，不改V1–V11/业务表：tenant/actor/role/source_session、operation_id、kind/目标、source_hash/source_as_of、策略/prompt/schema版本、请求摘要、deadline、状态、安全错误码、校验后结果及sourceRefs、模型请求名/返回名、usage/成本预留与结算、服务端时间。唯一`(tenant_id,actor_id,actor_role,operation_id)`；目标同诊所引用，预算日/tenant索引。预期34业务表，按实际迁移防漏。
+拟V12仅加`clinic_ai_interpretation`，不改V1–V11/业务表：tenant/actor/role/source_session、operation_id、kind/目标、source_hash/source_as_of、策略/prompt/schema版本、请求摘要、deadline、状态、安全错误码、校验后结果及sourceRefs、provider及非秘密配置指纹、模型请求名/返回名、usage/成本预留与结算、计价快照/币种、服务端时间。唯一`(tenant_id,actor_id,actor_role,operation_id)`；目标同诊所引用，预算日/tenant索引。预期34业务表，按实际迁移防漏；api_key不入表。
 
 同表兼存有限派生结果和调用核对/成本依据；最新结果按作用域/kind/目标/sourceHash查询，不另建摘要快照或统计平台。禁用请求不建调用行或预算预留。默认不保存完整prompt、原provider返回、推理内容或密钥；原记录不复制为另一套事实，引用仍走原受保护接口。数据库JSON、日志/异常、导出均不记录Authorization/header、原note全文、客户私有DTO；测试日志亦只留人工样例和安全元数据。
 
 ### 5.2 预算值未定，缺失即禁用
 
-每日费用上限的数值/币种仍待用户决定；没有正上限、经核对的计价配置、独立测试凭证及人工样例调用授权，真实provider不得启用。金额只属于技术调用成本，不能混入Point或客户消费。真实测试不得复用其他项目密钥/预算；不要求本轮创建密钥。
+每日费用上限的数值/币种仍待用户决定；没有正上限、当前provider/model经核对的计价配置、对应独立测试凭证及人工样例调用授权，真实provider不得启用。金额只属于技术调用成本，不能混入Point或客户消费。真实测试不得复用其他项目密钥/预算；不要求本轮创建密钥。
 
 预算按调用所属tenant/上海日，在tenant短锁内汇总本表已结算+未释放预留，先占额度再调用，防两次并发各自误用余额；无第二张日预算表。保守预留按服务商已核验的模型最大输入上限和本次输出上限，乘配置峰值单价，不假定命中缓存/优惠；配置的输入上限不得低于已核验官方上下文上限。小预算可能因保守预留拒绝，必须明说，不用不可靠token估计承诺硬上限。预算具体值确定时一并确认该保守策略的可用性。
 
 明确成功且usage完整时结算并释放差额；网络超时/5xx/进程崩溃/usage缺失无法确认费用则继续占预留，当天不自动重发/返还。跨日以预留时的上海日归属，不挪到返回日规避日限。单次真实测试另设确认的次数和总额上限，不能以日预算代替本次调用授权；定价/模型配置变化须新版本核对，不能静默降估。此限制只覆盖本系统发起的调用，不声称限制同一账号在别处的消费。
+
+更换provider/baseURL/model不重置该tenant当日累计或旧未知预留；旧操作沿原计价快照结算，不能套新单价。首期同一预算只用一个确认币种，跨币种无获准换算规则时拒绝启用新配置。新服务/模型/能力未经人工虚构golden及故障验证不能沿用旧服务的真实验收结论。
 
 ### 5.3 复用与改动到达面
 
 | 位置 | 允许改动及验证影响 |
 |---|---|
 | `kernel.briefing` | 有限来源/结果record、整理服务和`TextOrganizer`端口；复用WP4.1计算及身份协议，不另算推荐/Point，不给旧BriefingService持锁方法直接加HTTP |
-| `assistant` | DeepSeek HTTP适配、两个有限提示/结构解析；只依赖kernel端口，不依赖具体pack/channel/platform，不读库选事实，不改业务 |
+| `assistant` | 单一Chat Completions兼容HTTP适配、两个有限提示/结构解析；从当前配置取provider/baseURL/model/key，不以DeepSeek命名业务接口。只依赖kernel端口，不依赖具体pack/channel/platform，不读库选事实，不改业务；不为多家兼容服务另造路由平台 |
 | `platform` | 装配真实/测试替身/禁用端口；现有JDK HTTP/Jackson/Spring事务能力优先，不为一调用加Agent SDK。事务用明确短事务接缝/TransactionTemplate，避免同类自调用使注解失效 |
 | `channel.clinic` | 只依赖kernel整理服务，新增窄端点；不得直接import assistant、转发conversation或放宽墙；新增assistant依赖行进入ArchUnit |
 | 现有源码/页面 | BriefingService/PatientService仅提供必要受保护来源快照；workbench/briefing/patients增加独立整理区/原话展开和请求恢复，原业务表单/链接保持原契约；AuthTokenFilter核对新路径no-store，既有request/member-read只按实际需要小改 |
-| 配置/测试/夹具/导出 | 新模式默认disabled，DeepSeek密钥仅环境/忽略本地配置；固定HTTPS目的地址且禁重定向，不接受客户端baseUrl。新增HTTP/PG、端口边界、Page及人工样例fixture；原迁移计数/AbstractPostgresIT清理/升级断言仅适配新增表，不覆盖历史证据 |
+| 配置/测试/夹具/导出 | 新模式默认disabled，通用provider/base-url/model/api-key从后端环境/忽略本地配置加载；校验配置的HTTPS目的地址且禁重定向，不接受客户端baseUrl。新增两个人工HTTP服务夹具验证换配置/凭证隔离及能力差异，不真实调用第二家服务。原迁移计数/AbstractPostgresIT清理/升级断言仅适配新增表，不覆盖历史证据 |
 
-真实人工样例runner在测试入口用固定、经核对的fixture源替换业务来源接缝，使用独立空建测试库/凭证及本次次数/额度，不从诊所库、Excel、已有日志或页面抓数据。`SYNTHETIC_FIXTURE`只由测试入口构造，不进入生产HTTPDTO/配置的可升级声明；正常业务服务永远不能把DATABASE改成该来源。真正的DeepSeek适配器对DATABASE还须再拒绝一次（不能仅靠UI/上游），人工样例也须经过同一结构校验、费用和来源绑定链路。模拟端口只能显式隔离测试，不能在真实配置失败时偷偷作为成功fallback。
+真实人工样例runner在测试入口用固定、经核对的fixture源替换业务来源接缝，使用当前provider对应的独立空建测试库/凭证及本次次数/额度，不从诊所库、Excel、已有日志或页面抓数据。`SYNTHETIC_FIXTURE`只由测试入口构造，不进入生产HTTPDTO/配置的可升级声明；正常业务服务永远不能把DATABASE改成该来源。所有配置下的真实兼容适配器对DATABASE均须再拒绝一次（不能仅靠UI/上游），人工样例也须经过同一结构校验、费用和来源绑定链路。模拟端口只能显式隔离测试，不能在真实配置失败时偷偷作为成功fallback。
 
 ## 6. 页面所有权与请求恢复
 
@@ -105,13 +107,26 @@
 
 401/403清理受限视图区但不清新token/替新流程导航；403关闭Point/简报后不保留旧受限AI结果。来源409保留原业务记录，提示事实已变，重读后由当前用户明确重新整理；不得悄悄更新hash后重发。来源Hash、操作ID及数字走真实HTTP字符串到Page，不Number强转。空栈返回工作台，详情展开/返回仍保留当前Tab、滚动及原业务上下文。
 
-## 7. DeepSeek协议准备事实
+## 7. 可配置provider及协议准备
 
-本轮仅查官方资料（2026-10-27），没有发API请求：
+首期只实现一个Chat Completions兼容协议客户端，业务层只见`TextOrganizer`。在项目根`loopbase-local.env`（现有Spring properties导入及Git忽略）或环境变量配置，以下是**待实现的非秘密示例**，不是本轮写入或已经生效的配置：
 
-- 固定`https://api.deepseek.com/chat/completions`、`model=deepseek-flash`，单轮非流式文本；明确`thinking:{type:"disabled"}`，不请求/保存reasoning_content。接口与thinking参数以[Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/)及[Thinking Mode](https://api-docs.deepseek.com/guides/thinking_mode/)为依据。
-- JSON模式用`response_format:{type:"json_object"}`，提示包含json及期望结构；官方明确可能返回空内容，不能将合法JSON等同满足业务schema/来源。见[JSON Output](https://api-docs.deepseek.com/guides/json_mode/)。
-- 使用JDK HTTP适配，无需因协议兼容而调用OpenAI服务或申请OpenAI密钥。模型别名对应版本和计价可能变化，真实调用前再次核对[Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing)，记录请求/返回model、prompt版本、usage及核对时间。当前不固定价格、不估算本次费用、不宣称已具备调用额度。
+```properties
+loopbase.ai.mode=disabled
+loopbase.ai.provider=deepseek
+loopbase.ai.base-url=https://api.deepseek.com
+loopbase.ai.model=deepseek-flash
+loopbase.ai.api-key=仅在本机填写对应服务的Key
+loopbase.ai.json-output=true
+loopbase.ai.thinking=disabled
+```
+
+- `provider`是服务标识（非厂商穷举白名单），`base-url`是API根地址，可含`/v1`等根路径；去尾斜杠后只追加一次`/chat/completions`，不猜测/改写模型名或目的域。`model`原样使用配置值，`api-key`仅用于该配置目的地的Bearer认证。四项作为同一配置整体在启动时加载，更改后重启生效；不做热切换/自动fallback/多provider路由或管理后台。
+- 真实地址须绝对HTTPS、无userinfo/query/fragment、无内嵌凭证；拒绝回环/链路本地/元数据等非公开目的地址及重定向，避免把key转发到其他目的地。协议HTTP夹具只在显式隔离测试配置启用，不放宽真实模式。无效/缺少配置只使整理不可用并给安全诊断，基础业务仍可读；不回退旧厂商/模型/密钥。运维配置目的地是信任边界，换地址须同时确认对应凭证，不按provider标签猜测Key。
+- 能力仅设置本期所需小项：`json-output`默认false（只以提示要求JSON，仍严格本地解析）；true时该服务须已验证支持`response_format:json_object`。`thinking`默认`omit`不发厂商专有字段，只有明确确认支持时设`disabled`；DeepSeek示例才发送`thinking:{type:"disabled"}`。其他值无效，不把DeepSeek字段无条件发给别家。任何配置都不请求/保存推理内容、工具/搜索/文件能力，能力不支持时不可用而非自动切服务。
+- 之前口头给出的`loopbase.ai.deepseek.api-key`作废，改用通用`loopbase.ai.api-key`；不静默读取旧字段作为另一provider凭证。若用户已保存旧字段，后续由用户在本地改名且核对provider/baseURL/model；本轮不读取或改动密钥文件。已有`*.env`忽略规则保留，示例不写真实key，小程序包/响应/日志不含key或其派生标识。
+
+当前DeepSeek只是已核对官方资料的一个实例（2026-10-27），没有发API请求：其[Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/)与[Thinking Mode](https://api-docs.deepseek.com/guides/thinking_mode/)支持上述示例；[JSON Output](https://api-docs.deepseek.com/guides/json_mode/)明确JSON可能为空，仍需应用校验。模型别名、协议能力、usage格式、上下文及价格在首次启用每套配置前按所选服务官方文档复核（当前例见[Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing)），保留核对时间及计价快照。只承诺支持并验证的兼容协议，不以本例通过冒称所有provider均通过；不同协议另行适配，不为尚未消费的厂商预建SDK。
 
 ## 8. 实施顺序与证据
 
@@ -121,7 +136,7 @@
 | P2 有限服务与迁移 | V12/一表、短事务前后复核、原op/预算、禁用/测试替身；新assistant墙及kernel端口；无网络持锁及真实客户来源双重拒绝留证 |
 | P3 两处UI落点 | 首页/简报独立整理区、客户概览摘要/原话，保存与整理分别回显；正常/等待/不可用/过期/取消/重入/只读恢复，保留原业务pending和导航 |
 | P4 测试与原生 | WSL新增/受影响HTTP/PG/Page、隔离故意去保护负对照；原生实际点击/输入/等待/返回，仅人工虚构数据和显式测试替身。记录运行Jar/源副本与迁移，重启确认业务事实和派生状态；外部未就绪不伪造真实调用 |
-| P5 真实人工样例与独立验收 | 前置就绪且获得当次授权后运行有限DeepSeek样例并人工核对语义/费用/故障，独立非作者复审实现和证据；问题修复后定向复核。仍未就绪则记录未完成，不称全任务PASS |
+| P5 真实人工样例与独立验收 | 前置就绪且获得当次授权后对当前配置服务运行有限人工样例并核对语义/费用/故障（当前示例DeepSeek），独立非作者复审实现和证据；问题修复后定向复核。仍未就绪则记录未完成，不称全任务PASS |
 
 所有后端/数据库/脚本在Ubuntu-Hermes专用环境；Windows仅官方DevTools/Git/审阅。主记录只用`notes/implementation-progress.md`；长证据归`notes/wp4-2-evidence/`，HTTP/PG、Page、原生、真实provider证据分列。完整门控在最终实现冻结前按变化影响执行一次，旧845是前轮证据；新增源码反例须旧/去保护基线失败。共享DB串行，专用测试库不可误用旧原生库；不改全局配置/已有服务/其他项目资源。
 
@@ -130,21 +145,21 @@
 | 编号 | 场景与必须断言 |
 |---|---|
 | H01 | 接口角色/租户/目标/未知字段/重复query/大ID/no-store：匿名、平台、受限、MEMBER拒绝；O/D按原权限，无任意tenant/facts/prompt/baseUrl入口 |
-| H02 | 隐私策略：真实库来源、仅统计/代号/hash、fake身份、换库名、伪synthetic字段均零真实provider调用；直达DeepSeek端口对DATABASE再拒绝；只有固定人工fixture测试入口可真调用 |
+| H02 | 隐私策略：真实库来源、仅统计/代号/hash、fake身份、换库名、伪synthetic字段均零真实provider调用；至少两套不同provider配置下直达兼容适配器对DATABASE均再拒绝；只有固定人工fixture测试入口可真调用 |
 | H03 | 备注REGISTER/CONTACT/PROCESS、有无note/date四组合：原话/版本/日期保留，无note不调用；处理不等于联络，摘要不创建关系、周期或业务历史 |
 | H04 | 简报数字/覆盖：人数/笔数、Point/申请余量、今日改约、未知历史、当前关系更正保持WP4.1口径，模型只引用数字占位符，不读消费或全量历史 |
 | H05 | 两开关四组合：输入前裁掉Point相关对象/依据；D简报关不可读简报AI及原结果，原客户摘要仍依资料权限；D不能写Point，member不读内部摘要 |
 | H06 | 输出校验与语义：空/截断/非法JSON/多余字段/未知引用/捏造数字、指令注入、否定反转/未接通变已联系、待考虑变已决定、无记录变从未发生；明确自动拒绝项和人工语义判定，不能只验schema |
 | H07 | 相同op同payload顺序/并发只调用一次，异payload409；RUNNING/成功/已过期/未知原op只核对，来源变化不得重放旧正文，不自动新op消耗 |
-| H08 | 费用并发/午夜/失败：缺上限/价格/密钥零调用；同日两请求不能超预留，跨日按预留日，成功usage结算差额、缺usage/5xx/超时未知不返还，不转嫁Point或其他项目预算 |
+| H08 | 费用并发/午夜/失败：缺上限/当前配置计价或凭证零调用；同日两请求不能超预留，跨日按预留日；换provider不清当日累计/未知预留，旧op按原价格结算，未授权跨币种拒绝；成功usage结算差额、缺usage/5xx/超时未知不返还，不转嫁Point或其他项目预算 |
 | H09 | 模型失败及持久化失败：业务保存已成功仍可读；准备落库失败不调用，完成落库失败保原op/预留及未知线索；GET无模型副作用，原账/申请/预约/通知无变化 |
 | H10 | V11旧库/空库→V12幂等：旧note/版本/业务/设置/消息不改，只加有限表/索引；旧测试清理/迁移计数防漏，默认disabled不因有密钥自动启用 |
-| H11 | 协议与日志：固定HTTPS地址/禁跳转/超时及大小限制/非流式/disabled thinking、json_object、返回model/usage安全保存；401/429/5xx/空内容不自动重试、不记密钥/私有prompt/推理全文 |
+| H11 | 配置/协议/日志：两套人工HTTP夹具只改provider/baseURL/model/key即可切服务，含`/v1`及尾斜杠根路径，model/Bearer各自正确、不串key；缺项/非法地址/重定向拒绝，未知provider标签不硬编码拒绝兼容服务；json-output/thinking按配置发送或省略，不强制DeepSeek参数。非流式/超时/大小限制、返回model/usage安全保存；401/429/5xx/空内容不自动切服务/重试，不记密钥/私有prompt/推理全文 |
 | H12 | 架构与来源：kernel/channel仍不依赖assistant/platform/conversation，assistant不依赖具体pack/channel/platform；provider无SQL/业务写权限；sourceHash不含易变generatedAt但包括必要业务事实/权限/策略版本 |
 | C01 | 网络被阻塞时改备注/重复同日联系/推荐纠正/兑现或改约，两种提交顺序：旧sourceHash结果不变最新；单快照不混合数字，跨上海午夜旧当日结果丢弃 |
 | C02 | provider等待中登出/撤权/停诊/换角色/关闭简报或Point，真实锁屏障后最终source/当前权限重验，丢弃受限结果；完成先提交后变权限，下一读立即拒/裁剪，无网络持行锁 |
 | C03 | 重复op两并发及不同op争最后预算，实际PG等待断言仅允许预留的调用数；进程在准备提交前/后、响应后落库前中断，重启不重发，过deadline不无限RUNNING |
-| C04 | source/prompt/policy变更与结果保存/读取两序，不能用新token接回旧请求；保留去来源校验或去所有权校验的隔离最小负对照，旧结果确实导致断言失败 |
+| C04 | source/prompt/policy及provider/baseURL/model/能力计价配置变更与结果保存/读取：配置重启后旧结果STALE、旧op只核对不借新配置重发，旧请求不混新URL/旧key；不能用新token接回旧请求。保留去来源校验或去所有权校验的隔离最小负对照，旧结果确实导致断言失败 |
 | U01 | 首页主要事实先显示、整理卡/详情分区、原话及依据可展开/原记录可返回；无对话/执行业务按钮，空态与禁用理由自然，390及可用320检查，长原话不堆首屏 |
 | U02 | 保存成功/失败与AI成功/等待/不可用分别组合；AI请求不能使原业务回包失效或清业务pending；保存失败不拿草稿生成已保存摘要；旧结果显式过期 |
 | U03 | POST network/500/本地存储或清理失败，重新进入只查原op；已知成功后GET失败不重POST；409不悄换hash；重复点、取消/返回原资料仍可用 |
@@ -153,10 +168,10 @@
 | U06 | 模拟/真实人工样例/隐私禁用三状态标记不能混淆，未接模型不显示“AI整理成功”；旧原话/日期/奖励/预约/联系经过始终可读，原导航上下文保持 |
 | D01 | 官方DevTools隔离虚构O/D实际tap/input完成保存→事实先回显→模拟等待/成功摘要→展开原话/依据→改记录→旧结果拒绝；两权限查看入口和原业务可达，保截图/运行包对应 |
 | D02 | 原生500/超时/取消/换目标或身份→原op只读核对/零重复；同库重启业务事实不变、原RUNNING超期转未知/不重发。不能setData/callMethod/token注入冒充实操，测试替身状态由隔离fixture/provider屏障产生 |
-| D03 | 原生真实业务来源隐私禁用→事实正常、明确整理不可用且provider零调用；真实DeepSeek人工样例runner与原生模拟分别留证，未测真机/320不冒称通过 |
+| D03 | 原生真实业务来源隐私禁用→事实正常、明确整理不可用且provider零调用；当前配置服务的真实人工样例runner与原生模拟分别留证，未测真机/320不冒称通过 |
 | R01 | WSL新/受影响HTTP/PG/ArchUnit/迁移、两处Page及T7/T10/既有member-read调用页必要回归；最终完整集合逐类防漏并保实际计数，不无故重做无关并发矩阵或用前轮结果代替本期 |
-| E01 | 预算值/币种、计价保守策略可用性、DeepSeek独立凭证/当次虚构样例次数与总额授权均明确后才真实调用；否则外部未就绪，不记模型验收PASS，不发真实客户派生值 |
-| E02 | 至少固定6个人工虚构golden样例：价格考虑/未接通/无备注/登记有联系日期/部分兑现余量/未知历史；真实deepseek-flash返回、来源/数字/否定含义逐条人工核对，真实usage/模型名和一次明确故障或拒绝状态留证；发现误述修复复验，不用mock替代 |
+| E01 | 预算值/币种、当前provider/model计价保守策略、对应独立凭证/当次虚构样例次数与总额授权均明确后才真实调用；否则外部未就绪，不记模型验收PASS，不发真实客户派生值；无自动换provider或模型 |
+| E02 | 至少固定6个人工虚构golden样例：价格考虑/未接通/无备注/登记有联系日期/部分兑现余量/未知历史；无备注验零调用，其他有调用条件的样例核对当前配置服务真实返回的来源/数字/否定含义、真实usage/请求及返回model和一次明确故障或拒绝状态；发现误述修复复验，不用mock替代。更换provider/model不能继承旧真实验收结论 |
 | E03 | 真实客户数据出站仍禁止，真实客户智能价值、公众号发送、真机/真实授权/诊所内容认可与生产/试用均单列未验；本次限定范围通过也不宣告完整现场交付 |
 
 计划通过条件：范围/权限/来源绑定/隐私与预算前置/两处UI/失败降级及29组可执行，无未闭合实质问题。实际用例全部待实施，不运行DB/Page/DevTools/模型来“证明计划通过”；冻结文档后独立复审，问题由唯一作者接回修订，再定向复核。通过后只归档结论与待办，等待用户另行授权实施，不自动接模型或进入WP7。

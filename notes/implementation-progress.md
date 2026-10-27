@@ -3007,3 +3007,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 报告明确既有约束的实施含义：共享原op核对按持久kind/目标鉴权，PATIENT_NOTE不附加简报开关权限；无备注golden验证零调用/事实回退，其余有调用条件的样例才核对真实返回/usage。另确认网络等待前后来源/权限、语义校验边界及真实数据双重拒绝，无需扩大为队列/租约或公共平台。
 - 独立者停写后根仅接回报告、计划头部/路线最新入口和本主记录归档，已审正文固定于`7a7591a`不变；本轮没有编码/DDL、后端/DB/Page/DevTools/真实模型运行或密钥费用操作。29组仍待实施；计划PASS不等于本地实现/真实模型/现场验收。
 - DeepSeek/deepseek-flash已定，预算数值/币种及保守预留可用性、独立凭证、当次人工虚构样例次数/总额授权仍待就绪，缺失则零真实调用；真实客户及其派生值继续禁止出站。后续可另行授权本地实施，外部未齐不能报完整WP4.2 PASS；不push/部署/试用、不勾历史任务/dashboard。
+
+### WP4.2按用户纠正改为provider可配置，待定向复审（2026-10-27）
+
+- 用户明确不能绑定DeepSeek，应通过配置文件设置provider/BaseURL/model/api_key。根接回文档写入，起点`a5b2040`/clean，修[子计划v0.2](../docs/superpowers/plans/2026-10-27-dental-ai-summary.md)及路线；DeepSeek仅示例，首期一个Chat Completions兼容客户端，不预建厂商路由平台，不承诺跨协议只改URL。
+- 通用`loopbase.ai.provider/base-url/model/api-key`及本期必要能力配置，替代口头DeepSeek专属Key字段；不给其他provider自动复用旧字段。启动加载整套配置、同请求不串URL/key，能力差异不强发DeepSeek字段；地址校验/禁重定向、来源含非秘密配置指纹、原op/旧结果及换provider不清日预算/旧预留纳入原H02/H08/H11/C04/E01/E02，29组编号不新增。
+- 真实客户及其派生值对任何provider继续禁止出站；预算/对应凭证/当次调用授权仍未齐则零调用，一家通过不当全部provider通过。未读写实际密钥文件、无应用/DDL/后端/DB/Page/DevTools/API/费用操作；旧v0.1报告保留历史结论，v0.2待原非作者独立定向复核。冻结后根停写，不push/部署或进入实现。
