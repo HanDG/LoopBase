@@ -20,6 +20,8 @@
 
 2026-10-29 WP7.1增量：用户确认已有云主机，指定参考SAP项目的`deploy-to-aliyun.ps1`；[子计划v0.2§2.1](2026-10-28-dental-workflow-readiness.md#21-已确认云主机参考及loopbase隔离方案)已只读提取ECS/SSH/Compose配置，规定LoopBase独立命名/目录/DB/卷/候选端口、HTTPS与备份边界，现场环境未验证，不执行源脚本或部署。前次独立复审被用量限制中断，无最终PASS；修订后继续原非作者独立复审。24组仍待执行，本轮仅计划。
 
+2026-10-29 WP7.1首审修订：v0.2已获[独立计划首审](../../../notes/2026-10-28-wp7-1-plan-independent-review.md)，唯一P2为普通业务幂等重放被统一误写为只读核对；[v0.3](2026-10-28-dental-workflow-readiness.md)已区分用户明确核对后的既有同op同载荷重放、已知成功只GET、AI/资料旧pending专用只读三类，待原非作者定向复核。云参考及其他范围无实质新增问题；未开发/部署，不记计划PASS或任务完成。
+
 - 业务范围：[2026-10-08 需求稿](../../../notes/2026-10-08-business-requirements.md)已确认规则；页面输入：[UI/UX 设计](../../../notes/2026-10-09-business-design.md)及[原型 v0.6 验收](../../../notes/2026-10-09-ui-flow-walkthrough.md)。原型只证明本地交互，生产功能仍未实现。
 - 已通过身份基线 v19.1、内核基线 v19、身份切片计划 v3.1 保留；本期差异以[补充契约 v0.3](../specs/2026-10-09-dental-business-contract.md)为依据。[独立复审记录](../../../notes/2026-10-10-dental-calibration-independent-review.md)保留 R1–R3、v0.2 未通过及 v0.3 Astra/Sol 设计级 PASS；未列出的既有不变量继续有效。
 - 起始提交 `e6af089`，现有未提交改动保留。当前只有 identity 代码及 V1–V3 身份迁移；工作台仍占位，本期业务仅有独立原型，不假设已有 ledger、outbound 或 memory 实现。

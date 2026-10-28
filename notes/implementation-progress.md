@@ -3066,3 +3066,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户回复已有云服务器，随后指定只读参考`D:\Project\sap-aura\sap-suite-delivery\scripts\deploy-to-aliyun.ps1`。[子计划v0.2§2.1](../docs/superpowers/plans/2026-10-28-dental-workflow-readiness.md#21-已确认云主机参考及loopbase隔离方案)记录来源SHA256与非凭证配置：ECS/SSH、bash/Compose、独立项目发布方法。具体Linux发行版、实时端口/资源、HTTPS域名及备份现场条件仍未验证。
 - LoopBase候选独立`/opt/loopbase`/Compose `loopbase`/私有PG/loopback端口18090，均先查占用；明确不得碰SAP目录/项目/卷/网关端口，不沿用其他项目env/凭证/自动接受主机key、先down/失败仍成功等做法。备份同机不等于异机，回退须校对schema和截点后账务，不自动覆盖源库。H02/E01扩充这些判定，仍24组。
 - 本轮只读指定外项目脚本，不读其环境/密钥、不执行/改动它、不连接云主机或部署。仅本仓三份计划/进度文档改动；文档校验后冻结，停写并交原非作者继续复审。计划通过后才可另行交接开发；不push/部署/启动试用、不勾历史计划/dashboard，真实客户出站及其他外部边界不变。
+
+### WP7.1独立计划首审与唯一P2修订，待定向复核（2026-10-29）
+
+- 原非作者`/root/wp71_plan_independent`按Codex/gpt-6-astra/xhigh复审冻结`312e6c1`，报告[首审待修订](2026-10-28-wp7-1-plan-independent-review.md)：唯一P2-1，普通业务未知提交被统一写为只读核对，与WP5.2§6.2及既有兑换/预约同op同载荷POST幂等重放协议冲突。其余范围含云隔离/备份/配置未发现实质P1/P2/P3。24编号/21需求行/17本地文件链接校验通过，非产品测试。
+- 独立者落盘报告并停写，根接回后只修[v0.3§3及C04/U03](../docs/superpowers/plans/2026-10-28-dental-workflow-readiness.md)：普通业务重进不自动提交，验证当前归属且用户明确核对才原op同载荷重放，再GET；已提交不得重复，原未提交可按原规则至多执行一次；已知写成功后只GET；AI及旧资料pending沿原专用只读契约，不以未匹配证明未提交。无新端点或产品改动。
+- 将首审报告连同修订文档冻结后再次停写，交同非作者定向复核；未获最终结论前保持计划待复核、不派发开发。24组均待执行，不push/SSH/部署/付费/试用、不修改历史任务checkbox/dashboard。
