@@ -1,6 +1,6 @@
 # WP7.1：全流程与恢复收口实施子计划及验收用例
 
-日期：2026-10-28；修订：2026-10-29。版本：v0.3。状态：**独立首审唯一P2已按意见修订，待原非作者定向复核，全部新增用例待执行；本轮只写计划，不开发、部署或启动试用。** 起点 `c44f554` / main / clean；v0.1冻结`91d917f`复审因用量限制中断，未记PASS；v0.2冻结`312e6c1`由非作者`/root/wp71_plan_independent`以Codex/Astra/xhigh继续复审，发现普通业务幂等重放被误写为统一只读恢复，详见[独立报告](../../../notes/2026-10-28-wp7-1-plan-independent-review.md)。v0.3仅修正此处协议和用例，不重写既有业务恢复机制。根为唯一计划写入者，实际模型ID未取得，不补造，不兼任独立验收者或产品经理；实施工具/模型/负责人待实施交接明确。
+日期：2026-10-28；修订/归档：2026-10-29。版本：v0.3。状态：**独立计划最终PASS，唯一P2已闭合，无剩余实质P1/P2/P3；24组新增用例全部待执行，本轮未开发、部署或启动试用。** 起点 `c44f554` / main / clean；v0.1冻结`91d917f`复审因用量限制中断，未记PASS；v0.2冻结`312e6c1`首审发现普通业务幂等重放被误写为统一只读恢复。v0.3冻结`643a64ec19956c5e41327bbac13484f31700bf77`、归档前文件SHA256 `106b11ac8e3119e644d995011fc0ebc8893ac502aea94eafa20e9561b1e143c3`，经原非作者`/root/wp71_plan_independent`以Codex/gpt-6-astra/xhigh定向复核最终PASS，详见[独立报告末节](../../../notes/2026-10-28-wp7-1-plan-independent-review.md)。归档只同步头部与状态，以下已审正文不变，不重写既有业务恢复机制。根为唯一计划/归档写入者，实际模型ID未取得，不补造，不兼任独立验收者或产品经理；实施工具/模型/负责人待实施交接明确。计划PASS不等于实现验收、云现场就绪或部署授权。
 
 依据：[校准路线C2/C2.1/C5](2026-09-06-business-path-to-gate-one.md)、[已确认轻量化反馈§0](../../../notes/2026-10-26-direction-review-and-lightweight-route.md)、[业务需求§9–10](../../../notes/2026-10-08-business-requirements.md)、[UI/UX](../../../notes/2026-10-09-business-design.md)、[补充契约v0.3](../specs/2026-10-09-dental-business-contract.md)、[协作规则](2026-09-07-agent-development-workflow.md)、[实际进度](../../../notes/implementation-progress.md)。旧T22–T25、原五工序/4周第一关不恢复。
 

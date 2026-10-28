@@ -22,6 +22,8 @@
 
 2026-10-29 WP7.1首审修订：v0.2已获[独立计划首审](../../../notes/2026-10-28-wp7-1-plan-independent-review.md)，唯一P2为普通业务幂等重放被统一误写为只读核对；[v0.3](2026-10-28-dental-workflow-readiness.md)已区分用户明确核对后的既有同op同载荷重放、已知成功只GET、AI/资料旧pending专用只读三类，待原非作者定向复核。云参考及其他范围无实质新增问题；未开发/部署，不记计划PASS或任务完成。
 
+2026-10-29 WP7.1最终计划入口：[v0.3子计划](2026-10-28-dental-workflow-readiness.md)冻结`643a64e`已获[原非作者Astra/xhigh独立定向最终PASS](../../../notes/2026-10-28-wp7-1-plan-independent-review.md)，唯一P2-1闭合，无剩余实质P1/P2/P3。云主机参考/隔离范围、需求21行与24组可判定用例完整；24组仍待实施执行。下一步可另行交接P1–P6本地就绪开发，现场核验和实际部署按明确授权/真实前置另行处理；不将计划PASS写为WP7.1实施完成、试用或生产GO。
+
 - 业务范围：[2026-10-08 需求稿](../../../notes/2026-10-08-business-requirements.md)已确认规则；页面输入：[UI/UX 设计](../../../notes/2026-10-09-business-design.md)及[原型 v0.6 验收](../../../notes/2026-10-09-ui-flow-walkthrough.md)。原型只证明本地交互，生产功能仍未实现。
 - 已通过身份基线 v19.1、内核基线 v19、身份切片计划 v3.1 保留；本期差异以[补充契约 v0.3](../specs/2026-10-09-dental-business-contract.md)为依据。[独立复审记录](../../../notes/2026-10-10-dental-calibration-independent-review.md)保留 R1–R3、v0.2 未通过及 v0.3 Astra/Sol 设计级 PASS；未列出的既有不变量继续有效。
 - 起始提交 `e6af089`，现有未提交改动保留。当前只有 identity 代码及 V1–V3 身份迁移；工作台仍占位，本期业务仅有独立原型，不假设已有 ledger、outbound 或 memory 实现。
