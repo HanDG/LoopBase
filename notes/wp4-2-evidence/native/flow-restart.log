@@ -1,0 +1,2 @@
+PASS owned synthetic DB, 14 original fact tables plus derived/accounting table: before captured
+PASS owned synthetic DB, 14 original fact tables plus derived/accounting table: after equals before

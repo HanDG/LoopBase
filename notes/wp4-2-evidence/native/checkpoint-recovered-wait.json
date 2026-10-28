@@ -1,0 +1,80 @@
+{
+  "calls": [
+    {
+      "id": "1",
+      "kind": "PATIENT_NOTE",
+      "state": "READY",
+      "reason": null,
+      "actor_id": "1",
+      "deadline": "2026-10-27 23:05:46.133942+00",
+      "actor_role": "OWNER",
+      "patient_id": "1",
+      "source_hash": "07eca95bf46d31a44d675fa5fb5a7c0a39b51bb69bc0537cf031ddff8459f3a2",
+      "operation_id": "mvran5tv_gnnezvai8jj_x7lt5n5lsgl",
+      "settled_cost": "0.000600000000",
+      "reserved_cost": "2.008192000000"
+    },
+    {
+      "id": "2",
+      "kind": "PATIENT_NOTE",
+      "state": "READY",
+      "reason": null,
+      "actor_id": "1",
+      "deadline": "2026-10-28 04:17:53.084287+00",
+      "actor_role": "OWNER",
+      "patient_id": "1",
+      "source_hash": "b8fb9f74d6e2489def7236bac07484186543d7efbd047a2f43b1ded25de4ccf0",
+      "operation_id": "mvrlsjmb_okcaym6m11b_7pqrh8yy79p",
+      "settled_cost": "0.000600000000",
+      "reserved_cost": "2.008192000000"
+    },
+    {
+      "id": "3",
+      "kind": "PATIENT_NOTE",
+      "state": "READY",
+      "reason": null,
+      "actor_id": "1",
+      "deadline": "2026-10-28 04:29:35.411324+00",
+      "actor_role": "OWNER",
+      "patient_id": "2",
+      "source_hash": "34751e161f5ab2c0ab0cb1ab70f72c6f642b74ac262a3e2078252b2013dd4a53",
+      "operation_id": "mvrm7lkn_9mgiw01kf37_hjm36v67j67",
+      "settled_cost": "0.000600000000",
+      "reserved_cost": "2.008192000000"
+    },
+    {
+      "id": "4",
+      "kind": "PATIENT_NOTE",
+      "state": "READY",
+      "reason": null,
+      "actor_id": "1",
+      "deadline": "2026-10-28 04:36:56.234008+00",
+      "actor_role": "OWNER",
+      "patient_id": "2",
+      "source_hash": "34751e161f5ab2c0ab0cb1ab70f72c6f642b74ac262a3e2078252b2013dd4a53",
+      "operation_id": "mvrmh1oz_rm79sl1qsd_hkkjs0n4e0t",
+      "settled_cost": "0.000600000000",
+      "reserved_cost": "2.008192000000"
+    }
+  ],
+  "patients": [
+    {
+      "id": "1",
+      "name": "人工虚构甲",
+      "note": "先了解价格，回去考虑 [测试等待]",
+      "contact_date": "2026-10-28",
+      "contact_version": "1"
+    },
+    {
+      "id": "2",
+      "name": "人工虚构乙",
+      "note": "未接通，尚未决定。先了解服务后再联系。[测试等待]",
+      "contact_date": "2026-11-02",
+      "contact_version": "2"
+    }
+  ],
+  "settings": [],
+  "appointments": 0,
+  "historyCount": 3,
+  "pointEntries": 0
+}

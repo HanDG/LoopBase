@@ -1,5 +1,5 @@
 {
-  "jarSha256": "dba7c440048e9815be1040100acfd1fb20c4b1715fdb9b3db66e4429f7bdd9c1",
+  "jarSha256": "ed0bbf3cdd5db62b847cb3d1ea2ad149047282083b763ef6ad5ec95d553a97a7",
   "classes": [
     {
       "path": "com/loopbase/assistant/CompatibleTextOrganizer$LimitedBody.class",
@@ -207,7 +207,7 @@
     },
     {
       "path": "com/loopbase/kernel/briefing/SummaryOutput.class",
-      "sha256": "5634817335898d43079c74c543e008a51aede69f49d99849e4157a524c125075"
+      "sha256": "682ed879c78e5c7488920c50432534e1bee0336a95b1fdaf8624434dd80dba22"
     },
     {
       "path": "com/loopbase/kernel/briefing/SummarySource$Snapshot.class",
@@ -780,11 +780,12 @@
   ],
   "uiCopyDifferences": [],
   "uiRuntimeVerified": false,
-  "processId": "121042",
+  "processId": "131633",
   "uiCopyMatchesCurrentSource": true,
   "realProviderCalls": 0,
   "database": "loopbase_wp42_20261028",
   "migrations": 12,
   "applicationTables": 34,
-  "status": "BACKEND_MATCHES; FINAL_UI_PENDING_UNLOCK"
+  "status": "CURRENT_PACKAGE_AND_COPY_VERIFIED; UI_OBSERVATIONS_IN_SESSION_AND_FLOW",
+  "runtimeOrganizer": "production adapter; DATABASE privacy refusal"
 }

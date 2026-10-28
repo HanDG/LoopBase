@@ -1,0 +1,219 @@
+[ {
+  "id" : "price",
+  "artificialOnly" : true,
+  "facts" : {
+    "N1" : {
+      "label" : "备注原话",
+      "value" : "只想先了解价格，还没决定；回去考虑。"
+    }
+  },
+  "result" : {
+    "state" : "READY",
+    "reason" : null,
+    "message" : "AI整理，原记录为准",
+    "sourceHash" : "a6836369749b90a7bfb733371b4dfca91c114f7c6b3bb34050acab8ec14424ea",
+    "sourceAsOf" : "2026-10-28 12:12:24.287584+08",
+    "simulated" : false,
+    "canGenerate" : true,
+    "operationId" : "live_wp42_20261028_price",
+    "result" : {
+      "summary" : "记录显示只想先了解价格，还没决定；回去考虑。，建议仅供人工查看或考虑联络。",
+      "sourceRefs" : [ "N1" ],
+      "evidenceQuotes" : [ {
+        "sourceRef" : "N1",
+        "quote" : "只想先了解价格，还没决定；回去考虑。"
+      } ],
+      "sources" : [ {
+        "id" : "N1",
+        "label" : "人工夹具原文",
+        "url" : "/pages/briefing/briefing"
+      } ]
+    },
+    "generatedAt" : "2026-10-28 12:12:24.310546"
+  }
+}, {
+  "id" : "missed",
+  "artificialOnly" : true,
+  "facts" : {
+    "N1" : {
+      "label" : "备注原话",
+      "value" : "电话未接通，尚未联系上。"
+    }
+  },
+  "result" : {
+    "state" : "READY",
+    "reason" : null,
+    "message" : "AI整理，原记录为准",
+    "sourceHash" : "051b3ade629bee7e1c586a5007e0ebd46151d2f78b212de9335da9152ee2a01f",
+    "sourceAsOf" : "2026-10-28 12:12:25.111391+08",
+    "simulated" : false,
+    "canGenerate" : true,
+    "operationId" : "live_wp42_20261028_missed",
+    "result" : {
+      "summary" : "本次仅有电话未接通，尚未联系上。，记录显示电话未接通、尚未联系上。",
+      "sourceRefs" : [ "N1" ],
+      "evidenceQuotes" : [ {
+        "sourceRef" : "N1",
+        "quote" : "电话未接通，尚未联系上。"
+      } ],
+      "sources" : [ {
+        "id" : "N1",
+        "label" : "人工夹具原文",
+        "url" : "/pages/briefing/briefing"
+      } ]
+    },
+    "generatedAt" : "2026-10-28 12:12:25.125446"
+  }
+}, {
+  "id" : "empty",
+  "artificialOnly" : true,
+  "facts" : {
+    "N1" : {
+      "label" : "备注原话",
+      "value" : ""
+    }
+  },
+  "result" : {
+    "state" : "NOT_REQUESTED",
+    "reason" : "EMPTY",
+    "message" : "未填写情况，以下仅显示已有记录。",
+    "sourceHash" : "c573e261ea529a0d22b1ecd0f57837ec75aea7fa7a86dbfcf3f8a77f203de962",
+    "sourceAsOf" : "2026-10-28 12:12:25.172249+08",
+    "simulated" : false,
+    "canGenerate" : false
+  }
+}, {
+  "id" : "date",
+  "artificialOnly" : true,
+  "facts" : {
+    "N1" : {
+      "label" : "备注原话",
+      "value" : "先了解服务，约好到期再联系。"
+    },
+    "D1" : {
+      "label" : "约定联系日期",
+      "value" : "2026-11-02"
+    }
+  },
+  "result" : {
+    "state" : "UNAVAILABLE",
+    "reason" : "INVALID_OUTPUT",
+    "message" : "整理暂不可用，以下为已登记记录。",
+    "sourceHash" : "d18e133fd3984f312b46f827ae64fbb4edb4a92458257eaa5a841460711b78ae",
+    "sourceAsOf" : "2026-10-28 12:12:25.8957+08",
+    "simulated" : false,
+    "canGenerate" : true,
+    "operationId" : "live_wp42_20261028_date"
+  }
+}, {
+  "id" : "partial",
+  "artificialOnly" : true,
+  "facts" : {
+    "F1" : {
+      "label" : "申请数量",
+      "value" : "60"
+    },
+    "F2" : {
+      "label" : "已兑现数量",
+      "value" : "20"
+    },
+    "F3" : {
+      "label" : "申请尚余数量",
+      "value" : "40"
+    },
+    "C1" : {
+      "label" : "覆盖范围",
+      "value" : "仅本次从零编写人工样例，未查询消费数据。"
+    }
+  },
+  "result" : {
+    "state" : "READY",
+    "reason" : null,
+    "message" : "AI整理，原记录为准",
+    "sourceHash" : "983719c43ccf1c6e77b760ee5b63c656cf8c20add4d237a874500457ff80bb99",
+    "sourceAsOf" : "2026-10-28 12:12:26.885697+08",
+    "simulated" : false,
+    "canGenerate" : true,
+    "operationId" : "live_wp42_20261028_partial",
+    "result" : {
+      "items" : [ {
+        "factText" : "申请数量为60。",
+        "sourceRefs" : [ "F1" ],
+        "suggestion" : "可考虑查看原记录",
+        "sources" : [ {
+          "id" : "F1",
+          "label" : "人工夹具原文",
+          "url" : "/pages/briefing/briefing"
+        } ]
+      }, {
+        "factText" : "已兑现数量为20。",
+        "sourceRefs" : [ "F2" ],
+        "suggestion" : "可考虑查看原记录",
+        "sources" : [ {
+          "id" : "F2",
+          "label" : "人工夹具原文",
+          "url" : "/pages/briefing/briefing"
+        } ]
+      }, {
+        "factText" : "申请尚余数量为40；覆盖范围见仅本次从零编写人工样例，未查询消费数据。。",
+        "sourceRefs" : [ "F3", "C1" ],
+        "suggestion" : "可考虑查看原记录",
+        "sources" : [ {
+          "id" : "F3",
+          "label" : "人工夹具原文",
+          "url" : "/pages/briefing/briefing"
+        }, {
+          "id" : "C1",
+          "label" : "人工夹具原文",
+          "url" : "/pages/briefing/briefing"
+        } ]
+      } ]
+    },
+    "generatedAt" : "2026-10-28 12:12:26.898026"
+  }
+}, {
+  "id" : "unknown",
+  "artificialOnly" : true,
+  "facts" : {
+    "F1" : {
+      "label" : "已登记直接推荐人数",
+      "value" : "2"
+    },
+    "C1" : {
+      "label" : "覆盖范围",
+      "value" : "历史未全部补录，实际推荐日期未知；没有记录不等于从未发生。"
+    }
+  },
+  "result" : {
+    "state" : "READY",
+    "reason" : null,
+    "message" : "AI整理，原记录为准",
+    "sourceHash" : "93fc3a7d1cea0badc98cf870865bc51c289dd5d72cd76dca0082f7d396b8768f",
+    "sourceAsOf" : "2026-10-28 12:12:27.690239+08",
+    "simulated" : false,
+    "canGenerate" : true,
+    "operationId" : "live_wp42_20261028_unknown",
+    "result" : {
+      "items" : [ {
+        "factText" : "已登记直接推荐人数为2。",
+        "sourceRefs" : [ "F1" ],
+        "suggestion" : "可考虑查看原记录",
+        "sources" : [ {
+          "id" : "F1",
+          "label" : "人工夹具原文",
+          "url" : "/pages/briefing/briefing"
+        } ]
+      }, {
+        "factText" : "覆盖范围为历史未全部补录，实际推荐日期未知；没有记录不等于从未发生。。",
+        "sourceRefs" : [ "C1" ],
+        "suggestion" : "可考虑查看原记录",
+        "sources" : [ {
+          "id" : "C1",
+          "label" : "人工夹具原文",
+          "url" : "/pages/briefing/briefing"
+        } ]
+      } ]
+    },
+    "generatedAt" : "2026-10-28 12:12:27.703818"
+  }
+} ]

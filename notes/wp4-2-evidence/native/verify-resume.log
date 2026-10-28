@@ -1,0 +1,1 @@
+PASS current package / production classes / copied UI / production-only process. Runtime UI behavior is independently recorded in session.jsonl and flow.md; byte equality alone is not UI proof.

@@ -1,0 +1,42 @@
+[ {
+  "id" : "date",
+  "artificialOnly" : true,
+  "facts" : {
+    "N1" : {
+      "label" : "备注原话",
+      "value" : "先了解服务，约好到期再联系。"
+    },
+    "D1" : {
+      "label" : "约定联系日期",
+      "value" : "2026-11-02"
+    }
+  },
+  "result" : {
+    "state" : "READY",
+    "reason" : null,
+    "message" : "AI整理，原记录为准",
+    "sourceHash" : "d18e133fd3984f312b46f827ae64fbb4edb4a92458257eaa5a841460711b78ae",
+    "sourceAsOf" : "2026-10-28 12:32:43.593076+08",
+    "simulated" : false,
+    "canGenerate" : true,
+    "operationId" : "live_wp42_20261028_date_capture1",
+    "result" : {
+      "summary" : "客户先了解服务，约好到期再联系。联系日期记为2026-11-02。",
+      "sourceRefs" : [ "N1", "D1" ],
+      "evidenceQuotes" : [ {
+        "sourceRef" : "N1",
+        "quote" : "先了解服务，约好到期再联系。"
+      } ],
+      "sources" : [ {
+        "id" : "N1",
+        "label" : "人工夹具原文",
+        "url" : "/pages/briefing/briefing"
+      }, {
+        "id" : "D1",
+        "label" : "人工夹具原文",
+        "url" : "/pages/briefing/briefing"
+      } ]
+    },
+    "generatedAt" : "2026-10-28 12:17:39.669756"
+  }
+} ]

@@ -22,11 +22,14 @@ for file in (root/'miniapp').rglob('*'):
   relative=file.relative_to(root)
   if (project/relative).read_bytes()!=file.read_bytes():proof['uiCopyDifferences'].append(str(relative))
 pid=(owned/'server.pid').read_text().strip();command=Path('/proc',pid,'cmdline').read_bytes().replace(b'\0',b' ').decode()
-assert str(jar) in command and 'com.loopbase.evidence.Wp42Native' in command
+assert str(jar) in command and ' -jar ' in command
+assert 'com.loopbase.evidence.' not in command and '/fixture' not in command
 def sql(query):return subprocess.check_output(['docker','exec','loopbase-pg','psql','-U','loopbase','-d','loopbase_wp42_20261028','-qAtc',query],text=True).strip()
 assert sql('SELECT current_database()')=='loopbase_wp42_20261028'
 assert sql('SELECT max(version::int) FROM flyway_schema_history WHERE success')=='12'
 assert sql("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history'")=='34'
-proof.update({'processId':pid,'uiCopyMatchesCurrentSource':not proof['uiCopyDifferences'],'realProviderCalls':0,'database':'loopbase_wp42_20261028','migrations':12,'applicationTables':34,'status':'BACKEND_MATCHES; FINAL_UI_PENDING_UNLOCK'})
+assert not proof['uiCopyDifferences']
+assert sql("SELECT count(*) FROM pg_trigger WHERE tgname='wp42_native_final_fail'")=='0'
+proof.update({'processId':pid,'uiCopyMatchesCurrentSource':True,'realProviderCalls':0,'database':'loopbase_wp42_20261028','migrations':12,'applicationTables':34,'status':'CURRENT_PACKAGE_AND_COPY_VERIFIED; UI_OBSERVATIONS_IN_SESSION_AND_FLOW','runtimeOrganizer':'production adapter; DATABASE privacy refusal','uiRuntimeVerified':False})
 (out/'runtime-proof.json').write_text(json.dumps(proof,indent=2))
-print('PASS current built package / all production classes / isolated fixture equal owned runtime. Final UI source copy differs in',len(proof['uiCopyDifferences']),'files; final native UI NOT accepted.')
+print('PASS current package / production classes / copied UI / production-only process. Runtime UI behavior is independently recorded in session.jsonl and flow.md; byte equality alone is not UI proof.')

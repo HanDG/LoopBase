@@ -1,0 +1,3 @@
+NOTICE:  trigger "wp42_native_final_fail" for relation "clinic_ai_interpretation" does not exist, skipping
+NOTICE:  function wp42_native_final_fail() does not exist, skipping
+PASS owned native final-write fault enable ; no changes to original business tables

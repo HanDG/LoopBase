@@ -1,0 +1,6 @@
+{
+  "content" : "{\"summary\":\"客户{{N1}}，联系日期记为{{D1}}。\",\"sourceRefs\":[\"N1\",\"D1\"],\"evidenceQuotes\":[{\"sourceRef\":\"N1\",\"quote\":\"先了解服务，约好到期再联系。\"}]}",
+  "model" : "deepseek-flash",
+  "inputTokens" : 263,
+  "outputTokens" : 55
+}

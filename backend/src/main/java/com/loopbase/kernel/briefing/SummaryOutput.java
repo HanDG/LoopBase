@@ -47,6 +47,15 @@ public final class SummaryOutput {
             for(var quote:copy.path("evidenceQuotes")){String value=s.facts().path(quote.path("sourceRef").asText()).path("value").asText();((ObjectNode)quote).put("quote",value.substring(quote.path("start").asInt(),quote.path("end").asInt()));((ObjectNode)quote).remove(List.of("start","end"));}attach((ObjectNode)copy,s);
         }else for(var item:copy.path("items")){((ObjectNode)item).put("factText",replace(item.path("factText").asText(),s));attach((ObjectNode)item,s);}return copy;
     }
-    private String replace(String text,SummarySource.Snapshot s){Matcher m=TOKEN.matcher(text);StringBuffer out=new StringBuffer();while(m.find())m.appendReplacement(out,Matcher.quoteReplacement(s.facts().path(m.group(1)).path("value").asText()));m.appendTail(out);return out.toString();}
+    private String replace(String text,SummarySource.Snapshot s){
+        Matcher m=TOKEN.matcher(text);var out=new StringBuilder();int cursor=0;
+        while(m.find()){appendLiteral(out,text.substring(cursor,m.start()));out.append(s.facts().path(m.group(1)).path("value").asText());cursor=m.end();}
+        appendLiteral(out,text.substring(cursor));return out.toString();
+    }
+    private void appendLiteral(StringBuilder out,String literal){
+        // Drop only the model's joining separator; never rewrite punctuation inside original words.
+        if(!out.isEmpty()&&!literal.isEmpty()&&"。！？.!?".indexOf(out.charAt(out.length()-1))>=0&&"。，,；;".indexOf(literal.charAt(0))>=0)literal=literal.substring(1);
+        out.append(literal);
+    }
     private void attach(ObjectNode item,SummarySource.Snapshot s){var sources=json.createArrayNode();for(var ref:item.path("sourceRefs"))sources.add(s.references().path(ref.asText()));item.set("sources",sources);}
 }

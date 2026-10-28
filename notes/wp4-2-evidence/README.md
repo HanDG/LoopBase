@@ -1,5 +1,15 @@
 # WP4.2 implementation evidence
 
+## Current evidence (2026-10-28 continuation)
+
+This section supersedes the older pending-quota/locked-native checkpoint below. User authorized 10 real calls / 3 CNY (daily10), desktop unlocked. `full-backend-resume.log`, `full-resume-reports.json`, `resume-gate-report.log`: **901 / 37 reports / all 27 IT classes**, zero failures/errors/skips. `resume-focused*`: 57; `punctuation-red.log` is the presentation counterexample before fix. `component-resume.log` 149, `wp41-resume.log` 116 and `page-regressions-resume.log` passed.
+
+Native: [actual operation record](native/flow.md), screenshots 02–17, official `session.jsonl`, row/checkpoint checks `verify-flow.py` / `.log`, package/current copy proof `verify.py` / `verify-resume.log` / `runtime-proof.json`. `uiRuntimeVerified:false` deliberately means no VM byte-identity attestation; actual rendered/interactive observations are separately recorded. 390px measured; 320px and physical device unmeasured. Test-only final-write fault removed. Six native simulated rows, zero actual API calls.
+
+Real: [semantic review](live/semantic-review.md), `results.json`, `results-date-capture1.json`, `accounting.json`, `verify-real.py` / `.log`. Six real calls (five READY, one rejected), empty zero-call; successful date new-op retry and same-op replay retained. Conservative peak-rate ledger settlement0.006282 CNY, not invoice actual debit. `budget-blocked-*` retains old authorized1/1 refusal. All model inputs newly artificial; normal saved mode disabled. No further paid test needed. Fresh independent implementation acceptance pending.
+
+## Earlier checkpoint retained
+
 2026-10-28. Base `af55000`. Root Codex is the single implementation/evidence writer; actual model identifier unavailable. Approved plan v0.2, user authorized implementation, native DevTools and independent acceptance. Real LLM testing is authorized only for newly authored synthetic fixtures within the local env limits. Never print/copy credentials into evidence.
 
 HTTP/PostgreSQL, Page/WXML, official DevTools and real provider results are separate seams and evidence sets. Backend/DB/scripts run in Ubuntu-Hermes. The existing database-source privacy prohibition remains enforced for every provider.

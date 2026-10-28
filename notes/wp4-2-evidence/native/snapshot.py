@@ -7,7 +7,8 @@ def sql(q):
 assert sql('SELECT current_database()')=='loopbase_wp42_20261028'
 tables=['clinic_patient','patient_history','patient_operation','clinic_point_setting','briefing_setting_operation','point_account','point_entry','point_operation','point_exchange_request','point_redemption','clinic_appointment','appointment_operation','visit_plan','visit_plan_step','clinic_ai_interpretation']
 snapshot={t:json.loads(sql("SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb)::text FROM (SELECT * FROM "+t+" ORDER BY 1,2) t")) for t in tables}
-assert len(snapshot['clinic_patient'])==1 and snapshot['clinic_patient'][0]['name']=='人工虚构甲'
+assert snapshot['clinic_patient'] and all(p['name'].startswith('人工虚构') for p in snapshot['clinic_patient'])
+assert any(p['name']=='人工虚构甲' for p in snapshot['clinic_patient'])
 assert sys.argv[1] in {'before','after'}
 (out/('snapshot-'+sys.argv[1]+'.json')).write_text(json.dumps(snapshot,ensure_ascii=False,indent=2))
 if sys.argv[1]=='after':assert snapshot==json.loads((out/'snapshot-before.json').read_text())

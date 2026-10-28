@@ -22,7 +22,7 @@ public class SyntheticOrganizer implements TextOrganizer {
         if(failure!=null)throw new Failure(failure);
         String note=input.facts().path("N1").path("value").asText();
         if(note.contains("[测试失败]"))throw new Failure("PROVIDER_UNKNOWN");
-        if(note.contains("[测试等待]"))try{Thread.sleep(1800);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new Failure("PROVIDER_UNKNOWN");}
+        if(note.contains("[测试等待]"))try{Thread.sleep(8000);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new Failure("PROVIDER_UNKNOWN");}
         var result=json.createObjectNode();
         if(input.kind().equals("PATIENT_NOTE")){
             result.put("summary","备注提到：{{N1}}。可考虑查看原记录。");result.putArray("sourceRefs").add("N1");

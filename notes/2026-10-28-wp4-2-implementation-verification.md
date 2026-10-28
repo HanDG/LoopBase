@@ -1,5 +1,18 @@
 # WP4.2 implementation verification
 
+## Current continuation checkpoint (supersedes pending statements below)
+
+2026-10-28: user authorized max 10 real calls / 3 CNY and unlocked the desktop. Implementation, current-source automated checks and native D01–D03 flows are now complete within the stated local boundaries; **independent implementation acceptance is still pending**. Earlier checkpoint below is chronological evidence, not current quota/native status.
+
+- [Final resumed full gate](wp4-2-evidence/full-backend-resume.log): **901 tests / 37 reports / all 27 concrete IT classes**, zero failures/errors/skips; [counts](wp4-2-evidence/full-resume-reports.json). Added punctuation regression first failed, then passed; focused 57 passed. Current Component/Page 149, WP4.1 116 and affected caller/T7/T10 wrappers passed again.
+- [Actual native flows](wp4-2-evidence/native/flow.md): owner save, validation/empty, cancel waiting/original-op recovery, stale source/long original, final-write 500/restart recovery, owner/dentist scope and briefing/Point permissions, production adapter privacy refusal. Screenshots 02–17 and official CLI audit retained. 390px measured; 320px/physical device unmeasured. No setData/page-method/token injection as UI proof. Six simulated native rows are unrelated to real spend.
+- [Real artificial semantic review](wp4-2-evidence/live/semantic-review.md): six-case coverage, **6 real calls**, five READY / one refused, empty zero-call; explicit date retry passed, same-op replay made no new calls. Conservative peak-rate ledger settlement **0.006282 CNY**, not provider invoice actual debit. Within authorized 10/3 cap and daily10. Ordinary saved mode disabled; no real customer/derived data outbound.
+- Default production process now runs without fixture classpath and rejects DATABASE before provider I/O; no native real calls. Source/jar/VM evidence are distinguished. Business facts unchanged by cancellation, fault recovery and privacy switch; unknown reservation retained.
+
+29-group mapping: H01–H12 and C01–C04 retain the HTTP/PG evidence below; U01–U06/R01 use current 149/116/wrapper plus 901 gate. D01–D03 now use actual flow record; E01/E02 now use real fixed artificial cases and semantic review, replacing earlier BUDGET-only coverage. E03 remains external/unreleased. Await fresh non-author Astra implementation acceptance; plan PASS is not reused. No old plan/dashboard checkbox, push or production change.
+
+## Earlier checkpoint retained
+
 2026-10-28. **In progress; no independent implementation acceptance or full Task PASS.** Root Codex is the sole code/evidence writer, actual model identifier unavailable. Base `af55000`, main; authority is approved v0.2 [subplan](../docs/superpowers/plans/2026-10-27-dental-ai-summary.md). Plan review is not implementation review.
 
 ## Delivered scope

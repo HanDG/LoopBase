@@ -1,0 +1,26 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-10-28T12:32:33.090+08:00  INFO 128032 --- [loopbase] [           main] com.loopbase.evidence.Wp42Live           : Starting Wp42Live using Java 17.0.20.1 with PID 128032 (/tmp/loopbase-wp42-live-20261028/fixture started by hermes in /mnt/d/Project/LoopBase)
+2026-10-28T12:32:33.094+08:00  INFO 128032 --- [loopbase] [           main] com.loopbase.evidence.Wp42Live           : The following 1 profile is active: "wp42-live-artificial-only"
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-10-28T12:32:35.250+08:00  INFO 128032 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-28T12:32:35.512+08:00  INFO 128032 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-28T12:32:35.612+08:00  INFO 128032 --- [loopbase] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55432/loopbase_wp42_live_20261028 (PostgreSQL 16.14)
+2026-10-28T12:32:35.730+08:00  INFO 128032 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.072s)
+2026-10-28T12:32:35.774+08:00  INFO 128032 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 12
+2026-10-28T12:32:35.778+08:00  INFO 128032 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-28T12:32:36.998+08:00  INFO 128032 --- [loopbase] [           main] com.loopbase.evidence.Wp42Live           : Started Wp42Live in 4.52 seconds (process running for 5.021)
+Artificial-only runner finished; inspect results and accounting. This is not automatic semantic acceptance.
+2026-10-28T12:32:37.888+08:00  INFO 128032 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-10-28T12:32:37.892+08:00  INFO 128032 --- [loopbase] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
