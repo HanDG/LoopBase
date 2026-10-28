@@ -16,6 +16,8 @@
 
 ## C1. 依据、实际状态与变更作用域
 
+2026-10-28 WP7.1最新入口：WP4.2已获[全新非作者Astra/xhigh独立实现限定范围Task PASS](../../../notes/2026-10-28-wp4-2-implementation-independent-review.md)，最终归档`c44f554`；当前实际V12/34表。已展开[WP7.1实施子计划与24组验收](2026-10-28-dental-workflow-readiness.md)，**待独立计划复审，未实施/部署/试用**。复用需求§9全部21行及既有证据，仅补配置安全、关键组合/重启与隔离备份恢复；部署目标待定，公众号/真机/真实手机号及真实客户AI边界不因前Task本地通过而解除。上方旧入口保留历史，最新状态以主记录为准。
+
 - 业务范围：[2026-10-08 需求稿](../../../notes/2026-10-08-business-requirements.md)已确认规则；页面输入：[UI/UX 设计](../../../notes/2026-10-09-business-design.md)及[原型 v0.6 验收](../../../notes/2026-10-09-ui-flow-walkthrough.md)。原型只证明本地交互，生产功能仍未实现。
 - 已通过身份基线 v19.1、内核基线 v19、身份切片计划 v3.1 保留；本期差异以[补充契约 v0.3](../specs/2026-10-09-dental-business-contract.md)为依据。[独立复审记录](../../../notes/2026-10-10-dental-calibration-independent-review.md)保留 R1–R3、v0.2 未通过及 v0.3 Astra/Sol 设计级 PASS；未列出的既有不变量继续有效。
 - 起始提交 `e6af089`，现有未提交改动保留。当前只有 identity 代码及 V1–V3 身份迁移；工作台仍占位，本期业务仅有独立原型，不假设已有 ledger、outbound 或 memory 实现。
