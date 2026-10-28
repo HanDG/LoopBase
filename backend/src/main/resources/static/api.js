@@ -14,7 +14,9 @@ async function api(path, options = {}) {
   if (auth && token) {
     headers.Authorization = 'Bearer ' + token;
   }
-  const res = await fetch(path, {
+  // Keep PC pages inside the approved reverse-proxy prefix without changing root deployments.
+  const prefix = typeof location !== 'undefined' && location.pathname?.startsWith('/loopbase/') ? '/loopbase' : '';
+  const res = await fetch(path.startsWith('/api/') ? prefix + path : path, {
     method: options.method || 'GET',
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined

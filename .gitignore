@@ -3,6 +3,7 @@
 /scripts/plan-dashboard.py
 /scripts/test_plan_dashboard.py
 /scripts/__pycache__/
+/deploy/__pycache__/
 /dash-light-full.png
 /.playwright-mcp/
 /.claude/settings.local.json

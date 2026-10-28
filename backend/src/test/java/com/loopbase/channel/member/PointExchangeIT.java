@@ -80,6 +80,29 @@ class PointExchangeIT extends AbstractPostgresIT {
     }
     Customer customer(){return customer("13800009001","张三","clinic-a");}
     Customer funded(){var a=customer();adjust(a,"100","ADD");return a;}
+    @Test void dayFlowKeepsEndedCorrectionSeparateFromNewRequestAndNotifications() throws Exception {
+        var a=funded();var old=apply(a,"60");
+        amount(balance(a),"100","0","60");
+        var redemption=redeem(a,old,"20");amount(balance(a),"80","20","40");
+        cancel(a,request(a,old.path("id").asText()));
+        assertEquals("80",balance(a).path("balance").asText());
+        var next=apply(a,"30");var body=correctionForm(redemption,"10");
+        String path="/api/clinic/redemptions/"+redemption.path("id").asText()+"/corrections";
+        post(path,owner,body);post(path,owner,body);
+        amount(balance(a),"90","0","30");
+        assertEquals(next.path("id"),balance(a).path("activeRequest").path("id"));
+        var ended=request(a,old.path("id").asText());
+        assertEquals("ENDED",ended.path("state").asText());
+        assertEquals("10",ended.path("redeemed").asText());
+        assertEquals("0",ended.path("pending").asText());
+        assertEquals("1",get("/api/clinic/exchange-context",owner).path("openCount").asText());
+        var messages=get("/api/member/notices",a.token()).path("items");
+        assertEquals(4,messages.size());
+        assertEquals(6,get("/api/clinic/notices",owner).path("items").size());
+        String before=facts();get("/api/clinic/notices",owner);request(a,old.path("id").asText());
+        assertEquals(before,facts());
+        assertFalse(messages.toString().contains("13911112222"));
+    }
     JsonNode adjust(Customer a,String amount,String direction){return post("/api/clinic/patients/"+a.patient()+"/point-adjustments",owner,form("operationId",op(),"direction",direction,"points",amount,"reason","内部李四13911112222消费888元"));}
     JsonNode apply(Customer a,String points){return post("/api/member/exchange-requests",a.token(),form("operationId",op(),"points",points,"preferredMethod","WECHAT"));}
     JsonNode request(Customer a,String id){return get("/api/member/exchange-requests/"+id,a.token());}

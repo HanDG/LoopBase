@@ -1,0 +1,1 @@
+{"backup": "/tmp/loopbase-wp71-backup-20261029/backup-20261028T222709Z-dc58400d.dump", "database": "loopbase_wp71_20261029", "containerId": "11a96eaf1dc95efcd369571e3ebe3dc9126be9a3f3f0b9155a0f61d53f4f6e50", "sha256": "d445884a790eb46c93744e6fd617e52e2206832eaba1bd8e264871e4c0e93f40", "bytes": 156699, "toolVersion": "pg_dump (PostgreSQL) 16.14"}

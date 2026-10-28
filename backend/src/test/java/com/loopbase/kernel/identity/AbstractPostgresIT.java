@@ -24,10 +24,12 @@ import org.springframework.test.context.DynamicPropertySource;
  * compose 端口 55432）。{@link Flyway} 实例开启 clean 仅供测试库取证 clean→migrate 重放；
  * 开发库 loopbase 不经过本类。
  */
+@org.springframework.test.context.ActiveProfiles("local")
 public abstract class AbstractPostgresIT {
     // Cached test contexts must not dispatch another test's queue; notification IT drives tick explicitly.
     @DynamicPropertySource
     static void deterministicDispatch(DynamicPropertyRegistry properties) {
+        properties.add("loopbase.wechat.mode", () -> "fake");
         properties.add("loopbase.notifications.scheduled", () -> false);
         // Several isolated DevTools servers remain running; cached contexts must not each reserve ten idle slots.
         properties.add("spring.datasource.hikari.minimum-idle", () -> 0);

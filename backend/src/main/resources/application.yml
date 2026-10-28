@@ -21,7 +21,7 @@ server:
 
 loopbase:
   wechat:
-    mode: fake
+    mode: real
     appid: ""             # 空占位：本机 loopbase-local.env 或环境变量覆盖（T16 接真）
     secret: ""
   admin:

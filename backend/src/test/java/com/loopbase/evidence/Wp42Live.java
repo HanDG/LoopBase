@@ -28,7 +28,7 @@ public class Wp42Live {
         new Example("unknown","BRIEFING",null,null));
     public static void main(String[] args) throws Exception {
         if(!Set.of("all","date").contains(CASE)||!Set.of("first","capture1","retry1","retry2").contains(ATTEMPT)||CASE.equals("all")&&!ATTEMPT.equals("first"))throw new IllegalArgumentException("Only the approved fixed cases can run");
-        var app=new SpringApplication(LoopBaseApplication.class,Fixture.class);app.setWebApplicationType(org.springframework.boot.WebApplicationType.NONE);app.setAdditionalProfiles("wp42-live-artificial-only");
+        var app=new SpringApplication(LoopBaseApplication.class,Fixture.class);app.setWebApplicationType(org.springframework.boot.WebApplicationType.NONE);app.setAdditionalProfiles("local","wp42-live-artificial-only");
         try(var context=app.run(args)){
             var db=context.getBean(JdbcTemplate.class);var settings=context.getBean(AiSettings.class);
             // Guard both the billing identity and the empty, separately provisioned test database.

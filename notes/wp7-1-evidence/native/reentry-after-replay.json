@@ -1,0 +1,16 @@
+{
+  "replay": [
+    {
+      "path": "/api/clinic/patients/1/point-adjustments",
+      "operationId": "mvsp07vl_cyled8hr88_kwyz31rd3q",
+      "status": 200
+    }
+  ],
+  "facts": {
+    "state": "PENDING",
+    "balance": "100",
+    "entries": 1,
+    "notices": 1,
+    "operations": 1
+  }
+}

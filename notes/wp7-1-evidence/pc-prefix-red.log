@@ -1,0 +1,14 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ '/api/me'
+- '/loopbase/api/me'
+
+    at /mnt/d/Project/LoopBase/notes/wp7-1-evidence/pc-prefix-check.cjs:11:42 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '/api/me',
+  expected: '/loopbase/api/me',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

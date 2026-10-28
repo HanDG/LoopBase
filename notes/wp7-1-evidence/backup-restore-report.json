@@ -1,0 +1,154 @@
+{
+  "tables": {
+    "admin_audit": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "appointment_operation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "appointment_reminder": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "briefing_setting_operation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "business_notice": {
+      "rows": 2,
+      "sha256": "a2a365685f81c58dd44b7bb100004de8c735985bafc5dedb98f4b0e005be7429"
+    },
+    "clinic_ai_interpretation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "clinic_appointment": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "clinic_opening": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "clinic_patient": {
+      "rows": 1,
+      "sha256": "44facbe300ef631b48678a18be1be0d3d2edf5f7db0edc16dd75d7400249e00f"
+    },
+    "clinic_point_setting": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "flyway_schema_history": {
+      "rows": 12,
+      "sha256": "fed2a0b286abb633425638a6a01bdb6a021ec6d2f15596beace32b811e5d69d3"
+    },
+    "identity": {
+      "rows": 3,
+      "sha256": "d6f98451703a56b901e425f86e3cc78e60c4b1ec0bc2b6f23884e31888ba62c7"
+    },
+    "invitation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "login_confirmation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "member_authorization": {
+      "rows": 1,
+      "sha256": "4460b1a4cd15406501282eecb820b32f4d4855084e7d61c2d1ef08e12affea1b"
+    },
+    "member_operation": {
+      "rows": 2,
+      "sha256": "1dae9f50752aae22471a463555454db3abae13388774f6226814413661623e3c"
+    },
+    "member_patient_link": {
+      "rows": 1,
+      "sha256": "fa44caa54691dd3bf2c08a06d1354ac56a5d39ef9244a32e6cb09ec9b39d4a55"
+    },
+    "notice_action": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "notice_attempt": {
+      "rows": 2,
+      "sha256": "1bdc3d32c95da5634fcc97253eaa350fa297c54b421fdbeb55cc801d74c3ee83"
+    },
+    "patient_history": {
+      "rows": 1,
+      "sha256": "3620971aac19d938674ce31594d9688a8d081c81fc42a0dd60e5564332a50e62"
+    },
+    "patient_operation": {
+      "rows": 1,
+      "sha256": "17fc144aa715815bdbc6cae639b1723f549723288ce8919b0dca5e6384e7acde"
+    },
+    "platform_admin_grant": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "point_account": {
+      "rows": 1,
+      "sha256": "d888784205490bf8de0a901ed2192e9a9e0d509b3d077fe69ae24a6793fb2f61"
+    },
+    "point_entry": {
+      "rows": 1,
+      "sha256": "2e3c35482a768b868f3f184d5af8f0d978d57233ce14e555ac36b3c1e01409b2"
+    },
+    "point_exchange_request": {
+      "rows": 1,
+      "sha256": "36832a3ad3b1633c8c369030842b0b78a10f4f3cc2746434a61f0803e85f4854"
+    },
+    "point_operation": {
+      "rows": 2,
+      "sha256": "9ec11a9ddbe881807657ea41d9f19451e9030f3019b3f83a0f8cf03c9c0ccaaf"
+    },
+    "point_redemption": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "role": {
+      "rows": 3,
+      "sha256": "d80fa0e6a6a47f655efa384d3954dc94e6e8a90c2cc4468a65b38189d5701c46"
+    },
+    "session": {
+      "rows": 10,
+      "sha256": "a69d87047ae5fd224ba13ff25918613b20f8d60ea2174bd75f6fd26906234c0d"
+    },
+    "tenant": {
+      "rows": 1,
+      "sha256": "724c3cf6a005535c7b0a5f6cbbfad46d43138425f41bc015db32fa17558be092"
+    },
+    "visit_plan": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "visit_plan_operation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "visit_plan_step": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "visit_template": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "wechat_credential": {
+      "rows": 3,
+      "sha256": "2e8a4acbef26e202a2a0fff97cff6ecef1cb81f9f609676a8938902da38d2e24"
+    },
+    "sequences": "admin_audit_id_seq:NULL\nappointment_operation_id_seq:NULL\nappointment_reminder_id_seq:NULL\nbriefing_setting_operation_id_seq:NULL\nbusiness_notice_id_seq:2\nclinic_ai_interpretation_id_seq:NULL\nclinic_appointment_id_seq:NULL\nclinic_patient_id_seq:1\nidentity_id_seq:3\ninvitation_id_seq:NULL\nlogin_confirmation_id_seq:NULL\nmember_authorization_id_seq:1\nnotice_action_id_seq:NULL\nnotice_attempt_id_seq:2\npatient_history_id_seq:1\nplatform_admin_grant_id_seq:NULL\npoint_account_id_seq:1\npoint_entry_id_seq:1\npoint_exchange_request_id_seq:1\npoint_operation_id_seq:2\npoint_redemption_id_seq:NULL\nrole_id_seq:3\nsession_id_seq:10\ntenant_id_seq:1\nvisit_plan_id_seq:NULL\nvisit_plan_operation_id_seq:NULL\nvisit_plan_step_id_seq:NULL\nvisit_template_id_seq:NULL\nwechat_credential_id_seq:3"
+  },
+  "all34TablesAndFlywayAndSequencesEqual": true,
+  "negativeChecks": 5,
+  "sourceUnchanged": true,
+  "outboundEnabled": false,
+  "restoredSessionsRevoked": true,
+  "freshLoginWorks": true,
+  "newPatientId": "2",
+  "sourceStillOneCustomer": true,
+  "quarantinedWorker": true
+}

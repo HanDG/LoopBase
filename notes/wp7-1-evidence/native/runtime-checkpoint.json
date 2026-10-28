@@ -1,0 +1,11 @@
+{
+  "jarSha256": "1ef450f7f6a2285483906bb3d3b01af01e08c1f2d4c8f50b6fa985ea2f23fec2",
+  "allCompiledProductionClassesMatch": true,
+  "uiFilesMatch": 75,
+  "pid": "143758",
+  "businessFactsUnchangedByPackageSwitch": true,
+  "uiWorkflowComplete": false,
+  "currentBlock": "Desktop locked before partial redemption confirmation; no UI inputs while locked",
+  "cloudDeployed": false,
+  "realModelCalls": 0
+}
