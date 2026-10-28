@@ -1,5 +1,13 @@
 # WP4.2 implementation verification
 
+## Final independent acceptance
+
+2026-10-28: **approved v0.2 bounded Task PASS**, independently accepted by fresh non-author `/root/wp42_implementation_acceptance`, dispatched Codex `gpt-6-astra / xhigh`. [Independent report and 29-group mapping](2026-10-28-wp4-2-implementation-independent-review.md). Frozen implementation head `2d351924ad81eeb494bae6de1efa1afe88ff9a7e`, base `af55000`. No substantive P1/P2/P3 findings or post-review code fixes.
+
+Reviewer independently ran 56 selected backend tests and 149 component checks, with a deliberately unsafe ownership negative control failing as expected. It checked frozen full 901/37/27 evidence, six real artificial cases semantically, each usage/price row and replay equality, native screenshots/audit and current runtime package. No additional paid call, native mutation or whole-suite rerun. Reviewer stopped writing/testing before root resumed this archival update. Earlier pending statements below remain checkpoint history, superseded here.
+
+390px native measured; 320px/physical device, actual phone authorization, real service-account sending, clinic content approval, real-customer intelligence value, trial and production remain untested. Real customer/derived data outbound remains prohibited. No remote push, release or historical plan/dashboard checkbox update.
+
 ## Current continuation checkpoint (supersedes pending statements below)
 
 2026-10-28: user authorized max 10 real calls / 3 CNY and unlocked the desktop. Implementation, current-source automated checks and native D01–D03 flows are now complete within the stated local boundaries; **independent implementation acceptance is still pending**. Earlier checkpoint below is chronological evidence, not current quota/native status.

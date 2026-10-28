@@ -1,0 +1,37 @@
+[
+  {
+    "class": "com.loopbase.architecture.ArchitectureWallTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "class": "com.loopbase.assistant.CompatibleOrganizerTest",
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "class": "com.loopbase.channel.clinic.AiGenerationIT",
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "class": "com.loopbase.channel.clinic.AiSummaryIT",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "class": "com.loopbase.kernel.briefing.SummaryOutputTest",
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]

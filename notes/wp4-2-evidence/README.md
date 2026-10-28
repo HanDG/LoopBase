@@ -1,5 +1,7 @@
 # WP4.2 implementation evidence
 
+Final status: **bounded WP4.2 v0.2 Task PASS**, [fresh Astra/xhigh independent acceptance](../2026-10-28-wp4-2-implementation-independent-review.md), frozen `2d351924`, no substantive P1/P2/P3. `independent-*` contains 56 selected backend /149 component checks, expected-failing ownership negative control, independently recomputed 901 gate / six real artificial calls / native package and audit. No new paid calls or repeated native mutations. Pending statements in checkpoint sections below are historical. External/production boundaries remain unchanged.
+
 ## Current evidence (2026-10-28 continuation)
 
 This section supersedes the older pending-quota/locked-native checkpoint below. User authorized 10 real calls / 3 CNY (daily10), desktop unlocked. `full-backend-resume.log`, `full-resume-reports.json`, `resume-gate-report.log`: **901 / 37 reports / all 27 IT classes**, zero failures/errors/skips. `resume-focused*`: 57; `punctuation-red.log` is the presentation counterexample before fix. `component-resume.log` 149, `wp41-resume.log` 116 and `page-regressions-resume.log` passed.
