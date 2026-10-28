@@ -1,0 +1,14 @@
+{
+  "artificialCases": 6,
+  "budgetRejectedCases": 5,
+  "emptyNoteZeroCallCases": 1,
+  "providerCalls": 0,
+  "callRows": 0,
+  "actualSpendCNY": "0",
+  "dailyLimitCNY": "10",
+  "runLimitCNY": "1",
+  "runMaxCalls": 1,
+  "conservativeReserveCNY": "2.105344",
+  "realSemanticAcceptance": "NOT_EXECUTED",
+  "credentialValidity": "NOT_TESTED"
+}

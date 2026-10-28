@@ -1,0 +1,159 @@
+{
+  "clinic_patient": [
+    {
+      "id": 1,
+      "name": "人工虚构甲",
+      "note": "先了解价格，回去考虑 [测试等待]",
+      "tenant_id": 1,
+      "created_at": "2026-10-27T23:05:25.938922+00:00",
+      "created_by": 1,
+      "historical": false,
+      "identity_id": 3,
+      "referrer_id": null,
+      "contact_date": "2026-10-28",
+      "created_role": "OWNER",
+      "referral_date": null,
+      "contact_version": 1,
+      "registered_phone": "13800004201"
+    }
+  ],
+  "patient_history": [
+    {
+      "id": 1,
+      "form": {
+        "name": "人工虚构甲",
+        "note": "先了解价格，回去考虑 [测试等待]",
+        "phone": "13800004201",
+        "historical": false,
+        "referrerId": null,
+        "contactDate": "2026-10-28",
+        "operationId": "mvran5of_jzq6lizt8pr_o79rd2fsek"
+      },
+      "action": "REGISTER",
+      "actor_id": 1,
+      "tenant_id": 1,
+      "actor_role": "OWNER",
+      "after_data": {
+        "id": "1",
+        "name": "人工虚构甲",
+        "note": "先了解价格，回去考虑 [测试等待]",
+        "phone": "13800004201",
+        "createdAt": "2026-10-28 07:05:25.938922+08",
+        "createdBy": "1",
+        "historical": false,
+        "identityId": "3",
+        "referrerId": null,
+        "contactDate": "2026-10-28",
+        "createdRole": "OWNER",
+        "referralDate": null,
+        "referrerName": null,
+        "contactVersion": "1",
+        "registeredPhone": "13800004201",
+        "referrerPhoneTail": null
+      },
+      "patient_id": 1,
+      "before_data": null,
+      "recorded_at": "2026-10-27T23:05:25.946286+00:00"
+    }
+  ],
+  "patient_operation": [
+    {
+      "result": {
+        "id": "1",
+        "name": "人工虚构甲",
+        "note": "先了解价格，回去考虑 [测试等待]",
+        "phone": "13800004201",
+        "createdAt": "2026-10-28 07:05:25.938922+08",
+        "createdBy": "1",
+        "historical": false,
+        "identityId": "3",
+        "referrerId": null,
+        "contactDate": "2026-10-28",
+        "createdRole": "OWNER",
+        "referralDate": null,
+        "referrerName": null,
+        "contactVersion": "1",
+        "registeredPhone": "13800004201",
+        "referrerPhoneTail": null
+      },
+      "payload": {
+        "form": {
+          "name": "人工虚构甲",
+          "note": "先了解价格，回去考虑 [测试等待]",
+          "phone": "13800004201",
+          "historical": false,
+          "referrerId": null,
+          "contactDate": "2026-10-28",
+          "operationId": "mvran5of_jzq6lizt8pr_o79rd2fsek"
+        },
+        "action": "REGISTER"
+      },
+      "actor_id": 1,
+      "tenant_id": 1,
+      "recorded_at": "2026-10-27T23:05:25.947744+00:00",
+      "operation_id": "mvran5of_jzq6lizt8pr_o79rd2fsek"
+    }
+  ],
+  "clinic_point_setting": [],
+  "briefing_setting_operation": [],
+  "point_account": [],
+  "point_entry": [],
+  "point_operation": [],
+  "point_exchange_request": [],
+  "point_redemption": [],
+  "clinic_appointment": [],
+  "appointment_operation": [],
+  "visit_plan": [],
+  "visit_plan_step": [],
+  "clinic_ai_interpretation": [
+    {
+      "id": 1,
+      "kind": "PATIENT_NOTE",
+      "state": "READY",
+      "usage": {
+        "inputTokens": "100",
+        "outputTokens": "50"
+      },
+      "reason": null,
+      "result": {
+        "summary": "备注提到：{{N1}}。可考虑查看原记录。",
+        "sourceRefs": [
+          "N1"
+        ],
+        "evidenceQuotes": [
+          {
+            "quote": "先了解价格，回去考虑 [测试等待]",
+            "sourceRef": "N1"
+          }
+        ]
+      },
+      "pricing": {
+        "currency": "CNY",
+        "maxInput": "1000000",
+        "maxOutput": "1024",
+        "inputPerMillion": "2",
+        "outputPerMillion": "8"
+      },
+      "actor_id": 1,
+      "currency": "CNY",
+      "deadline": "2026-10-27T23:05:46.133942+00:00",
+      "provider": "synthetic",
+      "test_run": "native-simulation-only",
+      "tenant_id": 1,
+      "actor_role": "OWNER",
+      "budget_day": "2026-10-28",
+      "patient_id": 1,
+      "finished_at": "2026-10-27T23:05:27.9859+00:00",
+      "recorded_at": "2026-10-27T23:05:26.133943+00:00",
+      "source_hash": "07eca95bf46d31a44d675fa5fb5a7c0a39b51bb69bc0537cf031ddff8459f3a2",
+      "operation_id": "mvran5tv_gnnezvai8jj_x7lt5n5lsgl",
+      "settled_cost": 0.0006,
+      "source_as_of": "2026-10-27T23:05:26.12818+00:00",
+      "reserved_cost": 2.008192,
+      "returned_model": "synthetic-organizer",
+      "source_session": 2,
+      "requested_model": "native-simulated",
+      "config_fingerprint": "6f9e20f5c117de046ad703d53d7f8287664d5738d11318b6d321a700833961eb"
+    }
+  ]
+}

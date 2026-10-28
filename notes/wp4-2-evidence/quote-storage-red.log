@@ -1,0 +1,2 @@
+Exception in thread "main" java.lang.AssertionError: Stored derived JSON duplicates the original note
+	at QuoteStorageCheck.main(QuoteStorageCheck.java:8)

@@ -10,7 +10,7 @@ Page({
     errorMessage: '', successMessage: '', coverageText: '', hasMore: false,
     referrerQuery: '', referrerOptions: [{ id: null, label: '暂不登记推荐人' }], referrerIndex: 0,
     existingId: null, tenantName: '', actorLabel: '', isOwner: false, memberAccess: null,
-    accessEditing: false, accessAction: '', accessReason: '', accessUnknown: false, legacyWarning: '' },
+    accessEditing: false, accessAction: '', accessReason: '', accessUnknown: false, legacyWarning: '', aiScope: '', aiRevision: 0, noteExpanded: false },
   _generation: 0,
   _visible: false,
   _scope: '',
@@ -33,6 +33,7 @@ Page({
       const scope = 'loopbase_patient_pending_v11:' + me.identityId + ':' + me.tenantId + ':' + me.roleType;
       const same = scope === this._scope;
       this._scope = scope;
+      this.setData({aiScope:me.identityId+':'+me.tenantId+':'+me.roleType,aiRevision:this._generation});
       this._verifiedToken = token;
       this.setData({ state: 'ready', tenantName: me.tenantName, actorLabel: roles[me.roleType], isOwner: me.roleType === 'OWNER' });
       try{this._accessPending = me.roleType === 'OWNER' ? wx.getStorageSync(scope + '_member_access') || null : null;
@@ -51,10 +52,12 @@ Page({
   },
   onHide() { this._formDraft=this.data.view==='form'?this.data.form:null;this._invalidate(); },
   onUnload() { this._invalidate(); },
-  _invalidate() { this._visible = false; this._verifiedToken = ''; this._generation++; this.setData({ memberAccess: null, accessReason: '', accessEditing: false }); },
+  _stopAi() { const ai=this.selectComponent&&this.selectComponent('#aiSummary');if(ai)ai.invalidate(); },
+  _invalidate() { this._stopAi();this._visible = false; this._verifiedToken = ''; this._generation++; this.setData({ memberAccess: null, accessReason: '', accessEditing: false, aiScope:'' }); },
   _hasScope() { return this._visible && !!this._verifiedToken && this._verifiedToken === wx.getStorageSync(config.storage.token); },
   _owns(gen, token) { return this._visible && gen === this._generation && wx.getStorageSync(config.storage.token) === token; },
   _api(path, method, data, success, failure) {
+    this._stopAi();
     if (path !== '/api/clinic/briefing-context' && !this._hasScope()) return;
     const gen = ++this._generation, token = wx.getStorageSync(config.storage.token);
     if (!token) { wx.reLaunch({ url: '/pages/index/index' }); return; }
@@ -84,6 +87,7 @@ Page({
   openExisting() { if (this.data.existingId) this.loadDetail(this.data.existingId); },
   openPoints(e) {
     if (!this._hasScope() || this.data.busy || !this._patientId) return;
+    this._invalidate();
     wx.navigateTo({ url: '/pages/points/points?patientId=' + this._patientId + (e.currentTarget.dataset.source ? '&tab=source' : '') });
   },
   openPlans() { if(!this._hasScope()||this.data.busy||!this._patientId)return;const id=this._patientId;this._invalidate();wx.navigateTo({url:'/pages/visit-plans/visit-plans?patientId='+id}); },
@@ -98,22 +102,25 @@ Page({
       unknown: false, busy: true, errorMessage: '', existingId: null, memberAccess: null, accessEditing: false, accessReason: '', accessUnknown: false });
     this._api('/api/clinic/patients/' + id, 'GET', null, p => {
       p.createdRoleLabel = roles[p.createdRole] || '登记人未补录';
-      this.setData({ state: 'ready', view: 'detail', patient: p, tab, history: [], busy: false });
+      p.notePreview = (p.note || '').length > 120 ? p.note.slice(0,120) + '…' : p.note;
+      this.setData({ state: 'ready', view: 'detail', patient: p, tab, history: [], busy: false, aiRevision:this._generation, noteExpanded:false });
       if (this._accessPending && this._accessPending.patientId === id) { this.setData({ tab: 'access' }); this.loadAccess(); }
     });
   },
   switchTab(e) {
     if (!this._hasScope()) return;
+    this._stopAi();
     const tab = e.currentTarget.dataset.tab;
     this.setData({ tab, errorMessage: '', busy: false });
     if (tab === 'access') { this.loadAccess(); return; }
-    if (tab !== 'history') { this._generation++; return; }
+    if (tab !== 'history') { this._generation++; this.setData({aiRevision:this._generation}); return; }
     this._api('/api/clinic/patients/' + this._patientId + '/history', 'GET', null, rows => {
       this.setData({ history: rows.map(row => ({ ...row, actorPhoneTail: (row.actorPhone || '').slice(-4), actorLabel: roles[row.actorRole] || '诊所工作人员',
         actionLabel: { REGISTER: row.actorRole === 'MEMBER' ? '本人建立资料' : '接待登记', REFERRAL: '推荐关系修改', CONTACT: '联系情况登记', CONTACT_PROCESS: '联系约定处理', ACCESS_REVOKE: '停止本人访问', ACCESS_RESTORE: '恢复本人访问' }[row.action],
         beforeRef: row.before && row.before.referrerName || '未登记', afterRef: row.after.referrerName || '未登记' })) });
     });
   },
+  toggleNote() { if (this._hasScope()) this.setData({noteExpanded:!this.data.noteExpanded}); },
   loadAccess() {
     if (!this._hasScope() || !this.data.isOwner || !this._patientId) return;
     this.setData({ busy: true, memberAccess: null });
@@ -171,6 +178,7 @@ Page({
   startNew() {
     if (!this._hasScope()) return;
     if (this._pending) { this._restorePending(); return; }
+    this._stopAi();
     this._generation++;
     this._patientId = null;
     this.setData({ view: 'form', mode: 'create', form: emptyForm(), unknown: false, busy: false,
@@ -182,6 +190,7 @@ Page({
   _edit(mode) {
     if (!this._hasScope()) return;
     if (this._pending) { this._restorePending(); return; }
+    this._stopAi();
     this._generation++;
     const p = this.data.patient;
     const options = [{ id: null, label: '暂不登记推荐人' }];
@@ -324,6 +333,7 @@ Page({
       this._invalidate(); wx.reLaunch({ url: '/pages/workbench/workbench' }); return;
     }
     if (this.data.busy) return;
+    this._stopAi();
     this._generation++;
     if (this.data.view === 'list') {
       if (getCurrentPages().length > 1) wx.navigateBack();

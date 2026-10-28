@@ -10,7 +10,7 @@ Page({
     canConfirmLogin: false,
     returning: false,
     errorMessage: '',
-    exchangeCount: null, briefing: null, briefingAllowed: false, briefingError: ''
+    exchangeCount: null, briefing: null, briefingAllowed: false, briefingError: '', aiScope: '', aiRevision: 0
   },
 
   _flowGen: 0,
@@ -30,7 +30,9 @@ Page({
     this._invalidate();
   },
 
+  _stopAi() { const ai = this.selectComponent && this.selectComponent('#aiSummary'); if (ai) ai.invalidate(); },
   _invalidate() {
+    this._stopAi();
     this._visible = false;
     this._flowGen++;
   },
@@ -46,6 +48,7 @@ Page({
   },
 
   loadWorkbench() {
+    this._stopAi();
     const token = wx.getStorageSync(config.storage.token);
     const gen = ++this._flowGen;
     if (!token) {
@@ -53,7 +56,7 @@ Page({
       return;
     }
     this.setData({ state: 'loading', errorMessage: '', tenantName: '', roleType: '',
-      isOwner: false, canConfirmLogin: false, visitSummary: null, visitError: '', exchangeCount:null, briefing:null, briefingAllowed:false, briefingError:'' });
+      isOwner: false, canConfirmLogin: false, visitSummary: null, visitError: '', exchangeCount:null, briefing:null, briefingAllowed:false, briefingError:'',aiScope:'',aiRevision:gen });
     request({
       url: '/api/me',
       isCurrent: () => this._isCurrent(gen, token),
@@ -104,7 +107,7 @@ Page({
   loadBriefing(gen,token){
     request({url:'/api/clinic/briefing-context',isCurrent:()=>this._isCurrent(gen,token),success:scope=>{
       if(!this._isCurrent(gen,token))return;
-      this.setData({briefingAllowed:scope.allowBriefing});
+      this.setData({briefingAllowed:scope.allowBriefing,aiScope:scope.actorId+':'+scope.tenantId+':'+scope.role});
       if(!scope.allowBriefing){this.loadVisits(gen,token);return;}
       request({url:'/api/clinic/briefing',isCurrent:()=>this._isCurrent(gen,token),success:value=>{if(this._isCurrent(gen,token))this.setData({briefing:value,briefingError:'',exchangeCount:this.data.isOwner?value.requestsCount:null});},fail:res=>{
         if(!this._canHandleFailure(res,gen,token))return;
@@ -124,6 +127,7 @@ Page({
 
   backToTenants() {
     if (this.data.returning) return;
+    this._stopAi();
     const token = wx.getStorageSync(config.storage.token);
     const gen = ++this._flowGen;
     if (!this._isCurrent(gen, token)) return;
@@ -154,25 +158,26 @@ Page({
   },
 
   openStaff() {
-    if (this.data.isOwner) wx.navigateTo({ url: '/pages/staff/staff' });
+    if (this.data.isOwner) { this._invalidate();wx.navigateTo({ url: '/pages/staff/staff' }); }
   },
   openPointSettings() {
-    if (this._visible && this.data.state === 'ready' && this.data.isOwner) wx.navigateTo({ url: '/pages/points/points?settings=1' });
+    if (this._visible && this.data.state === 'ready' && this.data.isOwner) { this._invalidate();wx.navigateTo({ url: '/pages/points/points?settings=1' }); }
   },
 
   openPatients() {
-    if (this.data.state === 'ready') wx.navigateTo({ url: '/pages/patients/patients' });
+    if (this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/patients/patients' }); }
   },
 
   registerPatient() {
-    if (this.data.state === 'ready') wx.navigateTo({ url: '/pages/patients/patients?action=new' });
+    if (this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/patients/patients?action=new' }); }
   },
 
   goLoginConfirm() {
-    if (this.data.canConfirmLogin) wx.navigateTo({ url: '/pages/login-confirm/login-confirm' });
+    if (this.data.canConfirmLogin) { this._invalidate();wx.navigateTo({ url: '/pages/login-confirm/login-confirm' }); }
   },
 
   openProfile() {
+    this._invalidate();
     wx.navigateTo({ url: '/pages/profile/profile' });
   }
 });

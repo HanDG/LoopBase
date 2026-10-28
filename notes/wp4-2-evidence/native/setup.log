@@ -1,0 +1,5 @@
+ERROR:  unterminated quoted identifier at or near ""SELECT"
+LINE 1: "SELECT
+        ^
+CREATE DATABASE
+PASS owned native runtime18942 / V12 / synthetic organizer, no real provider calls

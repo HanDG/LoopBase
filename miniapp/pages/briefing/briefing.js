@@ -5,9 +5,10 @@ Page({
   ...read,
   data:{state:'loading',busy:false,errorMessage:'',tab:'statistics',me:null,detail:null,items:[],hasMore:false,
     start:'',end:'',level:'direct',root:'',rootName:'',cursor:null,section:'contacts',page:0,
-    settingDraft:false,settings:null,history:[],historyPage:0,historyHasMore:false,showEnded:false,unknown:false,successMessage:''},
+    settingDraft:false,settings:null,history:[],historyPage:0,historyHasMore:false,showEnded:false,unknown:false,successMessage:'',aiScope:'',aiRevision:0},
+  stop(){const ai=this.selectComponent&&this.selectComponent('#aiSummary');if(ai)ai.invalidate();read.stop.call(this);},
   onLoad(o){this.init(o);this._member=false;this._settings=o.settings==='1';this._section=o.section||'';},
-  clear(){this._verifiedToken='';this.setData({state:'loading',busy:false,errorMessage:'',me:null,detail:null,items:[],hasMore:false,settings:null,history:[],unknown:false,successMessage:''});},
+  clear(){this._verifiedToken='';this.setData({state:'loading',busy:false,errorMessage:'',me:null,detail:null,items:[],hasMore:false,settings:null,history:[],unknown:false,successMessage:'',aiScope:''});},
   requireScope(){
     if(this._verifiedToken&&this._ctx&&this._ctx.token===this._verifiedToken&&this.owns(this._ctx))return true;
     this.stop();this.clear();this.setData({state:'expired',errorMessage:'身份已变化，请重新核对。原提交仍保留。'});return false;
@@ -27,6 +28,7 @@ Page({
     this.get(ctx,'/api/clinic/briefing-context',scope=>{
       if(!id(scope.actorId)||!id(scope.tenantId)||!['OWNER','FRONTDESK'].includes(scope.role)){this.setData({state:'error',busy:false,errorMessage:'无法核对当前身份。'});return;}
       this._verifiedToken=ctx.token;
+      this.setData({aiScope:scope.actorId+':'+scope.tenantId+':'+scope.role});
       this._scope='briefing-setting-pending:'+scope.actorId+':'+scope.tenantId+':'+scope.role;
       this.setData({me:scope,cursor:null,page:0,root:'',rootName:'',tab:this._settings?'settings':this._section==='points'?'overview':this._section?'facts':'statistics',section:this._section||'contacts'});
       this._restoreScroll=0;if(restore===true&&this._resume&&this._resume.scope===this._scope){const r=this._resume;this.setData({tab:r.tab,root:r.root,rootName:r.rootName,start:r.start,end:r.end,level:r.level,section:r.section});this._restoreScroll=r.scroll;}
@@ -56,7 +58,7 @@ Page({
     }
     this.get(ctx,url,value=>{
       const items=tab==='facts'?value[this.data.section]:value.items;
-      this.setData({state:'ready',busy:false,detail:value,items:items||[],hasMore:tab==='facts'?value[this.data.section+'HasMore']:value.itemsHasMore,nextCursor:value.nextCursor||null});
+      this.setData({state:'ready',busy:false,detail:value,items:items||[],hasMore:tab==='facts'?value[this.data.section+'HasMore']:value.itemsHasMore,nextCursor:value.nextCursor||null,aiRevision:ctx.seq});
       if(this._restoreScroll&&this.owns(ctx)){wx.pageScrollTo({scrollTop:this._restoreScroll,duration:0});this._restoreScroll=0;}
     });
   },

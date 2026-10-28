@@ -1,0 +1,24 @@
+{
+  "state" : "READY",
+  "reason" : null,
+  "message" : "模拟整理，仅测试",
+  "sourceHash" : "18204dc113c390d84d88cac4b412d35b1c50114004541651f2425752684b93bd",
+  "sourceAsOf" : "2026-10-28 07:43:40.75808+08",
+  "simulated" : true,
+  "canGenerate" : true,
+  "operationId" : "6ccb2a54-8d0d-48db-be18-94c24eb36aba",
+  "result" : {
+    "summary" : "备注提到：未接通。可考虑查看原记录。",
+    "sourceRefs" : [ "N1" ],
+    "evidenceQuotes" : [ {
+      "sourceRef" : "N1",
+      "quote" : "未接通"
+    } ],
+    "sources" : [ {
+      "id" : "N1",
+      "label" : "客户联系原记录",
+      "url" : "/pages/patients/patients?id=9007199254740993"
+    } ]
+  },
+  "generatedAt" : "2026-10-28 07:43:40.763727"
+}

@@ -24,11 +24,17 @@ import org.junit.jupiter.api.Test;
  * 依据：内核规格 v19 §3 包根与依赖矩阵（含接缝 5「ArchUnit 两条通道层规则」v5 冻结）；
  * 身份规格 v19.1 §3a 无 SMS 结构不变量（实施计划 T0）。
  *
- * 本切片不建 assistant / pack / conversation 包——以其为依赖方的矩阵行暂无对象，
- * 待对应包落位的任务再扩墙；此处先钉死本切片存在或即将出现的两行：kernel 与 channel。
- * kernel / channel 包在 T0 尚无类，规则先立（实施计划 T0），故 allowEmptyShould(true)。
+ * WP4.2 加入 assistant，仅通过 kernel 端口；pack / conversation 尚无实现。
+ * kernel / channel 的既有规则与 T0 的 allowEmptyShould(true) 保留。
  */
 class ArchitectureWallTest {
+
+    @Test
+    void assistantMustUseKernelPortsOnly() {
+        noClasses().that().resideInAPackage("com.loopbase.assistant..")
+                .should().dependOnClassesThat().resideInAnyPackage("com.loopbase.pack..", "com.loopbase.channel..", "com.loopbase.platform..")
+                .check(productionClasses());
+    }
 
     private static JavaClasses productionClasses() {
         return new ClassFileImporter()

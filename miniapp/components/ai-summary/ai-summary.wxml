@@ -1,0 +1,19 @@
+<view class="ai-card" wx:if="{{status || error || busy}}">
+  <view class="heading">整理与建议 <text wx:if="{{status.simulated}}" class="badge">模拟 · 仅测试</text></view>
+  <text class="hint" aria-live="polite">{{error || status.message || '正在读取整理状态，原记录仍可查看。'}}</text>
+  <block wx:if="{{status.state === 'READY' && status.result}}">
+    <text wx:if="{{status.result.summary}}" class="body {{expanded ? '' : 'collapsed'}}">{{status.result.summary}}</text>
+    <view wx:for="{{status.result.items}}" wx:key="index" class="item"><text class="body">{{item.factText}}</text><text class="hint">建议：{{item.suggestion}}</text></view>
+    <text class="hint">更新于 {{status.generatedAt}}</text>
+    <button aria-label="展开整理依据" bindtap="toggle">{{expanded ? '收起依据' : '查看原话与依据'}}</button>
+    <view wx:if="{{expanded}}">
+      <text wx:for="{{status.result.evidenceQuotes}}" wx:key="sourceRef" class="quote">原话：“{{item.quote}}”</text>
+      <button wx:for="{{status.result.sources}}" wx:key="id" class="source" data-url="{{item.url}}" bindtap="openSource">{{item.label}} ›</button>
+      <block wx:for="{{status.result.items}}" wx:key="index" wx:for-item="sentence"><button wx:for="{{sentence.sources}}" wx:key="id" class="source" data-url="{{item.url}}" bindtap="openSource">{{item.label}} ›</button></block>
+    </view>
+  </block>
+  <button wx:if="{{unknown || status.state === 'RUNNING'}}" aria-label="核对原整理操作" bindtap="check" disabled="{{busy}}">核对原整理操作</button>
+  <button wx:elif="{{status.canGenerate}}" aria-label="整理已有记录" bindtap="submit" disabled="{{busy}}">{{status.state === 'NOT_REQUESTED' ? '整理已有记录' : '重新整理当前记录'}}</button>
+  <button wx:if="{{unknown && status && !busy}}" aria-label="放弃本地整理核对" bindtap="abandon">放弃本地核对</button>
+  <button wx:if="{{busy}}" aria-label="停止等待整理" bindtap="cancel">停止等待，保留原操作</button>
+</view>

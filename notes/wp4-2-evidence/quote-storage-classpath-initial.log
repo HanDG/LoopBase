@@ -1,0 +1,14 @@
+notes/wp4-2-evidence/QuoteStorageCheck.java:1: error: package com.fasterxml.jackson.databind does not exist
+import com.fasterxml.jackson.databind.ObjectMapper;
+                                     ^
+notes/wp4-2-evidence/QuoteStorageCheck.java:5: error: cannot find symbol
+  var json=new ObjectMapper();var facts=json.createObjectNode();facts.set("N1",json.createObjectNode().put("value","未接通，还未决定"));
+               ^
+  symbol:   class ObjectMapper
+  location: class QuoteStorageCheck
+notes/wp4-2-evidence/QuoteStorageCheck.java:6: error: cannot access ObjectNode
+  var source=new SummarySource.Snapshot(1,1,"OWNER","PATIENT_NOTE",1L,TextOrganizer.Origin.SYNTHETIC_FIXTURE,facts,json.createObjectNode(),"hash","date","day");
+             ^
+  class file for com.fasterxml.jackson.databind.node.ObjectNode not found
+3 errors
+error: compilation failed
