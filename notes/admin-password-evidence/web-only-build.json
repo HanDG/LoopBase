@@ -1,0 +1,12 @@
+{
+  "tag": "admin-login-5926ad4af008",
+  "jarSha256": "5926ad4af00811fd71022b3782e26f41a32f6ed18a90df9ebdd87a96e111c5be",
+  "imageId": "sha256:6ff72bad80d88b9a3a59972cf7b6e5e0844f25e52a48376afefc0abce92ca33b",
+  "stagingDirectory": "/tmp/loopbase-admin-login-5926ad4af008",
+  "archiveSha256": "c85d874fdc6d30550dc77d5baa2a36e2dcf0a4a1a4e505b62154f10c1a19700b",
+  "deployed": false,
+  "sourceCommit": "5ae29786bea617648b4ff3be3721bab77153fb32",
+  "currentWebOnlyClassesVerified": true,
+  "publicDeployed": false,
+  "firstPasswordChangeRequired": true
+}

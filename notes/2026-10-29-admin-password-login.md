@@ -48,3 +48,10 @@
 补充最终门控：**930 项 / 39 报告 / 28 具体 IT，失败/错误/跳过均 0**，其中当前 web-only 配置的账号用例 14 条、RuntimeSafety 14 条（含非 local 禁止恢复旧管理员小程序能力）；[逐类报告](admin-password-evidence/web-only-final-reports.json)、[实际门控](admin-password-evidence/web-only-final.log)、[两项修复前失败](admin-password-evidence/web-only-red.log)、[当前小程序导航自检](admin-password-evidence/web-only-miniapp-check.log)。完整原始日志本机 `/tmp/admin-web-only-final.log`。旧身份契约仅在显式 local 兼容配置下验证，不能冒充当前 web-only 规则；当前规则另由上述 14 条 HTTP 用例及启动保护验证。未重做真实微信/真机或发布小程序。
 
 最新私有入口只读校验见[结果](admin-password-evidence/private-entry-check.json)：原四个域名入口保持既有状态码，公网 LoopBase 仍旧登录页/API 401；首改状态未完成，不读取密码。私有隧道的 Windows 监听也实测仅 `127.0.0.1:18930`。当前不能报告公网新版完成。
+
+### 本地交付收口
+
+- 补充实现提交 `5ae2978`；Sol/high 独立报告提交 `9ab5159`，[正式报告](2026-10-29-admin-password-independent-review.md)明确本地 PASS、930 项逐类证据一致及未放行公网的边界。
+- 当前 web-only 版本已另行构建为 `admin-login-5926ad4af008`，Jar SHA、镜像/归档摘要及源码提交见[新构建记录](admin-password-evidence/web-only-build.json)。核对 Jar 的默认配置为 false，SessionService/BindingService/RuntimeSafety 的字节与最终已测 class 一致；无测试夹具或 env。此包仅本机构建，尚未上传/运行或替换旧私有候选。
+- 最后只读查询仍为 `admin|t`，本人首改未完成；Windows 本机私有入口仍 HTTP 200。已把实际首改页交给用户，不查看密码、不代填。下一步由用户在该页设置新密码，随后只读确认状态为 false，再使用新包更新自有公网后台并核对其他服务不变。不能将“本地完成＋私有入口就绪”称为公网登录新版完成。
+- 原管理员微信确认不再是本期要求，老板/客户真实微信、诊所试用及原 WP7.1 外部边界仍独立保留。未重做真机、未发布小程序、不push；临时本机人工 UI JVM 与静态服务器已停止，必要的私有 SSH 隧道和云候选保留供本人设密。
