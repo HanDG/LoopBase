@@ -1,0 +1,47 @@
+{
+  "reviewedEvidenceCommit": "84c821c0888021dbf2a3ec3b65bb6bd1da521446",
+  "verifiedAtUtc": "2026-10-29T09:36:46.130825+00:00",
+  "existingContainersExactlyUnchanged": 26,
+  "sapContainersExactlyUnchanged": 8,
+  "newLoopBaseContainersOnly": 2,
+  "existingRouteStatusesUnchanged": 4,
+  "deployedSourceHashesMatchCurrentReviewedFiles": 4,
+  "jarAndImageIdentityMatchEvidence": true,
+  "privateBindingAndDisabledRuntimeEvidenceConsistent": true,
+  "oneBootstrapAndZeroCustomerRecordsEvidenceConsistent": true,
+  "restrictedManualBackupEvidenceConsistent": true,
+  "authorSshChecksReviewedNotIndependentlyRerun": true,
+  "independentPublicGetRequests": [
+    {
+      "url": "https://techspacex.tech/loopbase/login.html",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "bytes": 1880,
+      "sha256": "122224aecbee06da0c1f7a1cb0de731f0cad09799f33e981dfe86978f79bd73d",
+      "matchesReviewedSource": true
+    },
+    {
+      "url": "https://techspacex.tech/loopbase/api/me",
+      "method": "GET",
+      "status": 401,
+      "tlsVerified": true,
+      "bytes": 55,
+      "sha256": "dc7492a8791c12e32716e261dcfeba13de3fcca9e4db4b7d35f2e3de48cf51b2",
+      "error": "unauthorized"
+    },
+    {
+      "url": "https://techspacex.tech/loopbase/api.js",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "bytes": 2037,
+      "sha256": "1de257d05fd7436b5e07c01bd2197e1368c09c33448f3f36bcf1f27c07bd4e7f",
+      "matchesReviewedSource": true
+    }
+  ],
+  "sshRequests": 0,
+  "postsOrLoginsOrAuthRequests": 0,
+  "cloudMutations": 0,
+  "completeWp71OrTrialOrProductionAccepted": false
+}

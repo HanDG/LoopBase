@@ -155,3 +155,43 @@ python3 notes/wp7-1-evidence/independent-final-checks.py
 E01实际云部署/目标健康/备份运行及离机责任仍按现场真实结果记录；E02真实O/M入口、手机号授权/公众号和E03真机/诊所认可/联系责任继续外部未齐。隔离基础后台部署不等于开放真实角色、接入真实客户资料、开始WP7.2或生产。完整WP7.1仍未收口。
 
 本次仅提交独立报告、自己的audit修订及新`independent-final-*`，保留所有首轮失败日志和作者证据。提交后主审停止写入及测试，写权交回根；未push、未连接云或发LLM请求。
+
+## 7. 云执行证据有界独立复核（2026-10-29）
+
+**最新分层结论：本地PASS＋已授权隔离基础后台目标证据通过；本次未发现实质P1/P2/P3。** 云执行证据冻结为 `84c821c0888021dbf2a3ec3b65bb6bd1da521446`，开始时HEAD一致且clean。该结论更新第6节中“部署尚待执行”的历史状态；不改变E02/E03及备份运行责任仍未齐的边界，不代表完整WP7.1、真实角色开放、试用或生产GO。
+
+主审只读取[云部署记录](2026-10-29-wp7-1-cloud-deployment.md)及cloud summary/before/after/health/backup/route-applied/deployed-sources/upload/startup等证据，并独立运行[有界审计脚本](wp7-1-evidence/independent-cloud-check.py)。没有SSH、POST、登录、真实授权、云配置写入、数据库操作、Maven、GUI或dump；没有读取真实env/密码或下载云备份。容器/运行配置/数据库/备份/路由持久化的SSH核验来自作者实际执行记录，**没有伪称由独立者重新执行SSH检查**。
+
+### 冻结证据交叉核对
+
+| 项目 | 独立核对结果及限制 |
+|---|---|
+| 原资源前后 | 按name逐项比较完整记录，26个既有容器的ID、startedAt、status、project均相同，其中8个SAP前缀容器；after恰好28个，新增仅`loopbase-backend-1`/`loopbase-postgres-1`，均属loopbase且running。原先已exited的SAP容器仍exited，没有误写成全服务都running。 |
+| 原入口 | `/`200、`/shopcove`302、`/suiteshift`200、`/visionflow`301，before与after四项相同。此证据支持所记录状态及容器未重启，不等于独立重跑其他服务全部业务流程。 |
+| 版本与传输 | upload的tag/image ID、summary与构建manifest一致；本地当前Jar SHA与上述记录完全一致。health里实际运行应用image ID相符，PG image ID与before既有镜像相符；2个服务ID/startedAt与after一致。传输包大小/hash为作者传输记录，独立者没有再上传或访问云包。 |
+| 已审部署脚本 | cloud-deployed-sources所列compose/npm_route/nginx_route/loopbase-backup四个SHA逐项等于当前已审文件的原始字节hash。冻结本地PASS之后产品/部署脚本未新增变化，仅部署说明及证据新增。 |
+| 网络与运行模式 | health记录只绑定`172.17.0.1:18090`，PG无公开端口、仅自身网络；deployment/real，通知/调度/AI均disabled；10001用户/只读rootfs/env0600。与已审部署配置及summary相符；独立者未获取远端完整env。 |
+| 初始化与数据 | health/summary记录bootstrap仅一次、activePlatformAdminGrants=1、customerRecordsCreated=0；与不导入人工客户、未建立真实诊所OWNER验收的边界相符。未把平台管理员等同于诊所角色。 |
+| 备份 | backup指向本项目PG的实际container ID与独立`/var/backups/loopbase`目录，155991字节与summary相符，目录0700/dump及manifest0600，未定时/未离机的标记一致。云dump未下载，备份权限及实际hash核对仍是作者SSH执行证据。 |
+| 目标单路由 | before配置/advanced_config摘要与preparation相同；route-applied从该before摘要变为新摘要，仅proxyId2/domain/path，persistent及语法reload成功，与after“只加一块/管理数据持久化核验”相符。独立者核对记录和已审脚本，没有访问NPM原始数据库或配置。 |
+| 历史状态 | `release-manifest.deployed=false`是构建截点；upload的`servicesStarted=false`是上传阶段、startup的`frontendOrRouteOpened=false`是路由前阶段。它们与后续health/route/after/summary不冲突，未把历史布尔值覆盖为当前云状态。 |
+
+### 独立公开只读验证
+
+WSL仓库根实际命令：
+
+```bash
+python3 notes/wp7-1-evidence/independent-cloud-check.py
+```
+
+脚本退出 **0**，新结果见[JSON](wp7-1-evidence/independent-cloud-check.json)／[日志](wp7-1-evidence/independent-cloud-check.log)。独立请求时间 `2026-10-29T09:36:46Z`，使用系统信任根的TLS证书及主机名验证，无忽略证书参数。只发送3次无Authorization的GET，没有登录或授权请求：
+
+| 请求 | 实际结果 |
+|---|---|
+| `https://techspacex.tech/loopbase/login.html` | 200，1880字节，原始字节与当前已审login.html相同，SHA256 `122224aecbee06da0c1f7a1cb0de731f0cad09799f33e981dfe86978f79bd73d`。 |
+| `https://techspacex.tech/loopbase/api/me` | 401，55字节，明确`unauthorized`，未取得会话或业务数据。 |
+| `https://techspacex.tech/loopbase/api.js` | 200，2037字节，原始字节与当前已审api.js相同，并匹配after记录SHA256 `1de257d05fd7436b5e07c01bd2197e1368c09c33448f3f36bcf1f27c07bd4e7f`。 |
+
+E01中本次隔离后台的部署、目标健康、已批准HTTPS路由及一次受限备份证据可确认；**定时备份、离机副本、频率/保留/负责人仍未确认或配置**，不称主机级灾难恢复就绪。E02真实O/M入口、手机号授权、公众号送达，E03真机、诊所时段/模板认可及人工联系责任仍外部未齐。无真实客户资料接入或真实LLM调用，WP7.2两周试用未开始。
+
+本次只追加本报告及`independent-cloud-*`，未改作者证据、产品或云状态。提交后主审停止全部写入和检查，交回根；不push。后续不能把“本地PASS＋隔离基础后台目标证据通过”改称完整WP7.1或生产通过。
