@@ -84,11 +84,13 @@ public class SessionService {
     private final TokenGenerator tokenGenerator;
     private final MemberProofService memberProofs;
     private final Duration ttl;
+    private final boolean miniappAdminEnabled;
 
     public SessionService(SessionMapper sessionMapper, IdentityMapper identityMapper,
                           RoleMapper roleMapper, TenantMapper tenantMapper,
                           PlatformAdminGrantMapper grantMapper, TokenGenerator tokenGenerator, MemberProofService memberProofs,
-                          @Value("${loopbase.session.ttl-hours:12}") long ttlHours) {
+                          @Value("${loopbase.session.ttl-hours:12}") long ttlHours,
+                          @Value("${loopbase.admin.miniapp-enabled:false}") boolean miniappAdminEnabled) {
         this.sessionMapper = sessionMapper;
         this.identityMapper = identityMapper;
         this.roleMapper = roleMapper;
@@ -97,10 +99,15 @@ public class SessionService {
         this.tokenGenerator = tokenGenerator;
         this.memberProofs = memberProofs;
         this.ttl = Duration.ofHours(ttlHours);
+        this.miniappAdminEnabled = miniappAdminEnabled;
     }
+
+    public boolean miniappAdminEnabled() { return miniappAdminEnabled; }
 
     @Transactional
     public IssuedSession issue(IssueSpec spec) {
+        if (!miniappAdminEnabled && spec.channel()==SessionChannel.MINIAPP && spec.kind()==SessionKind.PLATFORM_ADMIN)
+            throw new IllegalArgumentException("平台管理仅支持网页登录");
         String token = tokenGenerator.newToken();
         OffsetDateTime expiresAt = OffsetDateTime.now().plus(ttl);
         Session row = new Session();
@@ -243,7 +250,7 @@ public class SessionService {
                 // 受限会话的有效性与普通平台会话相同；端点面约束由过滤器承载（§6.2）
             }
             case PLATFORM_ADMIN -> {
-                if (!hasActiveGrant(s.getIdentityId())) {
+                if ((!miniappAdminEnabled && s.getChannel()==SessionChannel.MINIAPP) || !hasActiveGrant(s.getIdentityId())) {
                     return Optional.empty();
                 }
             }
@@ -341,7 +348,7 @@ public class SessionService {
             if(validateById(currentSessionId).isEmpty()) throw new SessionRotationException("客户本人授权已失效，请重新登录");
         }
         revokeForRotation(currentSessionId);
-        SessionKind kind = hasActiveGrant(current.getIdentityId())
+        SessionKind kind = (miniappAdminEnabled || current.getChannel()==SessionChannel.PC) && hasActiveGrant(current.getIdentityId())
                 ? SessionKind.PLATFORM_ADMIN : SessionKind.PLATFORM;
         return issue(new IssueSpec(current.getIdentityId(), kind, false, null, null, null, null,
                 current.getChannel(), current.getOpenid()));

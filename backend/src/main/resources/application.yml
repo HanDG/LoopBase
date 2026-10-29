@@ -25,6 +25,7 @@ loopbase:
     appid: ""             # 空占位：本机 loopbase-local.env 或环境变量覆盖（T16 接真）
     secret: ""
   admin:
+    miniapp-enabled: false # Current platform administration is web-only; legacy local tests opt in explicitly.
     bootstrap-phone: ""   # 空占位：部署时经环境变量注入（真实凭证纪律：密钥不入仓库）
   session:
     ttl-hours: 12

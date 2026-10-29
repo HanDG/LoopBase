@@ -44,7 +44,7 @@ public class SessionController {
         body.put("identityId", request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID));
         body.put("restricted", request.getAttribute(AuthTokenFilter.ATTR_RESTRICTED));
         body.put("phoneTail", phoneTail((String) request.getAttribute(AuthTokenFilter.ATTR_PHONE)));
-        body.put("canConfirmLogin", grantService.hasActiveGrant(
+        body.put("canConfirmLogin", sessionService.miniappAdminEnabled() && grantService.hasActiveGrant(
                 (Long) request.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID)));
         if (request.getAttribute(AuthTokenFilter.ATTR_TENANT_ID) != null) {
             Long tenantId = (Long) request.getAttribute(AuthTokenFilter.ATTR_TENANT_ID);

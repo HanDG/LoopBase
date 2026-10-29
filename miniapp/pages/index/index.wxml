@@ -45,14 +45,12 @@
   <view class="card" wx:elif="{{state === 'bound'}}">
     <view class="title">已登录</view>
     <view class="hint">商户工作台建设中（T10 后进入）</view>
-    <view class="admin-badge" wx:if="{{kind === 'PLATFORM_ADMIN'}}">平台管理员</view>
     <view class="merchants">
       <view class="merchant" wx:for="{{merchants}}" wx:key="tenantId">
         {{item.tenantName}} · {{item.roleType}}
       </view>
       <view class="empty" wx:if="{{merchants.length === 0}}">暂无可管理的商户，请联系平台开通</view>
     </view>
-    <button class="primary" wx:if="{{kind === 'PLATFORM_ADMIN'}}" bindtap="goLoginConfirm">登录确认</button>
     <button bindtap="logout">退出登录</button>
   </view>
 </view>

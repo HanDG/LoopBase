@@ -175,10 +175,6 @@ Page({
     this.autoLogin(true);
   },
 
-  goLoginConfirm() {
-    wx.navigateTo({ url: '/pages/login-confirm/login-confirm' });
-  },
-
   logout() {
     this._noticeId = '';
     // 捕获发起时代次：退出在途时切换身份/重新登录（loginGen 自增）→ 旧退出回包

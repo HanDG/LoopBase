@@ -1,0 +1,8 @@
+{
+  "url": "http://127.0.0.1:18930/login.html",
+  "localhostOnly": true,
+  "sshProcessLive": true,
+  "listenerOwnershipVerified": true,
+  "htmlSha256": "e45e6a8af78cc2becbf7ef0612e10b94769ecfdf83be9890bb0768480b7eeb15",
+  "publicCutover": false
+}

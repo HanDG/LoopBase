@@ -126,6 +126,7 @@ public class LoginConfirmationService {
      */
     @Transactional
     public PcLoginInitiation initiatePcLogin(String phone) {
+        if (!sessionService.miniappAdminEnabled()) throw new PcLoginRejectedException();
         Identity located = identityMapper.selectOne(Wrappers.<Identity>lambdaQuery()
                 .eq(Identity::getPhone, phone)
                 .eq(Identity::getStatus, IdentityStatus.ACTIVE));

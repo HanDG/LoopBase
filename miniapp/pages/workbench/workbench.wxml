@@ -49,10 +49,6 @@
     <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="简报查看权限" data-settings="1" bindtap="openBriefing">简报查看权限</button>
     <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="通知情况" bindtap="openNotices">通知情况</button>
     <button
-      wx:if="{{canConfirmLogin}}"
-      class="workbench-page__button"
-      bindtap="goLoginConfirm">前往登录确认</button>
-    <button
       class="workbench-page__button"
       aria-label="我的账号" bindtap="openProfile">我的</button>
   </view>

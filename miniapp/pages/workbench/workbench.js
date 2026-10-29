@@ -172,10 +172,6 @@ Page({
     if (this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/patients/patients?action=new' }); }
   },
 
-  goLoginConfirm() {
-    if (this.data.canConfirmLogin) { this._invalidate();wx.navigateTo({ url: '/pages/login-confirm/login-confirm' }); }
-  },
-
   openProfile() {
     this._invalidate();
     wx.navigateTo({ url: '/pages/profile/profile' });

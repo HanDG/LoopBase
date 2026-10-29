@@ -26,23 +26,14 @@
       </button>
     </view>
     <button
-      wx:if="{{kind === 'PLATFORM_ADMIN'}}"
-      class="tenants-page__button tenants-page__button--primary"
-      bindtap="goLoginConfirm">前往登录确认</button>
-    <button
       class="tenants-page__button"
       bindtap="openProfile">我的</button>
   </view>
 
-  <!-- 空态：管理员可进入登录确认，普通身份联系诊所开通权限 -->
+  <!-- 空态：小程序只承载诊所业务，平台管理使用网页后台。 -->
   <view class="tenants-page__card" wx:elif="{{state === 'empty'}}">
     <view class="tenants-page__title">暂无可用商户</view>
-    <view class="tenants-page__empty-copy" wx:if="{{kind === 'PLATFORM_ADMIN'}}">当前暂无可用商户，可前往登录确认入口。</view>
-    <view class="tenants-page__empty-copy" wx:else>请联系诊所开通权限。</view>
-    <button
-      wx:if="{{kind === 'PLATFORM_ADMIN'}}"
-      class="tenants-page__button tenants-page__button--primary"
-      bindtap="goLoginConfirm">前往登录确认</button>
+    <view class="tenants-page__empty-copy">请联系诊所开通权限。</view>
     <button
       class="tenants-page__button"
       bindtap="openProfile">我的</button>

@@ -126,10 +126,6 @@ Page({
     });
   },
 
-  goLoginConfirm() {
-    wx.navigateTo({ url: '/pages/login-confirm/login-confirm' });
-  },
-
   openProfile() {
     wx.navigateTo({ url: '/pages/profile/profile' });
   }

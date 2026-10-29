@@ -13,12 +13,14 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.*;
 
 @EnabledIfSystemProperty(named="loopbase.postgres.enabled", matches="true")
+@org.springframework.test.context.TestPropertySource(properties="loopbase.admin.miniapp-enabled=false")
 @SpringBootTest(classes=LoopBaseApplication.class, webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties={"spring.datasource.url=jdbc:postgresql://localhost:55432/loopbase_test",
         "spring.datasource.username=loopbase", "spring.datasource.password=loopbase",
         "loopbase.admin.bootstrap-phone=13800009991"})
 class AdminPasswordIT extends AbstractPostgresIT {
     @Autowired TestRestTemplate rest;
+    @Autowired com.loopbase.kernel.identity.service.TokenGenerator tokens;
 
     void administrator() throws Exception {
         exec("INSERT INTO identity(phone,status) VALUES ('13800009991','ACTIVE')");
@@ -37,6 +39,44 @@ class AdminPasswordIT extends AbstractPostgresIT {
     ResponseEntity<JsonNode> tenants(String token) {
         var headers=new HttpHeaders(); headers.setBearerAuth(token);
         return rest.exchange("/api/admin/tenants",HttpMethod.GET,new HttpEntity<>(headers),JsonNode.class);
+    }
+
+    ResponseEntity<JsonNode> authenticated(HttpMethod method,String path,String token,Object body) {
+        var headers=new HttpHeaders();headers.setBearerAuth(token);
+        return rest.exchange(path,method,new HttpEntity<>(body,headers),JsonNode.class);
+    }
+
+    @Test void webOnlyAdminNeverAcquiresPlatformPrivilegeThroughMiniapp() throws Exception {
+        administrator();
+        exec("INSERT INTO tenant(name,business_type,status) VALUES('网页专用管理员兼任诊所老板','CLINIC','ACTIVE')");
+        exec("INSERT INTO role(identity_id,tenant_id,role_type,status) VALUES(1,1,'OWNER','ACTIVE')");
+        var bound=rest.postForEntity("/api/auth/miniapp/bind",Map.of("code","dev:openid:web-only-admin","phone","13800009991"),JsonNode.class);
+        assertEquals(200,bound.getStatusCode().value());
+        assertEquals("PLATFORM",bound.getBody().path("kind").asText());
+        String mobile=bound.getBody().path("token").asText();
+        assertEquals(403,tenants(mobile).getStatusCode().value());
+        assertFalse(authenticated(HttpMethod.GET,"/api/me",mobile,null).getBody().path("canConfirmLogin").asBoolean());
+        assertEquals(403,authenticated(HttpMethod.GET,"/api/auth/login-confirmation/pending",mobile,null).getStatusCode().value());
+        assertEquals(401,rest.postForEntity("/api/auth/login/pc",Map.of("phone","13800009991"),JsonNode.class).getStatusCode().value());
+        var selected=authenticated(HttpMethod.POST,"/api/session/select-tenant",mobile,Map.of("tenantId",1));
+        assertEquals(200,selected.getStatusCode().value());
+        String clinic=selected.getBody().path("token").asText();
+        assertEquals("OWNER",authenticated(HttpMethod.GET,"/api/me",clinic,null).getBody().path("roleType").asText());
+        var back=authenticated(HttpMethod.POST,"/api/session/back-to-platform",clinic,Map.of());
+        assertEquals(200,back.getStatusCode().value());
+        String platform=back.getBody().path("token").asText();
+        assertEquals("PLATFORM",authenticated(HttpMethod.GET,"/api/me",platform,null).getBody().path("kind").asText());
+        assertEquals(403,tenants(platform).getStatusCode().value());
+        var web=activate("123456","Synthetic-New-Password-71");
+        assertEquals(200,web.getStatusCode().value());
+        assertEquals(200,tenants(web.getBody().path("token").asText()).getStatusCode().value());
+    }
+
+    @Test void legacyMiniappAdminSessionCannotSurviveWebOnlyMode() throws Exception {
+        administrator();
+        exec("INSERT INTO session(token_hash,identity_id,kind,restricted,channel,expires_at) VALUES('"+tokens.hash("retired-mobile-admin")+"',1,'PLATFORM_ADMIN',false,'MINIAPP',now()+interval '1 hour')");
+        assertEquals(401,tenants("retired-mobile-admin").getStatusCode().value());
+        assertEquals(401,authenticated(HttpMethod.POST,"/api/session/renew","retired-mobile-admin",Map.of()).getStatusCode().value());
     }
 
     @Test void initialPasswordNeverIssuesAnAdminSession() throws Exception {

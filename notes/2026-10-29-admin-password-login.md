@@ -35,3 +35,16 @@
 ## 发布边界
 
 已准备[私有候选脚本](admin-password-evidence/prepare-private-release.py)及受信任 SSH 本机隧道；本记录建立时尚未执行云变更。发布顺序为备份本项目 PG → 无公开端口候选 → 本机隧道与本人首改 → 核实首次状态已结束 → 替换原公网 LoopBase 后台。旧公网服务、SAP、共享代理和 PG 容器保持运行。不把私有候选或新表迁移称为公网新版完成。
+
+### 私有入口实际就绪与同日新增网页范围
+
+- 实现首批提交 `00bb180`。目标库完成受限备份后，私有候选 `admin-login-87e7f2f378c6` 启动，V12→V13，候选无 published ports，只有本项目网络；完整 FORWARD/DOCKER-USER/DOCKER 规则按预期通过。所有原运行容器的 ID/启动时间/状态保持，包括原公网 LoopBase、PG 与 SAP。[实际候选](admin-password-evidence/private-candidate.json)。
+- 首次准备在最终 payload AST 检查处发现 `TAG` 误替换 `DOCKER-ISOLATION-STAGE`，当时只新增受限应用归档/备份，未启动候选、数据库仍 V12；改用唯一占位符并让自检执行真实替换链后重试成功。没有覆盖未知目录，重试须匹配已有 Jar/归档摘要且未建立 runtime 文件。
+- SSH 绑定本机 `127.0.0.1:18930`，核验 SSH 子进程与 sshpass 父进程归属、监听、隧道页面摘要及 Windows HTTP 200。浏览器真实进入“设置你的登录密码”后交用户本人填写，代理不读取或填写新密码。[隧道](admin-password-evidence/private-tunnel.json)、[实际首改页](admin-password-evidence/private-first-change.png)。SSH 子进程另建进程组，最初“进程组相同”的检查被拒，改为核对实际父子归属后才交付链接。
+- 用户新增确认“本期平台管理只用网页”。已移除小程序管理员入口和页面注册，后端默认禁止 MINIAPP 管理员签发/续期/旧确认及租户返回提权，保留本人原有诊所角色。两条新 HTTP 反例修复前真实失败（新绑定错误取得 PA，旧 PA 仍可访问），当前 14 条账号用例全部通过。
+- 当前旧身份 IT 显式 local 兼容模式、新账号 IT 明确关闭，生产开启兼容开关会在数据源/迁移前失败。新增部署保护参数测试、导航静态检查；补充后的完整门控正在重跑。非作者 Sol/high 已独立复核补充限制与私有记录，无新增阻塞；主实现 Astra/xhigh 的 927 项本地 PASS 保留，未冒称 Astra 重审了后补限制（其后用量不可用）。
+- **私有候选是新增 web-only 限制之前的首改专用版本**；其执行记录不能证明后补限制已上云。公网仍旧版，必须在本人首改结束、当前补充完成测试/新包核对后单独切换并留证。此前 927 结果与新门控分别归档，不能混用。
+
+补充最终门控：**930 项 / 39 报告 / 28 具体 IT，失败/错误/跳过均 0**，其中当前 web-only 配置的账号用例 14 条、RuntimeSafety 14 条（含非 local 禁止恢复旧管理员小程序能力）；[逐类报告](admin-password-evidence/web-only-final-reports.json)、[实际门控](admin-password-evidence/web-only-final.log)、[两项修复前失败](admin-password-evidence/web-only-red.log)、[当前小程序导航自检](admin-password-evidence/web-only-miniapp-check.log)。完整原始日志本机 `/tmp/admin-web-only-final.log`。旧身份契约仅在显式 local 兼容配置下验证，不能冒充当前 web-only 规则；当前规则另由上述 14 条 HTTP 用例及启动保护验证。未重做真实微信/真机或发布小程序。
+
+最新私有入口只读校验见[结果](admin-password-evidence/private-entry-check.json)：原四个域名入口保持既有状态码，公网 LoopBase 仍旧登录页/API 401；首改状态未完成，不读取密码。私有隧道的 Windows 监听也实测仅 `127.0.0.1:18930`。当前不能报告公网新版完成。

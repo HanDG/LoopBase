@@ -1,0 +1,33 @@
+{
+  "checkedAtUtc": "2026-10-29T15:36:41.039922+00:00",
+  "routes": {
+    "/": {
+      "status": 200,
+      "sha256": "f9a0d98750c346fed194174fd260e6db59221cee52d3637787cfca448cf238b5"
+    },
+    "/shopcove": {
+      "status": 302,
+      "sha256": "e749f0c3d4412c9034a10f1e2f55e63765e85efd0dcda2948184041d74f51625"
+    },
+    "/suiteshift": {
+      "status": 200,
+      "sha256": "371967066b92be5ec5ebfdb54fcec52cb91974fb723311c1171c206fe496a7bb"
+    },
+    "/visionflow": {
+      "status": 301,
+      "sha256": "32bb8cd53b0b07dc695d70c96240ad7842b9858e5d963694d75830cd1f692ef2"
+    },
+    "/loopbase/login.html": {
+      "status": 200,
+      "sha256": "122224aecbee06da0c1f7a1cb0de731f0cad09799f33e981dfe86978f79bd73d"
+    },
+    "/loopbase/api/me": {
+      "status": 401,
+      "sha256": "dc7492a8791c12e32716e261dcfeba13de3fcca9e4db4b7d35f2e3de48cf51b2"
+    }
+  },
+  "firstPasswordChangeCompleted": false,
+  "publicApplicationStillOld": true,
+  "passwordReadOrChangedByAgent": false,
+  "webOnlySupplementDeployed": false
+}

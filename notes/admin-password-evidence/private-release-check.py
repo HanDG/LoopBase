@@ -5,7 +5,11 @@ tree=ast.parse(Path('notes/admin-password-evidence/prepare-private-release.py').
 assignment=next(node for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='setup' for t in node.targets))
 value=assignment.value
 while isinstance(value,ast.Call):value=value.func.value
-payload=ast.literal_eval(value).split("python3 - <<'PY'\n",1)[1].rsplit('\nPY',1)[0]
+template=ast.literal_eval(value)
+# Exercise the actual substitution chain: a bare TAG placeholder corrupted Docker's STAGE name.
+setup=eval(compile(ast.Expression(assignment.value),'<release-payload>','eval'),{},
+           {'tag':'admin-login-test','archive_hash':'a'*64,'image':'sha256:'+'b'*64,'backup':{'containerId':'c'*64}})
+payload=setup.split("python3 - <<'PY'\n",1)[1].rsplit('\nPY',1)[0]
 remote=ast.parse(payload)
 assert '\x01' not in payload
 scope={}

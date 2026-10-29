@@ -117,6 +117,12 @@ public class AuthTokenFilter implements Filter {
         }
 
         var session = view.get();
+        if (!sessionService.miniappAdminEnabled() && (RESTRICTED_ONLY_WHITELIST.contains(entry)
+                || MINIAPP_FULL_SESSION_WHITELIST.contains(entry))) {
+            reject(httpResponse, HttpServletResponse.SC_FORBIDDEN,
+                    new ApiError("forbidden", "平台管理仅支持网页账号登录"));
+            return;
+        }
         boolean restrictedOnly = RESTRICTED_ONLY_WHITELIST.contains(entry);
         if (session.restricted() && !restrictedOnly) {
             reject(httpResponse, HttpServletResponse.SC_FORBIDDEN,

@@ -16,6 +16,7 @@ public class RuntimeSafety {
     @Bean static BeanFactoryPostProcessor runtimeConfigurationGuard(Environment env) {
         return factory->{
             boolean local=env.acceptsProfiles(Profiles.of("local"));
+            if(!local && env.getProperty("loopbase.admin.miniapp-enabled",Boolean.class,false))fail("platform administration is web-only");
             if(local && env.acceptsProfiles(Profiles.of("deployment")))fail("spring.profiles.active");
             String wechat=env.getProperty("loopbase.wechat.mode","real");
             String notices=env.getProperty("loopbase.notifications.mode","disabled");

@@ -260,7 +260,7 @@ public class BindingService {
 
     /** 签发平台级会话（D2）并组装响应（merchants 概要）。 */
     private BindingResult issueBindingResult(Identity identity, String openid, boolean firstBind) {
-        SessionKind kind = grantService.hasActiveGrant(identity.getId())
+        SessionKind kind = sessionService.miniappAdminEnabled() && grantService.hasActiveGrant(identity.getId())
                 ? SessionKind.PLATFORM_ADMIN : SessionKind.PLATFORM;
         SessionService.IssuedSession issued = sessionService.issue(new SessionService.IssueSpec(
                 identity.getId(), kind, false, null, null, null, null, SessionChannel.MINIAPP,

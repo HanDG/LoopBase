@@ -10,7 +10,8 @@ jar=root/'backend/target/loopbase-backend-0.0.1-SNAPSHOT.jar'
 digest=hashlib.sha256(jar.read_bytes()).hexdigest()
 tag='admin-login-'+digest[:12]
 folder=Path('/tmp/loopbase-'+tag)
-folder.mkdir(mode=0o700,exist_ok=False)
+if folder.exists():assert hashlib.sha256((folder/'app.jar').read_bytes()).hexdigest()==digest
+else:folder.mkdir(mode=0o700)
 with zipfile.ZipFile(jar) as package:
     for file in ['login.html','admin-login.js','admin-login.css','api.js']:
         assert package.read('BOOT-INF/classes/static/'+file)==(root/'backend/src/main/resources/static'/file).read_bytes()
@@ -28,6 +29,11 @@ with archive.open('wb') as out:
     export.stdout.close()
     assert export.wait()==0
 image=subprocess.check_output(['docker','image','inspect','loopbase-backend:'+tag,'--format','{{.Id}}'],text=True).strip()
+if sys.argv[1:]==['--build-only']:
+    print(json.dumps({'tag':tag,'jarSha256':digest,'imageId':image,'stagingDirectory':str(folder),
+                      'archiveSha256':hashlib.sha256(archive.read_bytes()).hexdigest(),'deployed':False}))
+    raise SystemExit(0)
+assert len(sys.argv)==1
 
 def remote(script,data=None,timeout=60):
     result=ssh(script,data,timeout)
@@ -44,17 +50,18 @@ PY
 """
 before=json.loads(remote(snapshot))
 assert {'loopbase-backend-1','loopbase-postgres-1'}<={row['name'] for row in before}
-remote("set -eu\ntest -f /opt/loopbase/loopbase-backup.py\ntest ! -e /opt/loopbase/releases/"+tag+"\ninstall -d -m 700 /opt/loopbase/releases/"+tag+"\n")
+archive_hash=hashlib.sha256(archive.read_bytes()).hexdigest()
+remote("set -eu\ntest -f /opt/loopbase/loopbase-backup.py\nif test -d /opt/loopbase/releases/"+tag+"; then\n test ! -e /opt/loopbase/releases/"+tag+"/setup-runtime.env\n echo '"+archive_hash+"  /opt/loopbase/releases/"+tag+"/app-image.tar.gz' | sha256sum -c - >/dev/null\nfi\ninstall -d -m 700 /opt/loopbase/releases/"+tag+"\n")
 backup=json.loads(remote('python3 /opt/loopbase/loopbase-backup.py backup --container loopbase-postgres-1 --database loopbase --directory /var/backups/loopbase'))
 remote('umask 077; cat > /opt/loopbase/releases/'+tag+'/app-image.tar.gz',archive.read_bytes(),timeout=300)
 setup=r"""python3 - <<'PY'
 import hashlib,ipaddress,json,os,re,subprocess,time
 from pathlib import Path
 from urllib.request import urlopen
-tag=TAG
+tag=__RELEASE_TAG__
 folder=Path('/opt/loopbase/releases')/tag
 archive=folder/'app-image.tar.gz'
-assert hashlib.sha256(archive.read_bytes()).hexdigest()==ARCHIVE_HASH
+assert hashlib.sha256(archive.read_bytes()).hexdigest()==__ARCHIVE_HASH__
 old=json.loads(subprocess.check_output(['docker','inspect','loopbase-backend-1'],universal_newlines=True))[0]
 assert old['Config']['Labels']['com.docker.compose.project']=='loopbase'
 env=dict(item.split('=',1) for item in old['Config']['Env'])
@@ -63,7 +70,7 @@ assert env['LOOPBASE_AI_MODE']=='disabled' and env['LOOPBASE_NOTIFICATIONS_MODE'
 assert env.get('LOOPBASE_ADMIN_BOOTSTRAP_PHONE')
 assert env['SPRING_DATASOURCE_URL']=='jdbc:postgresql://postgres:5432/loopbase' and env['SPRING_DATASOURCE_USERNAME']=='loopbase'
 pg=json.loads(subprocess.check_output(['docker','inspect','loopbase-postgres-1'],universal_newlines=True))[0]
-assert pg['Id']==POSTGRES_ID
+assert pg['Id']==__POSTGRES_ID__
 assert pg['Config']['Labels']['com.docker.compose.project']=='loopbase'
 assert set(pg['NetworkSettings']['Networks'])=={'loopbase_default'}
 assert 'postgres' in pg['NetworkSettings']['Networks']['loopbase_default']['Aliases']
@@ -89,7 +96,7 @@ fd=os.open(str(runtime),os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
 with os.fdopen(fd,'w') as file:file.write(''.join(key+'='+value+'\n' for key,value in env.items()))
 with archive.open('rb') as file:subprocess.check_call(['docker','load'],stdin=file,stdout=subprocess.DEVNULL)
 actual=subprocess.check_output(['docker','image','inspect','loopbase-backend:'+tag,'--format','{{.Id}}'],universal_newlines=True).strip()
-assert actual==IMAGE_ID
+assert actual==__IMAGE_ID__
 subprocess.check_call(['docker','run','-d','--name','loopbase-admin-setup','--label','com.docker.compose.project=loopbase','--network','loopbase_default','--env-file',str(runtime),'--read-only','--tmpfs','/tmp:mode=1777,size=64m','--security-opt','no-new-privileges:true','--cap-drop','ALL','--memory','768m','--cpus','0.75','loopbase-backend:'+tag],stdout=subprocess.DEVNULL)
 candidate=json.loads(subprocess.check_output(['docker','inspect','loopbase-admin-setup'],universal_newlines=True))[0]
 assert not candidate['HostConfig'].get('PortBindings')
@@ -115,7 +122,7 @@ state=subprocess.check_output(['docker','exec','loopbase-postgres-1','psql','-U'
 assert state=='13|1|0'
 print(json.dumps({'tag':tag,'imageId':actual,'candidateId':candidate['Id'],'containerAddress':address,'publishedPorts':False,'forwardPolicyDrop':True,'noCandidateAcceptRule':True,'schema':13,'activeAdminGrants':1,'credentialRows':0,'publicApplicationReplaced':False,'outboundDisabled':True}))
 PY
-""".replace('TAG',repr(tag)).replace('ARCHIVE_HASH',repr(hashlib.sha256(archive.read_bytes()).hexdigest())).replace('IMAGE_ID',repr(image)).replace('POSTGRES_ID',repr(backup['containerId']))
+""".replace('__RELEASE_TAG__',repr(tag)).replace('__ARCHIVE_HASH__',repr(archive_hash)).replace('__IMAGE_ID__',repr(image)).replace('__POSTGRES_ID__',repr(backup['containerId']))
 ast.parse(setup.split("python3 - <<'PY'\n",1)[1].rsplit('\nPY',1)[0])
 candidate=json.loads(remote(setup,timeout=180))
 after=json.loads(remote(snapshot))

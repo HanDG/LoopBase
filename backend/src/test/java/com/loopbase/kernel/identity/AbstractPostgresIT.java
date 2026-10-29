@@ -25,6 +25,8 @@ import org.springframework.test.context.DynamicPropertySource;
  * 开发库 loopbase 不经过本类。
  */
 @org.springframework.test.context.ActiveProfiles("local")
+// Legacy identity-contract regressions run explicitly in compatibility mode; current auth IT overrides to false.
+@org.springframework.test.context.TestPropertySource(properties="loopbase.admin.miniapp-enabled=true")
 public abstract class AbstractPostgresIT {
     // Cached test contexts must not dispatch another test's queue; notification IT drives tick explicitly.
     @DynamicPropertySource
