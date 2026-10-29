@@ -3,6 +3,7 @@ import re
 BLOCK='''
   # BEGIN LoopBase isolated route
   location = /loopbase { return 308 /loopbase/; }
+  location = /loopbase/ { return 302 /loopbase/login.html; }
   location ^~ /loopbase/ {
     proxy_pass http://172.17.0.1:18090/;
     proxy_set_header Host $host;

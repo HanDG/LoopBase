@@ -1,0 +1,12 @@
+{
+  "readOnly": true,
+  "domain": "techspacex.tech",
+  "proxyId": 2,
+  "existingConfigSha256": "ac1b54a753f29d1e510266d7333b8fac660157a42e34c291ba2dc531c657192a",
+  "advancedConfigSha256": "617ebfd77d012d9bba7af16a550ea72fa74961762f0e042dc74ca728695eae4c",
+  "privateDockerBridgeVerified": true,
+  "existingCertificate": "notAfter=Dec 29 06:42:33 2026 GMT\nsubject=CN = techspacex.tech\n",
+  "routePatchPreservesOriginal": true,
+  "routeApplied": false,
+  "hostPythonCompatibility": "3.6; universal_newlines required"
+}

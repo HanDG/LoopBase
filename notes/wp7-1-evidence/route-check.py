@@ -11,6 +11,7 @@ for invalid in [original.replace('techspacex.tech','example.com'),original+'serv
  except ValueError:pass
  else:raise AssertionError('Conflicting route accepted')
 assert 'proxy_pass http://172.17.0.1:18090/;' in changed
+assert 'location = /loopbase/ { return 302 /loopbase/login.html; }' in changed
 folder=Path('/tmp/loopbase-wp71-route-check');folder.mkdir(mode=0o700,exist_ok=True)
 file=folder/'nginx.conf';file.write_text('events {}\nhttp {\n'+changed+'\n}\n')
 subprocess.run(['docker','run','--rm','--network','none','-v',str(file)+':/tmp/route.conf:ro','nginx:alpine','nginx','-t','-c','/tmp/route.conf'],check=True)

@@ -1,0 +1,5 @@
+{
+  "readOnly": true,
+  "tlsVerification": true,
+  "routes": "/ 200\n/shopcove 302\n/suiteshift 200\n/visionflow 301\n"
+}

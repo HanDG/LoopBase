@@ -3095,3 +3095,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 原生独占人工库18971/丢响应代理18972：实际登记甲/情况及日期、补加100成功后丢回包、返回重入零自动POST、用户明确同op重放仍一账一通知；M真实本地夹具授权关联后余额100/申请60不扣款；同库重启事实digest不变，两笔合格通知各模拟一次。老板已填20但**确认框尚未提交**，Windows锁屏导致停止UI，已请求解锁。SENDING中断/UNKNOWN、A后半及B/C剩余原生组合均未验，不能用原WP自动测试替代。
 - 用户确认域名`techspacex.tech`并批准新增`/loopbase/`而保留现有路由；管理员手机号仅写本地忽略env，文档尾号9536。使用既有受信任SSH主机记录完成云只读盘点：实际AliyunLinux3/Docker25/Compose2.24.1，SAP为v3且80/443已有NPM；候选目录/端口当时未占用。未执行参考脚本、未改SAP/代理/云业务、未上传配置或部署，未发模型请求。
 - 仍须桌面解锁后完成实操/最终包对齐、冻结提交停写，再派全新非作者Astra/xhigh独立实现验收；按用户要求尚未提前派发。只有前置/验收及部署预检成立才执行已授权云部署，不重复索取一般部署许可；NPM持久配置/HTTPS/健康/既有资源前后校对及备份尚待落实。当前WP7.1未PASS、未开始WP7.2，不push/发布或改历史checkbox/dashboard。
+
+### WP7.1解锁续作：发送中断恢复及最终门控通过，原生再次锁屏（2026-10-29）
+
+- 用户解锁后从检查点`725975c`/clean继续；恢复时原20兑现已在库，余额80/余40，未重复登记。第一次中断时通知已完成，实证保留ACCEPTED，不计作UNKNOWN通过。实际确认取消余40后，原申请ENDED/余额仍80。
+- 以实际取消通知的SENDING屏障重新取证，停止并重启仅本任务后端，业务digest相同、通知UNKNOWN/INTERRUPTED且需联系、4次模拟provider调用保持不变，未自动重发。[核对](wp7-1-evidence/native/sending-recovery-check.log)/[前](wp7-1-evidence/native/checkpoint-before-cancel-send-crash.json)/[后](wp7-1-evidence/native/checkpoint-recovered-cancel-send.json)。模拟屏障已移除，不含真实外发。未声称本段原生单独覆盖60秒之前边界，既有自动测试另验。
+- 复用既有本人重新登录核对后填写新申请30，最终确认点击遇到第二次锁屏；不将确认框截图当保存成功，后续先读库再继续，防重复。[最新证据入口](wp7-1-evidence/README.md)。已再次请求解锁并停止所有GUI输入；A后半及B/C剩余实操、独立实现验收、云部署仍未完成。
+- 当前源码含PCprefix后的完整WSL门控实际**915项/38报告/27具体IT均执行，0失败错误跳过**，见[final日志](wp7-1-evidence/full-backend-final.log)/[逐类结果](wp7-1-evidence/backend-final-reports.json)。旧生成HTTP证据恢复，前次915不叠加。新增nginx片段自身根路径跳转到既有PC登录，保留其他入口，隔离nginx语法再验；不新增产品页面。
+- 云端仍仅只读：核对NPM目标记录2/既有配置hash、private bridge和证书（有效至2026-12-29）/既有HTTPS路由状态；配置原文仅私有临时目录，报告无密钥。发现目标Python3.6并改只读查询为兼容调用，无云修改。实际NPM持久更新、发布/健康/资源前后对比、备份及真实入口仍待后续，按用户顺序不提前派验或部署，不push/改历史checkbox/dashboard。
