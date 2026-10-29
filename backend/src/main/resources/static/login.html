@@ -3,46 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LoopBase 登录</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="color-scheme" content="light">
+  <title>平台登录 · LoopBase</title>
+  <link rel="stylesheet" href="admin-login.css">
 </head>
 <body>
-  <main class="card">
-    <h1>LoopBase 后台登录</h1>
+  <main class="login-shell">
+    <aside class="brand-panel" aria-label="LoopBase 平台管理">
+      <a class="brand" href="login.html" aria-label="LoopBase 登录首页"><span class="brand-mark" aria-hidden="true">L<span></span></span>LoopBase</a>
+      <div class="brand-story">
+        <p class="eyebrow">CONNECT. CARE. GROW.</p>
+        <h1>把每一份信任，<br>连接得更好。</h1>
+        <p class="brand-copy">从客户关系到日常安排，<br>让诊所的每一步，都清楚有序。</p>
+        <div class="connection-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="art-center"><span class="mini-mark">L</span><span>LoopBase</span></div>
+          <div class="art-node node-one"><span class="node-symbol">↗</span>信任与连接</div>
+          <div class="art-node node-two"><span class="node-symbol">✓</span>有序的日常</div>
+          <div class="art-dot dot-one"></div><div class="art-dot dot-two"></div>
+        </div>
+      </div>
+      <p class="brand-bottom"><span class="small-dot"></span>让关系有记录，让服务有延续</p>
+    </aside>
 
-    <!-- 手机号发起 -->
-    <section id="view-idle">
-      <p class="hint">输入已绑定小程序的平台管理员手机号（手机号为声明字段，不验证持有权）</p>
-      <input id="phone" type="tel" inputmode="numeric" maxlength="20" placeholder="手机号" autocomplete="off">
-      <button id="btn-start">发起登录</button>
-      <p id="idle-error" class="error" hidden></p>
+    <section class="form-panel" aria-label="管理员身份验证">
+      <div class="mobile-brand"><span class="mini-mark" aria-hidden="true">L</span>LoopBase</div>
+      <div class="login-content">
+        <div class="section-label"><span></span>平台管理</div>
+        <section id="login-view">
+          <h2>欢迎回来</h2>
+          <p class="intro">登录管理后台，继续今天的工作。</p>
+          <form id="login-form" method="post" action="login.html">
+            <label for="username">用户名</label>
+            <input id="username" name="username" autocomplete="username" required maxlength="64" value="admin" spellcheck="false" autocapitalize="none">
+            <label for="password">密码</label>
+            <div class="password-field">
+              <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="请输入密码">
+              <button class="reveal" type="button" data-reveal="password" aria-label="显示密码" aria-pressed="false">显示</button>
+            </div>
+            <p id="login-error" class="error" role="alert" hidden></p>
+            <button id="login-submit" class="primary" type="submit">登录<span aria-hidden="true">→</span></button>
+          </form>
+          <p class="form-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Zm-3 9 2 2 4-4"/></svg>首次使用需设置新密码，完成后即可进入后台。</p>
+        </section>
+
+        <section id="change-view" hidden>
+          <h2>设置你的登录密码</h2>
+          <p class="intro">账号验证成功。设置新密码后，即可进入管理后台。</p>
+          <div class="account-badge">当前账号 <strong>admin</strong><span>首次登录</span></div>
+          <form id="change-form" method="post" action="login.html">
+            <label for="new-password">新密码</label>
+            <div class="password-field">
+              <input id="new-password" name="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" placeholder="设置 12–128 个字符的密码" aria-describedby="password-help">
+              <button class="reveal" type="button" data-reveal="new-password" aria-label="显示新密码" aria-pressed="false">显示</button>
+            </div>
+            <p id="password-help" class="field-help">可使用字母、数字和符号，建议使用容易记住的长密码。</p>
+            <label for="confirm-password">确认新密码</label>
+            <div class="password-field">
+              <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" placeholder="再次输入新密码">
+              <button class="reveal" type="button" data-reveal="confirm-password" aria-label="显示确认密码" aria-pressed="false">显示</button>
+            </div>
+            <p id="change-error" class="error" role="alert" hidden></p>
+            <button id="change-submit" class="primary" type="submit">保存密码并进入<span aria-hidden="true">→</span></button>
+            <button id="back-login" class="back" type="button">← 返回登录</button>
+          </form>
+        </section>
+      </div>
+      <footer>LoopBase <span>·</span> 平台管理工作台</footer>
     </section>
-
-    <!-- 受限态：确认码 + 倒计时 + 轮询 -->
-    <section id="view-waiting" hidden>
-      <p class="hint">请在微信小程序「登录确认」页输入以下确认码：</p>
-      <div id="code" class="code"></div>
-      <p id="countdown" class="countdown"></p>
-      <p id="poll-status" class="status">等待小程序确认…</p>
-      <p id="phone-tail" class="hint"></p>
-      <button id="btn-restart" class="secondary">重新发起</button>
-      <button id="btn-cancel" class="secondary">取消</button>
-    </section>
-
-    <!-- 统一失败（防枚举） -->
-    <section id="view-failed" hidden>
-      <p id="fail-message" class="error"></p>
-      <button id="btn-back-failed" class="secondary">返回</button>
-    </section>
-
-    <!-- 过期 / 作废 / 被替代（轮询 401）→ 重新发起 -->
-    <section id="view-invalid" hidden>
-      <p id="invalid-message" class="error">该确认已失效，请重新发起登录</p>
-      <button id="btn-back-invalid">重新发起登录</button>
-    </section>
-
   </main>
   <script src="api.js"></script>
-  <script src="app.js"></script>
+  <script src="admin-login.js"></script>
 </body>
 </html>

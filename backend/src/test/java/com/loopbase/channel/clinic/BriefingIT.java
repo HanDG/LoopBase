@@ -161,12 +161,12 @@ class BriefingIT extends AbstractPostgresIT {
         f.put("operationId",op());assertFalse(ok(HttpMethod.POST,"patients/operation-recovery",owner,form("mode","contact","patientId",id,"payload",f)).path("matched").asBoolean());
         assertEquals(400,call(HttpMethod.PUT,"patients/"+id+"/contact",owner,f).getStatusCode().value());assertEquals(List.of("2"),queryStrings("SELECT count(*) FROM patient_history"));
     }
-    @Test void v10UpgradePreservesOldRowsAndAddsOnlyOneTable() throws Exception {
+    @Test void v10UpgradePreservesOldRowsAndAppliesCurrentMigrations() throws Exception {
         var old=org.flywaydb.core.Flyway.configure().dataSource(JDBC_URL,DB_USER,DB_PASSWORD).target("10").cleanDisabled(false).load();old.clean();old.migrate();
         try{
             clinic();exec("INSERT INTO clinic_patient(tenant_id,identity_id,name,registered_phone,created_by,created_role,note,contact_date) VALUES (1,1,'旧客户','13800004100',1,'OWNER','保留原话','2026-01-01')");exec("INSERT INTO clinic_point_setting(tenant_id,allow_dentist_view_points) VALUES (1,true)");
-            var before=queryStrings("SELECT row(id,tenant_id,identity_id,name,note,contact_date,created_at)::text FROM clinic_patient");assertEquals(2,FLYWAY.migrate().migrationsExecuted);assertEquals(before,queryStrings("SELECT row(id,tenant_id,identity_id,name,note,contact_date,created_at)::text FROM clinic_patient"));
-            assertEquals(List.of("1"),queryStrings("SELECT contact_version FROM clinic_patient"));assertEquals(List.of("false:true:0"),queryStrings("SELECT allow_dentist_view_briefing||':'||allow_dentist_view_points||':'||briefing_version FROM clinic_point_setting"));assertEquals(List.of("34"),queryStrings("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history'"));assertEquals(0,FLYWAY.migrate().migrationsExecuted);
+            var before=queryStrings("SELECT row(id,tenant_id,identity_id,name,note,contact_date,created_at)::text FROM clinic_patient");assertEquals(3,FLYWAY.migrate().migrationsExecuted);assertEquals(before,queryStrings("SELECT row(id,tenant_id,identity_id,name,note,contact_date,created_at)::text FROM clinic_patient"));
+            assertEquals(List.of("1"),queryStrings("SELECT contact_version FROM clinic_patient"));assertEquals(List.of("false:true:0"),queryStrings("SELECT allow_dentist_view_briefing||':'||allow_dentist_view_points||':'||briefing_version FROM clinic_point_setting"));assertEquals(List.of("35"),queryStrings("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history'"));assertEquals(0,FLYWAY.migrate().migrationsExecuted);
         }finally{FLYWAY.migrate();}
     }
     @Test void auditFailureRollsBackContactAndSettingAtomically() throws Exception {

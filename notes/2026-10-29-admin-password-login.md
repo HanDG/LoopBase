@@ -1,0 +1,37 @@
+# 平台管理员密码登录实施与验收
+
+日期：2026-10-29；起点 `d89114a`，本任务主代理为唯一实现/写入者，Codex 执行、模型未指定。范围见[补充计划](../docs/superpowers/plans/2026-10-29-platform-admin-password-login.md)。用户确认用户名 `admin`、初始密码 `123456`、首次必须修改，随后选择“私有入口本人设置新密码”。不公开固定初始凭据，不代替用户设置正式新密码。
+
+## 实现
+
+- V13 新增 `platform_admin_password`，密码为随机盐 PBKDF2-HMAC-SHA256 600000 次哈希；账号绑定已存在的身份和平台授权，初始化不创建授权。已有账号不因配置、重启、换号重置。
+- 新登录接口首次仅返回改密状态，无会话；首次改密接口重新校验原密码、首次状态及当前权限，原子保存新哈希并签发既有 PC 会话。账号连续失败 5 次锁 15 分钟，失败次数提交数据库。
+- 账号密码登录页、首次改密页、密码显隐、错误/提交反馈、桌面与窄屏布局。表单显式 POST，脚本失效不能把密码提交进 URL；异步回包按流程代次与 token 归属隔离。
+- 旧微信确认后端保留兼容，不要求新入口绑定小程序。小程序和诊所业务权限未改变。注册、找回密码、自助再次改密及 MFA 不在本次范围。
+
+## 实际验证
+
+| 项目 | 结果与证据 |
+|---|---|
+| WSL 完整后端门控 | **927 测试 / 39 报告 / 28 具体 IT，失败/错误/跳过均 0**。[结果](admin-password-evidence/backend-final-reports.json)、[门控末段](admin-password-evidence/backend-final.log)，完整原始日志本机 `/tmp/admin-password-final.log`。含新账号 HTTP 用例 12 条。 |
+| 新页面 | WSL `node notes/admin-password-evidence/login-flow-check.cjs`，7 组流程/所有权/重复提交/返回/错误检查及两表单 POST 断言通过。[脚本](admin-password-evidence/login-flow-check.cjs)、[输出](admin-password-evidence/login-flow.log)。 |
+| 兼容页面封装 | WSL 既有 `notes/t7-evidence/t7-pc-poll-check.js` 全组及 `notes/wp7-1-evidence/pc-prefix-check.cjs` 4 项通过。前者证明保留的旧脚本，不冒充新版浏览器证据。 |
+| 浏览器实际点击 | 隔离人工库 `loopbase_admin_ui_20261029_2230`、18929 测试 JVM，未读取本机真实 env、外发全部关闭。错误密码反馈、初始密码进入首改、返回清空密码、390/320 无横向溢出已实操；正式新密码未由代理在 UI 中填写。[桌面](admin-password-evidence/login-desktop.png)、[首改](admin-password-evidence/first-change-desktop.png)、[窄屏](admin-password-evidence/login-mobile.png)。 |
+| 私有发布脚本自检 | WSL `python3 notes/admin-password-evidence/private-release-check.py`：最终远端 payload 语法、6 条正常转发规则/4 条旁路拒绝、无端口发布与固定数据源检查通过。仅脚本自检，不冒充云执行。 |
+
+执行细节：Windows 检查/浏览器；后端、数据库、脚本统一 WSL Ubuntu-Hermes。启动初期 WSL 新命令超时，用户恢复后重启本项目既有 PG。`backend-pg-tests.sh` 的 CRLF 通过同目录临时去 CR 副本运行，完成后删除，未修改正式脚本。首轮全量 926 项有 5 个旧迁移次数断言失败，均随 V13 同步（简报表数 34→35）；最终 927 项完整重跑通过。测试生成的六份历史 HTTP 导出恢复原版，不覆盖旧验收证据。
+
+## 独立复审修复
+
+非作者 `/root/admin_password_review`，Codex / Astra / xhigh，只读复审（初次用量不足，恢复后实际执行）。
+
+1. 首次初始化在等待身份锁期间若发生换号，原实现仍可能为旧定位身份创建凭据。新增真实 `pg_blocking_pids` 屏障，修复前 **预期 401 / 实际 200**；[红例](admin-password-evidence/bootstrap-lock-red.log)。仅首次创建分支锁后重读核对手机号，最终用例通过；已有凭据换号不受影响。
+2. 两密码表单默认 GET 的脚本失效分支，改为显式 POST/action；新增静态反例。独立代理在内存移除 POST 后断言失败；移除 owns 后迟到回包反例也失败。
+3. 撤权交错测试从“等待 200ms”改为观察 PostgreSQL 实际阻塞，避免超时假证据。
+4. 私有候选不使用 Docker localhost published-port（目标 Docker 25），改为无端口发布、SSH 直连本项目内部候选 IP；精确核验数据源/PG/网络/转发规则。远端 Python 模板改 raw 字符串并作实际 AST/正反例自检。
+
+独立代理已核对应用本地 PASS；正式落盘结论及私有执行证据待后续归档。
+
+## 发布边界
+
+已准备[私有候选脚本](admin-password-evidence/prepare-private-release.py)及受信任 SSH 本机隧道；本记录建立时尚未执行云变更。发布顺序为备份本项目 PG → 无公开端口候选 → 本机隧道与本人首改 → 核实首次状态已结束 → 替换原公网 LoopBase 后台。旧公网服务、SAP、共享代理和 PG 容器保持运行。不把私有候选或新表迁移称为公网新版完成。

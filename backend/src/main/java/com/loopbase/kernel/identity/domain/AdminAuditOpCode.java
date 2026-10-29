@@ -2,6 +2,8 @@ package com.loopbase.kernel.identity.domain;
 
 /** admin_audit.op_code 值域（T4 审计基座；T6 登录确认五态全量 + 换发；T8 开租户；T11 治理四操作）。 */
 public enum AdminAuditOpCode {
+    ADMIN_PASSWORD_LOGIN,
+    ADMIN_INITIAL_PASSWORD_CHANGED,
     /** 空库 bootstrap 首位管理员（§8 ② v5–v8 冻结项）。 */
     ADMIN_BOOTSTRAP,
     /** 授予平台管理员 grant（§4a 平台级操作）。 */

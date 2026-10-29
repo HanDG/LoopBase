@@ -43,20 +43,20 @@ class IdentityMigrationIT extends AbstractPostgresIT {
     void migrationReplaysOnEmptyDatabase() throws SQLException {
         FLYWAY.clean();
         var first = FLYWAY.migrate();
-        assertEquals(12, first.migrationsExecuted, "clean 后首轮应执行 V1–V12");
-        assertEquals(List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"), queryStrings(
+        assertEquals(13, first.migrationsExecuted, "clean 后首轮应执行 V1–V13");
+        assertEquals(List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"), queryStrings(
                 "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank"),
-                "schema history 应恰有 V1–V12 十二条迁移");
+                "schema history 应恰有 V1–V13 十三条迁移");
 
         var rerun = FLYWAY.migrate();
         assertEquals(0, rerun.migrationsExecuted, "已迁移库再次 migrate 应为 no-op（幂等）");
-        assertEquals(List.of("12"), queryStrings(
+        assertEquals(List.of("13"), queryStrings(
                 "SELECT count(*) FROM flyway_schema_history WHERE version IS NOT NULL"),
                 "幂等重跑不得新增 schema history 行");
 
         FLYWAY.clean();
         var replay = FLYWAY.migrate();
-        assertEquals(12, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1–V12");
+        assertEquals(13, replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1–V13");
     }
 
     @Test
@@ -71,7 +71,7 @@ class IdentityMigrationIT extends AbstractPostgresIT {
             var tables=queryStrings("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history' ORDER BY table_name");
             var before=new java.util.LinkedHashMap<String,List<String>>();
             for(String table:tables)before.put(table,queryStrings("SELECT to_jsonb(t)::text FROM "+table+" t ORDER BY to_jsonb(t)::text"));
-            assertEquals(1,FLYWAY.migrate().migrationsExecuted);
+            assertEquals(2,FLYWAY.migrate().migrationsExecuted);
             for(String table:tables)assertEquals(before.get(table),queryStrings("SELECT to_jsonb(t)::text FROM "+table+" t ORDER BY to_jsonb(t)::text"),table);
             assertEquals(List.of("0"),queryStrings("SELECT count(*) FROM clinic_ai_interpretation"));
             assertEquals(0,FLYWAY.migrate().migrationsExecuted);
@@ -89,8 +89,8 @@ class IdentityMigrationIT extends AbstractPostgresIT {
         assertEquals(List.of(
                 "admin_audit", "appointment_operation", "appointment_reminder", "briefing_setting_operation", "business_notice", "clinic_ai_interpretation", "clinic_appointment", "clinic_opening", "clinic_patient", "clinic_point_setting", "identity", "invitation", "login_confirmation",
                 "member_authorization", "member_operation", "member_patient_link",
-                "notice_action", "notice_attempt", "patient_history", "patient_operation", "platform_admin_grant", "point_account", "point_entry", "point_exchange_request", "point_operation", "point_redemption", "role", "session", "tenant", "visit_plan", "visit_plan_operation", "visit_plan_step", "visit_template", "wechat_credential"),
-                tables, "当前V1–V12精确清单；预约、个人计划及提醒有当前调用方，无SMS或未来空表");
+                "notice_action", "notice_attempt", "patient_history", "patient_operation", "platform_admin_grant", "platform_admin_password", "point_account", "point_entry", "point_exchange_request", "point_operation", "point_redemption", "role", "session", "tenant", "visit_plan", "visit_plan_operation", "visit_plan_step", "visit_template", "wechat_credential"),
+                tables, "当前V1–V13精确清单；预约、个人计划及提醒有当前调用方，无SMS或未来空表");
 
         List<String> indexes = queryStrings(
                 "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'");

@@ -1,0 +1,12 @@
+2026-10-29T22:42:02.708+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 13 migrations (execution time 00:00.108s)
+2026-10-29T22:42:02.722+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 13
+2026-10-29T22:42:02.723+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-29T22:42:02.854+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 13 migrations (execution time 00:00.109s)
+2026-10-29T22:42:02.864+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 13
+2026-10-29T22:42:02.865+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-29T22:42:02.984+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 13 migrations (execution time 00:00.101s)
+2026-10-29T22:42:02.994+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 13
+2026-10-29T22:42:02.995+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-29T22:42:03.453+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 13 migrations (execution time 00:00.118s)
+2026-10-29T22:42:03.464+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 13
+2026-10-29T22:42:03.465+08:00  INFO 4162 --- [loopbase] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
