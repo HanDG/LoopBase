@@ -49,3 +49,36 @@
 [隧道记录](admin-password-evidence/private-tunnel.json)记录 localhost 限制及监听归属；[最新入口只读记录](admin-password-evidence/private-entry-check.json)在 `2026-10-29T15:36:41Z` 记录公网仍旧版、未完成本人首改、web-only 补充未部署。这些是主执行者保存的时间截点，本代理未重新连接云端或用户页面，不将其描述为持续监测的当前状态。
 
 尚待完成的发布/现场事项：用户本人设置新密码并核实首次状态结束；为当前补充另行构建、核对实际新包/镜像；按授权进行公网切换并保存实际证据；真实微信、DevTools、真机与小程序发布仍需分别记录。本次没有放行公开固定初始凭据，也不代表已完成公网新版或真实微信验收。未实现的小程序密码、MFA、找回密码不属于本次范围。
+
+## 2026-10-30 追加：实际公网更新与清理复核
+
+复核者仍为非作者 `/root/admin_web_only_review`，Codex / Sol / high。root 将实际发布与收尾记录提交为 `6cdbbb8`，停止写入、测试和构建后，明确交接本报告的单文件续写权。本节更新上述 2026-10-29 的发布状态；此前“尚未本人首改、尚未公网切换”保留为当时的历史截点。
+
+**独立结论：本次网页登录公网更新及私有入口清理的已核对范围 PASS，未发现实质阻塞点。** 运行版本为 `admin-login-5926ad4af008`，与已通过 930 项门控的源码 `5ae2978` 构建对应。本结论不冒称用户本人已在公网完成新密码登录，也不放行 WP7.1 整期、诊所试用或真实微信/真机验收。
+
+### 发布脚本与运行记录
+
+发布前只读检查了[单次发布脚本](admin-password-evidence/publish-web-only.py)、固定受信任 SSH 封装、Compose 配置及构建记录。本代理独立执行纯本地检查：真实 spec 替换后的远端 payload AST、镜像归档 SHA-256、manifest 单镜像/唯一 LoopBase tag、多行合成环境仅替换 release，均通过。脚本只执行 `up -d --no-deps --pull never backend`，没有全局 down、restore、PG 重建或共享代理写入；失败路径保留现场和受限日志，没有自动恢复数据库。
+
+[切换前状态](admin-password-evidence/cutover-before.json)记录用户报告“已设置”后的 `mustChange=false`、身份 ACTIVE、active grant 及修改时间晚于创建。脚本在远端再次检查身份/授权/首改状态；密码哈希指纹只在该远端进程内比较，不打印或传出主机。[切换记录](admin-password-evidence/cutover-release.json)显示 `passwordPreserved=true`、`mustChange=false`。本代理核验这些断言和输出的对应关系，没有连接数据库或使用用户密码。
+
+本代理独立重算构建、切换、容器和静态资源记录，确认：
+
+- [构建记录](admin-password-evidence/web-only-build.json)与切换记录的 sourceCommit、Jar SHA、归档 SHA、tag、imageId 相同；新运行容器 imageId 对应这一构建。构建记录的 `deployed=false` 是打包时截点，实际部署由后续切换记录证明。
+- 更新前备份的数据库为 LoopBase，备份 containerId 对应原 PG；[备份权限记录](admin-password-evidence/cutover-backup-permissions.json)为目录 0700、dump 与 manifest 0600。本代理只读取记录，没有下载备份或读取其中数据。
+- 从切换前 28 个运行容器到[切换后快照](admin-password-evidence/cutover-public-check.json)，只有 `loopbase-backend-1` 的容器 ID/镜像变化，其余 27 条 name/id/startedAt/status/imageId 完整字典逐项相同，包括 PG、SAP 和当时尚在运行的私有首改候选。
+- 新后台仍绑定私有 `172.17.0.1:18090`，部署模式及 AI/通知关闭约束由发布脚本检查；没有公开旧初始凭据或重设用户密码。
+
+### 公网独立检查与证据时间
+
+本代理在 WSL 使用不携带凭据且不跟随重定向的 HTTPS GET，独立检查九个路径：四个既有入口、登录 HTML、admin-login.js、admin-login.css、api.js 和未登录 `/api/me`。九项状态码与响应 SHA-256 均与保存的[实际公网检查](admin-password-evidence/cutover-public-check.json)一致；四份新静态文件的摘要也与当前本地源码一致。未登录 API 返回 401。没有 POST、SSH、数据库查询或用户页面操作。
+
+原名为 routes-before 的采样时间晚于后台启动，经复核已更名为 [post-start 记录](admin-password-evidence/cutover-routes-post-start.json)，保留真实 `checkedAtUtc`，明确不能作为新鲜的切换前基线。四个既有入口状态码改与真正更早的 [15:36Z 记录](admin-password-evidence/private-entry-check.json)比较；当前代理配置 SHA 则与 [WP7.1 归档](wp7-1-evidence/cloud-route-applied.json)的 `afterSha256` 比较。本代理核对该归档早已提交于 `84c821c`（2026-10-29 17:34+08），早于本次切换，且当前摘要、post-start 摘要与归档一致。修正后的来源和时间描述准确，不把两个后置采样称为前后对照，也不声称连续监测。
+
+### 私有入口清理与完成边界
+
+独立重算[清理记录](admin-password-evidence/cutover-cleanup.json)：只从切换后 28 个容器中移除旧 `loopbase-admin-setup`；余下 27 条完整容器记录与公开检查快照逐项相同，包括新后台和 PG。记录还确认临时 runtime 文件已删除、对应隧道已停、本机 18930 无监听。本代理不重新执行清理或访问云端。
+
+清理后本代理另行独立执行两个无凭据 HTTPS GET：正式登录页返回 200、未登录 `/api/me` 返回 401，响应摘要仍与先前公网检查相同。主执行者的[发布记录](2026-10-30-admin-password-public-deployment.md)与已核对证据、旧归档基线及后置采样边界一致。
+
+至此可确认本次已核对的网页登录公网更新和临时入口清理完成；用户本人公网新密码登录仍未由本代理代做。真实微信、DevTools、真机、小程序发布及原 WP7.1 其他外部条件继续分别记录。此处没有重新执行不受影响的共享 PostgreSQL 测试，也没有扩大为整期 GO。
