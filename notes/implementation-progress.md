@@ -3132,3 +3132,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 根据既有明确授权执行云隔离部署：立即核对资源/路径/端口/原配置/容器基线，校验传输镜像摘要，独立LoopBase项目启动，V12/34表、401/登录页200、用户一次性平台bootstrap、无客户夹具、私有PG/受限env和关闭通知调度/AI核实；目标受限备份成功。只新增批准NPM记录2单路由并持久化，nginx语法/reload及真实TLS核对通过。
 - [云部署记录](2026-10-29-wp7-1-cloud-deployment.md)/[摘要](wp7-1-evidence/cloud-deployment-summary.json)：https://techspacex.tech/loopbase/ 。线上api.js与已审源码一致；全部26个既有容器（含8个SAP前缀）ID/启动时间/状态及原四个入口状态保持，未改SAP资源或共享镜像标签，没有down/prune/覆盖库/删卷/新增付费资源。
 - 当前仅基础后台已部署，不等于开放真实角色、完整WP7.1或试用/生产GO。真实O/M入口、手机号授权/公众号、真机、诊所开放模板/人工联系责任及定时/离机备份与保留负责人尚未齐备；无真实客户/LLM出站、无小程序上传/远端push。最后将云执行证据交原非作者有界复核后归档，作者不冒充独立云重做。
+
+### WP7.1最终归档：本地及隔离后台云目标证据独立通过（2026-10-29）
+
+- 原非作者Astra/xhigh完成云执行证据的有界复核并提交`52702be`：本地PASS＋已授权隔离基础后台目标证据通过，新增实质P1/P2/P3=0。核对26旧容器/8个SAP前缀记录及原4入口不变、只新增2个LoopBase，脚本/镜像/健康/备份链一致；另3次独立有效TLS公开GET验证登录页200、API401/unauthorized及当前api.js一致。[独立报告第7节](2026-10-29-wp7-1-implementation-independent-review.md)/[结果](wp7-1-evidence/independent-cloud-check.json)。
+- 审查者未SSH、POST、真实登录、数据库/备份重做或GUI，作者云执行与独立证据核验分开归档。最后根只同步[部署记录](2026-10-29-wp7-1-cloud-deployment.md)及证据入口，不改产品/历史计划checkbox/dashboard，不push。
+- 当前访问入口：https://techspacex.tech/loopbase/ 。本期本地实施、测试、原生、问题修复、独立验收与已授权基础后台部署已完成；完整WP7.1仍有真实角色/手机号授权/公众号/真机/诊所认可及定时离机备份责任前置，未启动WP7.2或生产GO。手机号/密码/secret及备份正文均不入仓库，未新增真实LLM调用。
