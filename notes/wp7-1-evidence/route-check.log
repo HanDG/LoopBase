@@ -10,3 +10,4 @@
 nginx: the configuration file /tmp/route.conf syntax is ok
 nginx: configuration file /tmp/route.conf test is successful
 PASS approved route preserves original configuration, is idempotent, rejects three conflicts; actual isolated nginx syntax passes. No cloud route changed.
+PASS NPM persistence, unrelated record preservation, stale rendered/management refusal, syntax rollback and reload rollback (five isolated cases). No cloud route changed.

@@ -1,0 +1,703 @@
+{
+  "factsDigest": "35d42c25561451d71ec2dfdf805d8657c95746ce632f566e0382e25015bf50f8",
+  "facts": {
+    "clinic_patient": [
+      {
+        "id": 1,
+        "name": "人工虚构甲",
+        "note": "先了解价格，尚未决定。",
+        "tenant_id": 1,
+        "created_at": "2026-10-28T22:33:16.320417+00:00",
+        "created_by": 1,
+        "historical": false,
+        "identity_id": 3,
+        "referrer_id": null,
+        "contact_date": "2026-10-29",
+        "created_role": "OWNER",
+        "referral_date": null,
+        "contact_version": 1,
+        "registered_phone": "13800007101"
+      }
+    ],
+    "patient_history": [
+      {
+        "id": 1,
+        "form": {
+          "name": "人工虚构甲",
+          "note": "先了解价格，尚未决定。",
+          "phone": "13800007101",
+          "historical": false,
+          "referrerId": null,
+          "contactDate": "2026-10-29",
+          "operationId": "mvsoxnhe_wbneyex35ih_wt7fq60odvs"
+        },
+        "action": "REGISTER",
+        "actor_id": 1,
+        "tenant_id": 1,
+        "actor_role": "OWNER",
+        "after_data": {
+          "id": "1",
+          "name": "人工虚构甲",
+          "note": "先了解价格，尚未决定。",
+          "phone": "13800007101",
+          "createdAt": "2026-10-29 06:33:16.320417+08",
+          "createdBy": "1",
+          "historical": false,
+          "identityId": "3",
+          "referrerId": null,
+          "contactDate": "2026-10-29",
+          "createdRole": "OWNER",
+          "referralDate": null,
+          "referrerName": null,
+          "contactVersion": "1",
+          "registeredPhone": "13800007101",
+          "referrerPhoneTail": null
+        },
+        "patient_id": 1,
+        "before_data": null,
+        "recorded_at": "2026-10-28T22:33:16.329073+00:00"
+      }
+    ],
+    "patient_operation": [
+      {
+        "result": {
+          "id": "1",
+          "name": "人工虚构甲",
+          "note": "先了解价格，尚未决定。",
+          "phone": "13800007101",
+          "createdAt": "2026-10-29 06:33:16.320417+08",
+          "createdBy": "1",
+          "historical": false,
+          "identityId": "3",
+          "referrerId": null,
+          "contactDate": "2026-10-29",
+          "createdRole": "OWNER",
+          "referralDate": null,
+          "referrerName": null,
+          "contactVersion": "1",
+          "registeredPhone": "13800007101",
+          "referrerPhoneTail": null
+        },
+        "payload": {
+          "form": {
+            "name": "人工虚构甲",
+            "note": "先了解价格，尚未决定。",
+            "phone": "13800007101",
+            "historical": false,
+            "referrerId": null,
+            "contactDate": "2026-10-29",
+            "operationId": "mvsoxnhe_wbneyex35ih_wt7fq60odvs"
+          },
+          "action": "REGISTER"
+        },
+        "actor_id": 1,
+        "tenant_id": 1,
+        "recorded_at": "2026-10-28T22:33:16.330417+00:00",
+        "operation_id": "mvsoxnhe_wbneyex35ih_wt7fq60odvs"
+      }
+    ],
+    "point_account": [
+      {
+        "id": 1,
+        "balance": 90,
+        "tenant_id": 1,
+        "patient_id": 1
+      }
+    ],
+    "point_entry": [
+      {
+        "id": 1,
+        "kind": "ADD",
+        "delta": 100,
+        "level": null,
+        "tenant_id": 1,
+        "account_id": 1,
+        "patient_id": 1,
+        "operation_id": 1,
+        "balance_after": 100,
+        "balance_before": 0,
+        "original_reward_entry_id": null
+      },
+      {
+        "id": 2,
+        "kind": "REDEEM",
+        "delta": -20,
+        "level": null,
+        "tenant_id": 1,
+        "account_id": 1,
+        "patient_id": 1,
+        "operation_id": 3,
+        "balance_after": 80,
+        "balance_before": 100,
+        "original_reward_entry_id": null
+      },
+      {
+        "id": 3,
+        "kind": "REDEEM_CORRECT",
+        "delta": 10,
+        "level": null,
+        "tenant_id": 1,
+        "account_id": 1,
+        "patient_id": 1,
+        "operation_id": 6,
+        "balance_after": 90,
+        "balance_before": 80,
+        "original_reward_entry_id": null
+      }
+    ],
+    "point_operation": [
+      {
+        "id": 1,
+        "kind": "ADD",
+        "result": {
+          "id": "1",
+          "kind": "ADD",
+          "source": {
+            "reason": "历史未兑现奖励，人工虚构验证",
+            "patient": {
+              "id": "1",
+              "name": "人工虚构甲",
+              "phoneTail": "7101",
+              "identityId": "3",
+              "referrerId": null
+            },
+            "actorPhoneTail": "7100",
+            "historicalOutstanding": false
+          },
+          "actorId": "1",
+          "entries": [
+            {
+              "id": "1",
+              "kind": "ADD",
+              "delta": "100",
+              "level": null,
+              "patientId": "1",
+              "balanceAfter": "100",
+              "balanceBefore": "0",
+              "originalRewardEntryId": null
+            }
+          ],
+          "actorRole": "OWNER",
+          "recordedAt": "2026-10-29 06:35:16.07717+08"
+        },
+        "payload": {
+          "form": {
+            "points": "100",
+            "reason": "历史未兑现奖励，人工虚构验证",
+            "direction": "ADD",
+            "operationId": "mvsp07vl_cyled8hr88_kwyz31rd3q",
+            "historicalOutstanding": false
+          },
+          "kind": "ADD",
+          "patientId": 1
+        },
+        "actor_id": 1,
+        "tenant_id": 1,
+        "actor_role": "OWNER",
+        "request_id": null,
+        "recorded_at": "2026-10-28T22:35:16.07717+00:00",
+        "operation_id": "mvsp07vl_cyled8hr88_kwyz31rd3q",
+        "redemption_id": null,
+        "source_snapshot": {
+          "reason": "历史未兑现奖励，人工虚构验证",
+          "patient": {
+            "id": "1",
+            "name": "人工虚构甲",
+            "phoneTail": "7101",
+            "identityId": "3",
+            "referrerId": null
+          },
+          "actorPhoneTail": "7100",
+          "historicalOutstanding": false
+        },
+        "consumer_patient_id": null,
+        "exchange_patient_id": null
+      },
+      {
+        "id": 2,
+        "kind": "REQUEST",
+        "result": {
+          "id": "1",
+          "state": "OPEN",
+          "points": "60",
+          "endKind": null,
+          "endedAt": null,
+          "pending": "60",
+          "version": "1",
+          "redeemed": "0",
+          "createdAt": "2026-10-29 06:45:45.977156",
+          "endedByRole": null,
+          "insufficient": false,
+          "preferredMethod": "WECHAT"
+        },
+        "payload": {
+          "form": {
+            "points": "60",
+            "operationId": "exchange-1793227545962-u761a6mwvad",
+            "preferredMethod": "WECHAT"
+          },
+          "kind": "REQUEST",
+          "role": "MEMBER",
+          "patientId": "1"
+        },
+        "actor_id": 3,
+        "tenant_id": 1,
+        "actor_role": "MEMBER",
+        "request_id": 1,
+        "recorded_at": "2026-10-28T22:45:45.978992+00:00",
+        "operation_id": "exchange-1793227545962-u761a6mwvad",
+        "redemption_id": null,
+        "source_snapshot": {
+          "after": "60",
+          "delta": "0",
+          "before": "0"
+        },
+        "consumer_patient_id": null,
+        "exchange_patient_id": 1
+      },
+      {
+        "id": 3,
+        "kind": "REDEEM",
+        "result": {
+          "id": "1",
+          "method": "WECHAT",
+          "history": {
+            "items": [
+              {
+                "id": "3",
+                "delta": "-20",
+                "action": "REDEEM",
+                "reason": null,
+                "actorId": "1",
+                "entryId": "2",
+                "actorRole": "OWNER",
+                "recordedAt": "2026-10-29 09:32:38.515975+08",
+                "pointsAfter": "20",
+                "pointsBefore": "0"
+              }
+            ],
+            "hasMore": false,
+            "nextBeforeId": null
+          },
+          "patient": {
+            "id": "1",
+            "name": "人工虚构甲",
+            "phoneTail": "7101"
+          },
+          "request": {
+            "id": "1",
+            "state": "OPEN",
+            "points": "60",
+            "endKind": null,
+            "endedAt": null,
+            "patient": {
+              "id": "1",
+              "name": "人工虚构甲",
+              "phoneTail": "7101"
+            },
+            "pending": "40",
+            "version": "2",
+            "redeemed": "20",
+            "createdAt": "2026-10-29 06:45:45.977156",
+            "endedByRole": null,
+            "insufficient": false,
+            "preferredMethod": "WECHAT"
+          },
+          "version": "1",
+          "requestId": "1",
+          "recordedAt": "2026-10-29 09:32:38.508839",
+          "actualPoints": "20",
+          "originalPoints": "20"
+        },
+        "payload": {
+          "form": {
+            "method": "WECHAT",
+            "points": "20",
+            "requestId": "1",
+            "operationId": "exchange-1793237558306-9082y5vbdbn",
+            "confirmedActual": true,
+            "unlinkedConfirmed": false,
+            "expectedRequestVersion": "1",
+            "expectedActiveRequestId": "1"
+          },
+          "kind": "REDEEM",
+          "role": "OWNER",
+          "patientId": "1"
+        },
+        "actor_id": 1,
+        "tenant_id": 1,
+        "actor_role": "OWNER",
+        "request_id": 1,
+        "recorded_at": "2026-10-29T01:32:38.515975+00:00",
+        "operation_id": "exchange-1793237558306-9082y5vbdbn",
+        "redemption_id": 1,
+        "source_snapshot": {
+          "after": "20",
+          "delta": "-20",
+          "before": "0"
+        },
+        "consumer_patient_id": null,
+        "exchange_patient_id": 1
+      },
+      {
+        "id": 4,
+        "kind": "CANCEL",
+        "result": {
+          "id": "1",
+          "state": "ENDED",
+          "points": "60",
+          "endKind": "CANCELLED",
+          "endedAt": "2026-10-29 09:37:24.365802",
+          "patient": {
+            "id": "1",
+            "name": "人工虚构甲",
+            "phoneTail": "7101"
+          },
+          "pending": "0",
+          "version": "3",
+          "redeemed": "20",
+          "createdAt": "2026-10-29 06:45:45.977156",
+          "endedByRole": "OWNER",
+          "insufficient": false,
+          "preferredMethod": "WECHAT"
+        },
+        "payload": {
+          "form": {
+            "operationId": "exchange-1793237844259-81z2kcg3icg",
+            "communicated": true,
+            "expectedVersion": "2"
+          },
+          "kind": "CANCEL",
+          "role": "OWNER",
+          "patientId": "1",
+          "requestId": "1"
+        },
+        "actor_id": 1,
+        "tenant_id": 1,
+        "actor_role": "OWNER",
+        "request_id": 1,
+        "recorded_at": "2026-10-29T01:37:24.374152+00:00",
+        "operation_id": "exchange-1793237844259-81z2kcg3icg",
+        "redemption_id": null,
+        "source_snapshot": {
+          "after": "0",
+          "delta": "0",
+          "before": "40",
+          "communicated": true
+        },
+        "consumer_patient_id": null,
+        "exchange_patient_id": 1
+      },
+      {
+        "id": 5,
+        "kind": "REQUEST",
+        "result": {
+          "id": "2",
+          "state": "OPEN",
+          "points": "30",
+          "endKind": null,
+          "endedAt": null,
+          "pending": "30",
+          "version": "1",
+          "redeemed": "0",
+          "createdAt": "2026-10-29 10:14:39.850141",
+          "endedByRole": null,
+          "insufficient": false,
+          "preferredMethod": "WECHAT"
+        },
+        "payload": {
+          "form": {
+            "points": "30",
+            "operationId": "exchange-1793240079823-dklx3gzl9qw",
+            "preferredMethod": "WECHAT"
+          },
+          "kind": "REQUEST",
+          "role": "MEMBER",
+          "patientId": "1"
+        },
+        "actor_id": 3,
+        "tenant_id": 1,
+        "actor_role": "MEMBER",
+        "request_id": 2,
+        "recorded_at": "2026-10-29T02:14:39.851975+00:00",
+        "operation_id": "exchange-1793240079823-dklx3gzl9qw",
+        "redemption_id": null,
+        "source_snapshot": {
+          "after": "30",
+          "delta": "0",
+          "before": "0"
+        },
+        "consumer_patient_id": null,
+        "exchange_patient_id": 1
+      },
+      {
+        "id": 6,
+        "kind": "REDEEM_CORRECT",
+        "result": {
+          "id": "1",
+          "method": "WECHAT",
+          "history": {
+            "items": [
+              {
+                "id": "6",
+                "delta": "10",
+                "action": "REDEEM_CORRECT",
+                "reason": "人工虚构核对：原20误录，实际10",
+                "actorId": "1",
+                "entryId": "3",
+                "actorRole": "OWNER",
+                "recordedAt": "2026-10-29 10:25:32.455215+08",
+                "pointsAfter": "10",
+                "pointsBefore": "20"
+              },
+              {
+                "id": "3",
+                "delta": "-20",
+                "action": "REDEEM",
+                "reason": null,
+                "actorId": "1",
+                "entryId": "2",
+                "actorRole": "OWNER",
+                "recordedAt": "2026-10-29 09:32:38.515975+08",
+                "pointsAfter": "20",
+                "pointsBefore": "0"
+              }
+            ],
+            "hasMore": false,
+            "nextBeforeId": null
+          },
+          "patient": {
+            "id": "1",
+            "name": "人工虚构甲",
+            "phoneTail": "7101"
+          },
+          "request": {
+            "id": "1",
+            "state": "ENDED",
+            "points": "60",
+            "endKind": "CANCELLED",
+            "endedAt": "2026-10-29 09:37:24.365802",
+            "patient": {
+              "id": "1",
+              "name": "人工虚构甲",
+              "phoneTail": "7101"
+            },
+            "pending": "0",
+            "version": "4",
+            "redeemed": "10",
+            "createdAt": "2026-10-29 06:45:45.977156",
+            "endedByRole": "OWNER",
+            "insufficient": false,
+            "preferredMethod": "WECHAT"
+          },
+          "version": "2",
+          "requestId": "1",
+          "recordedAt": "2026-10-29 09:32:38.508839",
+          "actualPoints": "10",
+          "originalPoints": "20"
+        },
+        "payload": {
+          "form": {
+            "reason": "人工虚构核对：原20误录，实际10",
+            "operationId": "exchange-1793240732411-d00is3dns24",
+            "actualPoints": "10",
+            "expectedVersion": "1",
+            "expectedRequestVersion": "3"
+          },
+          "kind": "REDEEM_CORRECT",
+          "role": "OWNER",
+          "patientId": "1",
+          "redemptionId": "1"
+        },
+        "actor_id": 1,
+        "tenant_id": 1,
+        "actor_role": "OWNER",
+        "request_id": 1,
+        "recorded_at": "2026-10-29T02:25:32.455215+00:00",
+        "operation_id": "exchange-1793240732411-d00is3dns24",
+        "redemption_id": 1,
+        "source_snapshot": {
+          "after": "10",
+          "delta": "10",
+          "before": "20",
+          "reason": "人工虚构核对：原20误录，实际10"
+        },
+        "consumer_patient_id": null,
+        "exchange_patient_id": 1
+      }
+    ],
+    "point_exchange_request": [
+      {
+        "id": 1,
+        "status": "ENDED",
+        "version": 4,
+        "end_kind": "CANCELLED",
+        "ended_at": "2026-10-29T01:37:24.365802+00:00",
+        "ended_by": 1,
+        "tenant_id": 1,
+        "account_id": 1,
+        "created_at": "2026-10-28T22:45:45.977156+00:00",
+        "ended_role": "OWNER",
+        "patient_id": 1,
+        "redeemed_points": 10,
+        "preferred_method": "WECHAT",
+        "requested_points": 60
+      },
+      {
+        "id": 2,
+        "status": "OPEN",
+        "version": 1,
+        "end_kind": null,
+        "ended_at": null,
+        "ended_by": null,
+        "tenant_id": 1,
+        "account_id": 1,
+        "created_at": "2026-10-29T02:14:39.850141+00:00",
+        "ended_role": null,
+        "patient_id": 1,
+        "redeemed_points": 0,
+        "preferred_method": "WECHAT",
+        "requested_points": 30
+      }
+    ],
+    "point_redemption": [
+      {
+        "id": 1,
+        "version": 2,
+        "tenant_id": 1,
+        "account_id": 1,
+        "patient_id": 1,
+        "request_id": 1,
+        "recorded_at": "2026-10-29T01:32:38.508839+00:00",
+        "recorded_by": 1,
+        "actual_method": "WECHAT",
+        "actual_points": 10,
+        "original_points": 20
+      }
+    ],
+    "clinic_appointment": [],
+    "appointment_operation": [],
+    "visit_plan": [],
+    "visit_plan_step": []
+  },
+  "notices": [
+    {
+      "id": "1",
+      "state": "ACCEPTED",
+      "version": "3",
+      "notice_type": "ADD",
+      "needs_contact": false,
+      "current_attempt_id": "1"
+    },
+    {
+      "id": "2",
+      "state": "ACCEPTED",
+      "version": "3",
+      "notice_type": "REQUEST",
+      "needs_contact": false,
+      "current_attempt_id": "2"
+    },
+    {
+      "id": "3",
+      "state": "ACCEPTED",
+      "version": "3",
+      "notice_type": "REDEEM",
+      "needs_contact": false,
+      "current_attempt_id": "3"
+    },
+    {
+      "id": "4",
+      "state": "UNKNOWN",
+      "version": "3",
+      "notice_type": "CANCEL",
+      "needs_contact": true,
+      "current_attempt_id": "4"
+    },
+    {
+      "id": "5",
+      "state": "ACCEPTED",
+      "version": "3",
+      "notice_type": "REQUEST",
+      "needs_contact": false,
+      "current_attempt_id": "5"
+    },
+    {
+      "id": "6",
+      "state": "ACCEPTED",
+      "version": "3",
+      "notice_type": "REDEEM_CORRECT",
+      "needs_contact": false,
+      "current_attempt_id": "6"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "1",
+      "state": "ACCEPTED",
+      "notice_id": "1",
+      "started_at": "2026-10-28 22:46:58.269068+00",
+      "finished_at": "2026-10-28 22:46:58.282331+00",
+      "result_code": "SIMULATED"
+    },
+    {
+      "id": "2",
+      "state": "ACCEPTED",
+      "notice_id": "2",
+      "started_at": "2026-10-28 22:46:58.301338+00",
+      "finished_at": "2026-10-28 22:46:58.306931+00",
+      "result_code": "SIMULATED"
+    },
+    {
+      "id": "3",
+      "state": "ACCEPTED",
+      "notice_id": "3",
+      "started_at": "2026-10-29 01:32:41.780067+00",
+      "finished_at": "2026-10-29 01:34:41.961515+00",
+      "result_code": "SIMULATED"
+    },
+    {
+      "id": "4",
+      "state": "UNKNOWN",
+      "notice_id": "4",
+      "started_at": "2026-10-29 01:37:27.862378+00",
+      "finished_at": "2026-10-29 01:38:32.615773+00",
+      "result_code": "INTERRUPTED"
+    },
+    {
+      "id": "5",
+      "state": "ACCEPTED",
+      "notice_id": "5",
+      "started_at": "2026-10-29 02:14:41.318722+00",
+      "finished_at": "2026-10-29 02:14:41.326386+00",
+      "result_code": "SIMULATED"
+    },
+    {
+      "id": "6",
+      "state": "ACCEPTED",
+      "notice_id": "6",
+      "started_at": "2026-10-29 02:25:37.298322+00",
+      "finished_at": "2026-10-29 02:25:37.303316+00",
+      "result_code": "SIMULATED"
+    }
+  ],
+  "providerCalls": [
+    {
+      "attempt": 1
+    },
+    {
+      "attempt": 2
+    },
+    {
+      "attempt": 3
+    },
+    {
+      "attempt": 4
+    },
+    {
+      "attempt": 5
+    },
+    {
+      "attempt": 6
+    }
+  ]
+}
