@@ -1,0 +1,46 @@
+{
+  "healthApiStatus": 401,
+  "healthError": "unauthorized",
+  "privateLoginPageStatus": 200,
+  "flywayVersion": "12",
+  "businessTables": 34,
+  "postgresVersion": "16.14",
+  "bootstrapExecutedOnce": true,
+  "activePlatformAdminGrants": 1,
+  "customerRecordsCreated": 0,
+  "runtimeModes": {
+    "SPRING_PROFILES_ACTIVE": "deployment",
+    "LOOPBASE_WECHAT_MODE": "real",
+    "LOOPBASE_NOTIFICATIONS_MODE": "disabled",
+    "LOOPBASE_NOTIFICATIONS_SCHEDULED": "false",
+    "LOOPBASE_AI_MODE": "disabled"
+  },
+  "backendUser": "10001:10001",
+  "readOnlyRootfs": true,
+  "privateBackendBinding": {
+    "8090/tcp": [
+      {
+        "HostIp": "172.17.0.1",
+        "HostPort": "18090"
+      }
+    ]
+  },
+  "postgresPublicPorts": false,
+  "onlyOwnNetwork": true,
+  "runtimeEnvMode": "0600",
+  "llmKeyTransferred": false,
+  "services": [
+    {
+      "name": "/loopbase-backend-1",
+      "id": "452b1d7029a377deb570811c88fdc20891d30dd34e76787f8b91e2a8338320c0",
+      "startedAt": "2026-10-29T09:23:23.579711945Z",
+      "imageId": "sha256:1174de8e6e9812bfb65371ccbd25a4a6d8eb90b4b49a47e3c41cc9a0e8c2a9f5"
+    },
+    {
+      "name": "/loopbase-postgres-1",
+      "id": "dbc049fbc5cfc9d7ef5f06e28632dbfaf2830271edae20c855fb764ba46eb520",
+      "startedAt": "2026-10-29T09:23:17.84968539Z",
+      "imageId": "sha256:de3a4eab8fdfa507ea92aac488b916b08089e515db49b055fe71dfa271ba3a28"
+    }
+  ]
+}

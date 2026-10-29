@@ -1,0 +1,8 @@
+{
+  "started": true,
+  "onlyProject": "loopbase",
+  "existingContainersUnchangedBeforeStart": true,
+  "existingPostgresImageUnchanged": true,
+  "frontendOrRouteOpened": false,
+  "startupCommand": "docker compose --env-file /opt/loopbase/loopbase.env -p loopbase -f /opt/loopbase/compose.yml up -d --pull never"
+}

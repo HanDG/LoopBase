@@ -1,0 +1,11 @@
+{
+  "proxyId": 2,
+  "persistent": true,
+  "beforeSha256": "ac1b54a753f29d1e510266d7333b8fac660157a42e34c291ba2dc531c657192a",
+  "afterSha256": "b4af9a03e0e76e6f2cc38e3892f6cbffb417799cc774a618bc2a7d1942b54597",
+  "syntaxAndReloadPassed": true,
+  "domain": "techspacex.tech",
+  "subpath": "/loopbase/",
+  "existingContainersUnchangedBeforeRoute": true,
+  "onlyApprovedRecord": 2
+}

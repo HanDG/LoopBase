@@ -1,0 +1,13 @@
+{
+  "backup": "/var/backups/loopbase/backup-20261029T092549Z-cbd33db9.dump",
+  "database": "loopbase",
+  "containerId": "dbc049fbc5cfc9d7ef5f06e28632dbfaf2830271edae20c855fb764ba46eb520",
+  "sha256": "055e6c1892f66a4ab45acc7d11eec613bcf832fe371e908bea473c9e05dbe883",
+  "bytes": 155991,
+  "toolVersion": "pg_dump (PostgreSQL) 16.14",
+  "directoryMode": "0700",
+  "fileAndManifestMode": "0600",
+  "scheduledBackupConfigured": false,
+  "offsiteCopyConfigured": false,
+  "restoreExercise": "local isolated business3, not cloud source overwrite"
+}

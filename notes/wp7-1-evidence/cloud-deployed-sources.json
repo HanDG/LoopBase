@@ -1,0 +1,10 @@
+{
+  "reviewedCommit": "1b82483",
+  "independentPassCommit": "bfb1e21",
+  "files": {
+    "compose.yml": "d1032e674959adb97b97a395183fe10588b9f7c6520e1590e4aaaee06a3f46e2",
+    "npm_route.py": "2b679bd6ed1b6c540a2f468446ac299de5dbbec4cac65ab14e65e2fd012ab4ff",
+    "nginx_route.py": "f1bf422563f16e47b951c1a31b0cb2de70ebb3a1f715bdfc32fc8bc7a3964004",
+    "loopbase-backup.py": "e5227705428bd6ff99c59bf6d9658e5439185b910fb0032e4a44474077d4caff"
+  }
+}
