@@ -1,0 +1,1 @@
+PASS 34 business tables + Flyway/sequences, five refusal cases, restored-session invalidation, fresh login/new id; original database unchanged, outbound disabled

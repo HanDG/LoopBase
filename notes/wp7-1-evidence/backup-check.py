@@ -2,7 +2,7 @@
 import hashlib,json,subprocess,time,urllib.request,urllib.error,uuid
 from pathlib import Path
 root=Path('/mnt/d/Project/LoopBase');out=root/'notes/wp7-1-evidence';owned=Path('/tmp/loopbase-wp71-native-20261029')
-source='loopbase_wp71_20261029';target='loopbase_wp71_restore_business1'
+source='loopbase_wp71_20261029';target='loopbase_wp71_restore_business3'
 pid=int((owned/'server.pid').read_text())
 assert not Path('/proc',str(pid)).exists() or Path('/proc',str(pid),'stat').read_text().split()[2]=='Z'
 def sql(db,q):return subprocess.check_output(['docker','exec','loopbase-pg','psql','-v','ON_ERROR_STOP=1','-U','loopbase','-d',db,'-qAtc',q],text=True).strip()
@@ -67,5 +67,5 @@ finally:
  try:process.wait(15)
  except subprocess.TimeoutExpired:process.kill();process.wait()
  log.close()
-(out/'backup-restore-report.json').write_text(json.dumps(report,indent=2))
+(out/'backup-restore-final-report.json').write_text(json.dumps(report,indent=2))
 print('PASS 34 business tables + Flyway/sequences, five refusal cases, restored-session invalidation, fresh login/new id; original database unchanged, outbound disabled')
