@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/d/Project/LoopBase/notes/wp7-1-evidence/independent-evidence-audit.py", line 65, in <module>
+    assert source_constraints == sql('loopbase_wp71_restore_business3', constraints)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

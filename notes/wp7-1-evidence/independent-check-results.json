@@ -1,0 +1,57 @@
+[
+  {
+    "check": "route-race",
+    "command": [
+      "python3",
+      "/mnt/d/Project/LoopBase/notes/wp7-1-evidence/independent-route-race-check.py"
+    ],
+    "exitCode": 1,
+    "expectedAtReviewedBaseline": 1
+  },
+  {
+    "check": "release-origin",
+    "command": [
+      "node",
+      "/mnt/d/Project/LoopBase/notes/wp7-1-evidence/independent-release-origin-check.cjs"
+    ],
+    "exitCode": 1,
+    "expectedAtReviewedBaseline": 1
+  },
+  {
+    "check": "existing-release",
+    "command": [
+      "node",
+      "notes/wp7-1-evidence/release-check.cjs"
+    ],
+    "exitCode": 0,
+    "expectedAtReviewedBaseline": 0
+  },
+  {
+    "check": "existing-prefix",
+    "command": [
+      "node",
+      "notes/wp7-1-evidence/pc-prefix-check.cjs"
+    ],
+    "exitCode": 0,
+    "expectedAtReviewedBaseline": 0
+  },
+  {
+    "check": "existing-route",
+    "command": [
+      "python3",
+      "notes/wp7-1-evidence/route-check.py"
+    ],
+    "exitCode": 0,
+    "expectedAtReviewedBaseline": 0
+  },
+  {
+    "check": "C02-threshold-javac",
+    "exitCode": 0,
+    "expectedAtReviewedBaseline": 0
+  },
+  {
+    "check": "C02-threshold-java",
+    "exitCode": 0,
+    "expectedAtReviewedBaseline": 0
+  }
+]

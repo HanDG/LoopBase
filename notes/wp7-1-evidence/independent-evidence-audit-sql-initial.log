@@ -1,0 +1,17 @@
+ERROR:  operator is not unique: "char" || unknown
+LINE 1: BEGIN READ ONLY; SELECT contype||':'||conrelid::regclass::te...
+                                       ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+Traceback (most recent call last):
+  File "/mnt/d/Project/LoopBase/notes/wp7-1-evidence/independent-evidence-audit.py", line 64, in <module>
+    source_constraints = sql(source, constraints)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/Project/LoopBase/notes/wp7-1-evidence/independent-evidence-audit.py", line 16, in sql
+    return subprocess.check_output(['docker', 'exec', 'loopbase-pg', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'loopbase', '-d', database, '-qAtc', 'BEGIN READ ONLY; ' + query + '; ROLLBACK;'], universal_newlines=True).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['docker', 'exec', 'loopbase-pg', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'loopbase', '-d', 'loopbase_wp71_20261029', '-qAtc', "BEGIN READ ONLY; SELECT contype||':'||conrelid::regclass::text||':'||pg_get_constraintdef(oid) FROM pg_constraint WHERE connamespace='public'::regnamespace ORDER BY 1; ROLLBACK;"]' returned non-zero exit status 1.

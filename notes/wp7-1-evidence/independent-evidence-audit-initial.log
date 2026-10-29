@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/d/Project/LoopBase/notes/wp7-1-evidence/independent-evidence-audit.py", line 33, in <module>
+    assert len(audit['nativeSourceFiles']) == 75
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
