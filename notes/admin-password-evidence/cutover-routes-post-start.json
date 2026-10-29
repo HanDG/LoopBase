@@ -1,0 +1,10 @@
+{
+  "checkedAtUtc": "2026-10-29T21:36:40.177531+00:00",
+  "routes": {
+    "/": 200,
+    "/shopcove": 302,
+    "/suiteshift": 200,
+    "/visionflow": 301
+  },
+  "proxyConfigSha256": "b4af9a03e0e76e6f2cc38e3892f6cbffb417799cc774a618bc2a7d1942b54597"
+}

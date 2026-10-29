@@ -1,0 +1,28 @@
+{
+  "backup": {
+    "backup": "/var/backups/loopbase/backup-20261029T213537Z-e184acbe.dump",
+    "database": "loopbase",
+    "containerId": "dbc049fbc5cfc9d7ef5f06e28632dbfaf2830271edae20c855fb764ba46eb520",
+    "sha256": "c533e3317c26424adb7fd3780320598ba1ca7b4f171e8b1d250a73d72ca25915",
+    "bytes": 159167,
+    "toolVersion": "pg_dump (PostgreSQL) 16.14"
+  },
+  "release": {
+    "tag": "admin-login-5926ad4af008",
+    "previousRelease": "wp71-1ef450f7f6a2",
+    "backendId": "29da95b24fde84c954c508d27200067eb3dd75c796a702a87d2f33182b58de0c",
+    "imageId": "sha256:6ff72bad80d88b9a3a59972cf7b6e5e0844f25e52a48376afefc0abce92ca33b",
+    "postgresId": "dbc049fbc5cfc9d7ef5f06e28632dbfaf2830271edae20c855fb764ba46eb520",
+    "privateBind": "172.17.0.1:18090",
+    "passwordPreserved": true,
+    "mustChange": false,
+    "onlyBackendRecreated": true,
+    "proxyModified": false,
+    "outboundStillDisabled": true
+  },
+  "sourceCommit": "5ae29786bea617648b4ff3be3721bab77153fb32",
+  "jarSha256": "5926ad4af00811fd71022b3782e26f41a32f6ed18a90df9ebdd87a96e111c5be",
+  "archiveSha256": "c85d874fdc6d30550dc77d5baa2a36e2dcf0a4a1a4e505b62154f10c1a19700b",
+  "userReportedPasswordSet": true,
+  "publicChecksPending": true
+}

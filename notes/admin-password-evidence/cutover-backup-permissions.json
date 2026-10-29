@@ -1,0 +1,5 @@
+{
+  "directoryMode": "0o700",
+  "dumpMode": "0o600",
+  "manifestMode": "0o600"
+}
