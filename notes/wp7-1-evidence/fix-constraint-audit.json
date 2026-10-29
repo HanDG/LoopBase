@@ -1,0 +1,9 @@
+{
+  "constraints": 261,
+  "checkConstraintsParsedThroughPostgres": 106,
+  "rawCheckDefinitionsDiffer": 48,
+  "allMetadataAndNonCheckDefinitionsEqual": true,
+  "allReparsedCheckDefinitionsEqual": true,
+  "persistentSourceAndRestoredObjectsModified": false,
+  "temporaryEmptyTablesRolledBack": true
+}

@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 function check(config, project) {
   const url = new URL(config.baseUrl);
-  if (url.protocol !== 'https:' || url.hostname !== 'techspacex.tech' || url.pathname.replace(/\/$/, '') !== '/loopbase' || url.search || url.hash || url.username || url.password)
+  if (url.origin !== 'https://techspacex.tech' || url.pathname.replace(/\/$/, '') !== '/loopbase' || url.search || url.hash || url.username || url.password)
     throw Error('Expected approved HTTPS LoopBase route');
   if (config.fakeIdentity !== false || config.fakeMemberAuthorization !== false ||
       (config.memberFixtures || []).length || (config.simIdentities || []).length)

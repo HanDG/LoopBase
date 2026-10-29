@@ -6,7 +6,7 @@
 
 生产改动限定：配置启动前拒绝隐式fake及混合/未知配置；显式local测试夹具；PC API兼容批准的`/loopbase/`子路径；独立容器、发布配置检查、备份新库恢复、指定NPM路由持久化与回退。业务服务/DDL/小程序产品源未增加新功能。凭据/真实老板手机号仅存在忽略env，SSH密码由指定参考脚本在内存读取，不在报告/镜像/argv。没有真实LLM调用或真实客户数据出站。
 
-WSL Ubuntu-Hermes，源码`/mnt/d/Project/LoopBase`，JDK17/Node22，专用PG55432。Native独占库`loopbase_wp71_20261029`，当前源后端已停，防止独立检查时有后台写入；PG保留。恢复库`loopbase_wp71_restore_business1/2/3`均本任务新建；最后一次完整恢复使用business3，未覆盖/删除任何原库。原生项目、75个文件/包hash以[final-audit](wp7-1-evidence/native/final-audit.json)实际计数为准。
+WSL Ubuntu-Hermes，源码`/mnt/d/Project/LoopBase`，JDK17/Node22，专用PG55432。Native独占库`loopbase_wp71_20261029`，当前源后端已停，防止独立检查时有后台写入；PG保留。恢复库`loopbase_wp71_restore_business1/2/3`均本任务新建；最后一次完整恢复使用business3，未覆盖/删除任何原库。原生项目76个源/配置文件（排除config.js）与包hash见[final-audit](wp7-1-evidence/native/final-audit.json)。
 
 ## 2. 24组用例证据映射
 
@@ -21,7 +21,7 @@ WSL Ubuntu-Hermes，源码`/mnt/d/Project/LoopBase`，JDK17/Node22，专用PG554
 | H05 | Native31–37：两计划各一预约+单次同时存在；同意改约、实际完成2026-10-28、计划独立、完成不关原预约、诊所/本人取消；模板快照/下一步推算/未到诊重约/开放变更复用R7与915（本轮两个人计划各一步，从空白建立）。 |
 | H06 | Native25–30/38–42：处理原联系后新日期，原备注保留；两权限交叉，D只读/拒绝、工作台Point裁剪；旧版本/跨域/AI隐私复用R8/R9及915。 |
 | C01 | pending-restart-check、checkpoint-before/after-pending-restart：真实业务写入后PENDING同库重启，两事件各一次，业务digest不变。 |
-| C02 | sending-recovery-check、before/recovered-cancel-send：实际SENDING中止进程后UNKNOWN、需联系，原调用不增；60秒前/迟到结果分支由NotificationIT46复用，不称原生全时钟矩阵。 |
+| C02 | sending-recovery-check、before/recovered-cancel-send：实际SENDING中止进程后UNKNOWN、需联系，原调用不增；独立新增sending-threshold探针验证30秒仍SENDING、61秒UNKNOWN且不重发，迟到结果复用NotificationIT；不称原生全时钟矩阵。 |
 | C03 | Native43–45，未来预约WAITING→取消SUPERSEDED→真实同库重启后仍停止、无reminder通知；当前版本/到期/过期/改约/到诊时间矩阵复用NotificationIT/AppointmentIT与R6/R7。本轮未推进墙钟到11月。 |
 | C04 | dropped-adjustment、reentry-before/after-replay、原op恢复；原未提交PUT501经显式核对只保存一次。已知成功后GET失败、身份/取消/timer/旧pending专用恢复由Page/Component/T7/T10及915覆盖，未冒称每种都有本轮Native。 |
 | B01 | backup-restore-final.log/report，最后完整人工业务截点受限dump/manifest，非空及hash。dump仅私有/tmp，不入Git。 |

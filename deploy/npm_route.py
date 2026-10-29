@@ -46,7 +46,10 @@ def apply(data,backup,file_hash,advanced_hash,nginx):
     except Exception:
         if not committed:
             connection.rollback()
-            if file_changed:replace_file(config,original)
+            if file_changed:
+                if config.read_text(encoding='utf-8')!=changed:
+                    raise RuntimeError('Concurrent configuration change; manual reconciliation required')
+                replace_file(config,original)
         else:
             # Roll back only our exact values; never overwrite a concurrent administrator edit.
             connection.execute('BEGIN IMMEDIATE')
