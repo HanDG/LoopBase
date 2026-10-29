@@ -1,0 +1,42 @@
+[
+  {
+    "check": "route-race",
+    "command": [
+      "python3",
+      "notes/wp7-1-evidence/independent-route-race-check.py"
+    ],
+    "exitCode": 0
+  },
+  {
+    "check": "release-origin",
+    "command": [
+      "node",
+      "notes/wp7-1-evidence/independent-release-origin-check.cjs"
+    ],
+    "exitCode": 0
+  },
+  {
+    "check": "existing-route",
+    "command": [
+      "python3",
+      "notes/wp7-1-evidence/route-check.py"
+    ],
+    "exitCode": 0
+  },
+  {
+    "check": "existing-release",
+    "command": [
+      "node",
+      "notes/wp7-1-evidence/release-check.cjs"
+    ],
+    "exitCode": 0
+  },
+  {
+    "check": "evidence-audit",
+    "command": [
+      "python3",
+      "notes/wp7-1-evidence/independent-evidence-audit.py"
+    ],
+    "exitCode": 0
+  }
+]

@@ -1,4 +1,4 @@
-"""Read-only audit of frozen evidence, existing artificial databases, and native copy/package identity."""
+"""Audit evidence and artificial DBs; only empty transaction-local TEMP tables are created and rolled back."""
 import hashlib
 import json
 from pathlib import Path
@@ -60,9 +60,42 @@ for table, expected in backup['tables'].items():
     assert len(rows) == expected['rows'] and sha(json.dumps(rows, sort_keys=True).encode()) == expected['sha256'], table
 sequences = sql(source, "SELECT sequencename||':'||coalesce(last_value::text,'NULL') FROM pg_sequences WHERE schemaname='public' ORDER BY sequencename")
 assert sequences == backup['tables']['sequences']
-constraints = "SELECT contype::text||':'||conrelid::regclass::text||':'||pg_get_constraintdef(oid) FROM pg_constraint WHERE connamespace='public'::regnamespace ORDER BY 1"
-source_constraints = sql(source, constraints)
-assert source_constraints == sql('loopbase_wp71_restore_business3', constraints)
+constraints = """SELECT jsonb_agg(jsonb_build_object(
+    'table', r.relname, 'name', c.conname, 'type', c.contype::text,
+    'validated', c.convalidated, 'deferred', c.condeferred, 'deferrable', c.condeferrable,
+    'columns', c.conkey::text, 'foreignColumns', c.confkey::text, 'references', fr.relname,
+    'update', c.confupdtype::text, 'delete', c.confdeltype::text, 'match', c.confmatchtype::text,
+    'definition', pg_get_constraintdef(c.oid)) ORDER BY r.relname,c.conname)
+    FROM pg_constraint c JOIN pg_class r ON r.oid=c.conrelid LEFT JOIN pg_class fr ON fr.oid=c.confrelid
+    WHERE c.connamespace='public'::regnamespace"""
+source_constraints = json.loads(sql(source, constraints))
+restored_constraints = json.loads(sql('loopbase_wp71_restore_business3', constraints))
+assert len(source_constraints) == len(restored_constraints) == 261
+restored_by_key = {(row['table'], row['name']): row for row in restored_constraints}
+assert len(restored_by_key) == 261
+commands = ['BEGIN;']
+expected_checks = []
+raw_check_differences = 0
+for row in source_constraints:
+    restored = restored_by_key[(row['table'], row['name'])]
+    assert {key: value for key, value in row.items() if key != 'definition'} == {key: value for key, value in restored.items() if key != 'definition'}
+    if row['type'] != 'c':
+        assert row['definition'] == restored['definition']
+        continue
+    raw_check_differences += row['definition'] != restored['definition']
+    assert re.fullmatch('[a-z][a-z0-9_]*', row['table'])
+    temporary = 'wp71_independent_check_' + str(len(expected_checks))
+    commands.extend([
+        'CREATE TEMP TABLE "' + temporary + '" (LIKE public."' + row['table'] + '");',
+        'ALTER TABLE pg_temp."' + temporary + '" ADD CONSTRAINT independent_check ' + row['definition'] + ';',
+        "SELECT to_json(pg_get_constraintdef(oid)) FROM pg_constraint WHERE conrelid='pg_temp." + temporary + "'::regclass AND conname='independent_check';",
+    ])
+    expected_checks.append(restored['definition'])
+commands.append('ROLLBACK;')
+canonical_output = subprocess.check_output(['docker', 'exec', '-i', 'loopbase-pg', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'loopbase', '-d', 'loopbase_wp71_restore_business3', '-qAt'], input='\n'.join(commands), universal_newlines=True)
+canonical_checks = [json.loads(line) for line in canonical_output.splitlines()]
+assert canonical_checks == expected_checks
+assert len(expected_checks) == 106 and raw_check_differences == 48
 assert sql(source, 'SELECT count(*) FROM business_notice WHERE reminder_id IS NOT NULL') == '0'
 assert sql(source, 'SELECT state FROM appointment_reminder') == 'SUPERSEDED'
 assert sql('loopbase_wp71_restore_business3', 'SELECT count(*) FROM session WHERE id<=34 AND NOT revoked') == '0'
@@ -72,8 +105,11 @@ assert sql('loopbase_wp71_restore_business3', "SELECT count(*) FROM notice_attem
 result = {'authorFinalGate': {**gate_counts, 'reports': 38, 'concreteIT': 27, 'independentlyRecomputedNotRerun': True},
           'independentTargetedReports': independent, 'nativeSourceCopiesMatch': 76, 'productionClassesMatch': 195,
           'jarSha256': audit['jarSha256'], 'source34TablesFlywaySequencesStillMatchFinalBackup': True,
-          'sourceAndRestoredConstraintsMatch': len(source_constraints.splitlines()), 'restoredOriginalSessionsRevoked': True,
+          'sourceAndRestoredConstraintsMatch': len(source_constraints), 'constraintMetadataEqual': True,
+          'nonCheckDefinitionsEqual': 155, 'checksReparsedByPostgresAndEqual': 106,
+          'rawCheckDeparseDifferencesResolved': 48, 'temporaryEmptyTablesRolledBack': True,
+          'restoredOriginalSessionsRevoked': True,
           'restoredHasSecondPatient': True, 'nativeSourceServerStopped': True, 'nativeRestartWitnessCallsUnchanged': 14,
           'oldReminderStillSuperseded': True, 'newCloudOrGuiOrLlmCalls': 0}
-(OUT / 'independent-evidence-audit.json').write_text(json.dumps(result, indent=2))
+(OUT / 'independent-final-evidence-audit.json').write_text(json.dumps(result, indent=2))
 print(json.dumps(result, indent=2))

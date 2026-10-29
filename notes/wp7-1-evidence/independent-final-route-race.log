@@ -1,0 +1,10 @@
+{
+  "scope": "isolated temporary SQLite and rendered file only",
+  "failure": "Concurrent configuration change; manual reconciliation required",
+  "nginxCalls": [
+    "test"
+  ],
+  "concurrentAdministratorFilePreserved": true,
+  "overwrittenWithStaleOriginal": false,
+  "managementTransactionRolledBack": true
+}

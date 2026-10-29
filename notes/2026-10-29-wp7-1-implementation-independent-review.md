@@ -1,4 +1,6 @@
-# WP7.1 首轮独立实现验收：待修复
+# WP7.1 独立实现验收：本地就绪子范围 PASS
+
+**当前结论（2026-10-29定向复核）：冻结修复 `1b82483ef397d389c7410fa0cd530aa570f11324` 的 P2-1/P3-1及恢复诊断全部闭合，剩余实质P1/P2/P3为0；本地就绪子范围PASS。可进入用户已授权的隔离基础后台部署和目标验证，E01目标实际结果及E02/E03真实角色/现场条件仍须分别落实。不是完整WP7.1、试用或生产GO。** 见第6节；以下第1–5节保留首轮事实，不将首轮失败日志改写为通过。
 
 日期：2026-10-29。审查对象：`300e7a3...08e4c063b2bc64faaca1af8eb5f0d6e96d6d0767`，主审 `/root/wp71_implementation_acceptance`，为本轮全新非实现作者。遵循 `AGENTS.md`、协作规划和已审 v0.3；作者冻结并停写后接手，开始时 HEAD 一致且 clean。独立者仅获本报告及 `notes/wp7-1-evidence/independent-*` 写权，没有修改产品、历史测试、计划、主记录或作者证据。
 
@@ -108,3 +110,48 @@ mvn -ntp test -Dloopbase.postgres.enabled=true \
 提交检查保留原始Maven/Spring日志中的ANSI和尾空格；全量`git diff --cached --check`仅报这些原日志格式，未为“全绿”重写原始输出。报告/脚本/JSON的定向diff检查单独执行。
 
 未重跑915全套、dump/restore或DevTools；未验真实微信、真机、诊所认可、离机备份和云部署。当前共享代理回退缺陷须先修，恢复约束差异须先判明，不能以本报告作为任何GO。
+
+## 6. 定向复核完成：本地就绪子范围 PASS（2026-10-29）
+
+复核对象为根冻结的 `1b82483ef397d389c7410fa0cd530aa570f11324`，开始时HEAD一致且clean。仍由首轮同一非作者主审；根停写停测后交回相同报告/independent证据写权。仅审本轮两项最小修复、76与C02证据归属校准，以及恢复诊断和原审计剩余断言；没有重新开展全仓、915或GUI审查。生产差异仅涉及 `deploy/npm_route.py` 与 `scripts/loopbase-release-check.cjs`，Java、业务DDL、PC与小程序产品源均未变化。
+
+### 两项发现闭合
+
+- **P2-1闭合**：未commit失败路径先rollback自身SQLite事务；当前文件不再是本次`changed`时立即抛出人工核对错误，保留管理员文件，不执行恢复/test/reload。主审对当前修复重跑原独立反例，exit0，见[最终反例日志](wp7-1-evidence/independent-final-route-race.log)：`concurrentAdministratorFilePreserved=true`、`managementTransactionRolledBack=true`、`overwrittenWithStaleOriginal=false`，回调仅`test`。复核wrapper另外断言该完整序列和人工核对提示；首轮红例仍原样保留。既有5个SQLite持久化/摘要拒绝/语法失败/reload失败场景及实际隔离nginx语法再次通过。结论限于本次确定的并发回退路径，不作任意文件写入竞态的全面保证。
+- **P3-1闭合**：发布检查改为精确匹配规范化`url.origin`，原独立反例中的444/8443/18090均拒绝，exit0，见[最终origin日志](wp7-1-evidence/independent-final-release-origin.log)。既有发布检查及新增显式`:443`共12项通过，[日志](wp7-1-evidence/independent-final-existing-release.log)；批准路径、无凭据、fake/夹具关闭、域名校验等原检查保留。
+
+Standards定向结论：原P2/P3全部闭合，剩余0；Spec定向结论：H02本地修复完成，未增加新范围，剩余0。两轴重复指向的发现仍只计同一组问题。
+
+### 恢复诊断闭合及补完原审计
+
+独立者先审阅根的`fix-constraint-audit.py`及结果，再将自己的[独立审计脚本](wp7-1-evidence/independent-evidence-audit.py)改为按关系/约束名称比较元数据和非CHECK定义，并在隔离恢复库中将源CHECK交由同一PostgreSQL解析。每个CHECK使用空TEMP表承载相同列类型，全部在单一事务中执行并ROLLBACK；不修改源库或恢复库持久对象/数据，不启动源fixture，不读取真实env。
+
+本次实际执行全部通过：[最终审计JSON](wp7-1-evidence/independent-final-evidence-audit.json)、[日志](wp7-1-evidence/independent-final-evidence-audit.log)。
+
+- source/restore均261条约束；类型、列号、引用目标、级联规则、可延迟/验证等元数据一致。
+- 155条非CHECK定义完全相同；106条源CHECK重新解析后全部与恢复定义相同。48个原始字符串差异均被该解析核对消解。因此首轮失败是严格原文比较不适合dump/restore后表达式形式变化，**不是恢复丢失约束的产品缺陷**。
+- 源34业务表、Flyway和序列仍与作者最终备份截点摘要一致；不存在通过改作者摘要来消除差异。
+- 先前未执行的断言现已完成：旧提醒仍SUPERSEDED、没有reminder通知；恢复库备份内原34个session全部revoked，恢复后存在合法第二客户，SENDING attempt为0；源fixture仍停止。
+- 76份源/配置文件与DevTools副本hash、Native/Jar一致及195个生产class匹配再次通过；重启前后业务digest及14个模拟调用一致。文档已将75校正为76，C02门限前证据明确归于独立30s/61s探针。
+
+因此B02/B04的首轮独立待核诊断闭合。此处是对既有完整dump/restore结果的独立补证，**没有重新执行dump/restore**，也不能证明备份截点之后不丢数据。
+
+### 本次实际命令与边界
+
+在WSL仓库根运行：
+
+```bash
+python3 notes/wp7-1-evidence/independent-final-checks.py
+```
+
+[精确子命令和退出码](wp7-1-evidence/independent-final-check-results.json)：原route-race反例、原release-origin反例、原route-check、当前release-check、完成后的独立audit共5个子进程全部exit0。route-check仍为5场景与隔离nginx语法，release-check为12项；这些计数不与Java27/915混加。没有执行旧`independent-run-checks.py`，该脚本保留首轮基线预期红退出码，属于历史复现入口。
+
+首轮独立27项/4报告及C02独立probe仍有效；作者最终915/38报告/27具体IT重新求和相符，Java/产品UI未变，因此本次没有重跑Maven、重做原生或重开已通过H05/C03矩阵。当前24组本地足够性沿第3节，更新H02、B02、B04、E04/P6为本地已闭合，其余复用/外部状态不变。
+
+### 分层结论与交回
+
+**本地就绪子范围PASS，剩余实质P1/P2/P3为0。** 据此可以执行用户已明确授权的**隔离基础后台部署与目标验证**，不需要重新索取一般部署许可。部署执行者须在操作时重新核对命名/路径/端口/资源及已批准单条路由，维持私有PG、受限备份、通知/调度/AI关闭，实际核对健康/Flyway、原路由和其他容器身份/启动时间前后结果；本报告不是这些云端检查已完成的证据。不得扩为共享代理其他变更、删卷/覆写真实库或引入付费资源。
+
+E01实际云部署/目标健康/备份运行及离机责任仍按现场真实结果记录；E02真实O/M入口、手机号授权/公众号和E03真机/诊所认可/联系责任继续外部未齐。隔离基础后台部署不等于开放真实角色、接入真实客户资料、开始WP7.2或生产。完整WP7.1仍未收口。
+
+本次仅提交独立报告、自己的audit修订及新`independent-final-*`，保留所有首轮失败日志和作者证据。提交后主审停止写入及测试，写权交回根；未push、未连接云或发LLM请求。

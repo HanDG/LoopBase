@@ -1,0 +1,57 @@
+{
+  "authorFinalGate": {
+    "tests": 915,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "reports": 38,
+    "concreteIT": 27,
+    "independentlyRecomputedNotRerun": true
+  },
+  "independentTargetedReports": [
+    {
+      "class": "com.loopbase.architecture.ArchitectureWallTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.loopbase.platform.RuntimeSafetyTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.loopbase.channel.member.PointExchangeIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.loopbase.channel.member.NotificationIT",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "nativeSourceCopiesMatch": 76,
+  "productionClassesMatch": 195,
+  "jarSha256": "1ef450f7f6a2285483906bb3d3b01af01e08c1f2d4c8f50b6fa985ea2f23fec2",
+  "source34TablesFlywaySequencesStillMatchFinalBackup": true,
+  "sourceAndRestoredConstraintsMatch": 261,
+  "constraintMetadataEqual": true,
+  "nonCheckDefinitionsEqual": 155,
+  "checksReparsedByPostgresAndEqual": 106,
+  "rawCheckDeparseDifferencesResolved": 48,
+  "temporaryEmptyTablesRolledBack": true,
+  "restoredOriginalSessionsRevoked": true,
+  "restoredHasSecondPatient": true,
+  "nativeSourceServerStopped": true,
+  "nativeRestartWitnessCallsUnchanged": 14,
+  "oldReminderStillSuperseded": true,
+  "newCloudOrGuiOrLlmCalls": 0
+}
