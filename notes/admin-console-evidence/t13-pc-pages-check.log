@@ -1,0 +1,20 @@
+A1 OK  载入渲染会话信息
+A2 OK  授予正向 → POST 携带本页 token、反馈含授权 #7、表单重置
+A3 OK  换入后提交授予 → 零 POST、B-token 保留、只回登录页（T-V 型）
+A4 OK  换入后提交停用 → 零 POST、B-token 保留、只回登录页（同型第二入口）
+A5 OK  停用 409 →「至少一名在位平台管理员，拒绝停用最后一名」可见、不跳转（功能性断言）
+A6 OK  迟到 /api/me → 不覆盖换入后的新会话信息（T-I 型）
+A7 OK  换入后点退出 → 零 logout、B-token 保留、只回登录页（T-P 型）
+A8 OK  授予在途换入 → 迟到成功回包不落地（不写反馈/不重置）、B-token 保留
+A9 OK  守卫后中途变值 → POST Authorization 仍锚定 pageToken；回包不落地（T-W 型）
+B1 OK  租户域查询 → URL tenantId=3&page=0、行渲染、分页指示
+B2 OK  平台域查询 → URL scope=PLATFORM&page=0
+B3 OK  迟到查询回包 → 不渲染旧会话数据、不覆盖状态行（T-I 型变体）
+B4 OK  换入后点查询 → 零查询请求、B-token 保留、只回登录页（T-V 型，留痕操作人敏点）
+B5 OK  换入后点退出 → 零 logout、B-token 保留、只回登录页（T-P 型）
+B6 OK  迟到 /api/me → 不覆盖换入后的新会话信息（T-I 型）
+B7 OK  分页 → next/prev 禁用态与页码递进正确（page=0 → 1 → 0）
+B8 OK  租户域缺编号 → 本地校验、零请求
+B9 OK  查询 401（本会话失效）→ token 清除、回登录页
+
+全部通过：T13 页面自检 OK（A 组 admins：A1-A9；B 组 audit：B1-B9；零残留定时器）

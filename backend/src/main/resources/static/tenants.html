@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LoopBase 租户管理</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-console.css">
 </head>
 <body>
   <main class="tenants-page">
@@ -20,18 +21,18 @@
         </div>
       </header>
 
-      <section class="tenants-page__section" aria-labelledby="tenant-create-title">
+      <details id="tenant-create-panel" class="tenants-page__section"><summary id="create">开通诊所</summary>
         <h2 id="tenant-create-title">开通诊所</h2>
         <form id="tenant-create-form" class="tenants-page__form" data-tenant-create-form>
           <div class="tenants-page__field">
             <label class="tenants-page__label" for="tenant-name">诊所名称</label>
-            <input id="tenant-name" class="tenants-page__input" data-tenant-field="name" name="name" type="text" autocomplete="organization" required aria-required="true" aria-describedby="tenant-name-error">
+            <input id="tenant-name" class="tenants-page__input" data-tenant-field="name" name="name" maxlength="100" type="text" autocomplete="organization" required aria-required="true" aria-describedby="tenant-name-error">
             <p id="tenant-name-error" class="tenants-page__field-error" data-tenant-field-error="name" role="alert" hidden></p>
           </div>
 
           <div class="tenants-page__field">
             <label class="tenants-page__label" for="tenant-business-type">业态</label>
-            <input id="tenant-business-type" class="tenants-page__input" data-tenant-field="businessType" name="businessType" type="text" required aria-required="true" aria-describedby="tenant-business-type-error">
+            <input id="tenant-business-type" class="tenants-page__input" data-tenant-field="businessType" name="businessType" maxlength="32" type="text" required aria-required="true" aria-describedby="tenant-business-type-error">
             <p id="tenant-business-type-error" class="tenants-page__field-error" data-tenant-field-error="businessType" role="alert" hidden></p>
           </div>
 
@@ -47,13 +48,14 @@
           <div class="tenants-page__feedback" data-tenant-feedback="error" id="tenant-create-error" role="alert" aria-live="assertive" hidden></div>
           <div class="tenants-page__feedback tenants-page__feedback--success" data-tenant-feedback="success" id="tenant-create-success" role="status" aria-live="polite" hidden></div>
         </form>
-      </section>
+      </details>
 
       <section class="tenants-page__section" aria-labelledby="tenant-list-title">
         <div class="tenants-page__section-heading">
           <h2 id="tenant-list-title">租户列表</h2>
           <p id="tenant-list-status" class="tenants-page__hint" data-tenant-list-status aria-live="polite"></p>
         </div>
+        <div class="admin-toolbar"><label>查找诊所<input id="tenant-search" type="search" placeholder="诊所名称或编号"></label><label>状态<select id="tenant-status-filter"><option value="">全部状态</option><option value="ACTIVE">启用中</option><option value="DISABLED">已停用</option></select></label></div>
         <div class="tenants-page__table-wrap">
           <table id="tenant-list" class="tenants-page__table" data-tenant-list>
             <caption class="tenants-page__sr-only">已登记租户的名称、业态、状态与操作</caption>
@@ -76,6 +78,7 @@
     </section>
   </main>
   <script src="api.js"></script>
+  <script src="admin-shell.js"></script>
   <script src="tenants.js"></script>
 </body>
 </html>

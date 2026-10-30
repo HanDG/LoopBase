@@ -13,6 +13,15 @@
 const el = id => document.getElementById(id);
 const pageToken = localStorage.getItem(TOKEN_KEY);   // 本页进入时的会话（退出归属锚）
 let flowSeq = 0;
+let registeredTenants=[];
+
+function filterTenants(){
+  const query=el('tenant-search')?.value.trim().toLowerCase() || '';
+  const status=el('tenant-status-filter')?.value || '';
+  const matches=registeredTenants.filter(item=>(!status || item.status===status) && (!query || (item.name+' '+item.id).toLowerCase().includes(query)));
+  showTenants(matches);
+  el('tenant-list-status').textContent='显示 '+matches.length+' / '+registeredTenants.length+' 个租户';
+}
 
 function owns(token, seq) {
   return seq === flowSeq && localStorage.getItem(TOKEN_KEY) === token;
@@ -37,14 +46,14 @@ function showTenants(tenants) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.colSpan = 4;
-    cell.textContent = '暂无租户';
+    cell.textContent = registeredTenants.length?'没有符合条件的诊所':'暂无租户';
     row.append(cell);
     body.append(row);
     return;
   }
   for (const tenant of tenants) {
     const row = document.createElement('tr');
-    for (const value of [tenant.name, tenant.businessType, tenant.status]) {
+    for (const value of [tenant.name, tenant.businessType, tenant.status==='ACTIVE'?'启用中':'已停用']) {
       const cell = document.createElement('td');
       cell.textContent = value || '';
       row.append(cell);
@@ -59,7 +68,7 @@ function actionCell(tenant) {
   const cell = document.createElement('td');
   const link = document.createElement('a');
   link.href = 'roles.html?tenantId=' + tenant.id;
-  link.textContent = '角色管理';
+  link.textContent = '查看详情';
   cell.append(link);
   return cell;
 }
@@ -69,8 +78,8 @@ async function loadTenants(token, seq) {
   try {
     const tenants = await api('/api/admin/tenants');
     if (!owns(token, seq)) return;
-    showTenants(Array.isArray(tenants) ? tenants : []);
-    el('tenant-list-status').textContent = '共 ' + (tenants || []).length + ' 个租户';
+    registeredTenants=Array.isArray(tenants)?tenants:[];
+    filterTenants();
   } catch (e) {
     if (e.status === 401 && localStorage.getItem(TOKEN_KEY) === null) {
       location.href = 'login.html';
@@ -98,8 +107,7 @@ async function loadPage() {
     return;
   }
   if (!owns(token, seq)) return;   // 迟到 /api/me 成功回包：不覆盖新会话信息
-  el('me').textContent = '当前会话：' + me.kind + (me.restricted ? '（受限）' : '') +
-    ' · 身份尾号 ' + me.phoneTail;
+  el('me').textContent = (me.kind==='PLATFORM_ADMIN'?'平台管理员 · admin':'当前会话：'+me.kind)+' · 身份尾号 '+me.phoneTail;
   loadTenants(token, seq);
 }
 
@@ -158,5 +166,8 @@ el('tenant-create-form').addEventListener('submit', async event => {
   }
 });
 
+el('tenant-search')?.addEventListener('input',filterTenants);
+el('tenant-status-filter')?.addEventListener('change',filterTenants);
+if(location.hash==='#create' && el('tenant-create-panel'))el('tenant-create-panel').open=true;
 window.addEventListener('beforeunload', () => { flowSeq++; });
 loadPage();

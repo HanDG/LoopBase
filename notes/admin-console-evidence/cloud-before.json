@@ -1,0 +1,222 @@
+{
+  "containers": [
+    {
+      "name": "loopbase-backend-1",
+      "id": "29da95b24fde84c954c508d27200067eb3dd75c796a702a87d2f33182b58de0c",
+      "startedAt": "2026-10-29T21:36:10.261412238Z",
+      "status": "running",
+      "imageId": "sha256:6ff72bad80d88b9a3a59972cf7b6e5e0844f25e52a48376afefc0abce92ca33b"
+    },
+    {
+      "name": "loopbase-postgres-1",
+      "id": "dbc049fbc5cfc9d7ef5f06e28632dbfaf2830271edae20c855fb764ba46eb520",
+      "startedAt": "2026-10-29T09:23:17.84968539Z",
+      "status": "running",
+      "imageId": "sha256:de3a4eab8fdfa507ea92aac488b916b08089e515db49b055fe71dfa271ba3a28"
+    },
+    {
+      "name": "shopcove-backend",
+      "id": "00e335189d2a543854bd1cdd1f7427c26961d673103a5016ec48ef3c312a6cf9",
+      "startedAt": "2026-07-25T09:57:17.941314413Z",
+      "status": "running",
+      "imageId": "sha256:3b3c12cad854f1847e8591651c1eee9fed50dca6c661b19315e0049fc6cb6506"
+    },
+    {
+      "name": "sap-v3-repair-backend",
+      "id": "9fa8d1a06265b2c81c85747ef0122eb2f340be238a939cf97f8c0574f6311c58",
+      "startedAt": "2026-07-22T03:18:35.625266756Z",
+      "status": "running",
+      "imageId": "sha256:d05979fa408d6e5e52a8a34db90b4b8d178a0a2000d6e4f6360aaa82a57b4139"
+    },
+    {
+      "name": "sap-v3-aura-prototype",
+      "id": "124075dea0c684f76f8a33e7b31d3fa1238dc644f8632bab00e83b5a964ad8a9",
+      "startedAt": "2026-07-22T03:14:50.397079673Z",
+      "status": "running",
+      "imageId": "sha256:a8dfc5881e8aaf6502f203f3930b0c479c96f7fa3940659c48ec077706a48da2"
+    },
+    {
+      "name": "sap-v3-gateway",
+      "id": "f57d1386077803d5dd1df785268aeee32a5da22b8734fe842b7e45960ec83231",
+      "startedAt": "2026-07-20T11:22:31.411059378Z",
+      "status": "running",
+      "imageId": "sha256:d0701bd41f8279135aa6c81e23fbcdae7bcc3df591c47741405412a8dcdb2eab"
+    },
+    {
+      "name": "sap-v3-kg-backend",
+      "id": "20c467d58a5e27fee64ac810c4c1fd8411ea0b498953b1c343dece8c72547fd2",
+      "startedAt": "2026-07-20T11:22:30.988610143Z",
+      "status": "running",
+      "imageId": "sha256:5c5e283b814f7632d18936f1ae1ff68e9507a0ceb66d89300546e9747087b855"
+    },
+    {
+      "name": "sap-v3-neo4j",
+      "id": "189fc5f7c021e899ec626ad79bf3d7452ec1fc04985aefaa76f86100babfbd30",
+      "startedAt": "2026-07-20T11:22:09.563865041Z",
+      "status": "running",
+      "imageId": "sha256:c3d64255909dc5a406cd3a0c880d68a7c85ec39b123bfaa95d90bcaa14dedb65"
+    },
+    {
+      "name": "sap-v3-postgres",
+      "id": "2afe9be06dead3f56c6282ad4dc9f504dead060b1a514af139fd7f5e540297a2",
+      "startedAt": "2026-07-20T11:22:09.70790186Z",
+      "status": "running",
+      "imageId": "sha256:de3a4eab8fdfa507ea92aac488b916b08089e515db49b055fe71dfa271ba3a28"
+    },
+    {
+      "name": "sap-v3-repair-frontend",
+      "id": "5bb3632894becff789acecee73759ecf51b48486990bce8b14235461e65ef3f8",
+      "startedAt": "2026-07-20T11:22:09.202461612Z",
+      "status": "running",
+      "imageId": "sha256:9080b91d9042e0cb306447fdb0f6199549e1e287f8828237dec8afecbb65a56d"
+    },
+    {
+      "name": "nginx-app",
+      "id": "aa19fb57720cf4afa803a1100ae4436ffae7cfb0cb983ae5428400ceb4d0b56b",
+      "startedAt": "2026-07-01T02:33:01.157241286Z",
+      "status": "running",
+      "imageId": "sha256:60a6ddeeaa79b8f0cda43b3ebcb789e453caff8a919070e930746dbb2cd24878"
+    },
+    {
+      "name": "shopcove-nginx",
+      "id": "30b48276865c5501d6fa7ed3e9750aa334153aafa8b98a8d895a360d091ae932",
+      "startedAt": "2026-07-01T02:31:14.373695474Z",
+      "status": "running",
+      "imageId": "sha256:da954fb959a34e2195e6bf622e6396bf338f99e0fe6d8e641b302d9aaa1f0645"
+    },
+    {
+      "name": "shopcove-mysql",
+      "id": "f5606d331e4015e6d0875d2d02d8ed0502bd65f4bf37857439fa46a025c1eedc",
+      "startedAt": "2026-07-20T14:47:00.721550487Z",
+      "status": "running",
+      "imageId": "sha256:6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39"
+    },
+    {
+      "name": "shopcove-redis",
+      "id": "80404115c795145b6a0f4cb2e778c8bc5582d9ca4943266aa0287233f7339f96",
+      "startedAt": "2026-07-01T02:13:34.676193785Z",
+      "status": "running",
+      "imageId": "sha256:487efc0616382465781b8fdc3d6d1db449e6fd80ae23bf48432a2da6b6929908"
+    },
+    {
+      "name": "shopcove-minio",
+      "id": "f66753ae5abf92e4b61058e0c55e16e15d32b0c563fcae52d4990a4360c11b20",
+      "startedAt": "2026-07-01T02:13:34.845174462Z",
+      "status": "running",
+      "imageId": "sha256:69b2ec208575b69597784255eec6fa6a2985ee9e1a47f4411a51f7f5fdd193a9"
+    },
+    {
+      "name": "nginx",
+      "id": "5b0f6dcb60f16959c209c6a46d1c130db6150e12532be7411adc5573ed6b169f",
+      "startedAt": "2026-06-30T13:35:35.547986723Z",
+      "status": "running",
+      "imageId": "sha256:d1010aed334c786bde48b29f78a8955666febc328b246ffde950d7a5f129dc9b"
+    },
+    {
+      "name": "harbor-jobservice",
+      "id": "ba4c031b6df4d4d55234bca530919728e43c2367dfaedfab0e4940d2c02830b0",
+      "startedAt": "2026-06-30T13:35:37.589800485Z",
+      "status": "running",
+      "imageId": "sha256:4960b98063d35524aed1a266104a8d08c424e4a96973e7a82106f7844ca39c9e"
+    },
+    {
+      "name": "harbor-core",
+      "id": "a06fbe6e67966caf5c60e7565f22d6ee8c3ec67d5bb378fef9ec6eb7518434af",
+      "startedAt": "2026-06-30T13:35:34.174478095Z",
+      "status": "running",
+      "imageId": "sha256:00c9a2f5729c07cb6a9315344ffbe92cb0bb1fa3d388b68028084ab96223e215"
+    },
+    {
+      "name": "registryctl",
+      "id": "227d589a65a6b75c69b2fb052f40514ad7008db64ec0bc344a250b2f1a36df34",
+      "startedAt": "2026-06-30T13:35:32.978585354Z",
+      "status": "running",
+      "imageId": "sha256:7a3b7d7d972c28be25429ecc1c59d2259330c828fa3df2d0add53fbf7da538c3"
+    },
+    {
+      "name": "redis",
+      "id": "099441af956759c55dc64d6f6d8593838a8e58116f8870f1341880bc3384ec48",
+      "startedAt": "2026-06-30T13:35:32.706789201Z",
+      "status": "running",
+      "imageId": "sha256:5083850c5206d3a6142ad359b3fba63167748c980da7342ea740545b795b1fc5"
+    },
+    {
+      "name": "registry",
+      "id": "9b836a9e32f64c454e0e2bb48caafb563895f3fcc72d00b7669311f8e8cf7ff3",
+      "startedAt": "2026-06-30T13:35:32.35289442Z",
+      "status": "running",
+      "imageId": "sha256:9baecb934ded1163090382fc2237060e5c747cf323c3da4505ce5251ca8b5231"
+    },
+    {
+      "name": "harbor-db",
+      "id": "7749d56615c2857f7de26605c4a8b9c90e63ce02f94fab4e145f46e1651b3393",
+      "startedAt": "2026-06-30T13:35:33.138931771Z",
+      "status": "running",
+      "imageId": "sha256:8215768668f64f8cde72d8477b91c228c8d89c62129fc84512f989fcfd5274ba"
+    },
+    {
+      "name": "harbor-portal",
+      "id": "59d040e3aa53c41f7b25f052bca9afc93bed36db28bd3b810ab854f60eec041f",
+      "startedAt": "2026-06-30T13:35:32.912454942Z",
+      "status": "running",
+      "imageId": "sha256:f3d83a4e773384c615f1fa78515fbbb3dde6faea0d04c918aa5fa994ceeb22ad"
+    },
+    {
+      "name": "harbor-log",
+      "id": "64e41fd7ef84c6f766999ff00056e9d476dacb19b09991aa97c7d025ad589b3f",
+      "startedAt": "2026-06-30T13:35:30.884260107Z",
+      "status": "running",
+      "imageId": "sha256:518f000ddf009e6709b4222420ff906e9b43f5cbf47bfdcb7449bc47586b9cfd"
+    },
+    {
+      "name": "vwanhui-poc",
+      "id": "77a3f4859f1386e0e7665960c74c8b7de54e67361c37f68fe11d64982ee05572",
+      "startedAt": "2026-06-30T13:35:21.077866957Z",
+      "status": "running",
+      "imageId": "sha256:1cd3dd2f6432ade60db095f7b24ffdf0ad781acd97e74744c96dc72151be56fa"
+    },
+    {
+      "name": "sentineldc",
+      "id": "f410927279436ebbd1f94224ab06e66da14271a2e08f262a58b064618194200f",
+      "startedAt": "2026-06-30T13:35:21.092640625Z",
+      "status": "running",
+      "imageId": "sha256:da954fb959a34e2195e6bf622e6396bf338f99e0fe6d8e641b302d9aaa1f0645"
+    },
+    {
+      "name": "portainer",
+      "id": "c884ccc9340962e882165aadf16d18190113cb9283cef0b3450caf6085de311d",
+      "startedAt": "2026-06-30T13:35:21.013533509Z",
+      "status": "running",
+      "imageId": "sha256:1a0fb356ea35830bad2a93aea5a72c88385b3505490cf035a575122bbe094a81"
+    }
+  ],
+  "passwordState": {
+    "mustChange": false,
+    "activeBoundAdministrator": true
+  },
+  "proxyConfigSha256": "b4af9a03e0e76e6f2cc38e3892f6cbffb417799cc774a618bc2a7d1942b54597",
+  "composeSha256": "d1032e674959adb97b97a395183fe10588b9f7c6520e1590e4aaaee06a3f46e2",
+  "routes": {
+    "/": {
+      "status": 200,
+      "sha256": "f9a0d98750c346fed194174fd260e6db59221cee52d3637787cfca448cf238b5"
+    },
+    "/shopcove": {
+      "status": 302,
+      "sha256": "e749f0c3d4412c9034a10f1e2f55e63765e85efd0dcda2948184041d74f51625"
+    },
+    "/suiteshift": {
+      "status": 200,
+      "sha256": "371967066b92be5ec5ebfdb54fcec52cb91974fb723311c1171c206fe496a7bb"
+    },
+    "/visionflow": {
+      "status": 301,
+      "sha256": "32bb8cd53b0b07dc695d70c96240ad7842b9858e5d963694d75830cd1f692ef2"
+    },
+    "/loopbase/login.html": {
+      "status": 200,
+      "sha256": "e45e6a8af78cc2becbf7ef0612e10b94769ecfdf83be9890bb0768480b7eeb15"
+    }
+  },
+  "composeMatchesRepository": true
+}

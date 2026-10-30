@@ -11,6 +11,13 @@ const pageToken = localStorage.getItem(TOKEN_KEY);   // 本页进入时的会话
 let flowSeq = 0;
 let page = 0;          // 当前页（0 起，服务端按 created_at DESC, id DESC 固定排序）
 let hasMore = false;   // 最近一次查询结果是否还有下一页
+let appliedQuery=null;
+
+function captureQuery(){
+  const query={scope:el('audit-scope').value,tenantId:String(el('audit-tenant-id').value || '').trim()};
+  for(const key of ['operation','from','through'])query[key]=el('audit-'+key)?.value || '';
+  return query;
+}
 
 function owns(token, seq) {
   return seq === flowSeq && localStorage.getItem(TOKEN_KEY) === token;
@@ -29,7 +36,7 @@ function setFieldError(name, message) {
 }
 
 function formatTime(iso) {
-  return iso ? String(iso).replace('T', ' ').slice(0, 19) : '—';
+  return iso ? new Date(iso).toLocaleString('sv-SE',{timeZone:'Asia/Shanghai',hour12:false}) : '—';
 }
 
 function operatorText(row) {
@@ -69,7 +76,7 @@ function showRows(rows) {
     const cells = [
       formatTime(entry.createdAt), operatorText(entry),
       entry.scope === 'PLATFORM' ? '平台域' : '租户域',
-      entry.opCode || '—', targetText(entry),
+      window.adminActionLabel?adminActionLabel(entry.opCode):(entry.opCode || '—'), targetText(entry),
       entry.paramsSummary || '—', evidenceText(entry)
     ];
     for (const value of cells) {
@@ -91,11 +98,15 @@ async function runQuery(seq) {
   el('audit-list-status').textContent = '正在查询…';
   setFeedback('error', '');
   try {
-    const scope = el('audit-scope').value;
-    const tenantId = String(el('audit-tenant-id').value || '').trim();
-    const path = scope === 'PLATFORM'
+    const query=appliedQuery || captureQuery();
+    const {scope,tenantId}=query;
+    let path = scope === 'PLATFORM'
       ? '/api/admin/audit?scope=PLATFORM&page=' + page
       : '/api/admin/audit?tenantId=' + encodeURIComponent(tenantId) + '&page=' + page;
+    for(const key of ['operation','from','through']){
+      const value=query[key];
+      if(value)path+='&'+key+'='+encodeURIComponent(value);
+    }
     const result = await api(path, { token: pageToken });   // 归属锚 = 本页会话（AUDIT_QUERY 操作人）
     if (!owns(pageToken, seq)) return;
     hasMore = !!result.hasMore;
@@ -111,6 +122,7 @@ async function runQuery(seq) {
     if (!owns(pageToken, seq)) return;
     hasMore = false;
     renderPager();
+    el('audit-list-status').textContent='查询未完成，以下保留上次结果';
     setFeedback('error', (e.body && e.body.message) || '查询失败，请重试');
   }
 }
@@ -143,6 +155,23 @@ async function loadPage() {
   if (!owns(token, seq)) return;
   el('me').textContent = '当前会话：' + me.kind + (me.restricted ? '（受限）' : '') +
     ' · 身份尾号 ' + me.phoneTail;
+  if(document.body?.dataset?.adminAudit==='true'){
+    try{
+      const tenants=await api('/api/admin/tenants',{token:pageToken});
+      if(!owns(pageToken,seq))return;
+      for(const tenant of tenants){const option=document.createElement('option');option.value=String(tenant.id);option.textContent=tenant.name+'（#'+tenant.id+'）';el('audit-tenant-id').append(option);}
+    }catch(error){
+      if(error.status===401 && localStorage.getItem(TOKEN_KEY)===null){location.href='login.html';return;}
+      if(!owns(pageToken,seq))return;
+      setFeedback('error','诊所列表未加载，请刷新后重试。');return;
+    }
+    const target=new URLSearchParams(location.search).get('tenantId');
+    if(target && /^\d+$/.test(target)){el('audit-scope').value='TENANT';el('audit-tenant-id').value=target;}
+    for(const code of ['TENANT_CREATE','TENANT_PROFILE_CHANGED','TENANT_ENABLE','TENANT_DISABLE','OWNER_TRANSFER','ROLE_REVOKE','ADMIN_PASSWORD_LOGIN','ADMIN_PASSWORD_CHANGED','ADMIN_OTHER_WEB_SESSIONS_ENDED','CREDENTIAL_UNBIND','IDENTITY_MERGE','AUDIT_QUERY']){
+      const option=document.createElement('option');option.value=code;option.textContent=adminActionLabel(code);el('audit-operation').append(option);
+    }
+    appliedQuery=captureQuery();runQuery(seq);
+  }
 }
 
 el('audit-query-form').addEventListener('submit', async event => {
@@ -150,11 +179,12 @@ el('audit-query-form').addEventListener('submit', async event => {
   const scope = el('audit-scope').value;
   const tenantId = String(el('audit-tenant-id').value || '').trim();
   if (scope !== 'PLATFORM' && !/^\d+$/.test(tenantId)) {
-    setFieldError('tenantId', '租户域查询须填写租户编号（正整数）');
+    setFieldError('tenantId', '请先选择要查询的诊所');
     return;
   }
   setFieldError('tenantId', '');
   if (!ownedAction()) return;
+  appliedQuery=captureQuery();
   page = 0;   // 新查询条件从第 0 页起
   runQuery(++flowSeq);
 });

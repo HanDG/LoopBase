@@ -1,0 +1,335 @@
+{
+  "checkedAtUtc": "2026-10-30T04:57:43.508819+00:00",
+  "wslDistribution": "Ubuntu-Hermes",
+  "command": "bash scripts/.admin-console-pg-tests.sh (same-directory LF copy of scripts/backend-pg-tests.sh)",
+  "tests": 942,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "integrationClasses": 29,
+  "allIntegrationClassesExecuted": true,
+  "fullLog": "/home/hermes/loopbase-test-evidence/admin-console-final.log",
+  "fullLogSha256": "5937296ed0e035d0f70d1614758ade6ec41cb556c0fc4becb6e2c2cc0abb0c67",
+  "reports": [
+    {
+      "name": "com.loopbase.architecture.ArchitectureWallTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.427"
+    },
+    {
+      "name": "com.loopbase.assistant.CompatibleOrganizerTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.408"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminAuditQueryIT",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "28.43"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminConsoleIT",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "27.199"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminGrantIT",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.297"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminTenantIT",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "10.094"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminTenantRolesIT",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.121"
+    },
+    {
+      "name": "com.loopbase.channel.admin.CredentialUnbindIT",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "11.228"
+    },
+    {
+      "name": "com.loopbase.channel.admin.MergeIT",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.575"
+    },
+    {
+      "name": "com.loopbase.channel.admin.TenantGovernanceIT",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.633"
+    },
+    {
+      "name": "com.loopbase.channel.auth.AdminPasswordIT",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "22.765"
+    },
+    {
+      "name": "com.loopbase.channel.auth.IdentityPhoneIT",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "10.445"
+    },
+    {
+      "name": "com.loopbase.channel.auth.InvitationConsumptionIT",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "11.546"
+    },
+    {
+      "name": "com.loopbase.channel.auth.LoginConfirmationIT",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "35.955"
+    },
+    {
+      "name": "com.loopbase.channel.auth.MiniappAuthControllerTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.632"
+    },
+    {
+      "name": "com.loopbase.channel.auth.MiniappAuthIT",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.569"
+    },
+    {
+      "name": "com.loopbase.channel.auth.TenantSessionIT",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.211"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.AiGenerationIT",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.066"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.AiSummaryIT",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.215"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.BriefingIT",
+      "tests": "31",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "37.881"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.ClinicPatientIT",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "23.42"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.ClinicPointIT",
+      "tests": "44",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "38.111"
+    },
+    {
+      "name": "com.loopbase.channel.member.AppointmentIT",
+      "tests": "37",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "36.321"
+    },
+    {
+      "name": "com.loopbase.channel.member.MemberAccessIT",
+      "tests": "56",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "33.174"
+    },
+    {
+      "name": "com.loopbase.channel.member.MemberConcurrencyIT",
+      "tests": "57",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "40.834"
+    },
+    {
+      "name": "com.loopbase.channel.member.MemberPointIT",
+      "tests": "87",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "69.189"
+    },
+    {
+      "name": "com.loopbase.channel.member.NotificationIT",
+      "tests": "46",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "35.668"
+    },
+    {
+      "name": "com.loopbase.channel.member.PointExchangeIT",
+      "tests": "238",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "214.384"
+    },
+    {
+      "name": "com.loopbase.channel.member.VisitPlanIT",
+      "tests": "48",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "36.54"
+    },
+    {
+      "name": "com.loopbase.channel.shared.AuthTokenFilterIT",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.566"
+    },
+    {
+      "name": "com.loopbase.channel.shared.AuthTokenFilterWhitelistTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.002"
+    },
+    {
+      "name": "com.loopbase.channel.wechat.LocalMemberPhoneAuthorizationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.012"
+    },
+    {
+      "name": "com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.175"
+    },
+    {
+      "name": "com.loopbase.kernel.briefing.SummaryOutputTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.018"
+    },
+    {
+      "name": "com.loopbase.kernel.identity.IdentityCredentialServiceIT",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.197"
+    },
+    {
+      "name": "com.loopbase.kernel.identity.IdentityMigrationIT",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "10.539"
+    },
+    {
+      "name": "com.loopbase.kernel.identity.service.BindingServiceClassifyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.002"
+    },
+    {
+      "name": "com.loopbase.kernel.notification.ReminderPolicyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.0"
+    },
+    {
+      "name": "com.loopbase.platform.NotificationConfigTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.001"
+    },
+    {
+      "name": "com.loopbase.platform.RuntimeSafetyTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.36"
+    }
+  ]
+}

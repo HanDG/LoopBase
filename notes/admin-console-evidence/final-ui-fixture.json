@@ -1,0 +1,8 @@
+{
+  "pid": 5230,
+  "database": "loopbase_admin_console_20261030",
+  "url": "http://127.0.0.1:18932/login.html",
+  "jarSha256": "94652e300f665b5efaa321bf13487c70ec8f4bbf5d31f2ffada7f3510536c199",
+  "syntheticOnly": true,
+  "staticSource": "package"
+}

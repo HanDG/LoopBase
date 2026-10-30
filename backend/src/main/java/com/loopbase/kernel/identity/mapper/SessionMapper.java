@@ -10,6 +10,16 @@ import org.apache.ibatis.annotations.Options;
 
 public interface SessionMapper extends BaseMapper<Session> {
 
+    @Select("SELECT * FROM session WHERE id=#{id} FOR UPDATE")
+    @Options(useCache=false, flushCache=Options.FlushCachePolicy.TRUE)
+    Session lockCurrent(@Param("id") long id);
+
+    @Update("UPDATE session SET expires_at=expires_at WHERE id=#{id} AND revoked=false AND expires_at>clock_timestamp()")
+    int fenceCurrent(@Param("id") long id);
+
+    @Update("UPDATE session SET revoked=true,revoked_at=clock_timestamp() WHERE identity_id=#{identityId} AND channel='PC' AND revoked=false AND (CAST(#{keepId} AS bigint) IS NULL OR id<>#{keepId})")
+    int revokeWeb(@Param("identityId") long identityId,@Param("keepId") Long keepId);
+
     /** Business lock waits must not reuse MyBatis' earlier authorization snapshot. */
     @Select("SELECT * FROM session WHERE id = #{id}")
     @Options(useCache = false, flushCache = Options.FlushCachePolicy.TRUE)

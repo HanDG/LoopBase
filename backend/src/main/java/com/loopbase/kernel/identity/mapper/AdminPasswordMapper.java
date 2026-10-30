@@ -21,4 +21,7 @@ public interface AdminPasswordMapper {
 
     @Update("UPDATE platform_admin_password SET password_hash=#{hash},must_change=false,failed_attempts=0,locked_until=NULL,updated_at=now() WHERE username='admin' AND must_change=true")
     int activate(@Param("hash") String hash);
+
+    @Update("UPDATE platform_admin_password SET password_hash=#{hash},failed_attempts=0,locked_until=NULL,updated_at=clock_timestamp() WHERE username='admin' AND must_change=false")
+    int change(@Param("hash") String hash);
 }

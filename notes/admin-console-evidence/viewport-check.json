@@ -1,0 +1,22 @@
+[
+  {
+    "page": "dashboard.html",
+    "clientWidth": 375,
+    "scrollWidth": 375
+  },
+  {
+    "page": "tenants.html",
+    "clientWidth": 375,
+    "scrollWidth": 375
+  },
+  {
+    "page": "roles.html?tenantId=1",
+    "clientWidth": 390,
+    "scrollWidth": 390
+  },
+  {
+    "page": "audit.html?tenantId=1",
+    "clientWidth": 375,
+    "scrollWidth": 375
+  }
+]

@@ -1,0 +1,18 @@
+R-0 OK  载入正向：租户摘要/在册成员/撤前台按钮/me
+R-P1 OK  同 token 正向：撤前台 → POST 1 次、Bearer admin-A、成功反馈
+R-P2 OK  同 token 正向：转让 → POST 1 次、Bearer admin-A、表单重置、成功反馈
+R-P3 OK  同 token 正向：停用（ACTIVE）→ POST .../disable、Bearer admin-A
+R-P4 OK  同 token 正向：启用（DISABLED）→ POST .../enable、Bearer admin-A
+R-V1 OK  换入后撤前台 → 零 POST、反馈不写回、B 保留、只回登录页（T-V 型）
+R-V2 OK  换入后转让 → 零 POST、反馈不写回、B 保留、只回登录页（T-V 型）
+R-V3 OK  换入后停用 → 零 POST、反馈不写回、B 保留、只回登录页（T-V 型）
+R-V4 OK  换入后启用 → 零 POST、反馈不写回、B 保留、只回登录页（T-V 型）
+R-U1 OK  在途撤前台成功遇切身份 → 迟到回包不写反馈、不清 B、不跳转（T-U 型）
+R-U2 OK  在途撤前台 401 遇切身份 → 不清 B token、不跳转、不写错误反馈
+R-U3 OK  在途撤前台成功遇本页 logout → 迟到回包不写反馈、token 已清、已在登录页
+R-U4 OK  在途撤前台 401 遇本页 logout → 不复活 token、不写错误反馈、留在登录页
+R-W OK  守卫后中途变值 → POST Authorization 仍锚定 pageToken；回包不落地（T-W 型）
+R-L OK  换入后点退出 → 零 logout、B 保留、只回登录页（T-P 型，既有守卫钉住）
+R-I OK  迟到 /api/me → 不覆盖换入后的新会话信息（T-I 型，既有守卫钉住）
+
+全部通过：M3 roles 页归属自检 OK（R-0 / R-P1-P4 / R-V1-V4 / R-U1-U4 / R-W / R-L / R-I；零残留定时器）

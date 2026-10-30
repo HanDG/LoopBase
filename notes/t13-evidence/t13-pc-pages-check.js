@@ -450,7 +450,7 @@ const submitForm = (page, formId, values) => {
     assert.strictEqual(queries, 0, '缺租户编号不得发请求（服务端也会 400，本地先拦）');
     const error = b8.queryEls['[data-audit-field-error="tenantId"]'];
     assert.strictEqual(error.hidden, false, '字段错误可见');
-    assert.ok(error.textContent.includes('租户编号'), '校验文案: ' + error.textContent);
+    assert.ok(error.textContent.includes('选择') && error.textContent.includes('诊所'), '校验文案: ' + error.textContent);
   });
 
   await step('B9', '查询 401（本会话失效）→ token 清除、回登录页', async () => {

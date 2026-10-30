@@ -63,7 +63,7 @@ const makePage = (initialToken, fetchMock) => {
       setItem: (k, v) => { store[k] = String(v); },
       removeItem: k => { delete store[k]; }
     },
-    window: { addEventListener() {} },
+    window: { addEventListener() {} }, confirm:()=>true,
     location: { href: '', search: '?tenantId=3' },
     fetch: fetchMock,
     FormData: class { constructor(form) { return form.values; } },
@@ -323,9 +323,9 @@ const materializeFeedback = page => {
     await sleep(50);                                  // 载入排干（此前均为诚实读取）
     p.els['transfer-owner-form'].reset = () => { reset = true; };
     let reads = 0;
-    p.sandbox.localStorage.getItem = () => {          // 按读取次序变值：守卫读 A，其后读 B
+    p.sandbox.localStorage.getItem = () => {          // 确认前后两次守卫读 A，发出请求后读 B
       reads++;
-      return reads === 1 ? 'admin-A' : 'admin-B';
+      return reads <= 2 ? 'admin-A' : 'admin-B';
     };
     submitTransfer(p, '13900005555');
     await sleep(100);

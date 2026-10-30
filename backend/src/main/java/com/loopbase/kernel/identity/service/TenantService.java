@@ -63,6 +63,10 @@ public class TenantService {
     @Transactional
     public Long openTenant(String name, String businessType, String ownerPhone,
                            Long operatorIdentityId) {
+        if(name==null || name.isBlank() || name.trim().length()>100 || businessType==null
+                || businessType.isBlank() || businessType.trim().length()>32)
+            throw new TenantOperationException("诊所名称需为 1–100 个字符，业态需为 1–32 个字符");
+        name=name.trim();businessType=businessType.trim();
         grantService.lockGrantDomain();
         grantService.requireActiveOperator(operatorIdentityId);
         Identity owner = identityService.locateOrCreateByPhone(ownerPhone);
@@ -87,6 +91,19 @@ public class TenantService {
                 .map(t -> new TenantView(t.getId(), t.getName(), t.getBusinessType(),
                         t.getStatus(), t.getVersion()))
                 .toList();
+    }
+
+    @Transactional
+    public void rename(long tenantId,String name,long operatorIdentityId) {
+        if (name==null || name.isBlank() || name.trim().length()>100)
+            throw new TenantOperationException("诊所名称需为 1–100 个字符");
+        grantService.lockGrantDomain();
+        grantService.requireActiveOperator(operatorIdentityId);
+        Tenant tenant=tenantMapper.selectById(tenantId);
+        if (tenant==null) throw new TenantOperationException("该租户不存在");
+        auditService.recordTenantTarget(AuditScope.TENANT,AdminAuditOpCode.TENANT_PROFILE_CHANGED,
+                operatorIdentityId,tenantId,null,"诊所名称："+tenant.getName()+" → "+name.trim());
+        tenantMapper.update(null,Wrappers.<Tenant>lambdaUpdate().eq(Tenant::getId,tenantId).set(Tenant::getName,name.trim()));
     }
 
     // ------------------------------------------------ T11 停用 / 启用（§8 v4 闭合）

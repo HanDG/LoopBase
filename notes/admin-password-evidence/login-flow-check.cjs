@@ -45,7 +45,7 @@ function page() {
     assert.equal(p.requests.length, 2); assert.equal(p.requests[1].options.needAuth, false);
     assert.equal(p.requests[1].options.body.currentPassword, '123456');
     p.requests[1].resolve({token: 'changed', requiresPasswordChange: false}); await change;
-    assert.equal(p.token(), 'changed'); assert.deepEqual(p.navigations, ['tenants.html']);
+    assert.equal(p.token(), 'changed'); assert.deepEqual(p.navigations, ['dashboard.html']);
     assert.equal(p.element('new-password').value, ''); checks++;
   }
   for (const result of ['success', 'error']) {
@@ -58,7 +58,7 @@ function page() {
     p.requests[2].resolve({token: 'new-owner', requiresPasswordChange: false}); await newer;
     if (result === 'success') p.requests[1].resolve({token: 'old-owner'});
     else p.requests[1].reject(new Error('old failure'));
-    await old; assert.equal(p.token(), 'new-owner'); assert.deepEqual(p.navigations, ['tenants.html']); checks++;
+    await old; assert.equal(p.token(), 'new-owner'); assert.deepEqual(p.navigations, ['dashboard.html']); checks++;
   }
   for (const boundary of ['pagehide', 'storage']) {
     const p = page(); const old = p.submit('login-form');

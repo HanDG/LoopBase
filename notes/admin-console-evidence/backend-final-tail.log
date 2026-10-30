@@ -1,0 +1,25 @@
+2026-10-30T12:56:48.811+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: spring.datasource.url
+2026-10-30T12:56:48.821+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: spring.datasource.username
+2026-10-30T12:56:48.829+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: spring.datasource.password
+2026-10-30T12:56:48.838+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: loopbase.wechat.mode
+2026-10-30T12:56:48.846+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
+2026-10-30T12:56:48.853+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: loopbase.notifications.mode
+2026-10-30T12:56:48.861+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
+2026-10-30T12:56:48.868+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
+2026-10-30T12:56:48.876+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: platform administration is web-only
+2026-10-30T12:56:48.883+08:00  WARN 1189 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.360 s -- in com.loopbase.platform.RuntimeSafetyTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 942, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15:30 min
+[INFO] Finished at: 2026-10-30T12:56:49+08:00
+[INFO] ------------------------------------------------------------------------
+backend-pg-tests: 排除抽象基类/接口（不进入预期集合）: com.loopbase.kernel.identity.AbstractPostgresIT
+backend-pg-tests: 预期集成测试类 29 个（逐类核对 surefire 报告）
+backend-pg-tests: 通过——预期 29 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 942

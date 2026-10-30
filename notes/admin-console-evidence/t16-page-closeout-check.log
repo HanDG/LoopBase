@@ -1,0 +1,19 @@
+PASS WXML exposes logout and FRONTDESK revoke with roleId
+PASS logout 200 clears token and lands signed out
+PASS logout 401 clears token and lands signed out
+PASS signed-out landing waits for deliberate login
+PASS logout transport failure retains session and allows retry
+PASS logout invalidates in-flight profile/change callbacks before their 401 cleanup
+PASS late logout 200 cannot affect resumed flow with tenant-A
+PASS late logout 200 cannot affect resumed flow with tenant-B
+PASS late logout 401 cannot affect resumed flow with tenant-A
+PASS late logout 401 cannot affect resumed flow with tenant-B
+PASS revoke only current FRONTDESK; cancel and duplicate clicks do not POST
+PASS confirmed revoke POSTs roleId then reloads authoritative staff
+PASS hidden-page confirmation cannot submit revoke
+PASS confirmation after identity switch cannot submit revoke
+PASS late revoke 200 leaves resumed same-token flow untouched
+PASS late revoke 401 leaves resumed same-token flow untouched
+PASS revoke rejection shows error; current 401 returns to login
+PASS confirmation failure allows another operation
+PAGE_CLOSEOUT: checks=18, failures=0

@@ -111,7 +111,7 @@ check('confirmed revoke POSTs roleId then reloads authoritative staff', () => {
   assert.equal(requests[2].method, 'POST'); assert.deepEqual(requests[2].data, { roleId: 47 });
   reply(2, 200); reply(3, 200, { kind: 'TENANT', roleType: 'OWNER' });
   reply(4, 200, { staff: [{ roleId: 46, roleType: 'OWNER' }], pendingInvitations: [] });
-  assert.equal(p.data.staff.length, 1); assert.equal(p.data.successMessage, '已撤销前台权限');
+  assert.equal(p.data.staff.length, 1); assert.equal(p.data.successMessage, '已撤销牙医权限');
 });
 check('hidden-page confirmation cannot submit revoke', () => {
   const p = ownerPage(); p.revokeFrontdesk(revokeEvent(47)); p.onHide();

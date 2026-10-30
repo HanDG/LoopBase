@@ -315,7 +315,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   vm.runInContext(tenantsSrc, tSandbox);
   await sleep(100);   // 等载入时 loadPage() 的异步渲染完成（vm 上下文微任务排干；真实浏览器无此约束）
   assert.strictEqual(tSandbox.location.href, '', 'T-H: 载入时带会话不得跳回登录页');
-  assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-H: 载入即渲染当前会话信息');
+  assert.ok(tEls['me'].textContent.includes('平台管理员'), 'T-H: 载入即渲染当前会话信息');
 
   /* --- T-H：tenants 迟到退出不得清除期间换入的新 token（Terra P1-1 会话隔离） ---
    * 轮 12 重构：退出守卫新增「点击时归属核对」后，测迟到回包侧须让本页拥有点击时的
@@ -405,7 +405,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   };
   vm.runInContext('localStorage.setItem("loopbase_token", "C-token"); loadPage();', tSandbox);
   await sleep(1500);
-  assert.ok(tEls['me'].textContent.includes('PLATFORM_ADMIN'), 'T-I: 当前会话 /api/me（延迟回包）正常渲染');
+  assert.ok(tEls['me'].textContent.includes('平台管理员') && tEls['me'].textContent.includes('8000'), 'T-I: 当前会话 /api/me（延迟回包）正常渲染');
   console.log('T-I OK  tenants 迟到 /api/me 不覆盖新会话信息；当前会话（延迟回包）正常渲染');
 
   /* --- T-P：tenants 退出归属守卫（Sol 轮 12 P1，自查发现）——本页载入后共享 token

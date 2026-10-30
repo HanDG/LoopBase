@@ -1,0 +1,52 @@
+[
+  {
+    "file": "notes/admin-console-evidence/account-flow-check.cjs",
+    "exitCode": 0,
+    "log": "account-flow-check.log"
+  },
+  {
+    "file": "notes/admin-console-evidence/tenant-audit-flow-check.cjs",
+    "exitCode": 0,
+    "log": "tenant-audit-flow-check.log"
+  },
+  {
+    "file": "notes/admin-password-evidence/login-flow-check.cjs",
+    "exitCode": 0,
+    "log": "login-flow-check.log"
+  },
+  {
+    "file": "notes/admin-password-evidence/web-only-miniapp-check.cjs",
+    "exitCode": 0,
+    "log": "web-only-miniapp-check.log"
+  },
+  {
+    "file": "notes/t7-evidence/t7-pc-poll-check.js",
+    "exitCode": 0,
+    "log": "t7-pc-poll-check.log"
+  },
+  {
+    "file": "notes/t12-evidence/t12-roles-ownership-check.js",
+    "exitCode": 0,
+    "log": "t12-roles-ownership-check.log"
+  },
+  {
+    "file": "notes/t13-evidence/t13-pc-pages-check.js",
+    "exitCode": 0,
+    "log": "t13-pc-pages-check.log"
+  },
+  {
+    "file": "notes/t14-evidence/t14-adjudicate-check.js",
+    "exitCode": 0,
+    "log": "t14-adjudicate-check.log"
+  },
+  {
+    "file": "notes/t15-evidence/t15-adjudicate-merge-check.js",
+    "exitCode": 0,
+    "log": "t15-adjudicate-merge-check.log"
+  },
+  {
+    "file": "notes/t16-evidence/t16-page-closeout-check.js",
+    "exitCode": 0,
+    "log": "t16-page-closeout-check.log"
+  }
+]

@@ -31,6 +31,9 @@ public class AdminAuditController {
     public ResponseEntity<?> query(@RequestParam(required = false) Long tenantId,
                                    @RequestParam(required = false) String scope,
                                    @RequestParam(defaultValue = "0") int page,
+                                   @RequestParam(required = false) String operation,
+                                   @RequestParam(required = false) java.time.LocalDate from,
+                                   @RequestParam(required = false) java.time.LocalDate through,
                                    HttpServletRequest http) {
         if (page < 0) {
             return badRequest("page 不能为负数");
@@ -48,10 +51,7 @@ public class AdminAuditController {
         }
         Long operatorIdentityId = (Long) http.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID);
         try {
-            if (tenantScope) {
-                return ResponseEntity.ok(auditService.listForTenant(operatorIdentityId, tenantId, page));
-            }
-            return ResponseEntity.ok(auditService.listForPlatform(operatorIdentityId, page));
+            return ResponseEntity.ok(auditService.filtered(operatorIdentityId,tenantId,operation,from,through,page));
         } catch (TenantOperationException e) {
             return badRequest(e.getMessage());
         }

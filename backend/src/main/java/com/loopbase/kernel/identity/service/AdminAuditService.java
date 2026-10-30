@@ -143,6 +143,23 @@ public class AdminAuditService {
         return toPage(page, auditMapper.selectPlatformScopePage(PAGE_SIZE + 1, (long) PAGE_SIZE * page));
     }
 
+    @Transactional
+    public AuditPage filtered(Long operatorId,Long tenantId,String operation,
+            java.time.LocalDate from,java.time.LocalDate through,int page) {
+        if(tenantId!=null && tenantMapper.selectById(tenantId)==null)
+            throw new TenantOperationException("该租户不存在");
+        if(operation!=null)try { AdminAuditOpCode.valueOf(operation); }
+            catch(IllegalArgumentException e) { throw new TenantOperationException("请选择有效的操作类型"); }
+        if(from!=null && through!=null && from.isAfter(through))throw new TenantOperationException("开始日期不能晚于结束日期");
+        if(tenantId==null)record(AuditScope.PLATFORM,AdminAuditOpCode.AUDIT_QUERY,AdminOperatorKind.IDENTITY,
+                operatorId,null,new Long[0],"scope=PLATFORM,page="+page);
+        else recordTenantTarget(AuditScope.TENANT,AdminAuditOpCode.AUDIT_QUERY,operatorId,tenantId,null,"tenantId="+tenantId+",page="+page);
+        var zone=java.time.ZoneId.of("Asia/Shanghai");
+        return toPage(page,auditMapper.selectFilteredPage(tenantId,operation,
+                from==null?null:from.atStartOfDay(zone).toOffsetDateTime(),
+                through==null?null:through.plusDays(1).atStartOfDay(zone).toOffsetDateTime(),PAGE_SIZE+1,(long)PAGE_SIZE*page));
+    }
+
     private AuditPage toPage(int page, List<AdminAudit> fetched) {
         boolean hasMore = fetched.size() > PAGE_SIZE;
         List<AdminAudit> rows = hasMore ? fetched.subList(0, PAGE_SIZE) : fetched;

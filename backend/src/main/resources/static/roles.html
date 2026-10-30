@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LoopBase 租户角色管理</title>
+  <title>租户详情 · LoopBase</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-console.css">
 </head>
 <body>
   <main class="tenants-page">
     <section class="tenants-page__card" aria-labelledby="roles-page-title">
       <header class="tenants-page__header">
         <div>
-          <h1 id="roles-page-title">LoopBase 租户角色管理</h1>
+          <h1 id="roles-page-title">租户详情 · LoopBase</h1>
           <p class="tenants-page__hint">
             <a href="tenants.html">← 返回租户管理</a>
             <span id="tenant-summary" data-roles-tenant-summary aria-live="polite"></span>
@@ -23,7 +24,11 @@
         </div>
       </header>
 
-      <section class="tenants-page__section" aria-labelledby="role-list-title">
+        <div class="tenants-page__feedback" data-roles-feedback="error" id="roles-error" role="alert" aria-live="assertive" hidden></div>
+        <div class="tenants-page__feedback tenants-page__feedback--success" data-roles-feedback="success" id="roles-success" role="status" aria-live="polite" hidden></div>
+      <div class="admin-tabs" role="group" aria-label="租户详情分区"><button type="button" data-admin-tab-button="basic" aria-pressed="true">基本信息</button><button type="button" data-admin-tab-button="people" aria-pressed="false">人员与权限</button><button type="button" data-admin-tab-button="service" aria-pressed="false">服务状态</button><button type="button" data-admin-tab-button="history" aria-pressed="false">操作记录</button></div>
+      <section class="tenants-page__section" data-admin-tab="basic"><h2>基本信息</h2><form id="tenant-profile-form" method="post" class="tenants-page__form"><div class="tenants-page__field"><label for="tenant-name-edit">诊所名称</label><input id="tenant-name-edit" class="tenants-page__input" maxlength="100" required></div><dl><dt>业态</dt><dd id="tenant-basic-type">—</dd><dt>状态</dt><dd id="tenant-basic-status">—</dd></dl><button type="submit" class="tenants-page__button">保存名称</button></form></section>
+      <section class="tenants-page__section" data-admin-tab="people" aria-labelledby="role-list-title">
         <div class="tenants-page__section-heading">
           <h2 id="role-list-title">在册成员</h2>
           <p id="role-list-status" class="tenants-page__hint" data-roles-list-status aria-live="polite"></p>
@@ -45,11 +50,9 @@
             </tbody>
           </table>
         </div>
-        <div class="tenants-page__feedback" data-roles-feedback="error" id="roles-error" role="alert" aria-live="assertive" hidden></div>
-        <div class="tenants-page__feedback tenants-page__feedback--success" data-roles-feedback="success" id="roles-success" role="status" aria-live="polite" hidden></div>
       </section>
 
-      <section class="tenants-page__section" aria-labelledby="transfer-owner-title">
+      <section class="tenants-page__section" data-admin-tab="people" aria-labelledby="transfer-owner-title">
         <h2 id="transfer-owner-title">转让老板</h2>
         <p class="tenants-page__hint">转让后旧老板的角色、邀请与会话立即失效，新老板立即生效。</p>
         <form id="transfer-owner-form" class="tenants-page__form" data-roles-transfer-form>
@@ -64,16 +67,19 @@
         </form>
       </section>
 
-      <section class="tenants-page__section" aria-labelledby="tenant-toggle-title">
+      <section class="tenants-page__section" data-admin-tab="service" aria-labelledby="tenant-toggle-title">
         <h2 id="tenant-toggle-title">租户状态</h2>
-        <p class="tenants-page__hint">停用即撤销该租户全部会话；启用仅翻回状态，不复活已撤销会话。</p>
+        <p class="tenants-page__hint">停用保留业务记录。停用即撤销该租户全部会话；启用仅翻回状态，不复活已撤销会话。</p>
         <div class="tenants-page__actions">
           <button id="btn-toggle-tenant" class="tenants-page__button tenants-page__button--secondary" data-roles-toggle type="button" hidden></button>
         </div>
       </section>
+      <section class="tenants-page__section" data-admin-tab="people"><details><summary>更多处理 · 账号协助</summary><p class="tenants-page__hint">用于微信关联失效、身份重复等低频问题。解除旧关联不会自动绑定新微信；身份合并可能影响多个诊所，必须先查看完整影响范围。</p><a href="adjudicate.html">打开账号协助 →</a></details></section>
+      <section class="tenants-page__section" data-admin-tab="history"><h2>操作记录</h2><p class="tenants-page__hint">查看开通、人员权限、状态和名称等平台管理操作。</p><a id="tenant-audit-link" href="audit.html">查看本诊所操作记录 →</a></section>
     </section>
   </main>
   <script src="api.js"></script>
+  <script src="admin-shell.js"></script>
   <script src="roles.js"></script>
 </body>
 </html>

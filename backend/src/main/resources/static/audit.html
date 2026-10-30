@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LoopBase 管理审计</title>
+  <title>操作记录 · LoopBase</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-console.css">
 </head>
-<body>
+<body data-admin-audit="true">
   <main class="tenants-page">
     <section class="tenants-page__card" aria-labelledby="audit-page-title">
       <header class="tenants-page__header">
         <div>
-          <h1 id="audit-page-title">LoopBase 管理审计</h1>
+          <h1 id="audit-page-title">操作记录 · LoopBase</h1>
           <p class="tenants-page__hint">管理操作留痕查询：授权 / 租户操作 / 登录确认 / 查询自身。</p>
         </div>
         <div class="tenants-page__session">
@@ -26,15 +27,18 @@
           <div class="tenants-page__field">
             <label class="tenants-page__label" for="audit-scope">查询范围</label>
             <select id="audit-scope" class="tenants-page__select" data-audit-field="scope" name="scope">
-              <option value="TENANT" selected>租户域（须指定租户编号）</option>
-              <option value="PLATFORM">平台域（全量轨迹）</option>
+              <option value="TENANT">指定诊所</option>
+              <option value="PLATFORM" selected>平台域（全量轨迹）</option>
             </select>
           </div>
           <div class="tenants-page__field">
-            <label class="tenants-page__label" for="audit-tenant-id">租户编号</label>
-            <input id="audit-tenant-id" class="tenants-page__input" data-audit-field="tenantId" name="tenantId" type="number" min="1" step="1" inputmode="numeric" aria-describedby="audit-tenant-id-error">
+            <label class="tenants-page__label" for="audit-tenant-id">诊所</label>
+            <select id="audit-tenant-id" class="tenants-page__select" data-audit-field="tenantId" name="tenantId" aria-describedby="audit-tenant-id-error"><option value="">请选择诊所</option></select>
             <p id="audit-tenant-id-error" class="tenants-page__field-error" data-audit-field-error="tenantId" role="alert" hidden></p>
           </div>
+          <div class="tenants-page__field"><label class="tenants-page__label" for="audit-operation">操作类型</label><select id="audit-operation" class="tenants-page__select"><option value="">全部操作</option></select></div>
+          <div class="tenants-page__field"><label class="tenants-page__label" for="audit-from">开始日期（北京时间）</label><input id="audit-from" type="date" class="tenants-page__input"></div>
+          <div class="tenants-page__field"><label class="tenants-page__label" for="audit-through">结束日期（含当日）</label><input id="audit-through" type="date" class="tenants-page__input"></div>
           <div class="tenants-page__actions">
             <button class="tenants-page__button" data-audit-submit type="submit">查询</button>
           </div>
@@ -52,10 +56,10 @@
             <caption class="tenants-page__sr-only">审计记录的时间、操作人、范围、操作码、目标与受影响租户、参数摘要与证据</caption>
             <thead>
               <tr>
-                <th scope="col">时间</th>
+                <th scope="col">时间（北京时间）</th>
                 <th scope="col">操作人</th>
                 <th scope="col">范围</th>
-                <th scope="col">操作码</th>
+                <th scope="col">操作</th>
                 <th scope="col">目标 / 受影响租户</th>
                 <th scope="col">参数摘要</th>
                 <th scope="col">证据</th>
@@ -77,6 +81,7 @@
     </section>
   </main>
   <script src="api.js"></script>
+  <script src="admin-shell.js"></script>
   <script src="audit.js"></script>
 </body>
 </html>

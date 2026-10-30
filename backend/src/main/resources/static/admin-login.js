@@ -35,7 +35,7 @@
     if (!result.token || result.requiresPasswordChange) throw new Error('登录结果不完整，请重新登录');
     clearPasswords();
     localStorage.setItem(TOKEN_KEY, result.token);
-    location.assign('tenants.html');
+    location.assign('dashboard.html');
   }
   $('login-form').addEventListener('submit', async event => {
     event.preventDefault();

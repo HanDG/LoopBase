@@ -9,6 +9,15 @@
 const el = id => document.getElementById(id);
 const pageToken = localStorage.getItem(TOKEN_KEY);   // 本页进入时的会话（退出归属锚）
 let flowSeq = 0;
+let writeBusy=false;
+function writeReady(){
+  if(!writeBusy)return true;
+  setFeedback('error','上一项操作正在保存，请稍后再操作。');return false;
+}
+function ownsWritePage(){
+  if(pageToken && localStorage.getItem(TOKEN_KEY)===pageToken)return true;
+  location.href='login.html';return false;
+}
 
 const params = new URLSearchParams(location.search);
 const tenantIdParam = params.get('tenantId');
@@ -38,6 +47,10 @@ function showTenant(tenant) {
   const toggle = el('btn-toggle-tenant');
   toggle.textContent = tenantActive ? '停用租户' : '启用租户';
   toggle.hidden = false;
+  if(el('tenant-name-edit'))el('tenant-name-edit').value=tenant.name;
+  if(el('tenant-basic-type'))el('tenant-basic-type').textContent=tenant.businessType;
+  if(el('tenant-basic-status'))el('tenant-basic-status').textContent=tenantActive?'启用中':'已停用';
+  if(el('tenant-audit-link'))el('tenant-audit-link').href='audit.html?tenantId='+tenantId;
 }
 
 function showRoles(entries) {
@@ -136,12 +149,16 @@ async function loadPage() {
 }
 
 async function revokeRole(roleId, button) {
-  const seq = ++flowSeq;
+  if(!writeReady())return;
   if (!pageToken || localStorage.getItem(TOKEN_KEY) !== pageToken) {
     location.href = 'login.html';   // 本页会话已被换入的新会话取代：不得以其身份撤销（治理与审计操作人随 token 错置）
     return;
   }
+  if(!confirm('确认撤销这位员工的诊所权限？相关登录将立即失效。'))return;
+  if(!ownsWritePage())return;
+  const seq = ++flowSeq;
   button.disabled = true;
+  writeBusy=true;
   setFeedback('error', '');
   setFeedback('success', '');
   try {
@@ -153,7 +170,7 @@ async function revokeRole(roleId, button) {
   } catch (e) {
     if (handleFailure(e, pageToken, seq, '撤销失败，请重试')) return;
   } finally {
-    if (owns(pageToken, seq)) button.disabled = false;
+    if (owns(pageToken, seq)){button.disabled = false;writeBusy=false;}
   }
 }
 
@@ -172,6 +189,7 @@ el('btn-logout').addEventListener('click', async () => {
 
 el('transfer-owner-form').addEventListener('submit', async event => {
   event.preventDefault();
+  if(!writeReady())return;
   const form = event.currentTarget;
   const values = Object.fromEntries(new FormData(form));
   const fields = ['newOwnerPhone'];
@@ -184,13 +202,16 @@ el('transfer-owner-form').addEventListener('submit', async event => {
     valid = valid && !message;
   }
   if (!valid) return;
-  const seq = ++flowSeq;
   if (!pageToken || localStorage.getItem(TOKEN_KEY) !== pageToken) {
     location.href = 'login.html';   // 本页会话已被换入的新会话取代：不得以其身份转让（同撤销守卫）
     return;
   }
+  if(!confirm('确认将诊所转让给 '+values.newOwnerPhone+'？旧老板权限、邀请和登录将失效，新老板立即生效。'))return;
+  if(!ownsWritePage())return;
+  const seq = ++flowSeq;
   const button = document.querySelector('[data-roles-submit]');
   button.disabled = true;
+  writeBusy=true;
   setFeedback('error', '');
   setFeedback('success', '');
   try {
@@ -203,19 +224,23 @@ el('transfer-owner-form').addEventListener('submit', async event => {
   } catch (e) {
     if (handleFailure(e, pageToken, seq, '转让失败，请重试')) return;
   } finally {
-    if (owns(pageToken, seq)) button.disabled = false;
+    if (owns(pageToken, seq)){button.disabled = false;writeBusy=false;}
   }
 });
 
 el('btn-toggle-tenant').addEventListener('click', async () => {
+  if(!writeReady())return;
   if (tenantActive === null) return;
-  const seq = ++flowSeq;
   if (!pageToken || localStorage.getItem(TOKEN_KEY) !== pageToken) {
     location.href = 'login.html';   // 本页会话已被换入的新会话取代：不得以其身份停用/启用（同撤销守卫）
     return;
   }
+  if(!confirm(tenantActive?'确认停用诊所？业务记录将保留，该诊所全部登录将失效。':'确认启用诊所？人员需重新登录，原登录不会恢复。'))return;
+  if(!ownsWritePage())return;
+  const seq = ++flowSeq;
   const button = el('btn-toggle-tenant');
   button.disabled = true;
+  writeBusy=true;
   setFeedback('error', '');
   setFeedback('success', '');
   try {
@@ -227,9 +252,23 @@ el('btn-toggle-tenant').addEventListener('click', async () => {
   } catch (e) {
     if (handleFailure(e, pageToken, seq, '操作失败，请重试')) return;
   } finally {
-    if (owns(pageToken, seq)) button.disabled = false;
+    if (owns(pageToken, seq)){button.disabled = false;writeBusy=false;}
   }
 });
 
+el('tenant-profile-form')?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!writeReady())return;
+  if(!pageToken || localStorage.getItem(TOKEN_KEY)!==pageToken){location.href='login.html';return;}
+  const seq=++flowSeq,button=event.currentTarget.querySelector('button');button.disabled=true;
+  writeBusy=true;
+  setFeedback('error','');setFeedback('success','');
+  try{
+    await api('/api/admin/tenants/'+tenantId+'/profile',{method:'POST',token:pageToken,body:{name:el('tenant-name-edit').value.trim()}});
+    if(!owns(pageToken,seq))return;
+    setFeedback('success','诊所名称已保存。');await loadTenantAndRoles(pageToken,seq);
+  }catch(error){handleFailure(error,pageToken,seq,'名称未确认保存，请刷新核对。');}
+  finally{if(owns(pageToken,seq)){button.disabled=false;writeBusy=false;}}
+});
 window.addEventListener('beforeunload', () => { flowSeq++; });
 loadPage();

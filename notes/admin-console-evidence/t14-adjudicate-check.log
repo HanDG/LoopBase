@@ -1,0 +1,16 @@
+C1 OK  载入渲染会话信息（带会话不跳登录页）
+C2 OK  查询正向 → GET 携带本页 token、身份摘要/凭证行/解绑按钮渲染
+C3 OK  换入后点查询 → 零查询请求、B-token 保留、只回登录页（T-V 型）
+C4 OK  查询在途换入 → 迟到成功回包不渲染（不写结果区）、B-token 保留（T-I 型变体）
+C5 OK  解绑正向 → POST 携带本页 token、载荷正确、成功反馈、列表刷新为 UNBOUND
+C6 OK  换入后点凭证行「解绑」→ 零请求、B-token 保留、只回登录页
+C7 OK  解绑在途换入 → 迟到成功回包不落地（不写反馈/不刷新）、B-token 保留
+C8 OK  空证据描述 → 本地校验、零 POST
+C9 OK  解绑 409（凭证已解绑）→ 文案可见、刷新视图、不跳转
+C10 OK  查询 401（本会话失效）→ token 清除、回登录页
+C11 OK  解绑 401（本会话失效）→ token 清除、回登录页
+C12 OK  换入后点退出 → 零 logout、B-token 保留、只回登录页（T-P 型）
+C13 OK  守卫后中途变值 → POST Authorization 仍锚定 pageToken；回包不落地（T-W 型）
+C14 OK  迟到 /api/me → 不覆盖换入后的新会话信息（T-I 型）
+
+全部通过：T14 页面自检 OK（C 组 adjudicate：C1-C14；零残留定时器）

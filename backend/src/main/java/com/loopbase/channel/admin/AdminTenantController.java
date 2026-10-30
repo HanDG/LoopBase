@@ -35,6 +35,17 @@ public class AdminTenantController {
     record TransferOwnerRequest(String newOwnerPhone) {
     }
 
+    record RenameTenantRequest(String name) { }
+
+    @PostMapping("/api/admin/tenants/{tenantId}/profile")
+    public ResponseEntity<?> rename(@PathVariable long tenantId,@RequestBody RenameTenantRequest body,HttpServletRequest http) {
+        try {
+            tenantService.rename(tenantId,body.name(),(Long)http.getAttribute(AuthTokenFilter.ATTR_IDENTITY_ID));
+            return ResponseEntity.ok(Map.of("ok",true));
+        } catch (TenantOperationException e) { return badRequest(e.getMessage()); }
+        catch (AdminGrantException e) { return conflict(e.getMessage()); }
+    }
+
     private final TenantService tenantService;
     private final RoleService roleService;
 
@@ -57,6 +68,8 @@ public class AdminTenantController {
             Long tenantId = tenantService.openTenant(request.name(), request.businessType(),
                     request.ownerPhone(), operatorIdentityId);
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("tenantId", tenantId));
+        } catch (TenantOperationException e) {
+            return badRequest(e.getMessage());
         } catch (AdminGrantException e) {
             // 服务层锁内重验失败（Guard 放行后 grant 被停用并提交的窗口）→ 409，与授权端点同规
             return ResponseEntity.status(HttpStatus.CONFLICT)
