@@ -9,7 +9,7 @@
     {
       "file": "notes/t10-evidence/t10-miniapp-page-state-check.js",
       "exitCode": 1,
-      "reason": "legacy miniapp administrator entry removed by accepted web-only policy",
+      "reason": "first failure: fixed requests[1] no longer matches after briefing request added; later legacy administrator entry also removed",
       "passed": false
     },
     {

@@ -27,6 +27,7 @@ App({
       if (this._entryGeneration !== generation || currentPages[currentPages.length - 1] !== owner ||
           (wx.getStorageSync(config.storage.token) || '') !== token) return;
       this._entryKey = null;
+      if (typeof owner.restoreMemberEntry === 'function') owner.restoreMemberEntry(url);
       if (typeof owner.onShow === 'function') owner.onShow();
       wx.showToast({ title: '未能打开诊所入口，请重新进入。', icon: 'none' });
     } });

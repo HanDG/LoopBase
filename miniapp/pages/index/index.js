@@ -56,6 +56,12 @@ Page({
   onHide() { this.loginGen++;this._loginInFlight = false;this._noticeId = ''; },
   onUnload() { this.onHide(); },
 
+  restoreMemberEntry(url) {
+    this.loginGen++; this._loginInFlight = false;
+    this._memberEntry = true; this._memberUrl = url;
+    this.setData({ state: 'failed', binding: false, errorMessage: '未能打开诊所入口，请重试。' });
+  },
+
   openMember() {
     const generation = ++this.loginGen;
     this.setData({ state: 'loading', errorMessage: '' });

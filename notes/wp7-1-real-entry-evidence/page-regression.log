@@ -9,7 +9,10 @@ PASS: ordinary request timeout remains unchanged.
 PASS A11: closed real capability does not start a consent attempt or an HTTP request; FAKE is separate.
 RUN wp7-1-real-entry-evidence/build-check.cjs
 PASS A04/A12: isolated repeatable candidate, full source/payload hashes, explicit AppID and scene, unsafe inputs rejected.
-Artificial account only; no upload/network/account verification. Candidate: /tmp/loopbase-entry-build-G6ASjQ/candidate
+Artificial account only; no upload/network/account verification. Candidate: /tmp/loopbase-entry-build-bCNJx3/candidate
+RUN wp7-1-real-entry-evidence/independent-findings-check.cjs
+PASS independent finding regression: indexNavigationRecovery
+PASS independent finding regression: canonicalOutputBoundary
 RUN wp2-2-evidence/member-page-check.cjs
 PASS U01/U02/U03/U04: consent, double click, name validation, same enter operation, GET-only me retry.
 PASS U05/U08: 30 in-flight stage/boundary combinations cannot store, clear, repaint, request or navigate.
@@ -54,4 +57,4 @@ S11c OK 身份切换后旧 bind 迟到 success/fail 不覆盖 token/状态、不
 全部通过：T7 修复轮 miniapp 状态机自检 OK（S1..S10 + S11 绑定互斥组）
 RUN wp7-1-real-entry-evidence/component-check.cjs
 PASS 148 component ownership/recovery checks; no real network, preserved exact scope/target IDs, independent from business pending.
-PASS 12 Node scripts; simulated/Page/configuration checks only.
+PASS 13 Node scripts; simulated/Page/configuration checks only.

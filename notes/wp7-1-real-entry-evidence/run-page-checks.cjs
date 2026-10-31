@@ -1,7 +1,7 @@
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const root = path.resolve(__dirname,'../..');
-const tests = ['wp7-1-real-entry-evidence/entry-page-check.cjs','wp7-1-real-entry-evidence/build-check.cjs',
+const tests = ['wp7-1-real-entry-evidence/entry-page-check.cjs','wp7-1-real-entry-evidence/build-check.cjs','wp7-1-real-entry-evidence/independent-findings-check.cjs',
   'wp2-2-evidence/member-page-check.cjs','wp2-2-evidence/phone-event-check.cjs',
   'wp3-2-evidence/entry-home-check.cjs','wp3-2-evidence/member-home-page-check.cjs','wp3-2-evidence/member-points-page-check.cjs',
   'wp5-3-evidence/notice-entry-check.cjs','wp7-1-evidence/release-check.cjs','wp7-1-evidence/independent-release-origin-check.cjs',

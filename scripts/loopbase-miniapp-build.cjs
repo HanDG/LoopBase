@@ -5,13 +5,14 @@ const { execFileSync } = require('node:child_process');
 const check = require('./loopbase-release-check.cjs');
 const scene = require('../miniapp/utils/entry-scene.js');
 const root = path.resolve(__dirname, '..');
-const source = path.join(root, 'miniapp');
+const source = fs.realpathSync(path.join(root, 'miniapp'));
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function build(output, appid, scenes) {
   if (!/^wx[0-9a-f]{16}$/.test(appid || '')) throw Error('Explicit candidate AppID required; ownership must be verified separately');
   if (!scenes.length || scenes.some(s => scene.parse(s) !== s)) throw Error('At least one valid, already registered scene required');
-  const target = path.resolve(output);
+  const requested = path.resolve(output);
+  const target = path.join(fs.realpathSync(path.dirname(requested)), path.basename(requested));
   if (target === source || target.startsWith(source + path.sep) || fs.existsSync(target))
     throw Error('Output must be a new directory outside the source project');
   const files = [];

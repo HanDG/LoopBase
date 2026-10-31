@@ -64,5 +64,59 @@
     "name": "11-phone-capability-closed",
     "comment": "Owned local UI with fake phone off and real capability false: unavailable message shown, no getPhoneNumber consent button; no real wx.login/phone event invoked.",
     "text": ""
+  },
+  {
+    "at": "2026-10-31T07:15:02.385Z",
+    "name": "12-index-double-navigation-failure",
+    "comment": "After P2 fix: Console temporarily intercepted wx.reLaunch, called actual index/App handlers for clinic-a then clinic-b, failed both callbacks, restored wx API in finally. Durable failure/retry card and newest target clinic-b; no real platform failure claimed.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T07:20:19.647Z",
+    "name": "12-index-double-navigation-failure",
+    "comment": "Final explicitly recompiled fix: actual index/App handlers, two synthetic failed navigation callbacks, wx restored in finally. Persistent retry card, queued=2, failed, newest clinic-b; Page show lifecycle restored.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T07:23:21.175Z",
+    "name": "13-retry-latest-member-entry",
+    "comment": "Unverified native injected retry: screenshot still shows failed card after clicks; NOT a successful-navigation record. Investigating manual lifecycle injection versus SDK event state.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T07:26:54.987Z",
+    "name": "14-native-retry-handler-diagnostic",
+    "comment": "Console invoked actual retry handler with this-preserving native navigation diagnostic; it opened the member page without navigation error. Mouse-dispatch question after lifecycle injection remains separate.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T12:49:28.984Z",
+    "name": "15-input-reconnect-control",
+    "comment": "Fresh automation client restored accessibility and real ordinary login click; selected FAKE dentist reached workbench. Earlier input failure was also present without business injection, so no SDK root-cause claim.",
+    "text": "top         Default levels      1 hidden     WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.     WAWorker.js:1 [worker] reportRealtimeAction:fail not support   Sat Oct 31 2026 20:48:03 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查       WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。           ​"
+  },
+  {
+    "at": "2026-10-31T12:59:09.178Z",
+    "name": "16-restarted-ordinary-button",
+    "comment": "Reopened only owned temporary DevTools project. Physical coordinate click on workbench My button opened profile. Prior instance ordinary mouse non-response was also reported by user; root cause unproven.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T13:00:01.190Z",
+    "name": "17-restarted-navigation-failed",
+    "comment": "Fresh signed-out index; Console injected exactly one App warm navigation failure, finally restored wx.reLaunch. Visible retry card and latest clinic-b target; no onLoad re-invocation.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T13:00:12.189Z",
+    "name": "18-restarted-retry-click-success",
+    "comment": "Physical coordinate click Retry after one synthetic App navigation failure opened member page, real phone capability remains closed. No direct handler call for this retry.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T13:00:25.107Z",
+    "name": "19-retry-route-readback",
+    "comment": "Readonly Console JSON after physical Retry click: route pages/member/member, scene clinic-b. Synthetic local failure; no real WeChat authorization.",
+    "text": ""
   }
 ]

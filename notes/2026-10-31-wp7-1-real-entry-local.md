@@ -33,3 +33,13 @@ DevTools版本2.02.2609231 RC、基础库3.17.5、iPhone 12/13模拟器（不是
 《店汇客》后续认证、独立小程序注册/AppID及权限、G0官方精确接口/材料关联策略、真实微信/手机号与真机均未就绪。真实候选格式检查可用人工AppID本地验证，但禁止凭此上传；原AppID真实绑定清点及切换只在以后目标明确时只读开展，不改云env或迁移身份。
 
 本记录后续补实际完整测试、原生步骤及读库结果、冻结提交、非作者独立验收/修复/复核；本轮不会将原30组全部勾通过、启动WP7.2或宣告完整WP7.1/生产GO。
+
+## 独立首审与修复（待定向复核）
+
+首轮实现`4b2755e`，证据格式整理`d63419d`。新非作者Astra/xhigh独立首审给出待修复：P2为index中转两次导航均失败后onShow被_memberEntry短路、卡loading；P3为输出父目录symlink绕过词法目录隔离。[正式归档](2026-10-31-wp7-1-real-entry-independent-acceptance.md)。独立者实际复跑12脚本、逐份XML/原始日志/jar/245资源核验、只读指定人工库及四张截图，均与作者证据一致；没有把未亲做的DevTools或947执行冒称亲跑。
+
+作者将两反例写成独立临时夹具测试，修复前均实际失败；index新增窄恢复方法保存App最新客户URL并显示failed/retry，旧fail不得覆盖新重试。构建先realpath source与已有输出父目录，按真实target检查和写入，拒绝alias→source、允许合法外部alias。修复后**13脚本通过**，包含原12及双发现新回归；未改后端、未覆盖947证据。T10历史失败说明按独立者补成“先固定requests[1]下标失配，后还有旧管理员入口”，原文件不动。
+
+修复后的App/index已同步隔离工程，工程来源记录改前/改后摘要。DevTools以Console临时拦截wx.reLaunch，调用实际index/App并失败两个回调，在finally恢复wx API：看到持久重试卡、返回queued=2/state=failed/target=clinic-b。[失败后界面](wp7-1-real-entry-evidence/12-index-double-navigation-failure.png)、[当次未响应界面](wp7-1-real-entry-evidence/13-retry-latest-member-entry.png)均保留；后续Console直接调用handler成功只作为逻辑诊断，不算鼠标点击验收。旧实例全新普通登录按钮也无响应，用户手动点击确认同样现象，不能据此认定业务或SDK生命周期缺陷。
+
+20:58–21:00重新打开仅本轮临时工程后，[普通鼠标按钮](wp7-1-real-entry-evidence/16-restarted-ordinary-button.png)从工作台进入“我的”。再通过本地Console打开全新signed-out index（不重复调用onLoad），只注入一次App暖入口导航失败并finally恢复wx API：[可操作失败卡](wp7-1-real-entry-evidence/17-restarted-navigation-failed.png)保留最新clinic-b；实际鼠标点击“重试”[成功进入客户入口](wp7-1-real-entry-evidence/18-restarted-retry-click-success.png)，[只读路由核对](wp7-1-real-entry-evidence/19-retry-route-readback.png)为pages/member/member及clinic-b。真实手机号能力仍关闭。此次只证明明确的本地故障注入及重试，不是微信平台真实故障/扫码或授权验收；旧实例无响应根因未定，不进行无证据的15页生命周期重构。Page show恢复红绿反例及13脚本通过，等待原独立者最终定向复核，不自记PASS。

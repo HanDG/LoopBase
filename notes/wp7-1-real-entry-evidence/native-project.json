@@ -4,7 +4,7 @@
   "sourceFiles": [
     {
       "path": "app.js",
-      "sha256": "c427628b6e318c841ec3c58d7ffa0f5ff7db9438ce64572cbd36287f7f0f64ec"
+      "sha256": "22b23549827af02c9bb2572c0a6af1fc7b7d2c297aad3aef1d9a1516890c7206"
     },
     {
       "path": "app.json",
@@ -80,7 +80,7 @@
     },
     {
       "path": "pages/index/index.js",
-      "sha256": "d9345855ac3ac8288c3d13034fbd79c2ac28dcf3b79421b095dab9424cf95543"
+      "sha256": "58cd3f65ca40c871914e0c25be6e1a4f6815e74804eb8bb97b05aebf54dbdd8e"
     },
     {
       "path": "pages/index/index.json",
@@ -326,7 +326,22 @@
   "uiCapabilityPhase": "closed",
   "frontendRevision": {
     "previousAppSha256": "8093222cb68523bdf08598c41107c2bb102c4b5fdcb02fdad63f010fccb07192",
-    "finalAppSha256": "c427628b6e318c841ec3c58d7ffa0f5ff7db9438ce64572cbd36287f7f0f64ec",
+    "finalAppSha256": "22b23549827af02c9bb2572c0a6af1fc7b7d2c297aad3aef1d9a1516890c7206",
     "change": "owned navigation failure restoration and app-hide/token guard; Page regression rerun"
+  },
+  "independentFixRevision": {
+    "change": "P2 interrupted index restores latest member entry retry",
+    "files": [
+      {
+        "path": "app.js",
+        "previousSha256": "c427628b6e318c841ec3c58d7ffa0f5ff7db9438ce64572cbd36287f7f0f64ec",
+        "finalSha256": "22b23549827af02c9bb2572c0a6af1fc7b7d2c297aad3aef1d9a1516890c7206"
+      },
+      {
+        "path": "pages/index/index.js",
+        "previousSha256": "d9345855ac3ac8288c3d13034fbd79c2ac28dcf3b79421b095dab9424cf95543",
+        "finalSha256": "58cd3f65ca40c871914e0c25be6e1a4f6815e74804eb8bb97b05aebf54dbdd8e"
+      }
+    ]
   }
 }

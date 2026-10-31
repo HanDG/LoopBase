@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {spawnSync,execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'../..');
 const probes=[['notes/wp2-2-evidence/owner-access-page-check.cjs','patient scope setup changed in later tasks'],
-  ['notes/t10-evidence/t10-miniapp-page-state-check.js','legacy miniapp administrator entry removed by accepted web-only policy'],
+  ['notes/t10-evidence/t10-miniapp-page-state-check.js','first failure: fixed requests[1] no longer matches after briefing request added; later legacy administrator entry also removed'],
   ['notes/wp4-2-evidence/component-check.cjs','legacy home action goLoginConfirm removed by accepted web-only policy']];
 const results=probes.map(([file,reason],i)=>{
  const run=spawnSync(process.execPath,['-r',path.join(__dirname,'page-fixture-config.cjs'),file],{cwd:root,encoding:'utf8'});
