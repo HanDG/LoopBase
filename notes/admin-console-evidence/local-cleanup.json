@@ -1,0 +1,12 @@
+{
+  "status": "not_verified",
+  "cleanupExecuted": false,
+  "reason": "WSL_SERVICE_UNAVAILABLE",
+  "error": "Wsl/Service/0x8007274c",
+  "ownedFixtureDirectory": "/tmp/loopbase-admin-console-ui-20261030",
+  "syntheticDatabase": "loopbase_admin_console_20261030",
+  "originalBind": "127.0.0.1:18932",
+  "otherProcessesTouched": false,
+  "databaseDropped": false,
+  "productionUnaffected": true
+}

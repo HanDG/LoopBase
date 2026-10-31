@@ -1,0 +1,31 @@
+{
+  "backup": {
+    "backup": "/var/backups/loopbase/backup-20261030T050905Z-3280f7db.dump",
+    "database": "loopbase",
+    "containerId": "dbc049fbc5cfc9d7ef5f06e28632dbfaf2830271edae20c855fb764ba46eb520",
+    "sha256": "d9c5e379b65d48a14a7367a31118bedcd94d0ebbb2e4e0ad05c49defdfbb493a",
+    "bytes": 159233,
+    "toolVersion": "pg_dump (PostgreSQL) 16.14"
+  },
+  "release": {
+    "tag": "admin-console-94652e300f66",
+    "previousRelease": "admin-login-5926ad4af008",
+    "backendId": "a0530d906cf21c6c64b06325648302380ce3af13c68a5310772fa5a7ec74c8a0",
+    "imageId": "sha256:27c05759661ed457cfa36b4f19c8c0c37e91b5536efe4129cc051a2e14a172ac",
+    "postgresId": "dbc049fbc5cfc9d7ef5f06e28632dbfaf2830271edae20c855fb764ba46eb520",
+    "privateBind": "172.17.0.1:18090",
+    "passwordPreserved": true,
+    "mustChange": false,
+    "onlyBackendRecreated": true,
+    "proxyModified": false,
+    "outboundStillDisabled": true
+  },
+  "sourceCommit": "bba3b5810521f7470b2c4e0e49e4bb47bc4cb6a5",
+  "jarSha256": "94652e300f665b5efaa321bf13487c70ec8f4bbf5d31f2ffada7f3510536c199",
+  "archiveSha256": "3bb8796b8793a6f9a49d902e34b6cb7cb9c286d942af37377b987df6e33387ee",
+  "existingPasswordPreserved": true,
+  "publicChecksPending": false,
+  "publicChecksPendingAtCutover": true,
+  "publicVerificationEvidence": "public-check.json",
+  "independentPublicationReview": "PASS; ../2026-10-30-platform-admin-console-independent-review.md"
+}
