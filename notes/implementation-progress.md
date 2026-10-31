@@ -3195,3 +3195,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - WSL恢复后实际完整后端**947项/41报告/29PG类，失败错误跳过均0**；打包成功，245份原生运行主类/资源与jar逐字节一致。12个Node脚本通过，含148项组件归属/恢复；旧App暖入口及“导航失败不恢复旧页”分别有修复前失败证据，新增换身份/切后台旧回调反例通过。三份过时历史harness实际失败单列，保留原文件，本轮当前组件副本按已接受网页管理边界去掉旧入口。六份测试生成的历史HTTP导出恢复基线。
 - Windows DevTools独立临时FAKE工程实操并读回独占v2库：非法入口、老板及牙医角色、旧客户复用、新客户补名/空值/双击、本人空Point、模拟暖入口换scene、再进复用、关闭能力提示；原客户未变、新客户仅一份、无自动推荐/账/计划/预约。最后暖导航失败修复为App单文件，12脚本复跑并同步最终副本，异常分支harness与原生正常旅程分别记录，不冒称真机或所有异常原生覆盖。
 - 当前尚未取得非作者实现验收结论，不记Task PASS。已准备冻结后交独立Astra/xhigh子Agent；[30组逐项分层结果](wp7-1-real-entry-evidence/case-results.md)保留未执行部分。认证/新小程序/权限、G0、真实商户/手机号/真机及公众号发送继续外部未就绪；同包外部重进与普通恢复区别待真实平台核验。不启动WP7.2/完整WP7.1/生产GO、不push，历史checkbox/dashboard不改。
+
+### WP7.1真实入口余项：本地限定子范围独立PASS（2026-10-31）
+
+- 实现提交`4b2755e`、证据日志规范化`d63419d`，首审非作者`/root/real_entry_local_acceptance`（Codex/gpt-6-astra/xhigh）发现P2中转页双导航失败卡loading、P3候选输出父目录symlink越过隔离。作者补修复前红例，窄修index最新目标/重试及真实路径边界，冻结`50ec485a2400c3b1e604e800d9f0437eeee4a309`。[独立报告](2026-10-31-wp7-1-real-entry-independent-acceptance.md)。
+- 同一非作者最终定向复核**本地限定R1/R3/R5 PASS**，两项关闭，无新增实质P1/P2/P3。亲跑13脚本（含148组件）及两页面×两失败顺序/再次重试、源alias拒绝与外部alias正常反例；核对最终App/index与隔离工程SHA。后端未再改，首审逐份核验947项/41报告/29PG类、245资源及原始日志证据有效，不冒称独立重跑Maven。
+- 原生旧实例连未注入普通按钮亦不响应，用户手动确认；仅重开自有临时工程后普通按钮恢复，fresh index单次App失败注入后物理鼠标“重试”成功，路由只读核对member/clinic-b，能力仍关闭。双导航交错是Page反例，单失败点击是DevTools实操；独立者复核16–19图及journal，不冒称亲做GUI。旧输入异常根因未定，不据此扩写15页生命周期钩子。[完整任务记录](2026-10-31-wp7-1-real-entry-local.md)。
+- Windows Git clean；WSL因Windows系统autocrlf=true而WSL未设置出现大量行尾差异，独立完整ignore-space-at-eol比较为0，未改Git配置或批量重写。根在独立者结束只读后接回唯一归档写权，同步计划入口/逐项结果，原历史checkbox/dashboard不改。
+- 本地授权工作已完成；认证/独立小程序AppID与权限、G0、R2真实provider/token与完整网络限制、R4真实微信/手机号/真机及公众号仍外部未就绪。[30组分层结果](wp7-1-real-entry-evidence/case-results.md)保留各未执行项，不上传/部署本次代码、不开真实能力、不push、不启动WP7.2或宣告完整WP7.1/生产GO。

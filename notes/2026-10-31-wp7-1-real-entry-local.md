@@ -1,6 +1,6 @@
 # WP7.1余项：不依赖真实账号部分的实施与验收
 
-日期：2026-10-31。起点`d8c0a90` / main / clean。用户明确授权先开发不依赖真实账号/权限部分，完成测试与DevTools后独立验收。root为本轮唯一代码、测试、证据和归档写入者；工具Codex，实际模型ID未指定，不补造。当前状态：**本地实施、测试与DevTools已完成，待非作者独立验收；不自称Task PASS。**
+日期：2026-10-31。起点`d8c0a90` / main / clean。用户明确授权先开发不依赖真实账号/权限部分，完成测试与DevTools后独立验收。root为本轮唯一代码、测试、证据和归档写入者；工具Codex，实际模型ID未指定，不补造。当前状态：**本地限定R1/R3/R5独立PASS；实现、测试、DevTools、首审问题修复及定向复核完成。** 下文待验收措辞保留历史截点，最终结论见末节；不代表完整WP7.1/真实微信/生产GO。
 
 依据：[已审余项子计划](../docs/superpowers/plans/2026-10-31-dental-real-miniapp-entry.md)。本轮范围为R1、R3本地接缝及R5本地独立验收；R0账号/官方协议缺口保留，R2真实provider/令牌兑换和R4真实联调不实施。认证、真实商户/客户授权、真机、公众号发送单列外部未就绪，未上传/部署/修改微信账号或调用真实LLM。
 
@@ -43,3 +43,9 @@ DevTools版本2.02.2609231 RC、基础库3.17.5、iPhone 12/13模拟器（不是
 修复后的App/index已同步隔离工程，工程来源记录改前/改后摘要。DevTools以Console临时拦截wx.reLaunch，调用实际index/App并失败两个回调，在finally恢复wx API：看到持久重试卡、返回queued=2/state=failed/target=clinic-b。[失败后界面](wp7-1-real-entry-evidence/12-index-double-navigation-failure.png)、[当次未响应界面](wp7-1-real-entry-evidence/13-retry-latest-member-entry.png)均保留；后续Console直接调用handler成功只作为逻辑诊断，不算鼠标点击验收。旧实例全新普通登录按钮也无响应，用户手动点击确认同样现象，不能据此认定业务或SDK生命周期缺陷。
 
 20:58–21:00重新打开仅本轮临时工程后，[普通鼠标按钮](wp7-1-real-entry-evidence/16-restarted-ordinary-button.png)从工作台进入“我的”。再通过本地Console打开全新signed-out index（不重复调用onLoad），只注入一次App暖入口导航失败并finally恢复wx API：[可操作失败卡](wp7-1-real-entry-evidence/17-restarted-navigation-failed.png)保留最新clinic-b；实际鼠标点击“重试”[成功进入客户入口](wp7-1-real-entry-evidence/18-restarted-retry-click-success.png)，[只读路由核对](wp7-1-real-entry-evidence/19-retry-route-readback.png)为pages/member/member及clinic-b。真实手机号能力仍关闭。此次只证明明确的本地故障注入及重试，不是微信平台真实故障/扫码或授权验收；旧实例无响应根因未定，不进行无证据的15页生命周期重构。Page show恢复红绿反例及13脚本通过，等待原独立者最终定向复核，不自记PASS。
+
+## 最终独立收口
+
+修复冻结`50ec485a2400c3b1e604e800d9f0437eeee4a309`，原非作者Astra/xhigh最终定向复核**本地限定R1/R3/R5 PASS**，P2/P3关闭，无新增实质P1/P2/P3。[独立报告末节](2026-10-31-wp7-1-real-entry-independent-acceptance.md)分别记录亲跑13脚本与扩展反例、源码/副本摘要、四张新增原生图核对及未执行项。Windows Git clean；WSL换行配置差异经独立完整ignore-space-at-eol比较为0，未改配置或批量重写。
+
+本次947后端/13脚本及FAKE DevTools证据成立，旧harness失配仍单列，未改后端重跑或清空任何业务库。原临时工程重开解决了本次点击校准障碍，但不声称确定旧实例异常根因。G0、R2、R4、认证/独立小程序与真实权限、真实手机号/微信/真机及公众号发送继续外部未就绪；不上传/部署、不开真实能力、不push、不启动WP7.2，不更新历史checkbox/dashboard。
