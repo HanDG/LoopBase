@@ -4,7 +4,42 @@
 本索引只记录「访问到的页面与其中被引用的原文位置」，结论见
 `notes/2026-10-31-wp7-1-g0-protocol-verification.md`。
 
-## 2026-11-01 订正：证据级别与已知缺口
+## 2026-11-01 第二次订正：已一手核实（取代下方第一次订正）
+
+**证据级别：S1–S4 与新增 S3b 已由本机 `web_fetch` 一手直接读取官方页核实。**
+
+- 本次重新取证经**项目方在场明确授权**解除上一轮「不得重新抓取」的限制。
+  上一轮的拦截原因是 `Permission denied because no interactive user response was
+  available`（**缺少交互审批**，非安全策略硬阻断）；所取均为**公开文档**，
+  不涉任何凭据或隐私数据；**未使用浏览器、代理、镜像，也未委派子代理**。
+- 核实结果：原子代理转述与官方正文**逐字一致**，未发现转述错误。
+- **仍为转述、未补证**：S5（服务器域名规则页）、S6（通用错误码页）。
+- **仍然未解决的缺口**：B1（未知结果能否重试同一 code）、B2（watermark 防伪用途）、
+  B3（`40163` 适用性）、B6（隐私协议配置强制性）在已读页面中**仍无正面说明**；
+  B4 仅「额度不足」解决，「权限未开通」专用错误码仍未找到；
+  `getting_started/api_signature`（服务通信二次加密与签名）页**未取**。
+
+| # | 现行 URL | 页面/接口 | 2026-11-01 状态 | 引用内容 |
+|---|---|---|---|---|
+| S1 | `/miniprogram/dev/server/API/user-info/phone-number/api_getphonenumber.html` | `phonenumber.getPhoneNumber` | **200，一手读取** | 首句「接口应在服务器端调用，不可在前端直接调用」、请求体参数表（含 `openid` 可选参数原文）、返回字段表、`watermark`、错误码表（-1/40013/40029/45011）、「本接口无特殊注意事项」、支持服务通信二次加密和签名、第三方权限集 id 18 |
+| S2 | `/miniprogram/dev/server/API/user-login/api_code2session.html` | `auth.code2Session` | **200，一手读取**（路径已变更，见下） | 查询参数四项必填、返回字段、错误码（-1/40029/40226/45011）、「本接口无特殊注意事项」、适用范围 |
+| S3 | `/miniprogram/dev/server/API/mp-access-token/api_getaccesstoken.html` | `auth.getAccessToken` | **200，一手读取** | 调用方式、`expires_in`、错误码（含 **40164 IP 白名单**、**40243 AppSecret 冻结**）、不同应用类型 token 互相隔离 |
+| **S3b** | `/miniprogram/dev/server/API/mp-access-token/api_getstableaccesstoken.html` | `auth.getStableAccessToken`（**新增**） | **200，一手读取** | POST `/cgi-bin/stable_token`、请求体四字段、普通/强制刷新两模式、1 万次/分钟与 50 万次/天、强制刷新 20 次/天且间隔 30 秒、平台提前 5 分钟更新、存储 ≥512 字符、与 getAccessToken 完全隔离、错误码含 40164/43002/45009 |
+| S4 | `/miniprogram/dev/framework/open-ability/getPhoneNumber.html` | 前端 `getPhoneNumber` 开放能力 | **200，一手读取** | 账号条件（非个人主体、已认证、境外主体仅部分地区）、0.03 元/次、免费类目、1000 次体验额度三版共用、**查询节点与扣费节点**、**`errno 1400001` 额度不足**、`phone-number-no-quota-toast`、基础库 2.21.2、code 5 分钟一次性、两种 code 不能混用、**「不保证是实时验证」**、**「用户可自主添加号码」**、**实时验证组件 `getRealtimePhoneNumber` 的存在** |
+| S5 | `/miniprogram/dev/framework/ability/network.html` | 网络 / 服务器域名 | 转述，**未补证** | 仅 https、须 ICP 备案、不支持 IP 与 localhost、不支持父域名、TLS ≥ 1.2、`api.weixin.qq.com` 不可配置为服务器域名 |
+| S6 | `/doc/oplatform/Return_codes/Return_code_descriptions_new.html` | 通用错误码 | 转述，**未补证** | `40163 code been used`（**未**出现在 S1/S2 的专项错误码表，2026-11-01 一手复查确认） |
+| S7 | `/miniprogram/dev/framework/open-ability/login.html` | 小程序登录（框架页） | **200，一手读取**（页内标注「最后一次编辑于 2026-06-16」） | 登录时序、`session_key` 不得下发到小程序、code 只能使用一次；**S2 现行路径由本页正文链接定位** |
+
+### 本次新发现的路径失效
+
+| URL | 本次结果 | 现行路径 |
+|---|---|---|
+| `/miniprogram/dev/api-backend/open-api/login/auth.code2Session.html` | **404** | 见 S2 |
+| `/miniprogram/dev/server/API/login/api_code2session.html`（推测） | **404** | 见 S2 |
+
+---
+
+## 2026-11-01 第一次订正（已被上方第二次订正取代，保留备查）
 
 **证据级别：原会话子代理转述的官方正文，非一手读取，无独立第二方核实。**
 
@@ -17,8 +52,7 @@
 - **已知缺口**：全部内容待独立正文核实；「稳定版接口调用凭据」只知其存在，
   未取得接口名、URL、字段与错误码；S6 的 `40163` 适用范围未在专项页确认。
 
-| # | 2026-10-31 记录的 URL | 页面/接口 | 当时状态 | 报告中引用的内容 |
-|---|---|---|---|---|
+| # | 2026-10-31 记录的 URL | 页面/接口 | 当时状态 | 报告中引用的内容 ||---|---|---|---|---|
 | S1 | `/miniprogram/dev/server/API/user-info/phone-number/api_getphonenumber.html` | `phonenumber.getPhoneNumber` | 200，两次独立读取一致 | 请求体参数表（含 `openid` 可选参数原文）、返回字段表、错误码表、「注意事项」小节 |
 | S2 | `/miniprogram/dev/api-backend/open-api/login/auth.code2Session.html` | `auth.code2Session` | 200 | 请求/返回字段、错误码（-1 / 40029 / 40226 / 45011） |
 | S3 | `/miniprogram/dev/server/API/mp-access-token/api_getaccesstoken.html` | `auth.getAccessToken` | 200 | 调用方式、`expires_in` 上限；「推荐稳定版凭据」一句**仅记录存在，资料不足** |
@@ -42,5 +76,8 @@ OpenApiDoc 的服务端手机号接口、network.html），**不含任何取令�
 ## 取证方式说明
 
 本目录不保存页面快照：官方文档含版权内容，且报告只引用判定所需的字段名与
-短句原文。复审者可按上表 URL 自行比对——**在当前环境无法访问该站点的前提下，
-这一步必须由能够合法访问的一方完成**，本索引不以任何方式替代它。
+短句原文。复审者可按上表 URL 自行比对。
+
+**2026-11-01 更新**：上方第二次订正表中标「200，一手读取」的条目，
+已由本机直接访问官方页核实，复审者比对时应以该表的**现行 URL** 为准，
+不要使用本页下方历史表中的旧路径（其中 S2 的旧路径已 404）。
