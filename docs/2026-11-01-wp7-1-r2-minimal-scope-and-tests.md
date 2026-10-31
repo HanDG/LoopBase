@@ -1,0 +1,269 @@
+# WP7.1 R2：最小改动范围与未来测试清单（准备稿）
+
+> **状态：待 Codex 复审；不授权开发；以 G0 通过为前置。**
+> G0 当前**未放行**（原作者建议「条件通过」、关键依据待独立复核、真实接口未验证，
+> 见 [G0 报告 §1.0](../notes/2026-10-31-wp7-1-g0-protocol-verification.md)）。
+> 本稿在 G0 缺口未解决的前提下编写，**不假定任何缺口已解决**；
+> 每条依赖 G0 的内容均标注所依赖的证据条目。
+>
+> **本稿只写方案与清单，未创建任何源码或测试，未执行任何测试。**
+> 文中「拟新增」文件名仅为方案命名，仓库中**不存在**这些文件。
+
+---
+
+## 0. 执行信息
+
+| 项 | 值 |
+|---|---|
+| 执行载体 | GitHub Copilot **CLI** |
+| 模型 | Claude Opus 5（`claude-opus-5`） |
+| 操作系统 | macOS（Darwin 25.6.0） |
+| 起始提交 | `c42f3af` / `main` / 工作区 clean |
+| 环境限制 | **无微信开发者工具、无本地 Docker、无 WSL**；按交接文档要求**不配置新环境** |
+| `AGENTS.md` / `CLAUDE.md` | 仓库中**不存在**（`ls` 返回 exit 1），按已提交的协作规划执行 |
+
+**本轮未执行**：未安装任何工具/依赖，未建库、未启动容器或服务，未执行 Maven
+或任何产品测试，未调用微信接口，未读取私有 env/密钥/云配置，未部署、未付费。
+文档检查只用现有 Git/文本工具完成。
+
+---
+
+## 1. 前置条件（全部未满足则不得开发）
+
+| 前置 | 当前状态 | 依赖 |
+|---|---|---|
+| P1 G0 获 Codex 独立放行 | **未满足** | G0 报告 §1.0、D-G0-1、D-G0-5 |
+| P2 `verifiedAt` 契约语义裁定 | **未裁定** | D-G0-3 |
+| P3 号码字段与国家码策略裁定 | **未裁定** | D-G0-2 |
+| P4 取令牌方式裁定 | **未裁定**（稳定版凭据资料不足） | D-G0-6 |
+| P5 账号资质（非个人主体 + 已认证 + 计费 0.03 元/次） | **外部未就绪，未核实** | G0 报告 §8 G1 |
+| P6 域名与 ICP 备案 | **外部未就绪，未核实** | G0 报告 §8 G2 |
+
+P1–P4 属文档/裁定层，P5–P6 属外部账号层。**本稿通过复审 ≠ P1–P6 已满足。**
+
+---
+
+## 2. 最小改动范围：文件与职责
+
+权威约束来源为
+[WP7.1 余项计划 §4.2](superpowers/plans/2026-10-31-dental-real-miniapp-entry.md)。
+下表「当前状态」均为本轮只读核对所得。
+
+### 2.1 Provider 与端口
+
+| 文件 | 当前状态 | 最小必要改动 | 调用方/配置/测试到达面 | 复用与保留 | 前置与验收 |
+|---|---|---|---|---|---|
+| `kernel/identity/port/MemberPhoneAuthorization.java` | 9 行窄端口，`exchange(loginCode, phoneCode)` → `Verified(applicationId, openid, phone, verifiedAt, source)` | **不改。** openid 在适配器内部产生并立即回传给手机号接口，无需提升到端口签名（G0 报告 §7.1） | 唯一调用方 `MemberAuthorizationService:50` | 全部保留 | 端口不变即无需回归 |
+| `channel/wechat/LocalMemberPhoneAuthorization.java` | fake 夹具，`@Component` 无条件注册；`exchange` 内部按 `isFakeEnabled() && fakeMode` 判 503 | **加 Bean 互斥条件**，使其与真实 Bean 不同时生效。**不改其夹具语义**，不把已验 fake 改成真实 | `MemberAuthorizationService` 构造注入 | `l!=p` 配对、`used` 一次性、503 语义全保留 | 既有 `MemberAccessIT` 等须仍绿 |
+| **拟新增** `channel/wechat/WeChatMemberPhoneAuthorization.java` | **不存在** | 真实适配器：code2Session 取 openid → **强制携带 openid** 调用手机号接口 → 校验 `watermark.appid` → 号码/时点判定 → 产出 `Verified` | 同上构造注入；受 `loopbase.member.phone-authorization-enabled` 与 `loopbase.wechat.mode=real` 共同控制 | 复用 §2.2 的网络工厂与安全错误包装 | **依赖 G0 §1.1 的 openid 参数证据（待复核）**；验收见 §3 测试组 B |
+
+**两个 Bean 的互斥是本节关键**：当前 `LocalMemberPhoneAuthorization` 是无条件
+`@Component`，新增真实 Bean 后会与之冲突。最小做法是为两者加互斥的
+`@ConditionalOnProperty`（真实 Bean 要求 `phone-authorization-enabled=true`，
+fake Bean 要求其为 false 或缺省），使**关闭态下只有 fake Bean 在位、零真实外呼**。
+不引入 `@Primary`、不引入 Bean 名称歧义、不新增工厂层。
+
+### 2.2 网络与访问令牌
+
+| 文件 | 当前状态 | 最小必要改动 | 调用方/配置/测试到达面 | 复用与保留 | 前置与验收 |
+|---|---|---|---|---|---|
+| `channel/wechat/WeChatMiniappSessionExchange.java` | `:36-42` connect 3s / read 5s / `Redirect.NEVER`；`:46-50` 接受 `text/plain` JSON；`:66-71` 异常包装不泄漏含 secret 的 URL | **原则上不改。** 若要共享 `boundedBuilder()`，它当前是 package-private static，提取为共享工具需列全调用方 | 唯一调用方 `MiniappAuthController`（`:55`、`:81`） | 禁重定向与异常包装直接复用 | 若改共享逻辑，须回归既有 `MiniappAuthIT` |
+| **拟新增** 共享网络工厂（如 `channel/wechat/WeChatHttp.java`） | **不存在** | 承载计划 §4.2 要求但**现在缺失**的三项：单请求 **≤5 秒总期限**（含响应体读取）、**响应体大小上限**、**JSON 字段验证** | 真实 provider + 令牌能力；如改造则含 code2Session | — | **这三项是新增能力，不是复用。** 现有 `readTimeout(5s)` 是单次读取停滞上限，**不是总期限**（G0 报告 §7.6）。验收见测试组 E |
+| **拟新增** `channel/wechat/WeChatAccessTokens.java` | **不存在** | 单实例**进程内、按 AppID** 缓存：依平台 `expires_in` 保守过期、并发合并刷新、失败不缓存成功、重启重取、失效时只失效本地缓存 | 真实 provider | — | **不引入 Redis、后台刷新框架、持久令牌库或任何新依赖**；按 P4 裁定选定取令牌接口；验收见测试组 D |
+
+> **不重构成通用 HTTP 平台。** 共享工厂只服务这三次微信调用，
+> 不抽象为全局客户端，不修改其他业务请求的默认超时。
+
+### 2.3 服务、配置与守卫
+
+| 文件 | 当前状态 | 最小必要改动 | 到达面 | 复用与保留 | 前置与验收 |
+|---|---|---|---|---|---|
+| `kernel/identity/service/MemberAuthorizationService.java` | `:41` `NOT_SUPPORTED`（网络在持锁事务外）；`:52-56` 校验应用/openid/号码正则/时点窗口/来源；`:58-59` 仅捕 `DataIntegrityViolationException`→409；`:72-105` 独立写事务 | **只读核对为主。** 唯一可能需改处：§2.4 的异常映射缺口 | 控制器 `/api/member/authorize` | 两阶段、NOT_SUPPORTED、摘要唯一、绑定分类、依据/会话原子提交**全部保留** | 既有 `MemberAccessIT`/`MemberConcurrencyIT` 须仍绿 |
+| `kernel/identity/service/MemberForms.java` | 字段白名单 + 长度/类型校验 | **不改。** 已能拒绝前端自报 `phone`/`openid`/`role`/`tenantId` 等多余字段 | 同上 | 全部保留 | 测试组 B 复用其拒绝能力 |
+| `kernel/identity/service/MemberSettings.java` | `fakeEnabled`/`applicationId`/`scenes`/`fakeFixtures`；`allowFake()` 已有 | **可能需加** `phoneAuthorizationEnabled` 读取器——该键目前**只被 `RuntimeSafety` 经 `Environment` 读取**，`MemberSettings` 无对应属性 | provider、RuntimeSafety | 现有属性与 `tenant(scene)` 校验保留 | 新增属性须有默认 false |
+| `platform/RuntimeSafety.java` | `:21-22` **只要 `phone-authorization-enabled=true` 即启动失败**（注释 "G0 is unresolved"）；`:32-34` real 模式要求非空 appid/secret；`:30-31` 模拟配置须 local profile | **不得简单删除该守卫。** 须替换为合法模式/配置校验：`wechat.mode=real` + 非空且匹配的 AppID + 合法 scene 映射 + **不得夹带 fake 依据/夹具/local profile** + 不启用 MINIAPP 平台管理；**默认仍为 false** | 启动期，先于数据源与迁移 | `:19` 平台管理台守卫、`:26-31` 模式校验、`:35-40` 数据源校验全部保留 | **替换守卫必须在 P1 满足之后**；验收见测试组 A |
+| `backend/src/main/resources/application.yml` | `:32-33` 已有 `loopbase.member.phone-authorization-enabled: false`（注释已写明 pending G0）；`wechat.mode: real`、`appid`/`secret` 空占位 | **默认值不改。** 仅在需要时补非敏感说明 | 全局 | 空占位纪律保留 | 不读写私有 env、密钥或云配置 |
+
+### 2.4 必须修复的实现缺口（G0 报告 §6.2 / D-G0-7）
+
+`MemberController:28` 的 `@ExceptionHandler` **只处理 `MemberAccessException`**；
+`MiniappExchangeException` 的 401 映射位于 `MiniappAuthController:90`，
+**不覆盖 `/api/member/authorize`**。因此真实 provider 若沿用
+`WeChatMiniappSessionExchange` 的风格抛 `MiniappExchangeException`，
+将落到 `GlobalExceptionHandler:47-53` 的兜底 → **500 `internal`**，
+违反计划 §4.2「保持 400/401/409/503 等现有可解释语义」。
+
+**最小修法（二选一，待裁定）**：
+
+1. 真实 provider 内部把上游失败转为带恰当 status 的 `MemberAccessException`
+   （传输/未知 → 401 或 503；限流 → 503），**不新增异常类型**；
+2. 或为 `/api/member/authorize` 链路补 `MiniappExchangeException` 映射。
+
+倾向第 1 种：改动只在新增文件内，不触碰既有控制器，回归面最小。
+
+### 2.5 小程序端
+
+计划 §4.3 与交接文档均确认**小程序既有入口与单请求 30 秒 timeout 已完成**。
+**本稿不建议改动小程序。** 若后续确需改，须给出具体原因与受影响的 Page 反例
+（覆盖在途回包与已排定 timer 的所有权边界），且**不为测试新增 timer**。
+
+### 2.6 明确不做
+
+不预建 DDL、不新增身份/客户表、不新增迁移（计划 §4.2 预计无需迁移；若实际需要，
+**先补规格复审**再动）；不换账号；不做国际号码扩展；不碰通知/AI/支付/通用 CRM；
+不建 scene 管理后台或小程序码生成服务；不为「未来灵活」增加任何层级。
+**现有接口与表若已满足，即明确不改。**
+
+---
+
+## 3. 未来测试清单（全部待执行）
+
+**执行分工**：本轮**只写清单**，未创建 harness，未执行任何产品测试。
+后续由 **Codex 在其现有 WSL 专用环境**执行单测 / HTTP stub / PG / 必要的完整后端门控；
+**Windows 侧**做 DevTools 相关项；**真实微信与真机**在账号、授权、预算就绪并获允许后另验。
+Copilot 侧因无 Docker/DevTools 而不执行，**不因此降低验收标准，也不要求安装它们**。
+
+历史的 947 后端 / 13 脚本结果**只作基线**，不计入下表；
+下表全部为**待执行**，**计划条数不等于通过数**。
+
+### 测试组 A — 配置及互斥（A03 / A11）
+
+| ID | 对应 | 输入/故障 | 可观察断言 | 目标文件 | 层级/环境 | 前置 | 状态 |
+|---|---|---|---|---|---|---|---|
+| R2-A1 | A03 | 默认配置启动 | 零真实外呼；在位的是 fake Bean；`phone-authorization-enabled` 为 false | 拟新增 `RuntimeSafetyTest` 用例 | 单测 / WSL | — | **待执行** |
+| R2-A2 | A03 | `phone-authorization-enabled=true` 但 `wechat.mode=fake` | 启动失败，且**早于**数据源与迁移 | 同上 | 单测 / WSL | P1 | **待执行** |
+| R2-A3 | A03 | 启用但 AppID 空 / 与 scene 映射不匹配 | 启动失败，不回显任何密钥 | 同上 | 单测 / WSL | P1 | **待执行** |
+| R2-A4 | A03 | 启用同时夹带 fake 夹具或 local profile | 启动失败（真实配置不得夹带模拟依据） | 同上 | 单测 / WSL | P1 | **待执行** |
+| R2-A5 | A03 | 真实/fake Bean 同时满足条件 | 不可能同时在位；容器启动期即判定 | 拟新增 Bean 互斥用例 | 单测 / WSL | P1 | **待执行** |
+| R2-A6 | A11 | 能力关闭时调用 `/api/member/authorize` | **503 `authorization_unavailable`**，零外呼，**不回退手填号** | 既有 `MemberAccessIT` 可扩展 | 集成 / WSL+PG | — | **待执行** |
+| R2-A7 | A03 | 启用真实能力同时开 MINIAPP 平台管理 | 启动失败（`RuntimeSafety:19` 语义保持） | 拟新增用例 | 单测 / WSL | P1 | **待执行** |
+
+### 测试组 B — 材料关联（A02 / A05 / A06）
+
+> **全组以 G0 核准为条件**（依赖 G0 报告 §1.1 的 openid 参数证据，**当前待复核**）。
+> **stub 只能证明本系统是否按约定传参，不能证明真实微信具备配对保证。**
+> 该边界必须写在每条用例的说明里。
+
+| ID | 对应 | 输入/故障 | 可观察断言 | 目标文件 | 层级/环境 | 前置 | 状态 |
+|---|---|---|---|---|---|---|---|
+| R2-B1 | A02 | 正常双材料 | **HTTP stub 断言请求体确实携带 openid，且该 openid 来自服务端 code2Session**，非客户端自报 | 拟新增 `WeChatMemberPhoneAuthorizationTest` | 单测 + stub / WSL | P1 | **待执行** |
+| R2-B2 | A02/A06 | 手机号接口返回 `40013` | 拒绝，不产出 `Verified` | 同上 | 单测 + stub / WSL | P1 | **待执行** |
+| R2-B3 | A06 | `watermark.appid` 与配置 AppID 不符 | 拒绝（与 `40013` 互为双重检查） | 同上 | 单测 + stub / WSL | P1 | **待执行** |
+| R2-B4 | A05 | 返回缺 `phone_info` / 缺 `watermark` / 缺字段 | 拒绝，不进入身份写事务 | 同上 | 单测 + stub / WSL | P1 | **待执行** |
+| R2-B5 | A06 | 请求体夹带 `phone`/`openid`/`role`/`tenantId` | **400**，由 `MemberForms.fields` 白名单拒绝 | 既有 `MemberAccessIT` | 集成 / WSL+PG | — | **待执行** |
+| R2-B6 | A06 | 仅凭 `operationId` 或两个 HTTP 200 | **不得**据此推出同人证明；须有平台级判据 | 文档断言 + 用例说明 | 评审项 | — | **待执行** |
+
+### 测试组 C — 解析 / 号码 / 时间（A05 / A06）
+
+| ID | 对应 | 输入/故障 | 可观察断言 | 目标文件 | 层级/环境 | 前置 | 状态 |
+|---|---|---|---|---|---|---|---|
+| R2-C1 | A05 | HTTP 200 但 `errcode≠0` | 拒绝。**先判 `errcode`，不以 HTTP 状态码作成功判据**（G0 B7，据来源推导） | `WeChatMemberPhoneAuthorizationTest` | 单测 + stub | P1 | **待执行** |
+| R2-C2 | A05 | 空响应体 / 畸形 JSON / 字段类型错误 | 安全失败，不泄漏上游正文 | 同上 | 单测 + stub | P1 | **待执行** |
+| R2-C3 | A05 | 未知或空 `countryCode` | **在身份写入前拒绝**，不剥区号匹配旧资料 | 同上 | 单测 + stub | **P3 裁定** | **待执行** |
+| R2-C4 | A05 | 大陆号码正常 | 按裁定形式取值（倾向 `purePhoneNumber`）；**项目策略，非官方强制** | 同上 | 单测 + stub | **P3 裁定** | **待执行** |
+| R2-C5 | A05 | `watermark.timestamp` 早于 5 分钟 / 晚于 30 秒 | 被 `MemberAuthorizationService:52-54` 现有窗口拒绝。**阈值为项目拟定值** | 集成用例 | 集成 / WSL+PG | **P2 裁定** | **待执行** |
+| R2-C6 | A05 | provider 用本地 now() 填 `verifiedAt` | **该用例须能失败**——否则窗口校验形同虚设，即 A05 所禁的「用 now 掩盖过期」 | 同上 | 集成 / WSL+PG | **P2 裁定** | **待执行** |
+
+### 测试组 D — 访问令牌（A08 / A09）
+
+| ID | 对应 | 输入/故障 | 可观察断言 | 目标文件 | 层级/环境 | 前置 | 状态 |
+|---|---|---|---|---|---|---|---|
+| R2-D1 | A08 | 连续两次调用 | 第二次命中缓存，不重复取令牌 | 拟新增 `WeChatAccessTokensTest` | 单测 | P4 | **待执行** |
+| R2-D2 | A08 | `expires_in` 到期 | 按平台返回值保守过期后重取 | 同上 | 单测 | P4 | **待执行** |
+| R2-D3 | A08 | 两个不同 AppID | 缓存按 AppID 隔离 | 同上 | 单测 | P4 | **待执行** |
+| R2-D4 | A08 | 并发首次获取 | 合并为一次刷新 | 同上 | 单测（并发） | P4 | **待执行** |
+| R2-D5 | A08 | 刷新失败 | **不缓存成功**；下次重取 | 同上 | 单测 | P4 | **待执行** |
+| R2-D6 | A08 | 进程重启 | 重新获取；**无持久化明文 token** | 同上 | 单测 | P4 | **待执行** |
+| R2-D7 | A09 | 令牌明确失效 | 只失效本地缓存；当前授权**安全失败**；**不自动重放旧 phoneCode** | 同上 | 单测 + stub | P1/P4 | **待执行** |
+| R2-D8 | A08 | — | **不得凭空断言平台配额数字**（G0 B5：官方未给） | 评审项 | 评审 | — | **待执行** |
+
+### 测试组 E — 完整网络边界（A09 / A12）
+
+> 本组覆盖 §2.2 指出的**当前缺失**的三项能力，是新增而非复用。
+
+| ID | 对应 | 输入/故障 | 可观察断言 | 目标文件 | 层级/环境 | 前置 | 状态 |
+|---|---|---|---|---|---|---|---|
+| R2-E1 | A09 | 连接被拒 / 连接超时 | ≤3 秒内有界失败，异常不含 URL 与密钥 | 拟新增传输测试 | 单测（真实本地 socket） | P1 | **待执行** |
+| R2-E2 | A09 | 响应头长时间不来 | 有界失败 | 同上 | 单测（真实传输） | P1 | **待执行** |
+| R2-E3 | A09 | **响应体慢速分段、每段均未触发读取停滞超时** | **总耗时仍须被 ≤5 秒总期限截断**。此项**现有实现无法通过**（G0 §7.6） | 同上 | 单测（**必须真实传输，mock 无法覆盖**） | P1 | **待执行** |
+| R2-E4 | A09 | 超大响应体 | 被大小上限截断并安全失败 | 同上 | 单测（真实传输） | P1 | **待执行** |
+| R2-E5 | A09 | 上游 302 指向他处 | **不跟随**（`Redirect.NEVER` 可复用），不携密钥外发 | 同上 | 单测 | — | **待执行** |
+| R2-E6 | A09 | 5xx / `45011` 限流 | 安全映射为可解释语义，**不返原始响应/code/URL/密钥** | 同上 | 单测 + stub | P1 | **待执行** |
+| R2-E7 | A09 | 一次授权全流程 | **最多登录/取令牌/手机号三次顺序请求，无隐式重试**（计数断言） | 集成 + stub | 集成 / WSL | P1 | **待执行** |
+| R2-E8 | A12 | — | **真实传输测试与仅 mock 的区别须在用例说明中写明**；mock 不能证明传输层边界 | 评审项 | 评审 | — | **待执行** |
+
+### 测试组 F — 事务 / 防重 / 恢复（A07 / A10）
+
+> 状态码断言一律依 G0 报告 §6.2 的实际映射，**不得写「一概 409」**。
+
+| ID | 对应 | 输入/故障 | 可观察断言 | 目标文件 | 层级/环境 | 前置 | 状态 |
+|---|---|---|---|---|---|---|---|
+| R2-F1 | A10 | 正常全流程 | provider 调用发生在**业务锁外**（`NOT_SUPPORTED` 语义保持） | 既有 `MemberConcurrencyIT` 可扩展 | 集成 / WSL+PG | P1 | **待执行** |
+| R2-F2 | A07 | 同 operationId + 同载荷 | **409 `operation_completed_reauthenticate`** | `MemberAccessIT` | 集成 / WSL+PG | — | **待执行** |
+| R2-F3 | A07 | 同 operationId + 换载荷 | **409 `operation_conflict`** | 同上 | 集成 / WSL+PG | — | **待执行** |
+| R2-F4 | A07 | 同材料换 operationId | **409** 授权材料已经使用（`login_digest`/`phone_digest` 命中） | 同上 | 集成 / WSL+PG | — | **待执行** |
+| R2-F5 | A07 | 两种并发顺序 | 至多一次提交，无半份数据 | `MemberConcurrencyIT` | 集成（并发）/ WSL+PG | — | **待执行** |
+| R2-F6 | A10 | provider 成功后事务回滚 | **零半份**；非 `DataIntegrityViolationException` 的提交期异常落 **500**，**不是 409** | 拟新增用例 | 集成 / WSL+PG | P1 | **待执行** |
+| R2-F7 | A10 | 提交成功但回包丢失 | 当时**客户端收不到任何状态码**；**后续同 operationId 重试**才返 409 `operation_completed_reauthenticate`。两个时点必须分开断言 | 同上 | 集成 / WSL+PG | — | **待执行** |
+| R2-F8 | A07/A10 | 上游超时导致消费未知 | **不自动重放**，**且不断言「已消费」或「未消费」**；走重新取材料或只读核对路径（G0 B1） | 同上 | 集成 + stub / WSL+PG | P1 | **待执行** |
+| R2-F9 | A10 | 真实 provider 抛上游异常 | 返回**可解释语义**而非 500 —— 验证 §2.4 缺口已修 | 同上 | 集成 / WSL+PG | P1 | **待执行** |
+
+### 测试组 G — 权限及隐私（A11 / A12）
+
+| ID | 对应 | 输入/故障 | 可观察断言 | 目标文件 | 层级/环境 | 前置 | 状态 |
+|---|---|---|---|---|---|---|---|
+| R2-G1 | A11 | 第一阶段（authorize）完成 | **不出现任何客户业务资料**；仅返回 token/过期/来源 | `MemberAccessIT` | 集成 / WSL+PG | — | **待执行** |
+| R2-G2 | A11 | 第二阶段（enter-clinic） | 既有授权/撤权语义不变 | 同上 | 集成 / WSL+PG | — | **待执行** |
+| R2-G3 | A11 | 用户拒绝授权 / 能力不足 | 自然语言说明且可返回；**无暗中手填回退**；工作人员入口仍按既定路径 | 同上 + Page 脚本 | 集成 + DevTools / Windows | — | **待执行** |
+| R2-G4 | A11 | 权限未开通 | 安全失败。**不得断言具体错误码**——官方未给（G0 B4） | 拟新增用例 | 单测 + stub | P5 | **待执行** |
+| R2-G5 | A12 | 扫描全部响应/日志/异常链/证据 | **不含** AppSecret、access_token、session_key、完整 code、完整手机号、完整 openid | 既有扫描脚本可复用 | 脚本 / WSL | — | **待执行** |
+| R2-G6 | A12 | 告警路径 | 仅事件 + 身份 ID + 分类；**手机号仅尾号，openid 不全量输出** | 同上 | 集成 / WSL+PG | — | **待执行** |
+| R2-G7 | A12 | 上游正文 | **不直接回传**给客户端 | 同上 | 单测 + stub | P1 | **待执行** |
+| R2-G8 | A11 | 来源隔离 | `WECHAT` 与 `FAKE` 来源不混用（`MemberAuthorizationService:55` 语义保持） | `MemberAccessIT` | 集成 / WSL+PG | — | **待执行** |
+
+### 测试组 H — 受影响回归（C06–C10）
+
+| ID | 范围 | 可观察断言 | 目标文件 | 层级/环境 | 状态 |
+|---|---|---|---|---|---|
+| R2-H1 | 既有成员访问回归 | `MemberAccessIT` 全绿 | 既有 | 集成 / WSL+PG | **待执行** |
+| R2-H2 | 既有并发回归 | `MemberConcurrencyIT` 全绿 | 既有 | 集成 / WSL+PG | **待执行** |
+| R2-H3 | 既有小程序登录回归 | `MiniappAuthIT` 全绿（仅在改动共享网络工厂时才成为必查项） | 既有 | 集成 / WSL | **待执行** |
+| R2-H4 | Page 脚本回归 | 既有 Page 脚本全绿 | 既有 | DevTools / Windows | **待执行** |
+| R2-H5 | 页面/异步流程 | **仅在确实触及页面或异步流程时**才补新反例，覆盖在途回包与已排定 timer 的所有权边界；**不为测试新建 timer** | 按需 | DevTools / Windows | **待执行** |
+
+### 3.1 计数说明
+
+上表共 **8 组、57 条**（A7 / B6 / C6 / D8 / E8 / F9 / G8 / H5），**全部待执行**。
+**条数是计划量，不是通过量。** 历史 947/13 结果只作基线，
+未来按实际执行报告新计数。
+
+---
+
+## 4. 拟执行顺序（依赖 G0 证据，当前不授权实现）
+
+```text
+1. openid := code2Session(loginCode).openid        // 失败即止
+2. token  := accessTokens.get(appId)               // 依 P4 裁定的取令牌接口
+3. info   := getPhoneNumber(code=phoneCode, openid=openid, token)
+   // openid 必传 —— 依赖 G0 §1.1「填入后会校验openid和code的绑定关系，
+   //                并在不匹配时报错」（证据待独立复核）
+4. assert info.watermark.appid == configuredAppId  // 依赖 G0 §3.2 字段表
+5. phone  := normalize(info)                       // 未知 countryCode 拒绝，依 P3
+6. assert timestampWithinWindow(info.watermark.timestamp)  // 依 P2
+7. return Verified(appid, openid, phone, watermark.timestamp, "WECHAT")
+```
+
+**全链路最多三次顺序外呼（1、2、3），无隐式重试。**
+
+**边界重申**：stub 能验证本系统**是否按约定传参**，
+**不能**证明真实微信具备配对保证。
+**严禁**从 `operationId` 或两个 HTTP 200 自行推导同人证明。
+
+---
+
+## 5. 交回与停止点
+
+- 本稿为**准备稿**，交 Codex 复审。
+- **文档任务完成 ≠ G0 协议通过 ≠ R2 方案通过 ≠ R2 开发授权**，四者互不替代。
+- **不自行进行 R2**；`RuntimeSafety:21-22` 守卫保持原状，默认仍关闭。
+- 本轮未触及任何实际代码、测试或真实系统，未建设任何环境。
