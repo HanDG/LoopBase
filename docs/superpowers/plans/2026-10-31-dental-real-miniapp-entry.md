@@ -4,6 +4,8 @@
 
 冻结 `8044874b6b67e833fda2dfe6ae8f4d7c9a069d01`，归档前文件SHA256 `82c0c4987cd27c90895718f3be6f81a0d68ba68c3b714f9b69a0041c98744aee`；非作者 `/root/real_entry_plan_review` 以 Codex/gpt-6-astra/xhigh 只读复审通过，见[独立报告](../../../notes/2026-10-31-wp7-1-real-entry-plan-independent-review.md)。归档只同步本段及步骤状态，已审实施正文不变；G0未齐不开始R2，外部账号门槛未齐不启用真实授权。
 
+2026-10-31后续实施授权：用户另行要求先开发不依赖真实账号/权限的部分，再完成测试、DevTools与独立验收。R1/R3本地子范围已实现，947后端/12脚本及隔离FAKE实操完成，[任务记录](../../../notes/2026-10-31-wp7-1-real-entry-local.md)当前待独立实现验收；下文“本轮不开发/全部待执行”为计划冻结阶段快照。实际逐项状态见[30组分层结果](../../../notes/wp7-1-real-entry-evidence/case-results.md)，未把R2/R4或整组真实用例勾为通过，已审规则正文不变。
+
 依据：[WP7.1 已审原计划](2026-10-28-dental-workflow-readiness.md)、[WP2.2 已审本人权限计划 §3.1–3.3](2026-10-22-dental-member-access.md)、[补充契约 §3.1–3.3](../specs/2026-10-09-dental-business-contract.md)、[需求 §3.2/4.1/9](../../../notes/2026-10-08-business-requirements.md)、[协作规则](2026-09-07-agent-development-workflow.md)、[当前主记录](../../../notes/implementation-progress.md)、[平台后台发布收口](../../../notes/2026-10-31-admin-console-public-deployment.md)。保留无短信、商户手机号按声明、客户正常授权无需诊所审批等既定取舍。
 
 ## 1. 本次结果与范围

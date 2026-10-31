@@ -1,16 +1,24 @@
 const config = require('../../config.js');
 const request = require('../../utils/request.js');
 const noticeLink = require('../../utils/notice-link.js');
+const entryScene = require('../../utils/entry-scene.js');
 const operation = () => Date.now().toString(36) + '_' + Math.random().toString(36).slice(2) + '_' + Math.random().toString(36).slice(2);
 
 Page({
   data: { scene: '', state: 'entry', busy: false, name: '', me: null, clinics: [], errorMessage: '',
-    simulated: !!config.fakeMemberAuthorization, fixtures: config.memberFixtures || [], fixtureIndex: 0,
+    simulated: !!config.fakeMemberAuthorization, phoneAvailable: config.phoneAuthorizationEnabled === true,
+    fixtures: config.memberFixtures || [], fixtureIndex: 0,
     phoneAttempt: '', phoneButtons: [] },
   _generation: 0,
   _visible: false,
   _flow: null,
-  onLoad(options) { this._chooseClinic = options && options.choose === '1'; this.changeScene(options && options.scene || '');this._noticeId = noticeLink.id(options); },
+  onLoad(options) {
+    this._chooseClinic = options && options.choose === '1';
+    const scene = entryScene.parse(options && options.scene || undefined);
+    this.changeScene(scene || '');
+    if (scene === null) this.setData({ errorMessage: '诊所入口无效，请使用诊所提供的入口。' });
+    this._noticeId = scene ? noticeLink.id(options) : '';
+  },
   onShow() { this._visible = true; },
   onHide() { this._invalidate(); },
   onUnload() { this._invalidate(); },
@@ -40,6 +48,7 @@ Page({
   _api(ctx, path, method, data, auth, success, failure) {
     if (!this._owns(ctx)) return;
     request({ url: path, method, data, needAuth: auth, isCurrent: () => this._owns(ctx),
+      ...(path === '/api/member/authorize' ? { timeout: 30000 } : {}),
       success: value => { if (this._owns(ctx)) success(value); },
       fail: res => {
         // The shared request wrapper may have cleared this request's own expired token.
@@ -76,6 +85,7 @@ Page({
     }
   },
   beginPhoneAuthorization(e) {
+    if (!this.data.simulated && !this.data.phoneAvailable) return;
     const attempt = e && e.currentTarget && e.currentTarget.dataset.phoneAttempt;
     if (!attempt || attempt !== this.data.phoneAttempt || this.data.busy) return;
     const ctx = this._begin(); if (!ctx) return;

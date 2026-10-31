@@ -21,3 +21,11 @@ Compose启动需受限env文件中的 LOOPBASE_RELEASE、LOOPBASE_DB_PASSWORD、
 发布时只 `up -d` 本项目，不先down共享服务；云主机前后比较其他项目的容器ID/启动时间/运行状态和原监听端口，异常即停止进一步变更。版本化保存旧包和迁移前备份；旧包必须兼容当前schema才能回切，不自动restore覆盖真实库。首次部署没有旧LoopBase服务，不以SAP作为回滚目标。
 
 备份放独立受限路径，离机副本/频率/保留/责任另落实。恢复先在全新隔离库验证、关闭调度和外发、核对全部表/序列和截点后外部结果，再按维护流程使恢复会话失效；不复活旧消息或重置AI费用。未具备这些条件不能声明完整WP7.1或生产GO。
+
+## 真实小程序候选（账号未就绪时仅本地准备）
+
+在WSL运行 `node scripts/loopbase-miniapp-build.cjs NEW_OUTPUT_DIR APPID SCENE [SCENE...]`，输出必须是不存在的新目录；显式提供已选定的AppID及服务端登记scene，不从旧工程自动继承账号。脚本复制小程序并固定批准HTTPS、开启域名校验、清除模拟入口/夹具和私有工程配置；原开发工程不变。manifest记录源码提交与逐文件摘要、产物摘要、AppID摘要及入口路径；本地有未提交改动时须以源码摘要识别，不能仅凭HEAD声称构建来自该提交。
+
+独立校验命令为 `node scripts/loopbase-release-check.cjs CONFIG_JS PROJECT_JSON EXPECTED_APPID`。格式和一致性检查不能证明AppID归属、scene实际登记、平台权限或域名后台配置。当前生成器始终标记账号未验证、未上传、未真机通过；人工虚构AppID只能做本地检查，禁止上传。正式账号就绪前不生成可放行结论，不修改《随手记》或服务号配置。
+
+`loopbase.member.phone-authorization-enabled` 默认false，Compose也明确关闭；当前真实provider尚未实现，设true在数据源/迁移前拒绝启动。只读“不可用”与显式local的FAKE夹具分别验证，无手填号码回退。G0官方协议/关联策略和账号权限未齐不接真实手机号外呼；认证、真实商户/客户及真机、公众号发送继续单列外部未就绪。

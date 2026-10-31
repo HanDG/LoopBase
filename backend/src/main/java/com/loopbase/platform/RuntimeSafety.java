@@ -17,6 +17,9 @@ public class RuntimeSafety {
         return factory->{
             boolean local=env.acceptsProfiles(Profiles.of("local"));
             if(!local && env.getProperty("loopbase.admin.miniapp-enabled",Boolean.class,false))fail("platform administration is web-only");
+            // G0 is unresolved: configuration alone must not pretend a real phone provider exists.
+            if(env.getProperty("loopbase.member.phone-authorization-enabled",Boolean.class,false))
+                fail("loopbase.member.phone-authorization-enabled (real provider not available)");
             if(local && env.acceptsProfiles(Profiles.of("deployment")))fail("spring.profiles.active");
             String wechat=env.getProperty("loopbase.wechat.mode","real");
             String notices=env.getProperty("loopbase.notifications.mode","disabled");

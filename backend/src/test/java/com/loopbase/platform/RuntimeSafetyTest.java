@@ -29,7 +29,7 @@ class RuntimeSafetyTest {
     }
     @ParameterizedTest @ValueSource(strings={"loopbase.wechat.mode=unknown","loopbase.notifications.mode=fake",
         "loopbase.notifications.mode=real","loopbase.member.fake-enabled=true","loopbase.member.fake-fixtures[0]=artificial",
-        "loopbase.admin.miniapp-enabled=true"})
+        "loopbase.admin.miniapp-enabled=true","loopbase.member.phone-authorization-enabled=true"})
     void deploymentRejectsSimulationAndUnsupportedModes(String property) {
         contexts.withPropertyValues(property).run(c->assertThat(c).hasFailed());
     }

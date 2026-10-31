@@ -1,0 +1,5 @@
+PASS C06/C07: warm entry synchronously invalidates the actual member Page and its in-flight success.
+PASS C05/C06: bounded scene decode, platform-scene separation, resume deduplication and stale navigation failure.
+PASS C05/C07: invalid customer entry never falls into staff login; retry/hide own navigation errors.
+PASS C07: queued timer is synchronously cancelled at the entry boundary; no timer added to production.
+PASS: ordinary request timeout remains unchanged.

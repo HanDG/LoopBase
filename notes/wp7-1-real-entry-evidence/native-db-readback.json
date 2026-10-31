@@ -1,0 +1,38 @@
+{
+  "database": "loopbase_entry_20261031_v2",
+  "artificialOnly": true,
+  "profiles": [
+    {
+      "id": 1,
+      "tenant_id": 1,
+      "identity_id": 3,
+      "name": "人工客户甲",
+      "created_by": 1,
+      "created_role": "OWNER"
+    },
+    {
+      "id": 2,
+      "tenant_id": 2,
+      "identity_id": 4,
+      "name": "人工客户乙",
+      "created_by": 4,
+      "created_role": "MEMBER"
+    }
+  ],
+  "counts": {
+    "clinic_patient": 2,
+    "member_patient_link": 2,
+    "member_authorization": 2,
+    "point_entry": 0,
+    "point_exchange_request": 0,
+    "clinic_appointment": 0,
+    "visit_plan": 0
+  },
+  "referrals": 0,
+  "proofSources": [
+    "FAKE"
+  ],
+  "existingProfileUnchanged": true,
+  "newProfileOnlyOnce": true,
+  "automaticRewardsPlansAppointments": false
+}

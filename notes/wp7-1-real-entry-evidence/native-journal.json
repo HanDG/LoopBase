@@ -1,0 +1,68 @@
+[
+  {
+    "at": "2026-10-31T01:18:48.813Z",
+    "name": "01-invalid-entry",
+    "comment": "Malformed scene disabled; DevTools foreground, unrelated authentication dialog not operated.",
+    "text": "Composed    <pages/member/member>​     #shadow-root  </pages/member/member>​                         .cls                                              top         Default levels          WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.          ​"
+  },
+  {
+    "at": "2026-10-31T01:21:16.317Z",
+    "name": "02-owner-workbench",
+    "comment": "FAKE owner selected clinic A; role and workbench loaded from the owned database.",
+    "text": "Composed    <pages/workbench/workbench>​     #shadow-root  </pages/workbench/workbench>​                         .cls                                              top         Default levels          WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.  Sat Oct 31 2026 09:20:14 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查       WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。           ​"
+  },
+  {
+    "at": "2026-10-31T01:22:15.975Z",
+    "name": "03-customer-entry",
+    "comment": "Cold clinic-a entry after owner session; explicit FAKE consent, no customer record disclosure before authorization.",
+    "text": "Composed    <pages/member/member>​     #shadow-root  </pages/member/member>​                         .cls                                              top         Default levels          WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.          ​"
+  },
+  {
+    "at": "2026-10-31T01:23:34.736Z",
+    "name": "04-existing-customer-home",
+    "comment": "FAKE authorization reused the existing clinic-a record; own home and Point 0 displayed, no name form.",
+    "text": "Composed    <pages/member-home/member-home>​     #shadow-root  </pages/member-home/member-home>​                         .cls                                              top         Default levels          WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.  Sat Oct 31 2026 09:23:16 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查       WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。           ​"
+  },
+  {
+    "at": "2026-10-31T01:24:36.478Z",
+    "name": "05-own-point-history",
+    "comment": "Own Point history opened from home; empty records and balance are distinguished from failed reads.",
+    "text": "Composed    <pages/member-points/member-points>​     #shadow-root  </pages/member-points/member-points>​                         .cls                                              top         Default levels      1 hidden     WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.  Sat Oct 31 2026 09:23:16 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查       WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。           ​"
+  },
+  {
+    "at": "2026-10-31T01:25:33.690Z",
+    "name": "06-warm-entry-switch",
+    "comment": "Console invoked App.onShow with synthetic clinic-b launch packet; actual Page navigation cleared clinic-a business data before new consent. This is not a real WeChat scan.",
+    "text": "Composed    <pages/member/member>​     #shadow-root  </pages/member/member>​                         .cls                                              top         Default levels      1 hidden     WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.  Sat Oct 31 2026 09:23:16 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查       WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。   getApp().onShow({path:'pages/index/index',scene:1011,query:{scene:'clinic-b'}})  undefined     WAWorker.js:1 [worker] reportRealtimeAction:fail not support           ​"
+  },
+  {
+    "at": "2026-10-31T01:26:21.511Z",
+    "name": "07-name-required-validation",
+    "comment": "New clinic-b customer authorization reached NAME_REQUIRED; empty name rejected locally, no customer record created yet.",
+    "text": "Composed    <pages/member/member>​     #shadow-root  </pages/member/member>​                         .cls                                              top         Default levels      1 hidden     WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.  Sat Oct 31 2026 09:23:16 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查       WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。   getApp().onShow({path:'pages/index/index',scene:1011,query:{scene:'clinic-b'}})  undefined     WAWorker.js:1 [worker] reportRealtimeAction:fail not support           ​"
+  },
+  {
+    "at": "2026-10-31T01:26:53.003Z",
+    "name": "08-new-customer-home",
+    "comment": "FAKE clinic-b customer entered after empty-name rejection and double-click save; correct clinic and name, Point 0, no automatic visit plan/appointment.",
+    "text": "Composed    <pages/member-home/member-home>​     #shadow-root  </pages/member-home/member-home>​                         .cls                                              top         Default levels      1 hidden     WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:58825/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:58825/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.  Sat Oct 31 2026 09:23:16 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查       WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。   getApp().onShow({path:'pages/index/index',scene:1011,query:{scene:'clinic-b'}})  undefined     WAWorker.js:1 [worker] reportRealtimeAction:fail not support           ​"
+  },
+  {
+    "at": "2026-10-31T06:50:35.433Z",
+    "name": "09-existing-link-reentry",
+    "comment": "Reconnected using fresh simulated login, selected only the available clinic-b association, reused the same customer record; no consumed phone code replay.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T06:52:13.596Z",
+    "name": "10-dentist-workbench",
+    "comment": "FAKE FRONTDESK/dentist entered only clinic-a; owner-only Point/briefing management is not exposed under default permissions.",
+    "text": ""
+  },
+  {
+    "at": "2026-10-31T06:53:07.681Z",
+    "name": "11-phone-capability-closed",
+    "comment": "Owned local UI with fake phone off and real capability false: unavailable message shown, no getPhoneNumber consent button; no real wx.login/phone event invoked.",
+    "text": ""
+  }
+]

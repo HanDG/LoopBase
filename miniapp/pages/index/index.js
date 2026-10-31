@@ -1,6 +1,7 @@
 const config = require('../../config.js');
 const request = require('../../utils/request.js');
 const noticeLink = require('../../utils/notice-link.js');
+const entryScene = require('../../utils/entry-scene.js');
 
 const PHONE_RE = /^\d{6,20}$/;
 
@@ -34,9 +35,11 @@ Page({
 
   onLoad(options) {
     this._noticeId = noticeLink.id(options);
-    if (options && options.scene) {
-      this._memberEntry = true; this.loginGen++;
-      wx.reLaunch({ url: '/pages/member/member?scene=' + encodeURIComponent(options.scene) + (this._noticeId ? '&' + noticeLink.query(this._noticeId) : '') });
+    if (options && Object.prototype.hasOwnProperty.call(options, 'scene')) {
+      const scene = entryScene.parse(options.scene);
+      this._memberEntry = true;
+      this._memberUrl = '/pages/member/member?scene=' + encodeURIComponent(scene || '') + (scene && this._noticeId ? '&' + noticeLink.query(this._noticeId) : '');
+      this.openMember();
       return;
     }
     this.setData({ simIdentity: wx.getStorageSync(config.storage.simIdentity) || '' });
@@ -52,6 +55,14 @@ Page({
 
   onHide() { this.loginGen++;this._loginInFlight = false;this._noticeId = ''; },
   onUnload() { this.onHide(); },
+
+  openMember() {
+    const generation = ++this.loginGen;
+    this.setData({ state: 'loading', errorMessage: '' });
+    wx.reLaunch({ url: this._memberUrl, fail: () => {
+      if (generation === this.loginGen) this.setData({ state: 'failed', errorMessage: '未能打开诊所入口，请重试。' });
+    } });
+  },
 
   /** 取本次提交的 code：fake 面板选中 → dev:openid:<所选>；否则 wx.login 实时取新 code。 */
   getCode(cb, gen) {
@@ -160,7 +171,8 @@ Page({
   },
 
   retry() {
-    this.autoLogin();
+    if (this._memberEntry) this.openMember();
+    else this.autoLogin();
   },
 
   onSelectIdentity(e) {

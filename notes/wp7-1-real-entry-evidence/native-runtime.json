@@ -1,0 +1,996 @@
+{
+  "database": "loopbase_entry_20261031_v2",
+  "pid": 5459,
+  "port": 18981,
+  "directory": "/tmp/loopbase-entry-local-20261031-v2",
+  "artificialOnly": true,
+  "wechatMode": "fake",
+  "phoneRealEnabled": false,
+  "notifications": "disabled",
+  "ai": "disabled",
+  "privateEnvLoaded": false,
+  "cloudChanged": false,
+  "runtime": "copy of current Maven main classes and resolved dependencies, no test classes, not a release jar",
+  "compiledFiles": [
+    {
+      "path": "application.yml",
+      "sha256": "ea33971f4efbdc1eadd29f6ddbd11b1fb24a2c1a915c4fe4b34677ea7df312d7"
+    },
+    {
+      "path": "briefing.sql",
+      "sha256": "305a8cd14e517a9c30c5ef901608f7cfcd41cf6f0e947a306025905fc94431a4"
+    },
+    {
+      "path": "com/loopbase/assistant/CompatibleTextOrganizer$LimitedBody.class",
+      "sha256": "75fa6319fbe396d3d13aecc586481673b1da6f8983ef705b8a501cf745ff826b"
+    },
+    {
+      "path": "com/loopbase/assistant/CompatibleTextOrganizer.class",
+      "sha256": "fca5fa1254c45802ebff786a551e949d766a2a3d89b21d855464040b32032e53"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminAccountController$ChangePassword.class",
+      "sha256": "758c63fb024de8d47f340b9ffad53e263f3f738f5977a7026af572e66cb62558"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminAccountController.class",
+      "sha256": "c55b4e6abeff414d13957f5e21d28aa71319d2960c7b59507b7cde23387e33fc"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminAuditController.class",
+      "sha256": "7378130ffd71aa99fe3428f033005680ece4c89fe51c38da3f017fc4110ec9e8"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminIdentityController$GrantPhoneRequest.class",
+      "sha256": "b15b19faa6f4ed213b95a334cdacad3ac61ff359232bae79296a73fb20d53fad"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminIdentityController$MergeRequest.class",
+      "sha256": "2f4370a5c373e2618fefce819f89df7c1098caec1db92a71408419c3e1becbb3"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminIdentityController$UnbindRequest.class",
+      "sha256": "3dcf79ae186223699745dbf4b250e1049dd5c0ef357f7d15127436889427f721"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminIdentityController.class",
+      "sha256": "d5b26a12f08702b7e92e691029a0333423a98791261aa985fac7d74618cea578"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminOverviewController.class",
+      "sha256": "1dfd7d56e91e007dcbbe4d279a532a57b5e555a6ced75a82c1a1542d346b1870"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminTenantController$OpenTenantRequest.class",
+      "sha256": "ec5560d883a6f1aca064889e3d145dd829c6f2821cd9ed7d63860aa6923bac83"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminTenantController$RenameTenantRequest.class",
+      "sha256": "a9f0412c92cbda07c6f3f5d676bd39974109dfbf07b1a0e64752948ce4de6e2c"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminTenantController$TransferOwnerRequest.class",
+      "sha256": "73a7fd249d1ef0d218b1388f0deea6cf24eb8b199f6a352c08f60a5d83080201"
+    },
+    {
+      "path": "com/loopbase/channel/admin/AdminTenantController.class",
+      "sha256": "0296f1ff6dfe2212d4b9fd4b102ab5a4e8bde0dff38271369fe6a76296d85774"
+    },
+    {
+      "path": "com/loopbase/channel/auth/AdminPasswordController$InitialPassword.class",
+      "sha256": "b4bc14035969c218e724d047d116cbcc93047f9013f86b5701ce8a8e2400e336"
+    },
+    {
+      "path": "com/loopbase/channel/auth/AdminPasswordController$Login.class",
+      "sha256": "b080811e44488d7e8481a65d9a2ef9e7da03b427a2ce61d60ad2b6cbdc83c17b"
+    },
+    {
+      "path": "com/loopbase/channel/auth/AdminPasswordController.class",
+      "sha256": "9f1e31bf09a1473be8cd09742d2d8b309a3e1121c6e63a7d8101946ac499a237"
+    },
+    {
+      "path": "com/loopbase/channel/auth/AuthController$PcLoginRequest.class",
+      "sha256": "c9ae56bdf3818295dd2e0965c9ae2c6407506331b748ae6d3928eb3ed3adbcbc"
+    },
+    {
+      "path": "com/loopbase/channel/auth/AuthController.class",
+      "sha256": "8cfaf40c8ccb85b9c5beb7e5803b073392d4f3db9ca7c667b6fb5aebef4fb9e4"
+    },
+    {
+      "path": "com/loopbase/channel/auth/IdentityController$ChangePhoneRequest.class",
+      "sha256": "0c241cbb91a9e0dfcd995321dceaecd4068237cea10850a89bf63159ba528e28"
+    },
+    {
+      "path": "com/loopbase/channel/auth/IdentityController.class",
+      "sha256": "b520c60ba4e5e6fa40d650543ed4e1c912e6f353b275ebfc81f5ff94ff883027"
+    },
+    {
+      "path": "com/loopbase/channel/auth/LoginConfirmationController$AttemptRequest.class",
+      "sha256": "1f86dfe4c6b07ec086f97e6e1c6cb3efa492725614d250cb4ee8b3089e53570d"
+    },
+    {
+      "path": "com/loopbase/channel/auth/LoginConfirmationController$ConfirmRequest.class",
+      "sha256": "3c6a4b744797cdc5b732b1a804df5c22f0effd16f3366d7f6c3395d422e60cae"
+    },
+    {
+      "path": "com/loopbase/channel/auth/LoginConfirmationController.class",
+      "sha256": "d763ad80927cb6eef42f49f4a0e8fb97b0c45d1995ad66e93b50530ac9b6cfbb"
+    },
+    {
+      "path": "com/loopbase/channel/auth/MiniappAuthController$BindRequest.class",
+      "sha256": "8099e993429c8a4e711403386f037b56a7859192c230e39f81b1197f35df1cc0"
+    },
+    {
+      "path": "com/loopbase/channel/auth/MiniappAuthController$MerchantView.class",
+      "sha256": "4a54362fb0ff8bcc46eab7beebb9589fc257befd3c6ca178cc9553b9e1c94e29"
+    },
+    {
+      "path": "com/loopbase/channel/auth/MiniappAuthController$SessionRequest.class",
+      "sha256": "0eecf80fb794f155d0139f68c42398e9e521096758751706c979b278298dcd38"
+    },
+    {
+      "path": "com/loopbase/channel/auth/MiniappAuthController$SessionResponse.class",
+      "sha256": "da493ae91a424ba1ef5c9ad9eae56edf9bfed8edf13d9175adf95acf7fbbd6b1"
+    },
+    {
+      "path": "com/loopbase/channel/auth/MiniappAuthController.class",
+      "sha256": "e3965270c9a707aa51dc5d2a749485f1420c9ef30d92b5f4f732ffc1c65afcbc"
+    },
+    {
+      "path": "com/loopbase/channel/auth/SessionController$SelectTenantRequest.class",
+      "sha256": "96ddb21aa662021edbead736870ce5b3b69828c3432a92ad9eca1cab27968b5e"
+    },
+    {
+      "path": "com/loopbase/channel/auth/SessionController.class",
+      "sha256": "111cd2e5166fefbbfbe95d566088bb85565ef66dd34d116799712bcf0236304d"
+    },
+    {
+      "path": "com/loopbase/channel/clinic/ClinicAiSummaryController.class",
+      "sha256": "ee020f0bdd7f7a186ee7c76ffbd150c0642fd5d6d7c6aefb0875675a90e94abf"
+    },
+    {
+      "path": "com/loopbase/channel/clinic/ClinicBriefingController.class",
+      "sha256": "ee0dfde54078a0ad9914a8bfe27848f7dd73247a551b940a8e86fb52533d94dc"
+    },
+    {
+      "path": "com/loopbase/channel/clinic/ClinicPatientController.class",
+      "sha256": "3cc920d2836381df2f473e237665408bd00ae73c3b14fbc6bf2f7e0338be3cae"
+    },
+    {
+      "path": "com/loopbase/channel/clinic/ClinicPointController.class",
+      "sha256": "5effdc44040bb4bc00c0e671adb552ac17282b14491b49bdff8da343efe1240a"
+    },
+    {
+      "path": "com/loopbase/channel/member/AppointmentController.class",
+      "sha256": "db1ac3f4a87eae740f7006d29a2fd766fa15f7b4f363db5162b2ed591e587620"
+    },
+    {
+      "path": "com/loopbase/channel/member/MemberController.class",
+      "sha256": "c77fef228d96bf03baefc2f2a046590362466360c4677800f0ac07e9a31aa329"
+    },
+    {
+      "path": "com/loopbase/channel/member/MemberPointController.class",
+      "sha256": "257e2b9d54d238b8e2a3fba48594992ac85ca48371af14a767fe42e2b3b3ab09"
+    },
+    {
+      "path": "com/loopbase/channel/member/NoticeController.class",
+      "sha256": "fa43ea2c68bd96ebf755c3f62316320d1d0dbf3ef308474cdd5430f1b44e8122"
+    },
+    {
+      "path": "com/loopbase/channel/member/PointExchangeController.class",
+      "sha256": "d5ea672fe847822eb03a7a3c22fbbee749b1b393fefbf5a2213c22d67450c8c0"
+    },
+    {
+      "path": "com/loopbase/channel/member/VisitPlanController.class",
+      "sha256": "13c938d98d27514b704ca9d2d38906136930421c5c86567201a2715f5dd8e5bd"
+    },
+    {
+      "path": "com/loopbase/channel/shared/AdminGuard.class",
+      "sha256": "7e3171a9c885b88121df7504318b6d61f07e5eb2d1d385104b4a12beb7fe26be"
+    },
+    {
+      "path": "com/loopbase/channel/shared/ApiError.class",
+      "sha256": "71d9b39c7e644145d3ac468ba75f3f69e0bf3d30eb2b073e229f9f998883eef5"
+    },
+    {
+      "path": "com/loopbase/channel/shared/AuthTokenFilter.class",
+      "sha256": "be93dff36dac1999c6826abca3fa9ffd7b5cead1a35f7806c49ac2301d99f272"
+    },
+    {
+      "path": "com/loopbase/channel/shared/GlobalExceptionHandler.class",
+      "sha256": "273ed6000ada5d96fcee982abb2ac931d2ad139fce8f9547cba03eb27efcc459"
+    },
+    {
+      "path": "com/loopbase/channel/tenant/TenantRoleController$InviteStaffRequest.class",
+      "sha256": "f0f404e6d9d832b1588113b0d5e11ecb9c7b60a0ce670bd94813483d61886e05"
+    },
+    {
+      "path": "com/loopbase/channel/tenant/TenantRoleController$RevokeStaffRequest.class",
+      "sha256": "9cede1b69b835697f5815aff9af97dec69e5c5c60a080202b064f46e731a2386"
+    },
+    {
+      "path": "com/loopbase/channel/tenant/TenantRoleController.class",
+      "sha256": "37ddff2f396776197febfe127fbe133a6e5acf717bfd831d7fc1ef821479a9f1"
+    },
+    {
+      "path": "com/loopbase/channel/wechat/FakeMiniappSessionExchange.class",
+      "sha256": "ce75013d2240635b0f7ec75609fb1be4d5f44dde0b25e8995b0ad92fbaebb50b"
+    },
+    {
+      "path": "com/loopbase/channel/wechat/LocalMemberPhoneAuthorization$Fixture.class",
+      "sha256": "16fda8cad8bdc200c74f36ee51365ac021ddd0acf1f594dd0ae2e3e713821517"
+    },
+    {
+      "path": "com/loopbase/channel/wechat/LocalMemberPhoneAuthorization.class",
+      "sha256": "90847bd4ac4f1763cb96f569fbd14f84a60feaaadab1ef7246ba3ce0ea32759b"
+    },
+    {
+      "path": "com/loopbase/channel/wechat/LocalNoticeSender.class",
+      "sha256": "6e6678a0b66f27a5152ff33f40fdad5ed3f0500aa7fdb9c1c406d52cece560f8"
+    },
+    {
+      "path": "com/loopbase/channel/wechat/WeChatMiniappSessionExchange$Code2SessionResponse.class",
+      "sha256": "80b21da9db81ff89775faeb6ff90cfc6223553e3333d2cc22273f775fa2ddc93"
+    },
+    {
+      "path": "com/loopbase/channel/wechat/WeChatMiniappSessionExchange.class",
+      "sha256": "7526f0684e66812e1b83c602f4f38af321cec627377eb4a2329d9066a962da16"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/AiSettings.class",
+      "sha256": "07ebfcffefa3c3e9f6344996a5feed06f71092b78c3117f39e5fe5944e6dbc67"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/AiSummaryService$Prepared.class",
+      "sha256": "09f48a74667a992c1fdd2dce0509b15557f1f2c9f316ce1013f60de4472a9dc0"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/AiSummaryService.class",
+      "sha256": "6445fb70d4eebc6b3d8d3ce3e980628cd96cd287cb9fd4dc3192d88085972f83"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/DatabaseSummarySource.class",
+      "sha256": "b8c4ba1ed133e7d707150d79cadfa6f1fc277f87bf912ab436a2374a6c528c37"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/SummaryOutput.class",
+      "sha256": "682ed879c78e5c7488920c50432534e1bee0336a95b1fdaf8624434dd80dba22"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/SummarySource$Snapshot.class",
+      "sha256": "535fc02c7481c424628ff46101776f94616c6fcff5f3d10aa4ef26224d2a3d41"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/SummarySource.class",
+      "sha256": "d0fa9da26ef8b2af31de86b73c804a217b6dc7e5ce8f7970b81fafccb06d3aba"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/TextOrganizer$Failure.class",
+      "sha256": "14a4eab8035288ff5e878eb0bf863a6fb905f0e487207c86f34aa0afe50a6f4d"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/TextOrganizer$Input.class",
+      "sha256": "60681b6c9fff4d5484c7a3d78388b18086b2fdfe534b494425538ab25b70bdb0"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/TextOrganizer$Origin.class",
+      "sha256": "93c17d8217a64cf11c987033d126a93340bb105489e13e497f15a2c8aa148f1a"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/TextOrganizer$Output.class",
+      "sha256": "682e2e326fa7131bd21382941d8e5de73297d63a1deae3aeddabf678b58c5a97"
+    },
+    {
+      "path": "com/loopbase/kernel/briefing/TextOrganizer.class",
+      "sha256": "908a1d42973a542e6b2d6432ba2ee7d327cd5368a3199a24c89457735bbb6f4a"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/AdminAudit.class",
+      "sha256": "630011879e891c2f96a15c400e2aeeaeed84be2ec3917fba8ee6d4fbeac3fa7c"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/AdminAuditOpCode.class",
+      "sha256": "c1166364c6da54813cecbedeaefd055fb052a53f1190abfe544372fcf852e149"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/AdminOperatorKind.class",
+      "sha256": "9d2050edb67383989c7534ded7fdc7af03839143a24e444460142c8bf12dfb74"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/AuditScope.class",
+      "sha256": "31eb616f094d362a928d476ea9fb112ccfa79e9002dbcdcf60a19196de716b2b"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/CredentialStatus.class",
+      "sha256": "7c720b916f3669b21d01d18dbb19cf0c4b862236c136f454a04cc2ee31cb9ec7"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/GrantStatus.class",
+      "sha256": "eef1485c2d824505be969ae83f205042719bf285f1d8ba11a5f7f5dd6a7e93c4"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/GrantorKind.class",
+      "sha256": "4a043ededea3d1428f4bf97a45331bc540f96a0b73a632e1f4ee4a7d2e45c311"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/Identity.class",
+      "sha256": "a33947262bb247a59d238ccbb573570b3b6282f59d2bb05aa41282442c5ec6f9"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/IdentityStatus.class",
+      "sha256": "7f0e6bb5307409041cc24255a413dabd2b981705a6bdc2171fdf88dc2a126e72"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/Invitation.class",
+      "sha256": "520edd1290ab0ddb6d5c611c7fe5a52754ebe213a3e3c317c700d384eff2128a"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/InvitationInvalidateReason.class",
+      "sha256": "1d814768c2bb3464dec90a12a480f31939f64e9f741e25f1405599d0a138d72b"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/InvitationStatus.class",
+      "sha256": "8b922585834baead1f02409768992d4d5559693ce4594f74fc123e8006e65010"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/LoginConfirmation.class",
+      "sha256": "a7b739385f4b440961b94d977e5be40d932df33339eb666c75888b55df15b433"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/LoginConfirmationStatus.class",
+      "sha256": "7d3aed80839911209b80e5e6c93ff85597b8d52fb0788b27094830a5f08bf056"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/PlatformAdminGrant.class",
+      "sha256": "d310525b309110635df2e8ba4369e0efefe34aacaa2b0206e77625c99c391701"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/Role.class",
+      "sha256": "9792eab0dadc3a17ea5a9239314437b3761ba934d7bbf25c67f363341bb1f22e"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/RoleStatus.class",
+      "sha256": "d50a6f59df696993503c9011a2cd27f1c3c8b70f1c03aa01da44f029ce2f38e6"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/RoleType.class",
+      "sha256": "d66494a8076c6845fccf932ade1478ff592c6aabbbe982b23544128f659b112d"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/Session.class",
+      "sha256": "06cc06b89fafd36168087a4f55769d16185029c2e8916368566fc767be227442"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/SessionChannel.class",
+      "sha256": "0ba486cb3023616dae4e81e9fe0637bab99e7bd70f2e28ff82d70370574b5c32"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/SessionKind.class",
+      "sha256": "df2219b526ee461b4d8b056413a9691e389c83b6addb952a3a2c4ea5dd3027e4"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/Tenant.class",
+      "sha256": "bbf79cf457d305aa6ac6db98b26e20f44f3c2047fbeee43ef7f3e70ad02d7210"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/TenantStatus.class",
+      "sha256": "84a1631bffac52a464a4f2d64a1ff5d8ad3c0da39bf940ea058e4407269f50d4"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/WechatApplication.class",
+      "sha256": "642d47cac285df6ff9ee462d7e29e97b036e2fbb0a39e860ce3421f4c000db25"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/domain/WechatCredential.class",
+      "sha256": "2839eb43ed0b5c013340405131f32c519e7d7b42bad53c867b9e52e4b63f303e"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/AdminAuditMapper.class",
+      "sha256": "eed9429105a3eaa40ebdfaeb55d77d5bdd4f61b5bf249da9f76e151d9908a3cb"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/AdminPasswordMapper$PasswordRow.class",
+      "sha256": "74e173e7cf5a4b9e6061800baf88c007186f7c6c611c748154748304d21a22ac"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/AdminPasswordMapper.class",
+      "sha256": "e39ec8edcde28beecd2f9b133d28a7dd6a2fefbf78ea214eea5cb00377408bcb"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/IdentityMapper.class",
+      "sha256": "6b165d01bbbc0c967cee05ab787d233aea14849f737d9758989b0c5a07dc0c4b"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/InvitationMapper.class",
+      "sha256": "eeb59090a9b3a3d5a871a561640874766b49220b90d907cb8e37ebdfd0c24fbb"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/LoginConfirmationMapper.class",
+      "sha256": "93f5d36026d6fc1095db3524046acddeb64cc52c7a24ada0cb985baae2e21b65"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/LongArrayTypeHandler.class",
+      "sha256": "5d45522afbdd69f7525b6c6bbaddea731c2d1569aac65840f8b6ee5cae186f26"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/PlatformAdminGrantMapper.class",
+      "sha256": "7e6c2349ce4fc2328e2086221bdaf01e7e5fae542374c5dcfc216cdb9641e34c"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/RoleMapper.class",
+      "sha256": "1b938c2e51adb8e748b5535e0214197b4d4989b47f4512f388302cdf9a9d5f23"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/SessionMapper.class",
+      "sha256": "59b13e49940b0cb6d4cae8e51d71308f753c02736cd9ffa41476426f9f921ad5"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/TenantMapper.class",
+      "sha256": "1d9e0515c9f719d0a4357a948dfe9fa56b600eb27d95cf8814201c295e7bd216"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/mapper/WechatCredentialMapper.class",
+      "sha256": "88f63978c3176be83a19f324ffcba6b644418c2581324c73749a77364cbc7b65"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/port/IdentityMergeGuard.class",
+      "sha256": "deefe99f295dea27e0866d30555dd03775e3dae601809d0f8114b9d40c8ec18f"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/port/MemberPhoneAuthorization$Verified.class",
+      "sha256": "40d6fcfd49cbc09791f7145a9240c7761a0829d685fd34420466178d9ecebde9"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/port/MemberPhoneAuthorization.class",
+      "sha256": "0630a92dbc259c35e50bb7d60e564c35829e9f8c87b733c0238d3e22704a3e13"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/port/MiniappExchangeException.class",
+      "sha256": "e421019a38f7beac35a59423e21eb11508825265eda8c1e74d881e299e5d7cfb"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/port/MiniappSessionExchange$Session.class",
+      "sha256": "7078f18737fb6de0c0bcb429226c419e7ccc31a8f1290ba7358092e6a0eb0728"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/port/MiniappSessionExchange.class",
+      "sha256": "4bc3ff8e3b9dbde603168b9f14ab265975878761081e836d0764bcfdd61f6c1f"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminAccountService.class",
+      "sha256": "b2e120b65fe6ecfbdea0e9b2221ff63499794069716cadd63873345583e90668"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminAuditService$AuditEntry.class",
+      "sha256": "8ee13b53a616fbe11207c281b3da7e15d52ddd2a1894065a211c4f214a840b5e"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminAuditService$AuditPage.class",
+      "sha256": "677b250bcc79daad3313557ec1f80e125d3242e162a9ecd3aae619e980f3e2a3"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminAuditService.class",
+      "sha256": "411d4424d0b85f0ddb3e93d493da8ed4a51f6cf3d995ad136bd495b600b30e8c"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminGrantException.class",
+      "sha256": "4f7567c0a0d2d0344d18f0728dd8e74ca616dcd93eba4bc060442be38b28770e"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminOverviewService.class",
+      "sha256": "0985284bcd72d82f82cc80a5903a7e84cac41a552e899f0b7b522533bf01f3c0"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminPasswordHash.class",
+      "sha256": "6b546415c9b786b61b0dee5a770b401713ba74995b5b5dd4811177df4713c1bc"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminPasswordService$Result.class",
+      "sha256": "90bd1b6d2d98c430fb1c8f232c69940f4297f1c528ac404e5461b5bdad775cba"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/AdminPasswordService.class",
+      "sha256": "7bec7e298d3d9aaa903c1fabd18a1c1df7abb010f51ddef04ded3fd9533e57e8"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/BindingRejectedException$Reason.class",
+      "sha256": "24ea48c80efaf0fd0a4b10d441ff7e05247660a4d798dc0f1ce2d227f862f48a"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/BindingRejectedException.class",
+      "sha256": "1b27de7cf4e55bb8748966e2061068e6abf5c722ad5666ac1f18d2e61c2e92c9"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/BindingService$1.class",
+      "sha256": "17d36b3b68006c77e83a3eb1b2b1bc27523f307dfb4297d1a02a3b4b073c3961"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/BindingService$BindingClass.class",
+      "sha256": "cb1b8ee6850cde2bffadc3187518e8059084d15dbeef17f0fc832edcef178b15"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/BindingService$BindingResult.class",
+      "sha256": "6471f5882b52ab1170b4e63bedf1c42904925dbd6e4c2efeba7e8e84e2e9e7fc"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/BindingService$ClassificationInput.class",
+      "sha256": "694da6df2c93ae37add9429ca32d3915e8ab5aaee457e1bdc3a189e58cc37dad"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/BindingService$MerchantSummary.class",
+      "sha256": "6dc2641968fd1d977241f51c73a5062570814035ff88157ea9ac87c5cd71bae6"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/BindingService.class",
+      "sha256": "3481a0b10a3777353847ef4a5d605c956853466bd582125a0e1c9b0e63a8cac3"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/CredentialConflictMergeException.class",
+      "sha256": "16ea3917b06204b80fb475fefddd68f954194c96aba70e1b780a1d583daa246b"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/CredentialService.class",
+      "sha256": "7c295cf0b6ccc1eee66bd5055eb21f704a76ee2ad9ab6a4828267dfe5d0b352e"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/CredentialUnbindException.class",
+      "sha256": "09f05f77bc8c67b97bc9bc4fd5b427bdb0ddead080435aea6e898477f9973a0b"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/CredentialUnbindService$CredentialView.class",
+      "sha256": "0d8150beebc6acdf3b90c071498ffcf1381ba580f07b1e27a2c15881883a9f36"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/CredentialUnbindService$IdentityCredentialView.class",
+      "sha256": "3993507dbc8038e570b4094d01a8b70c95a6ab76cfadf8200b48f6dd6be3aa11"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/CredentialUnbindService$IdentityView.class",
+      "sha256": "886fa23238f1c6bea999d1fb989343747c804b7cfb8c93174f878d910cf613dd"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/CredentialUnbindService.class",
+      "sha256": "87abe6ada9ed1ec022087b3058ad4376959ff95b17f64452d007f3b8b5b42aa8"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/IdentityService.class",
+      "sha256": "bd0551d81699a42f167ca31c67ad8037a0cde1cc3eeddcd8e5d6ce020e031b66"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/InvitationOperationException.class",
+      "sha256": "f7c223c65ef307ef7c6e323c1f11f2929b7103195a62aa8086706e0b35399362"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/InvitationService$PendingInvitationEntry.class",
+      "sha256": "37c8948908224ce63eec386fceb3dbf9d994d1b64fc66ab12045980234401c87"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/InvitationService.class",
+      "sha256": "014178915728d57c47b26bcda5c4c0690986dca37c252b5f787f2e04d5b21a13"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/LoginConfirmationService$AttemptStatus.class",
+      "sha256": "c7fb7c86dd646549f01399d1730500e697cb7ba6b33fcff83057bafa81674fe4"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/LoginConfirmationService$CompletedSession.class",
+      "sha256": "47f747b231d63bb71b91c3b9dd393dfae2a5471778d5148b6cab51187da7bbc4"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/LoginConfirmationService$PcLoginInitiation.class",
+      "sha256": "ed672f13d3119266020cf821bc659daaf44cc036e5a7d12f8ae4811e365c3f65"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/LoginConfirmationService$PendingCard.class",
+      "sha256": "514fb178cb5e78a278aa2df05863edb3b12802a948eb168caafaa01efa3beb34"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/LoginConfirmationService.class",
+      "sha256": "190affdce1cd759549b7d6f795274fcf48384f17cf626030f76ab93db53f831a"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MemberAccessException.class",
+      "sha256": "d7879036ff0bb670ae17797d4ccffadc67e898dda3effb6602728e33bd60ede3"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MemberAuthorizationService$Saved.class",
+      "sha256": "e067f09187189ccfd86cc5c68e6b21f19193368f3c3dd4f13ff7f6da7a52eaa5"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MemberAuthorizationService.class",
+      "sha256": "9bdd15794f2e4c660db017ae01389a826ab95b3c3dc55c9cdf74baa9a12cdd58"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MemberForms.class",
+      "sha256": "3de0858f5a3f8e01dbc5f1c5f9eb021d93ff910630306b044f82c123b7d4ace7"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MemberProofService.class",
+      "sha256": "9f67f8769e12ba063c1baca294b4cbb598e9de06ff7ed227b02923effbdfd5ad"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MemberSettings.class",
+      "sha256": "0cf9b353ee633f4cc8535e4a7806a4d4980fc7d26042b834140567012da9a3cf"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MergeException.class",
+      "sha256": "6212a9dcb4cb8f0a66d89a8e1e50c511b07be32d690d7683eea38b27b64295ab"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MergeService$IdentityRef.class",
+      "sha256": "668f2317d4c2f272c4208974ee29c3d09d403c772009f8def338a0f1ba526832"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MergeService$MergePrecheckView.class",
+      "sha256": "02ba90a03129e967c4fbc31150404657045a930697dfb2e54aa77e587e3d59ee"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MergeService$PrecheckConflict.class",
+      "sha256": "8502aa1c4b8088f41ebfd9940771c8aee1851ee64e0147d2e78d7964022796d1"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/MergeService.class",
+      "sha256": "6299051dc30ff0c3bae98e22098ac67bbf7f7df4fddd639b7fd5bf8843e7955b"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/PcLoginRateLimitedException.class",
+      "sha256": "cb67c6ea085ab5be58e1499d5da486ea164141ed97fbf47b2be2585651de6b79"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/PcLoginRejectedException.class",
+      "sha256": "bfd5897e1a6c5df1b22d9a89c55e683dfc695f5cb156f60b3379dfad0e1235b5"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/PhoneChangeException.class",
+      "sha256": "265a5a55df4db85f2e71d127a7add88fc5becf97f8e3758d66e27a503dcee715"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/PlatformAdminGrantService$GrantView.class",
+      "sha256": "1e2d99fe3f59b84f539429959a808868d9f287f655cf09717a19f5a472fda3a7"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/PlatformAdminGrantService.class",
+      "sha256": "82e003fc92bc7308e76509f311793915f895f26f9bf03668265848f45451516d"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/PlatformAlerts.class",
+      "sha256": "d57963e47f927f74974b397680442440cf452ef25638d6c902a36f493af16390"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/RoleService$AdminStaffEntry.class",
+      "sha256": "36ae2343318ba36d3034134f6b7076f03db3f3bac43f35002f63b67d1e5266c1"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/RoleService$MerchantEntry.class",
+      "sha256": "f587066e9a0d98dde84926beaf99d67c69fbd876afcb30bf8fe23d35e2922200"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/RoleService$StaffEntry.class",
+      "sha256": "6f10697dbd9d9bb077753bee7d5d207f9a318ada18101f5935f777c6ea7e7877"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/RoleService.class",
+      "sha256": "84f837a613817f78de2bd93fc880b9d3b88e14d6c7d8d70d533d2155904cd718"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/SessionRotationException.class",
+      "sha256": "359e0475de8dab340427679748074e0b0266f4259ef70c431242733add448c77"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/SessionService$1.class",
+      "sha256": "76a19f5650a906af9172ffce88bd24377d3ee3ad6102a87601a48f651861fe24"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/SessionService$IssueSpec.class",
+      "sha256": "6afc4810f3231cbcf0a53dd015f34f265b396857f7ed591390e867b50fa533aa"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/SessionService$IssuedSession.class",
+      "sha256": "03fe07b19a6111ce890fd525eeccceaf9bdd7c8ca9a96094c7f529c7be7a2bb3"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/SessionService$SessionView.class",
+      "sha256": "b415154a29e323e799dd09545c7f06a75b8bbdf72021d97494964a9d8db00786"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/SessionService.class",
+      "sha256": "aa89e0c45eda74c42a85c41674d5e7acc099a27d18e570aba98bb7893d2a9e2a"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/TenantOperationException.class",
+      "sha256": "f11306b7092b159eafaae2a7bb4c1af7681a06811ce3db915432f1628466a8d2"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/TenantService$TenantView.class",
+      "sha256": "88ffd860eecf52397efd6e66273d1e34746a29619be9d91c90a3dca9b0b2a4b2"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/TenantService.class",
+      "sha256": "aa35f68997183ca1e222a193500f31d0d5d0e8c0ed174e7d662ebcae0336f5ae"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/TokenGenerator.class",
+      "sha256": "998ddfa649a261955ca0a7e81bcdf95e2532b968b28682789187946e3c860840"
+    },
+    {
+      "path": "com/loopbase/kernel/identity/service/UnboundException.class",
+      "sha256": "3db76e4bfd7e9bc87c20ed098469ac1a8ae1b327f0904109d252879169b86042"
+    },
+    {
+      "path": "com/loopbase/kernel/ledger/MemberPointService$Scope.class",
+      "sha256": "35f66da29bf066d6517ac40cef9907ac3c6bfad57b3ec0e35bde6502d27ce470"
+    },
+    {
+      "path": "com/loopbase/kernel/ledger/MemberPointService.class",
+      "sha256": "05fc515b411ce4e71de0681a07d22758fbf0059cac8eaacd3a638997b2161db9"
+    },
+    {
+      "path": "com/loopbase/kernel/ledger/PointExchangeService$Actor.class",
+      "sha256": "c10a05018abcbc320a20a9b90da83fb75e105c4a208f37e3818375d86711844e"
+    },
+    {
+      "path": "com/loopbase/kernel/ledger/PointExchangeService.class",
+      "sha256": "9112b4598e45125d18ea25ef0464b1f09f98fb08412b70495edaa80df67be3f6"
+    },
+    {
+      "path": "com/loopbase/kernel/ledger/PointService$Context.class",
+      "sha256": "ef9c4f80c8bb633b91ecd48ebb3af691d1100930bac342987c5df0ef87e46d05"
+    },
+    {
+      "path": "com/loopbase/kernel/ledger/PointService$Rejected.class",
+      "sha256": "fcb3b28f8a63242db999f376c2eadfc67844d7238c3c45d7190cafc3e31f3fcd"
+    },
+    {
+      "path": "com/loopbase/kernel/ledger/PointService.class",
+      "sha256": "dd26dc5f4f6e99aeb4140f15604e885f5c864dc0541682e8365e1dd67c5c577a"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/AppointmentService.class",
+      "sha256": "182284d95ac819abd976abc1afe47291ee1f8178c5724179a6df5a9f406c1d71"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/BriefingException.class",
+      "sha256": "cb8d5428334ac0b041ccea3a97d855645b7e4b7b42840761bd865364d1104013"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/BriefingService$Range.class",
+      "sha256": "dcbf51b87609c859abe487feb3323d2308311d2d2b21220b06d89353097140f2"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/BriefingService.class",
+      "sha256": "2a844b244e395502ec963b53a5723ef57f641aaa22d748def23b629cd857e573"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/MemberEntryService.class",
+      "sha256": "76dbf256b585a4206a1ad62395fff5474c7d81a3b3437267990ad2b789fa09c3"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/PatientException.class",
+      "sha256": "6004b8fcdd27cdb59f6f621ca24852bea2f00f09f694b3607a36ce5fcdab769d"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/PatientMergeGuard.class",
+      "sha256": "a9904b4aa5e081fea91205d8888c52fdc01b2c0396b597deef6d6b558482e281"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/PatientService$Context.class",
+      "sha256": "69ab703a7558c0ef795bd730dcc73c455b9fb6b78002b2f5fcfc2f23fcb5b6ff"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/PatientService.class",
+      "sha256": "dc8c0fbb2fba7d2218a5b3877a1a4f4d9a7318a59accffae8ce6298d2b9d9833"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/VisitAccess$Actor.class",
+      "sha256": "811fcaf5313e329db73e8e139203aea51b82e35be2ac52d70cb060746ab5c9df"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/VisitAccess.class",
+      "sha256": "bf99d263c6bbfd2791a6233c777f3d728faa94197a488ca6a42644fe8e439382"
+    },
+    {
+      "path": "com/loopbase/kernel/memory/VisitPlanService.class",
+      "sha256": "7ace41bf8042660af1f72d97430951e5ac45f76d425b9c05d2086ca249f97bc8"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/NoticeEvents.class",
+      "sha256": "f2fdc51fc1c2ca89001e131480ca7f087eb29e0f5a5fb64b1ac78009ce14b01b"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/NoticeService$1.class",
+      "sha256": "d03693c0e56125f56a6e57990143d8a5f76a2afe3d838b48fa7533a220dcfc4b"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/NoticeService$Actor.class",
+      "sha256": "130d5a6d5e71f5bf072383d6e1b5d1e68f07cbe300a0d0acb403e88535e35c32"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/NoticeService$Delivery.class",
+      "sha256": "b016574996b24a1c4395126148fdb34f427675d2fa258465ded87b37aee17ed8"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/NoticeService.class",
+      "sha256": "a5183ff8035a7a2d96a22e2508f0d74db8064faf5bbef61960cf403faad59e31"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/OutboundSender$Message.class",
+      "sha256": "10b9cb4686cc7faf3bd8ad7eafe0eb25a6fb301f84f1fe2b25d3046edabfa58d"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/OutboundSender$Outcome.class",
+      "sha256": "7ebb8d9c5a4c7ba08ec656602b02e16d44113ca596c16da831fe2267bc8efdec"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/OutboundSender$Result.class",
+      "sha256": "dddd4f688e0c2c0326c8395bc151e63e750a0dbc83fa5402f3be5e41006036a3"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/OutboundSender.class",
+      "sha256": "38b59ad8e327cfddab68a4bfcd3a1a4dd01882f40745d849501c5d96b5f76f31"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/ReminderClock.class",
+      "sha256": "2a0b4f47e20aaf4433df221c17af7bd4a1cf4576cb3ebfc4b7ff5c5d3b7d8b6d"
+    },
+    {
+      "path": "com/loopbase/kernel/notification/ReminderService.class",
+      "sha256": "39608cfe689365cf888a01e5da8eb03297ef54e58982f178b8c971997065da74"
+    },
+    {
+      "path": "com/loopbase/platform/AiConfiguration.class",
+      "sha256": "1ca2c4449455199df7b0b4973175ac142696cfd50bc95e9cb15a771d0736ca1d"
+    },
+    {
+      "path": "com/loopbase/platform/LoopBaseApplication.class",
+      "sha256": "1fd2ff8a0096bbe1ce75d603bc5a96aa1b02e7b5358d664a7b9361689f489e46"
+    },
+    {
+      "path": "com/loopbase/platform/NotificationConfig.class",
+      "sha256": "42b10bada18bc59d5c4ffd92a869def31f8882fe13950a618eb4857280681490"
+    },
+    {
+      "path": "com/loopbase/platform/RuntimeSafety.class",
+      "sha256": "f9c7610d26c095f48280814a418ed3f0f5fd283dcacff2c5b63cb20dbbe0e991"
+    },
+    {
+      "path": "com/loopbase/platform/WebConfig.class",
+      "sha256": "209ac8c66296bcfbdcd46113641cae9f08c4fc1b1eb0e05598772ce3675fc854"
+    },
+    {
+      "path": "db/migration/V10__visit_plans_and_reminders.sql",
+      "sha256": "963e69399d58731622afc8fbb7e3ac12a760323a3010835ba0e3975283c48034"
+    },
+    {
+      "path": "db/migration/V11__briefing_contacts.sql",
+      "sha256": "c8561a4b7c046e41b3913eafdaaf7dce913c0f4845fb108b2123900d09a8a640"
+    },
+    {
+      "path": "db/migration/V12__ai_interpretations.sql",
+      "sha256": "188bd820393ea332d18bfd3c1f5ae93c8a0c357de0a1171e5dd0d78171836c07"
+    },
+    {
+      "path": "db/migration/V13__platform_admin_password.sql",
+      "sha256": "8723db916a384fde3cbfd609593ad6ace17218e87cf7d27223fb630f1f4aaf56"
+    },
+    {
+      "path": "db/migration/V1__identity_tenancy.sql",
+      "sha256": "41d15eb67768088ce6b6bc03407568b5ef56c212785f467fcee64f8213ac7e95"
+    },
+    {
+      "path": "db/migration/V2__session_openid.sql",
+      "sha256": "4053aef9bff388a0e2799dd096127095ae8e09eeb44f4fb13795a40f4a7ddb82"
+    },
+    {
+      "path": "db/migration/V3__login_confirmation_restricted_session.sql",
+      "sha256": "a851c9d41817cefdee6817efd0dc454cef830afb4f03d5c02b890c4b00983746"
+    },
+    {
+      "path": "db/migration/V4__clinic_patients.sql",
+      "sha256": "f13c073cb2bb1ce65c684f693d503152666e2d09b2dbb4f38272932ea819fbbb"
+    },
+    {
+      "path": "db/migration/V5__clinic_points.sql",
+      "sha256": "3416782a5fed4ec0a74e7d4fb08462e0097384b933c5889b3f100614f20e5567"
+    },
+    {
+      "path": "db/migration/V6__member_access.sql",
+      "sha256": "0bc3a904d94afb070abfbb7e7bdf708cf92a84d23cd08c0ae6c4eec9349b0be8"
+    },
+    {
+      "path": "db/migration/V7__point_exchange.sql",
+      "sha256": "db0ce00275d775f1d715eb1958faa0f77068d83a76047da62ab266f59e3fce6c"
+    },
+    {
+      "path": "db/migration/V8__business_notices.sql",
+      "sha256": "ff6c5cf1a9f8c70d7b3ef8573bcdadb7901f387ebb7dea9cd899d939eda718c4"
+    },
+    {
+      "path": "db/migration/V9__clinic_appointments.sql",
+      "sha256": "91ec91b2364b4ed9997eff067d6a75f1ab584733dd927e92e435b239e9d9ac77"
+    },
+    {
+      "path": "static/account.html",
+      "sha256": "60e54fe47f3ca9d7b8b65fe062b7387ebaf5e6a119a528cd18caf3574e8c27cf"
+    },
+    {
+      "path": "static/adjudicate.html",
+      "sha256": "aabdd0652874aa769e8ff7f36d1d9377da24070e99bbc4382c43cd4037669809"
+    },
+    {
+      "path": "static/adjudicate.js",
+      "sha256": "ec2ca35d77c318e6553e94a2b67f675815e253ccf1b114d1b4585eeb0e470261"
+    },
+    {
+      "path": "static/admin-console.css",
+      "sha256": "4a0bb88b0da9601273ce1d354362398a2cb362710702b03f3f5f328f0827b5d8"
+    },
+    {
+      "path": "static/admin-console.js",
+      "sha256": "24401feb9f5b19878679c7f677daa957ae705927e8c2917714b78d5b66398a96"
+    },
+    {
+      "path": "static/admin-login.css",
+      "sha256": "aba9607f382ee7d5b065672d00e94a84e73fe7651acf186175ebfb13141b2401"
+    },
+    {
+      "path": "static/admin-login.js",
+      "sha256": "584f720141affae7a483740094b23662d37d6028908b5c9d0f2ab4e16003b6a6"
+    },
+    {
+      "path": "static/admin-shell.js",
+      "sha256": "5f4c52ebe2fde4941f162693e71205339d75fd83703d05acfb0f6f7ffb728111"
+    },
+    {
+      "path": "static/admins.html",
+      "sha256": "36c9d9a3ced85884b934e9f7b1c10abc471c0ca2e338238aac8db111a91d2946"
+    },
+    {
+      "path": "static/admins.js",
+      "sha256": "5b846449e7b1f18fcaf9060d4e8cb323b0ac6e600475cd3dcdcb046e373ce926"
+    },
+    {
+      "path": "static/api.js",
+      "sha256": "1de257d05fd7436b5e07c01bd2197e1368c09c33448f3f36bcf1f27c07bd4e7f"
+    },
+    {
+      "path": "static/app.js",
+      "sha256": "61ea4841689c8ac9ef520fd979bb18a362f0ca3a256ed50d9d7df764c8958289"
+    },
+    {
+      "path": "static/audit.html",
+      "sha256": "aa9596032c96dd5118a31a7433c760dce2225614a055ea10e0535b709746059d"
+    },
+    {
+      "path": "static/audit.js",
+      "sha256": "12fee9341654b6b2e3d54ad8f51f7b79ecd81631954d70fb8fbd7944c71da232"
+    },
+    {
+      "path": "static/dashboard.html",
+      "sha256": "cc526678cc43599f7209241f9ea3c6bc331cace032e0863814274eae7b44c260"
+    },
+    {
+      "path": "static/login.html",
+      "sha256": "e45e6a8af78cc2becbf7ef0612e10b94769ecfdf83be9890bb0768480b7eeb15"
+    },
+    {
+      "path": "static/roles.html",
+      "sha256": "8ccb4f46619a9734a98095e37eda1429606e1ac449349c83618929ca52cf36a4"
+    },
+    {
+      "path": "static/roles.js",
+      "sha256": "ef0fe5966ef73cd7565b1aeaf73ee4750bf2e77f09627fdf1474d0929b28e8ea"
+    },
+    {
+      "path": "static/style.css",
+      "sha256": "c4097a3604689e3d70260f3884aa2a43a3dffc27e75a4c113afdd60d89020e3b"
+    },
+    {
+      "path": "static/tenants.html",
+      "sha256": "7acf3fa27b477fbf7d9e6f2f9189a0f046dc2dd3d269a8e7e9b762d37b736efb"
+    },
+    {
+      "path": "static/tenants.js",
+      "sha256": "ea12262dedd07d2b0e8ec8f6052281111b2cd50373cafd0cfb5a2b1e269cec6a"
+    }
+  ]
+}

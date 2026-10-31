@@ -17,11 +17,15 @@ public final class PlatformAlerts {
 
     /** 首次绑定完成（§3a 认领边界：平台应核对无凭证身份的认领是否可疑）。 */
     public static void firstBindCompleted(Long identityId, String phone, String openid) {
-        log.warn("event=first_bind_completed identityId={} phone={} openid={}", identityId, phone, openid);
+        log.warn("event=first_bind_completed identityId={} phoneTail={}", identityId, tail(phone));
     }
 
     /** 绑定分类拒绝（§5：OPENID_CONFLICT / REPLACE / ADD 需人工裁决）。 */
     public static void bindRejected(String reason, String phone, String openid) {
-        log.warn("event=bind_rejected reason={} phone={} openid={}", reason, phone, openid);
+        log.warn("event=bind_rejected reason={} phoneTail={}", reason, tail(phone));
+    }
+
+    private static String tail(String phone) {
+        return phone != null && phone.matches("[0-9]{6,20}") ? "****" + phone.substring(phone.length()-4) : "****";
     }
 }

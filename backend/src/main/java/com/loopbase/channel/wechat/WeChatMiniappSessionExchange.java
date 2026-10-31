@@ -3,11 +3,15 @@ package com.loopbase.channel.wechat;
 import com.loopbase.kernel.identity.port.MiniappExchangeException;
 import com.loopbase.kernel.identity.port.MiniappSessionExchange;
 import java.util.ArrayList;
+import java.net.http.HttpClient;
+import java.time.Duration;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -23,9 +27,22 @@ public class WeChatMiniappSessionExchange implements MiniappSessionExchange {
     private final String appid;
     private final String secret;
 
-    public WeChatMiniappSessionExchange(RestClient.Builder builder,
-                                        @Value("${loopbase.wechat.appid:}") String appid,
+    @Autowired
+    public WeChatMiniappSessionExchange(@Value("${loopbase.wechat.appid:}") String appid,
                                         @Value("${loopbase.wechat.secret:}") String secret) {
+        this(boundedBuilder(), appid, secret);
+    }
+
+    static RestClient.Builder boundedBuilder() {
+        var client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3))
+                .followRedirects(HttpClient.Redirect.NEVER).build();
+        var factory=new JdkClientHttpRequestFactory(client);
+        factory.setReadTimeout(Duration.ofSeconds(5));
+        return RestClient.builder().requestFactory(factory);
+    }
+
+    // Package seam keeps transport tests local; production always uses the bounded factory.
+    WeChatMiniappSessionExchange(RestClient.Builder builder, String appid, String secret) {
         // 微信现场返回 JSON 内容但 Content-Type 为 text/plain；仅本适配器接受该类型。
         var jsonConverter = new MappingJackson2HttpMessageConverter();
         var mediaTypes = new ArrayList<>(jsonConverter.getSupportedMediaTypes());
@@ -49,12 +66,12 @@ public class WeChatMiniappSessionExchange implements MiniappSessionExchange {
         } catch (RestClientException e) {
             // 传输 / HTTP 失败（连接拒绝、超时、非成功状态码）统一包装——
             // 控制器按 MiniappExchangeException 映射 401 login_failed，不泄漏成 500
-            throw new MiniappExchangeException("code2session 传输失败: " + e.getMessage(), e);
+            // Transport exceptions may contain the secret-bearing URL and upstream response body.
+            throw new MiniappExchangeException("code2session 传输失败");
         }
         if (response == null || response.errcode() != null && response.errcode() != 0) {
             int errcode = response == null || response.errcode() == null ? -1 : response.errcode();
-            String errmsg = response == null || response.errmsg() == null ? "empty response" : response.errmsg();
-            throw new MiniappExchangeException("code2session 失败: errcode=" + errcode + ", errmsg=" + errmsg);
+            throw new MiniappExchangeException("code2session 失败: errcode=" + errcode);
         }
         if (response.openid() == null || response.openid().isBlank()) {
             throw new MiniappExchangeException("code2session 未返回 openid");

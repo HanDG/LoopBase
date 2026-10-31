@@ -1,6 +1,7 @@
 package com.loopbase.channel.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -202,13 +203,14 @@ class MiniappAuthIT extends AbstractPostgresIT {
                 "SELECT count(*) FROM session WHERE identity_id = " + identityId
                         + " AND kind = 'PLATFORM' AND channel = 'MINIAPP' AND revoked = false"));
 
-        // FIRST_BIND 告警恰好一行（identityId / phone / openid 全要素）
+        // FIRST_BIND retains the audit identity and masked phone, never raw credentials.
         assertEquals(1, warnMessages(alerts).size(), "FIRST_BIND 恰一条 WARN 告警");
         String alertLine = warnMessages(alerts).get(0);
         assertTrue(alertLine.contains("event=first_bind_completed"), alertLine);
         assertTrue(alertLine.contains("identityId=" + identityId), alertLine);
-        assertTrue(alertLine.contains("phone=13800001001"), alertLine);
-        assertTrue(alertLine.contains("openid=o-new"), alertLine);
+        assertTrue(alertLine.contains("phoneTail=****1001"), alertLine);
+        assertFalse(alertLine.contains("13800001001"), alertLine);
+        assertFalse(alertLine.contains("o-new"), alertLine);
 
         // 已绑定微信打 session → 200 换新会话；NO_CHANGE 重登不触发新告警
         ListAppender<ILoggingEvent> reloginAlerts = attachAlertsAppender();

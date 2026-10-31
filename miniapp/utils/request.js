@@ -21,6 +21,7 @@ function request(options) {
     method: options.method || 'GET',
     data: options.data,
     header,
+    ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
     success(res) {
       // 页面流程已结束时，连 401 的本地清理也不得影响同 token 的新流程。
       if (options.isCurrent && !options.isCurrent()) return;

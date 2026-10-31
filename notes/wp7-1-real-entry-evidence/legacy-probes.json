@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "file": "notes/wp2-2-evidence/owner-access-page-check.cjs",
+      "exitCode": 1,
+      "reason": "patient scope setup changed in later tasks",
+      "passed": false
+    },
+    {
+      "file": "notes/t10-evidence/t10-miniapp-page-state-check.js",
+      "exitCode": 1,
+      "reason": "legacy miniapp administrator entry removed by accepted web-only policy",
+      "passed": false
+    },
+    {
+      "file": "notes/wp4-2-evidence/component-check.cjs",
+      "exitCode": 1,
+      "reason": "legacy home action goLoginConfirm removed by accepted web-only policy",
+      "passed": false
+    }
+  ],
+  "unchanged": [
+    {
+      "file": "miniapp/pages/patients/patients.js",
+      "unchangedFromBase": true,
+      "sha256": "3351356c0a34000e46e9ad2856993509d363302554435ff91b7967874eaf675d"
+    },
+    {
+      "file": "miniapp/pages/workbench/workbench.js",
+      "unchangedFromBase": true,
+      "sha256": "30305cf7d18da689de05686c61e2222e3af696cac6198617b920ae2be8eb7a2e"
+    }
+  ]
+}

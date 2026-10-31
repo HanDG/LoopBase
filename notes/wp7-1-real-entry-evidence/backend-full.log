@@ -1,0 +1,40 @@
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.loopbase.kernel.identity.service.BindingServiceClassifyTest
+[INFO] Running com.loopbase.kernel.identity.service.PlatformAlertsTest
+2026-10-31T09:15:25.268+08:00  WARN 1455 --- [loopbase] [           main] PlatformAlerts                           : event=first_bind_completed identityId=42 phoneTail=****1234
+2026-10-31T09:15:25.268+08:00  WARN 1455 --- [loopbase] [           main] PlatformAlerts                           : event=bind_rejected reason=OPENID_CONFLICT phoneTail=****1234
+2026-10-31T09:15:25.268+08:00  WARN 1455 --- [loopbase] [           main] PlatformAlerts                           : event=bind_rejected reason=ADD phoneTail=****
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.loopbase.kernel.identity.service.PlatformAlertsTest
+[INFO] Running com.loopbase.kernel.notification.ReminderPolicyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.loopbase.kernel.notification.ReminderPolicyTest
+[INFO] Running com.loopbase.platform.NotificationConfigTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.loopbase.platform.NotificationConfigTest
+[INFO] Running com.loopbase.platform.RuntimeSafetyTest
+2026-10-31T09:15:25.308+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: spring.profiles.active
+2026-10-31T09:15:25.758+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: loopbase.wechat.appid
+2026-10-31T09:15:25.790+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: loopbase.wechat.secret
+2026-10-31T09:15:25.807+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: spring.datasource.url
+2026-10-31T09:15:25.826+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: spring.datasource.username
+2026-10-31T09:15:25.844+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: spring.datasource.password
+2026-10-31T09:15:25.866+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: loopbase.wechat.mode
+2026-10-31T09:15:25.882+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
+2026-10-31T09:15:25.898+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: loopbase.notifications.mode
+2026-10-31T09:15:25.914+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
+2026-10-31T09:15:25.930+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
+2026-10-31T09:15:25.945+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: platform administration is web-only
+2026-10-31T09:15:25.958+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: loopbase.member.phone-authorization-enabled (real provider not available)
+2026-10-31T09:15:25.971+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.701 s -- in com.loopbase.platform.RuntimeSafetyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 947, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14:24 min
+[INFO] Finished at: 2026-10-31T09:15:26+08:00
+[INFO] ------------------------------------------------------------------------
+backend-pg-tests: 排除抽象基类/接口（不进入预期集合）: com.loopbase.kernel.identity.AbstractPostgresIT
+backend-pg-tests: 预期集成测试类 29 个（逐类核对 surefire 报告）
+backend-pg-tests: 通过——预期 29 个集成测试类全部实际执行（跳过数均小于执行数），合并 Tests run = 947

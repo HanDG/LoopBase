@@ -1,0 +1,57 @@
+RUN wp7-1-real-entry-evidence/entry-page-check.cjs
+PASS C06/C07: warm entry synchronously invalidates the actual member Page and its in-flight success.
+PASS C05/C06: bounded scene decode, platform-scene separation, resume deduplication and stale navigation failure.
+PASS C07/C09: failed navigation restores only its current page/token; identity change or app hide discards the callback.
+PASS C05/C07: invalid customer entry never falls into staff login; retry/hide own navigation errors.
+PASS C07: queued timer is synchronously cancelled at the entry boundary; no timer added to production.
+PASS C07: external entry invalidates the registered patient Page and its active AI component synchronously.
+PASS: ordinary request timeout remains unchanged.
+PASS A11: closed real capability does not start a consent attempt or an HTTP request; FAKE is separate.
+RUN wp7-1-real-entry-evidence/build-check.cjs
+PASS A04/A12: isolated repeatable candidate, full source/payload hashes, explicit AppID and scene, unsafe inputs rejected.
+Artificial account only; no upload/network/account verification. Candidate: /tmp/loopbase-entry-build-G6ASjQ/candidate
+RUN wp2-2-evidence/member-page-check.cjs
+PASS U01/U02/U03/U04: consent, double click, name validation, same enter operation, GET-only me retry.
+PASS U05/U08: 30 in-flight stage/boundary combinations cannot store, clear, repaint, request or navigate.
+PASS U05: an old same-token 401 cannot clear a new authorization flow.
+PASS U03: ordinary-platform recovery may enter, admin-platform recovery requires fresh consent.
+PASS U03/U08: unknown result does not replay consumed materials or cross a scene boundary. No new timer exists.
+PASS U01: an unavailable real authorization adapter is shown as unavailable, without claiming a save or falling back to a phone claim.
+RUN wp2-2-evidence/phone-event-check.cjs
+PASS: 12 same-token/same-scene restarts reject stale consent and denial; keyed fresh callback works once.
+RUN wp3-2-evidence/entry-home-check.cjs
+PASS: current authorized me opens customer home and preserves clinic entry; no extra write.
+RUN wp3-2-evidence/member-home-page-check.cjs
+PASS home: exact balance, failed reads never show zero, current 401 clears data, 30 same-token in-flight boundaries, direct entry and read-only recovery.
+RUN wp3-2-evidence/member-points-page-check.cjs
+PASS points: exact IDs, tabs, cursor retry, duplicate clicks, restored list/scroll, 60 same-token boundaries, source-aware detail/original/back and identity cache clearing.
+RUN wp5-3-evidence/notice-entry-check.cjs
+PASS actual HTTP unsafe tenant JSON -> unauthenticated owner notice link -> one automatic/multiple explicit selection -> string POST/response -> bounded notice return.
+PASS MEMBER authorized completion returns only to an allowlisted notice; cancelled/hidden login response cannot restore old intent; arbitrary URLs rejected.
+PASS owner notice -> existing Point page uses canonical protected scope before touching any pending storage.
+RUN wp7-1-evidence/release-check.cjs
+PASS 12 frontend release configuration checks, including explicit default443 and current development configuration rejection.
+RUN wp7-1-evidence/independent-release-origin-check.cjs
+{
+  "approvedOrigin": "https://techspacex.tech",
+  "unapprovedOriginsAccepted": []
+}
+RUN t7-evidence/t7-miniapp-state-check.js
+S1 OK  首次 onShow 发起 autoLogin（loginCalls=1, sessionCalls=1）
+S2 OK  切换身份丢弃旧回调（存储最终 = token-for-sim-boss，非旧身份）
+S3 OK  getCode 失败后 binding=false（按钮不再残留 disabled）
+S4 OK  切换后旧取码成功不发 /bind（防服务端副作用）
+S5 OK  request.js 401 按捕获 token 守卫（旧 A 迟到不清 B；当前 401 正常清）
+S6 OK  logout 在途切换：迟到 200/401 均不清新 token、不重登（真实 logout 调用方）
+S7 OK  confirm 400 复核收口 → failed 终态卡片 + 消息保留
+S8 OK  错码复核在途 → 确认/拒绝成功：旧复核迟到（空/旧快照）均不覆盖终态
+S9 OK  confirm/reject 全局互斥（busy）：重复/交叉点击不发第二请求；过期回包零副作用
+S10 OK  终态刷新 timer 与生命周期：onHide/onUnload 取消、旧回包不复活卡片/不跳转
+S11a OK  连续两次 submitBind → 一次取码/一条 bind（同步守卫防重入）
+S11b OK  bind 成功跳商户选择；第二个旧 bind 迟到失败不覆盖当前 token/状态、不重跳
+S11c OK 身份切换后旧 bind 迟到 success/fail 不覆盖 token/状态、不重跳
+
+全部通过：T7 修复轮 miniapp 状态机自检 OK（S1..S10 + S11 绑定互斥组）
+RUN wp7-1-real-entry-evidence/component-check.cjs
+PASS 148 component ownership/recovery checks; no real network, preserved exact scope/target IDs, independent from business pending.
+PASS 12 Node scripts; simulated/Page/configuration checks only.

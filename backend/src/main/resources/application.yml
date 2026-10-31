@@ -29,3 +29,5 @@ loopbase:
     bootstrap-phone: ""   # 空占位：部署时经环境变量注入（真实凭证纪律：密钥不入仓库）
   session:
     ttl-hours: 12
+  member:
+    phone-authorization-enabled: false # Real provider remains gated pending G0 and account permissions.

@@ -1,12 +1,13 @@
 <view class="member-page">
   <view class="card"><view class="title">客户本人入口</view><text class="hint">授权手机号后，关联您在诊所的基本资料。</text>
     <text wx:if="{{simulated}}" class="simulation">模拟授权 · 隔离本地演示</text></view>
-  <view wx:if="{{!scene}}" class="card error">缺少诊所入口，请使用诊所提供的入口。</view>
+  <view wx:if="{{!scene}}" class="card error">诊所入口缺失或无效，请使用诊所提供的入口。</view>
+  <view wx:if="{{!simulated && !phoneAvailable}}" class="card hint">手机号授权暂未开通，请稍后再试。已有本人关联可选择“重新登录核对”。</view>
   <view wx:if="{{errorMessage}}" class="card error" aria-live="assertive">{{errorMessage}}</view>
   <block wx:if="{{state === 'entry' || state === 'unknown'}}">
     <view class="card">
       <block wx:if="{{simulated}}"><picker aria-label="模拟授权身份" range="{{fixtures}}" range-key="label" value="{{fixtureIndex}}" bindchange="onFixture"><view class="picker">{{fixtures[fixtureIndex].label || '选择模拟材料'}} ▾</view></picker><button class="primary" aria-label="模拟授权手机号并继续" bindtap="authorizeFake" disabled="{{!scene || busy}}">模拟授权手机号并继续</button></block>
-      <block wx:else><button wx:for="{{phoneButtons}}" wx:key="attempt" data-phone-attempt="{{item.attempt}}" class="primary" open-type="getPhoneNumber" bindtap="beginPhoneAuthorization" bindgetphonenumber="authorizePhone" disabled="{{!scene || busy}}">授权手机号并继续</button></block>
+      <block wx:elif="{{phoneAvailable}}"><button wx:for="{{phoneButtons}}" wx:key="attempt" data-phone-attempt="{{item.attempt}}" class="primary" open-type="getPhoneNumber" bindtap="beginPhoneAuthorization" bindgetphonenumber="authorizePhone" disabled="{{!scene || busy}}">授权手机号并继续</button></block>
       <button aria-label="重新登录核对" bindtap="reconnect" disabled="{{!scene || busy}}">重新登录核对</button>
       <text class="hint">不自动产生推荐、奖励或来诊安排。</text>
     </view>

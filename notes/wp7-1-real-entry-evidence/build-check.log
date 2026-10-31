@@ -1,0 +1,2 @@
+PASS A04/A12: isolated repeatable candidate, full source/payload hashes, explicit AppID and scene, unsafe inputs rejected.
+Artificial account only; no upload/network/account verification. Candidate: /tmp/loopbase-entry-build-YgSWvW/candidate
