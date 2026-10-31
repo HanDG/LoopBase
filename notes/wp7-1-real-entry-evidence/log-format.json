@@ -1,0 +1,17 @@
+{
+  "formatOnly": "ANSI removed and trailing whitespace trimmed; raw logs retained",
+  "files": [
+    {
+      "file": "backend-targeted.log",
+      "rawSha256": "2d22f7a5fa994851689ae4bb2f9452f19f4ad56e8ec9fe1b7dcf36b46f76de22",
+      "rawLocalPath": "/home/hermes/loopbase-test-evidence/wp71-entry-backend-targeted.log-2d22f7a5fa99",
+      "normalizedSha256": "b1945ed57956ba42fe0ba45e9ea70509d73fbaf649011c8fb41e01bdb3cc3eae"
+    },
+    {
+      "file": "package.log",
+      "rawSha256": "444d6ea52dea071838f4c49dc21f05ede81ea6e11fa46c9f76314fe02d094fe4",
+      "rawLocalPath": "/home/hermes/loopbase-test-evidence/wp71-entry-package.log-444d6ea52dea",
+      "normalizedSha256": "051c650538d6a1518563acb4092479ae60b39679d6f1128a28d0c0d1c46d0eb3"
+    }
+  ]
+}

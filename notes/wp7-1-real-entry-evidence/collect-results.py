@@ -19,7 +19,7 @@ if 'Total time:' in text and len(text.splitlines())>100:
  archive=Path.home()/'loopbase-test-evidence'/('wp71-real-entry-'+digest[:12]+'.log')
  archive.parent.mkdir(exist_ok=True)
  shutil.copyfile(log,archive);archive.chmod(0o600)
- log.write_text(re.sub(r'\x1b\[[0-9;]*m','', '\n'.join(text.splitlines()[-40:]))+'\n')
+ log.write_text('\n'.join(line.rstrip() for line in re.sub(r'\x1b\[[0-9;]*m','',text).splitlines()[-40:])+'\n')
 else:
  previous=json.loads((out/'backend-reports.json').read_text())
  digest=previous['rawLogSha256'];archive=Path(previous['rawLogLocalPath'])

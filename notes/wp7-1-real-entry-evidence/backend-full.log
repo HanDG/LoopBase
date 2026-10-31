@@ -24,11 +24,11 @@
 2026-10-31T09:15:25.958+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: loopbase.member.phone-authorization-enabled (real provider not available)
 2026-10-31T09:15:25.971+08:00  WARN 1455 --- [loopbase] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Unsafe or missing runtime configuration: local profile required for simulation
 [INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.701 s -- in com.loopbase.platform.RuntimeSafetyTest
-[INFO] 
+[INFO]
 [INFO] Results:
-[INFO] 
+[INFO]
 [INFO] Tests run: 947, Failures: 0, Errors: 0, Skipped: 0
-[INFO] 
+[INFO]
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
