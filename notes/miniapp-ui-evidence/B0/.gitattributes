@@ -1,3 +1,7 @@
 # Preserve captured bytes so SHA-256 evidence checks survive cross-platform checkout.
 dsh-evidence/** -text
 codex-evidence/** -text
+# Raw UIA empty-text nodes retain tool-provided trailing spaces.
+codex-evidence/0*.txt -whitespace
+# DSH's original checksum list uses CRLF and is kept byte-for-byte.
+dsh-evidence/SHA256SUMS.txt whitespace=cr-at-eol
