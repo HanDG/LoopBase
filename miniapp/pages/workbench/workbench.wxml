@@ -6,7 +6,7 @@
       <view class="lb-meta" wx:elif="{{roleType === 'FRONTDESK'}}">牙医</view>
     </view>
     <view class="workbench-page__header-actions">
-      <button class="lb-btn lb-btn-sm" disabled="{{returning}}" bindtap="backToTenants">{{returning ? '返回中…' : '返回商户选择'}}</button>
+      <button class="lb-btn lb-btn-sm {{returning ? 'lb-btn-off' : ''}}" disabled="{{returning}}" bindtap="backToTenants">{{returning ? '返回中…' : '返回商户选择'}}</button>
       <button wx:if="{{isOwner && state === 'ready'}}" class="exchange-bell lb-btn lb-btn-sm" aria-label="兑换申请待办" bindtap="openExchanges">🔔 {{exchangeCount !== null ? exchangeCount : '—'}}</button>
     </view>
   </view>

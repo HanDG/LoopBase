@@ -282,7 +282,9 @@
   padding: 0 var(--lb-s2);
 }
 
-.lb-btn[disabled] {
+/* WXSS 官方明示「属性名选择器 [...] 不会生效」，
+ * 因此禁用态不能写 .lb-btn[disabled]，只能由模板用同一个表达式切换类。 */
+.lb-btn-off {
   opacity: 0.45;
 }
 

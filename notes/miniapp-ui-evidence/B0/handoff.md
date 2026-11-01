@@ -200,6 +200,59 @@ B1 起应把以下三类检查固化为必做项，并继续使用不同模型�
 - **未执行**：点击区域是否被 `.lb-chevron` 等装饰元素遮挡的实际触摸验证。`.lb-chevron` 为纯 CSS 边框三角、位于可点节点内部，静态上不扩大也不拦截点击区域，但**需实机确认**。
 - **未执行**：R2 拒绝模拟与后端门控（纯样式/模板变更，按 §6.2 不重跑）。
 
+### 2.9 第四轮：微信小程序平台特殊性检索与逐条代码核实
+
+前三轮复审用的都是通用 Web/CSS 经验。本轮专门检索「**小程序与标准 Web 不同、通用经验会误判**」的规则，再逐条回到本仓库代码核实。每条标注来源性质，本机无法验证的一律写明需真机确认，不自签。
+
+#### 2.9.1 已确认并已修复（本批次代码改动）
+
+| 编号 | 官方规则（一手原文核实） | 本仓库实际情况 | 处理 |
+|---|---|---|---|
+| W-1 | WXSS 文档原文：「WXSS 支持绝大多数 CSS 选择器，但有个别例外：**属性名选择器 `[...]` 不会生效**；不支持带参数的伪类和伪元素选择器。」<br>来源：<https://developers.weixin.qq.com/miniprogram/dev/framework/view/wxss.html>（官方文档明示） | 全仓扫描属性选择器，**只有一处，正是本批次我自己新增的 `.lb-btn[disabled]`** → 该禁用态样式是**死代码**，真机上永不生效 | **已修复**：删除 `.lb-btn[disabled]`，改为 `.lb-btn-off`，由模板用**与 `disabled` 完全相同的表达式**切换：`class="lb-btn ... {{busy ? 'lb-btn-off' : ''}}" disabled="{{busy}}"`。共 15 个按钮（appointments 14 个 `busy`、workbench 1 个 `returning`），**绑定数 15 = 切换点数 15**，已脚本核对 |
+
+补充说明：改动前的五层 `@import` 链与 `workbench.wxss` 中**原本就没有任何 disabled 相关样式**（已用 `git show ab33067:<各 wxss>` 逐个核对，命中数均为 0）。也就是说「按钮禁用时外观与可用时完全相同」是**改造前就存在**的缺陷，不是 B0 引入的；本轮顺带修复。因为 `.lb-btn-primary` 等作者样式的优先级高于微信按钮自带的禁用态 UA 样式，若不显式加类，主色按钮在禁用时仍是实心绿色，用户无法从外观判断「正在提交中」。
+
+#### 2.9.2 已检索并核实为「本仓库不受影响」（不改代码，留作长期 checklist）
+
+| 编号 | 规则 | 核实结果 |
+|---|---|---|
+| W-2 | 相邻兄弟选择器 `+`：Skyline 渲染引擎下有版本门槛（8.0.49 起） | `app.json` 与 `project.config.json` **均无 `renderer`/`skyline` 配置**（已 grep），项目走默认 WebView；且 `+` **不在 WXSS 官方例外清单内**。故第三轮引入的 `.lb-row + .lb-row` 在本项目可用。**若将来任一页启用 Skyline，需重新评估** |
+| W-3 | WXSS 只支持 `::before` / `::after`，`::placeholder`、`::selection`、`::marker` 及带参数伪类（`:nth-child()`、`:not()`）不生效 | 全仓 wxss grep：**0 命中**。`app.wxss` 的 `::after` 宿主仅 `.lb-btn` / `.lb-tab` / `.lb-rowbtn`，均为无参数伪元素 |
+| W-4 | `<button>` 的 `hover-class` 是**属性值里的字符串类名**，批量改类名时工具的「查找替换 class」扫不到，极易留下失效引用 | 全仓 `hover-class` **仅 1 处**，在 `pages/tenants/tenants.wxml:19`，引用 `tenants-page__merchant--hover`，该类在 `tenants.wxss` 中**有定义**；且 tenants **不在 B0 范围内**。本批两页**未使用 `hover-class`** |
+| W-5 | 小程序只允许白名单后缀文件上传，`.html` 不在白名单；且 `*.wxml`/`*.wxss` 仅对 `app.json` 中登记的页面编译上传<br>来源：<https://developers.weixin.qq.com/miniprogram/dev/framework/structure>（官方文档明示） | `pages/workbench/business-flow.prototype.html` 未登记在 `app.json` 的 `pages` 中，且后缀不在白名单 → **理论上不会被打进包**，此前记录中对其「会增大包体」的担忧属高估。建议仍在 `project.config.json` 的 `packOptions.ignore` 显式兜底一条，但该文件**不在 B0 白名单**，留作后续批次 |
+| W-6 | `env(safe-area-inset-*)`：底部固定元素在手势条机型会被遮挡 | 全仓 wxss `position: fixed` **0 命中**，无底部固定操作栏 → 当前无实际风险。列为后续若新增吸底栏时的必查项 |
+| W-7 | `background-image` 本地相对路径限制 | 全仓 wxss `background-image` / `url(` **0 命中** |
+| W-8 | 独立分包**不继承 `app.wxss`**，`.lb-ui` 令牌体系在独立分包页面会整体失效<br>来源：<https://developers.weixin.qq.com/miniprogram/dev/framework/subpackages/independent.html>（官方文档明示） | `app.json` 无 `subPackages`，15 个页面全在主包 → 当前风险为 0。**属架构演进预警项**：若后续把会员/积分拆为独立分包，必须在分包内重新引入令牌定义 |
+
+#### 2.9.3 订正前几轮记录中的说法
+
+- **`aria-label` / `aria-live` 是真实生效的，不是摆设。** 官方《无障碍访问》文档列出自基础库 **2.7.1** 起支持的 ARIA 属性清单，`aria-label` 与 `aria-live` 均在其中；本项目 `project.config.json` 的 `libVersion: 3.5.0` 远高于门槛。来源：<https://developers.weixin.qq.com/miniprogram/dev/component/aria-component.html>（官方文档明示）。
+  - **但有限定**：官方原文写的是「对于**非原生组件**」。`input`（focus 态）、`textarea` 等原生组件上的 `aria-*` 是否真被读屏朗读，官方未覆盖，**需真机开启 iOS 旁白实测**，不能只看代码写了就算数。
+  - 本批次已核对：两页的 `aria-label` / `aria-live` 数量在改造前后**完全一致**（节点签名比对 0 差异）。
+- **窄屏断点现状**（订正 §2.8 中仅提 340px 的不完整表述）：`app.wxss` 用 `@media (max-width: 340px)`，针对 320px 宽的旧机型（如 iPhone SE 一代）；`workbench.wxss` 用 `@media (max-width: 520px)`（第三轮已从误改的 340px 改回）。两者**断点不同是刻意的**，前者是超窄屏兜底，后者是 workbench 本页布局的折行阈值，主流 375/390px 机型**只会触发后者**。
+
+#### 2.9.4 必须真机验证、本机无条件确认的项（移交 DSH / Codex）
+
+1. **禁用态**：点开 appointments 提交类按钮触发 `busy`，确认按钮确实变为半透明（验证 `.lb-btn-off` 切换生效、且 W-1 的修复方向正确）。
+2. **原生组件**：官方明示原生组件（`input` focus 态、`textarea`）**无法应用 CSS 动画、无法 `position: fixed`、父级 `overflow: hidden` 不能裁剪**，且「在工具上原生组件是用 web 组件模拟的，很多情况并不能很好地还原真机表现」。来源：<https://developers.weixin.qq.com/miniprogram/dev/component/native-component.html>（官方文档明示）。
+   → **结论：本批次涉及 `input`/`textarea` 的样式验收，只看开发者工具截图可能是假阳性，必须真机。**
+3. **`<label>` 可绑定控件白名单**：官方 `label` 文档的可绑定控件仅 `button / checkbox / radio / switch / input`，**不含 `picker` 和 `textarea`**。来源：<https://developers.weixin.qq.com/miniprogram/dev/component/label.html>（官方文档明示）。本批次未改变任何 label 与控件的包裹关系（改造前后一致），**但需确认原有「点标签打开 picker」的交互本就不存在**，以免误记为 B0 引入的回归。
+4. **CSS 变量兼容性**：WebView 渲染下 CSS 自定义属性的支持取决于**用户手机系统 WebView 版本**，官方未给出「最低基础库版本」数字。极旧安卓机型上 `.lb-ui` 令牌可能整体不生效（表现为颜色/间距全部回落到无样式）。**属产品兼容性阈值决策**，需在目标机型上抽验。
+5. **`<view>` 与 `<button>` 的按压节奏不同**：`<button>` 默认 `hover-start-time` 20ms / `hover-stay-time` 70ms，`<view>` 为 50ms / 400ms。本批次用 `<button>` 承载列表行（`.lb-rowbtn`），与用 `<view>` 的可点区域按压反馈节奏**天然不一致**，需真机观感确认是否可接受。
+
+#### 2.9.5 检索未能取得官方一手来源、明确标注为不确定的项
+
+以下三项**不作为结论采信**，仅登记：
+
+- `background-image` 的「40KB 体积阈值」说法未找到官方出处（本仓库亦无该用法，无实际影响）。
+- `wx:key` 使用 index 或重复 key 的具体渲染后果，未找到官方逐字说明（本批次未改动任何列表渲染逻辑与 `wx:key` 取值，已脚本核对计数不变）。
+- **医疗类目专属的内容审核规则**（如是否禁止暗示诊疗效果、是否限制用图标表达诊疗状态）**未能在公开文档站定位到条款**。此类规则通常在 `mp.weixin.qq.com` 后台「设置 - 基本设置 - 服务类目」选择医疗相关类目后才可见。**这会直接影响 B5「图标规范」批次的设计边界**（例如能否用图标表示就诊状态），建议在进入 B5 前由有后台权限的人先行查明，不要等到提审被驳回。
+
+#### 2.9.6 本轮复核机制的教训（补充 §2.6）
+
+前三轮（作者自查 + 两个不同模型的独立复审）**全部没有发现 `.lb-btn[disabled]` 失效**，因为三轮用的都是标准 CSS 语义，而这是**平台方对 CSS 的裁剪**，不读官方文档就无法从代码本身推出。
+→ **后续批次的 review 清单必须单列「平台特殊性」一节**，至少覆盖：属性选择器 / 伪类伪元素限制 / 原生组件限制 / `hover-class` 字符串引用 / `label` 绑定白名单 / 独立分包不继承 `app.wxss` / Skyline 差异。
+
 ---
 
 ## 3. DSH UI 确认
@@ -246,7 +299,7 @@ DevTools / 操作验证：
 
 ## 6. 本批状态
 
-- **Copilot 开发与作者代码复核：已完成并提交冻结。**
+- **Copilot 开发与代码复核：已完成并提交冻结。** 共四轮：作者自查 → gpt-6.1-sol（WXML 行为等价性）→ gemini-4-argon（WXSS 层叠与作用域）→ 平台特殊性检索与核实（§2.9）。后两轮各发现 6 处与 1 处本应阻断的缺陷，均已修复。
 - **冻结提交**：见提交本文件的那次 commit（提交后由产品经理回填或以 `git log` 为准）。
 - **下一批（B1）是否可以开始：否。** 须先取得 DSH UI 确认与 Codex 最终 PASS。
 - 写入权在本次提交后交出，Copilot 停止写入本工作树。
