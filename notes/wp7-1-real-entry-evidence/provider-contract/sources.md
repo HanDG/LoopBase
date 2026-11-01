@@ -13,11 +13,12 @@
   available`（**缺少交互审批**，非安全策略硬阻断）；所取均为**公开文档**，
   不涉任何凭据或隐私数据；**未使用浏览器、代理、镜像，也未委派子代理**。
 - 核实结果：原子代理转述与官方正文**逐字一致**，未发现转述错误。
-- **仍为转述、未补证**：S5（服务器域名规则页）、S6（通用错误码页）。
-- **仍然未解决的缺口**：B1（未知结果能否重试同一 code）、B2（watermark 防伪用途）、
-  B3（`40163` 适用性）、B6（隐私协议配置强制性）在已读页面中**仍无正面说明**；
-  B4 仅「额度不足」解决，「权限未开通」专用错误码仍未找到；
-  `getting_started/api_signature`（服务通信二次加密与签名）页**未取**。
+- **仍为转述、未补证**：S5（服务器域名规则页）。
+  S6 的原记录路径本次 DNS/TLS 失败，但已由 **S6b** 现行路径一手补证。
+- **盲区处置（2026-11-01 更新）**：**B2、B3、B6 已解决**（分别由 S10、S6b、S8+S9）；
+  **B1 已重新分类为设计问题并给出解法**（不依赖官方文档，见报告 §5.4）；
+  **B4 再解一项**（隐私未声明 `errno 112`）。
+  **仅剩「账号权限未开通的专用错误码」一项仍无官方依据。**
 
 | # | 现行 URL | 页面/接口 | 2026-11-01 状态 | 引用内容 |
 |---|---|---|---|---|
@@ -27,8 +28,12 @@
 | **S3b** | `/miniprogram/dev/server/API/mp-access-token/api_getstableaccesstoken.html` | `auth.getStableAccessToken`（**新增**） | **200，一手读取** | POST `/cgi-bin/stable_token`、请求体四字段、普通/强制刷新两模式、1 万次/分钟与 50 万次/天、强制刷新 20 次/天且间隔 30 秒、平台提前 5 分钟更新、存储 ≥512 字符、与 getAccessToken 完全隔离、错误码含 40164/43002/45009 |
 | S4 | `/miniprogram/dev/framework/open-ability/getPhoneNumber.html` | 前端 `getPhoneNumber` 开放能力 | **200，一手读取** | 账号条件（非个人主体、已认证、境外主体仅部分地区）、0.03 元/次、免费类目、1000 次体验额度三版共用、**查询节点与扣费节点**、**`errno 1400001` 额度不足**、`phone-number-no-quota-toast`、基础库 2.21.2、code 5 分钟一次性、两种 code 不能混用、**「不保证是实时验证」**、**「用户可自主添加号码」**、**实时验证组件 `getRealtimePhoneNumber` 的存在** |
 | S5 | `/miniprogram/dev/framework/ability/network.html` | 网络 / 服务器域名 | 转述，**未补证** | 仅 https、须 ICP 备案、不支持 IP 与 localhost、不支持父域名、TLS ≥ 1.2、`api.weixin.qq.com` 不可配置为服务器域名 |
-| S6 | `/doc/oplatform/Return_codes/Return_code_descriptions_new.html` | 通用错误码 | 转述，**未补证** | `40163 code been used`（**未**出现在 S1/S2 的专项错误码表，2026-11-01 一手复查确认） |
+| S6 | `/doc/oplatform/Return_codes/Return_code_descriptions_new.html` | 通用错误码 | 转述；**本次访问 DNS/TLS 失败**，已由 S6b 取代 | `40163 code been used` |
 | S7 | `/miniprogram/dev/framework/open-ability/login.html` | 小程序登录（框架页） | **200，一手读取**（页内标注「最后一次编辑于 2026-06-16」） | 登录时序、`session_key` 不得下发到小程序、code 只能使用一次；**S2 现行路径由本页正文链接定位** |
+| **S8** | `/miniprogram/dev/framework/user-privacy/PrivacyAuthorize.html` | 小程序隐私协议开发指南（**新增**） | **200，一手读取** | **「仅有在指引中声明所处理的用户信息，才可以调用……若未声明，对应接口或组件将直接禁用」**、2023-10-17 起无条件强制、官方隐私弹窗「无需开发者适配开发」、`errno 112`、`appid privacy api banned`、错误码 103/104、基础库 2.32.3 起支持 `getPhoneNumber\|agreePrivacyAuthorization` 耦合按钮、低于 2.32.3 不拦截 |
+| **S9** | `/miniprogram/dev/framework/user-privacy/miniprogram-intro.html` | 用户隐私保护指引内容介绍（**新增**） | **200，一手读取** | 隐私类型与接口对照表：**「收集你的手机号」↔ `<button open-type="getPhoneNumber">`、`<button open-type="getRealtimePhoneNumber">`** |
+| **S10** | `/miniprogram/dev/server/getting_started/api_signature.html` | 接口调用加密与签名（**新增**） | **200，一手读取** | 签名 `RSAwithSHA256`/`SM2withSM3`、加密 `AES256_GCM`/`SM4_GCM`、后台「API 安全」配置密钥、AAD 格式 `urlpath\|appid\|timestamp\|sn`、「只有部分 API 支持加解密」 |
+| **S6b** | `/doc/oplatform/developers/errCode/` | 通用错误码（**S6 的现行可访问路径**） | **200，一手读取**（S6 原记录路径本次 DNS/TLS 失败） | `40029 invalid code / 无效的 oauth_code`、`40163 code been used / oauth_code已使用`、`40099 invalid code, this code has consumed.`、`40164`、`41004` 等 |
 
 ### 本次新发现的路径失效
 
