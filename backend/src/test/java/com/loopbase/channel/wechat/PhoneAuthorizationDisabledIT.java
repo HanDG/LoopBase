@@ -33,6 +33,23 @@ class PhoneAuthorizationDisabledIT extends AbstractPostgresIT {
         assertTrue(context.getBeansOfType(WeChatPhoneAuthorization.class).isEmpty());
         verify(local,times(1)).exchange("login","phone");
         assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM identity"));
+        assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM wechat_credential"));
+        assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM member_authorization"));
         assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM member_operation"));
+    }
+    @Test void fakeVerifiedIsRejectedWhenFakeIsDisabled() throws Exception {
+        exec("INSERT INTO tenant(name,business_type,status) VALUES ('测试诊所','CLINIC','ACTIVE')");
+        doReturn(new com.loopbase.kernel.identity.port.MemberPhoneAuthorization.Verified(
+            "wp22-local","test-openid","13800002001",java.time.OffsetDateTime.now(),"FAKE"))
+            .when(local).exchange(anyString(),anyString());
+        var result=rest.postForEntity("/api/member/authorize",Map.of("operationId","fake-source-test-01",
+            "scene","clinic-a","loginCode","login","phoneAuthorizationCode","phone"),JsonNode.class);
+        assertEquals(401,result.getStatusCode().value());
+        verify(local,times(1)).exchange("login","phone");
+        assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM identity"));
+        assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM wechat_credential"));
+        assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM member_authorization"));
+        assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM member_operation"));
+        assertEquals(java.util.List.of("0"),queryStrings("SELECT count(*) FROM session"));
     }
 }

@@ -51,6 +51,16 @@ class WeChatPhoneAuthorizationIT extends AbstractPostgresIT {
             var replay=rest.postForEntity("/api/member/authorize",body,JsonNode.class);
             assertEquals(409,replay.getStatusCode().value());assertEquals("operation_completed_reauthenticate",replay.getBody().path("error").asText());
             assertEquals(1,calls.get());
+            for(var changed:java.util.List.of(
+                    Map.of("operationId","real-adapter-0001","scene","clinic-a","loginCode","other-login","phoneAuthorizationCode","phone"),
+                    Map.of("operationId","real-adapter-0001","scene","clinic-a","loginCode","login","phoneAuthorizationCode","other-phone"))) {
+                var conflict=rest.postForEntity("/api/member/authorize",changed,JsonNode.class);
+                assertEquals(409,conflict.getStatusCode().value());
+                assertEquals("operation_conflict",conflict.getBody().path("error").asText());
+                assertEquals(1,calls.get());
+            }
+            assertEquals(java.util.List.of("1"),queryStrings("SELECT count(*) FROM member_operation"));
+            assertEquals(java.util.List.of("1"),queryStrings("SELECT count(*) FROM session"));
             var reused=rest.postForEntity("/api/member/authorize",Map.of("operationId","real-adapter-0003","scene","clinic-a","loginCode","login","phoneAuthorizationCode","phone"),JsonNode.class);
             assertEquals(409,reused.getStatusCode().value());assertEquals(2,calls.get());
             server.stop(0);

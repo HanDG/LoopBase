@@ -17,6 +17,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WeChatPhoneAuthorizationTest {
     private static final long NOW=1800000000L;
+    @Test void upstreamServerErrorIsSafeAndNotRetried() throws Exception {
+        var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        var calls=new AtomicInteger();
+        server.createContext("/sns/jscode2session",e->{
+            calls.incrementAndGet();
+            byte[] data="SECRET_marker CODE_marker https://malicious.example/".getBytes(StandardCharsets.UTF_8);
+            e.sendResponseHeaders(503,data.length);
+            try(var out=e.getResponseBody()){out.write(data);}
+        });
+        server.start();
+        try {
+            var error=assertThrows(MemberAccessException.class,()->provider(server).exchange("CODE_marker","phone"));
+            assertEquals(503,error.status());assertEquals("authorization_unknown",error.code());
+            assertEquals(1,calls.get());assertNull(error.getCause());
+            for(String marker:java.util.List.of("SECRET_marker","CODE_marker","malicious.example","127.0.0.1"))
+                assertFalse(error.toString().contains(marker));
+        } finally {server.stop(0);}
+    }
     @Test void validatesPairAndCachesTokenWithoutReplayingRejectedPhoneCode() throws Exception {
         var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         var login=new AtomicInteger(); var tokens=new AtomicInteger(); var phones=new AtomicInteger();
