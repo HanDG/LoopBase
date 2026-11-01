@@ -1,0 +1,105 @@
+{
+  "me": {
+    "kind": "TENANT",
+    "roleType": "OWNER",
+    "tenantName": "入口演示甲诊所（城东分院）",
+    "canConfirmLogin": true
+  },
+  "briefingContext": { "allowBriefing": true, "actorId": "1", "tenantId": "1", "role": "OWNER" },
+  "briefing": {
+    "today": "2026-11-01",
+    "generatedAt": "2026-11-01 09:20",
+    "contactsCount": 2,
+    "contacts": [
+      { "id": "11", "name": "林淑芬", "contactDate": "2026-10-28" },
+      { "id": "12", "name": "陈志远", "contactDate": "2026-10-30" }
+    ],
+    "requestsCount": 1,
+    "requests": [
+      { "id": "21", "name": "周慧敏", "remaining": "20", "insufficient": true }
+    ],
+    "allowPoints": true,
+    "bookedAppointmentsCount": 2,
+    "bookedCustomerCount": 2,
+    "bookedAppointments": [
+      { "id": "31", "time": "09:30", "name": "林淑芬", "durationMinutes": 30 },
+      { "id": "32", "time": "11:00", "name": "陈志远（复诊）", "durationMinutes": 45 }
+    ],
+    "changesCount": 1,
+    "attentionText": "近 30 天内直接推荐较多的客户",
+    "attention": [
+      { "id": "41", "name": "周慧敏", "directCount": 3, "indirectCount": 5, "contactText": "最近一次联系 2026-10-20" }
+    ],
+    "coverageText": "统计覆盖 12 位已登记客户。"
+  },
+  "visitSummary": {
+    "appointmentCount": "2",
+    "customerCount": "2",
+    "items": [
+      { "id": "31", "time": "09:30", "patientName": "林淑芬", "durationMinutes": 30 }
+    ]
+  },
+  "exchange": { "openCount": 2 },
+  "ai": {
+    "state": "NOT_REQUESTED",
+    "canGenerate": true,
+    "sourceHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "simulated": true,
+    "message": "模拟环境不调用真实整理。",
+    "generatedAt": "2026-11-01 09:20"
+  },
+  "appointmentContext": { "actorId": "1", "tenantId": "1", "role": "OWNER", "today": "2026-11-01" },
+  "opening": {
+    "configured": true,
+    "durationMinutes": 30,
+    "closedDates": ["2026-11-05"],
+    "weekly": [
+      [{ "start": "09:00", "end": "12:00" }, { "start": "14:00", "end": "18:00" }],
+      [{ "start": "09:00", "end": "12:00" }],
+      [],
+      [{ "start": "09:00", "end": "12:00" }, { "start": "14:00", "end": "18:00" }],
+      [{ "start": "09:00", "end": "12:00" }],
+      [{ "start": "09:30", "end": "12:00" }],
+      []
+    ]
+  },
+  "appointments": {
+    "items": [
+      { "id": "31", "date": "2026-11-01", "time": "09:30", "state": "BOOKED", "durationMinutes": 30, "patientName": "林淑芬", "planId": "7", "reminder": { "state": "WAITING", "noticeState": "ACCEPTED" } },
+      { "id": "32", "date": "2026-11-01", "time": "11:00", "state": "BOOKED", "durationMinutes": 45, "patientName": "陈志远（复诊）", "reminder": { "state": "NOT_SCHEDULED" } },
+      { "id": "33", "date": "2026-10-30", "time": "15:00", "state": "BOOKED", "durationMinutes": 30, "patientName": "周慧敏", "overdue": true }
+    ],
+    "hasMore": true,
+    "nextCursor": "c2"
+  },
+  "affected": { "items": [], "hasMore": false },
+  "appointmentDetail": {
+    "id": "31",
+    "date": "2026-11-01",
+    "time": "09:30",
+    "state": "BOOKED",
+    "durationMinutes": 30,
+    "patientName": "林淑芬",
+    "patientId": "11",
+    "planId": "7",
+    "reminder": { "state": "WAITING", "noticeState": "UNKNOWN" },
+    "notifications": [
+      { "id": "1", "state": "ACCEPTED", "needsContact": false },
+      { "id": "2", "state": "UNKNOWN", "needsContact": true }
+    ],
+    "history": [
+      { "action": "BOOK", "actorRole": "OWNER", "recordedAt": "2026-10-28T10:12:00", "before": { "date": "", "time": "" }, "after": { "date": "2026-11-01", "time": "09:30" }, "form": { "confirmedConsent": false, "note": "客户电话确认" }, "actorId": "1" },
+      { "action": "RESCHEDULE", "actorRole": "FRONTDESK", "recordedAt": "2026-10-30T16:40:00", "before": { "date": "2026-10-31", "time": "10:00" }, "after": { "date": "2026-11-01", "time": "09:30" }, "form": { "confirmedConsent": true, "note": "" }, "actorId": "2" }
+    ],
+    "historyHasMore": true,
+    "nextHistoryId": "9"
+  },
+  "patients": {
+    "patients": [
+      { "id": "11", "name": "林淑芬", "phone": "138****6101" },
+      { "id": "12", "name": "陈志远", "phone": "138****6102" }
+    ],
+    "coverageText": "按姓名或手机号检索已登记客户。"
+  },
+  "patientDetail": { "id": "11", "name": "林淑芬" }
+}

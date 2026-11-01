@@ -1,0 +1,57 @@
+{
+  "sourceCommit": "3ac8173",
+  "artificialOnly": true,
+  "realSdkTested": false,
+  "results": [
+    {
+      "name": "13-page-checks",
+      "command": [
+        "node",
+        "notes/wp7-1-real-entry-evidence/run-page-checks.cjs"
+      ],
+      "executedIn": "Ubuntu-Hermes /mnt/d/Project/LoopBase",
+      "start": "2026-11-02T06:30:43.265507+08:00",
+      "seconds": 8.087,
+      "exitCode": 0,
+      "log": "13-page-checks.log"
+    },
+    {
+      "name": "r2-phone-errors",
+      "command": [
+        "node",
+        "-r",
+        "./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs",
+        "notes/wp7-1-r2-evidence/phone-errors-check.cjs"
+      ],
+      "executedIn": "Ubuntu-Hermes /mnt/d/Project/LoopBase",
+      "start": "2026-11-02T06:30:51.353087+08:00",
+      "seconds": 0.134,
+      "exitCode": 0,
+      "log": "r2-phone-errors.log"
+    },
+    {
+      "name": "appointment-page",
+      "command": [
+        "node",
+        "notes/wp6-1-evidence/appointment-page-check.cjs"
+      ],
+      "executedIn": "Ubuntu-Hermes /mnt/d/Project/LoopBase",
+      "start": "2026-11-02T06:30:51.486787+08:00",
+      "seconds": 0.263,
+      "exitCode": 0,
+      "log": "appointment-page.log"
+    },
+    {
+      "name": "plan-page",
+      "command": [
+        "node",
+        "notes/wp6-2-evidence/plan-page-check.cjs"
+      ],
+      "executedIn": "Ubuntu-Hermes /mnt/d/Project/LoopBase",
+      "start": "2026-11-02T06:30:51.750200+08:00",
+      "seconds": 0.278,
+      "exitCode": 0,
+      "log": "plan-page.log"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+PASS five plan/template writes x network/500/local-clear, actual WXML recovery and original op; successful POST/failed GET only rereads.
+PASS 125 same-token POST boundaries; old 401/403/network cannot mutate new view/token/navigation.
+PASS actual HTTP large plan/step/version strings, delete-middle stable IDs, confirmation cancel, 409 draft, member permissions, scope-only pending and empty-stack navigation.
+PASS plan-linked booking sends server step/version and uncertain committed plan remains recoverable even when plan already has BOOKED.

@@ -3310,3 +3310,12 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 明确执行顺序为B0完成DSH/Codex验收→Copilot独立实施T-POINT并review→DSH确认→Codex测试及非作者最终验收→B1–B5；修订[UI方案v0.5](2026-11-01-miniapp-ui-ux-review.md)，让术语任务的JS/JSON/服务端展示文案例外与样式白名单一致。T-POINT列出PT-01至PT-05验收用例、交付路径和责任，未开始开发或预建空报告。
 - 本次只改三份文档，未修改产品代码、B0历史交接或测试证据，未执行WSL回归、DevTools、截图/真机、真实微信/LLM或部署；不将拉取及文档核对记为B0验收通过，不默认push。
 - 文档核对通过：536个本地链接、v0.5引用、B0/T-POINT状态和前后依赖、PT-01至PT-05唯一用例及所引源码路径均有效，`git diff --check`通过；只提交交接文档、UI方案和进度主记录。
+
+## 2026-11-02 B0三方交付后的独立审核（待补证，不放行下一项）
+- 收到DSH已停止写入的[B0 §3与证据包](miniapp-ui-evidence/B0/handoff.md)，其实际工具为DSH Desktop/deepseek-flash，使用Node合成fixture及开发者工具，覆盖范围内UI确认通过；未把这些画面当Java FAKE后端写操作证明。原DSH材料与43项哈希清单保留，未改写作者历史证据。
+- 按用户“安排合适的大模型和推理”委派独立Sol/high审Standards、Astra/high审Spec。Sol静态通过：四个白名单文件、预约46/工作台19事件节点等价、lb作用域及旧导入链无已证实回归。Astra首轮判定待补证，补证复核因usage limit中断；随后独立Terra/high接续，给最终待补证，未发现可复现产品违例。具体代理身份、结论和边界见[审核记录](miniapp-ui-evidence/B0/codex-evidence/review.md)，产品经理只归档，不代签独立验收。
+- root在已有WSL运行13脚本（含148组件）及R2拒绝模拟，另补预约/计划Page检查，均通过；跨日继续为留完整日志重新执行同范围四组，命令/时间/退出码及日志见[验证结果](miniapp-ui-evidence/B0/codex-evidence/validation-results.json)。这些是Page/模拟证据，非DevTools真实保存，也未重跑997项后端全量。
+- 从3ac8173创建隔离开发者工具副本，79文件manifest、除config外78文件字节比对通过；仅FAKE配置/独立storage及本地项目设置覆盖。DevTools2.02.2609231 RC、SDK3.17.5实际连接既有FAKE后端，完成老板工作台与员工预约入口/选客户/表单、390及320x568基本画面。未提交业务写入或重置专用DB。恢复现场后取消点击未观察到跳转，UIA树不可用，尚未定位，不误判产品缺陷或记取消通过；[实操边界](miniapp-ui-evidence/B0/codex-evidence/README.md)。
+- 门禁：B0仍待客户预约各视图、完整写入及错误保留/取消/返回/重复操作、320长文本、同FAKE数据旧页迁移前后对照，以及补充画面的DSH确认。DSH“327更窄”不成立，327比320宽7像素；对比度与64rpx触控建议非仓库硬门槛，单独列为改善项。
+- 同步UI方案、三方交接和B0记录；下一项先在现有FAKE环境补验并定向独立复核，不开发T-POINT/B1、不新增环境、不调用真实微信/手机号/LLM、不真机/上传/部署、不默认push。
+- 归档自检：572个本地链接、DSH原43项SHA及冻结副本78项非配置源文件哈希通过，四组正式命令退出0。Codex七张截图按实际JPEG格式命名，文件字节未变，另存21项SHA；B0目录增加局部`.gitattributes`只为保留两份证据包字节，防止跨平台换行转换破坏校验。产品、后端及脚本无变更。

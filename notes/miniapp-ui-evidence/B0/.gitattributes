@@ -1,0 +1,3 @@
+# Preserve captured bytes so SHA-256 evidence checks survive cross-platform checkout.
+dsh-evidence/** -text
+codex-evidence/** -text

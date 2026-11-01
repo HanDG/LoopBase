@@ -1,0 +1,35 @@
+# B0 UI 确认测量记录（DSH）
+
+生成时间：2026-11-01
+工具：DSH Desktop / DeepSeek Harness；微信开发者工具 liteMode 模拟器 + MCP 实控
+
+## 1. 设备与视口（wx.getSystemInfoSync 实测）
+iPhone 14/15 Pro Max  screen 430x932  window 430x834  dpr 3
+iPhone 12/13 (Pro)    screen 390x844  window 390x753  dpr 3
+HUAWEI Pura X外       screen 327x327  window 327x279  dpr 3  safeArea.top 0
+基础库 SDKVersion 3.17.6（三台一致）
+
+## 2. 几何（327 视口，automation_element_action size 实测）
+.lb-page  width 327.00  height 1037.69
+.lb-card  width 307.00  height 392.22
+推导：327/750*24rpx = 10.46px；327 - 2*10.46 = 306.1（取整 307）
+结论：卡片完整落在页面内，无横向溢出
+
+## 3. 断点
+327 < 340，故 @media (max-width:340px) 生效：.lb-actions 按钮改为各占一行；.lb-toolbar 可换行（实测单行仍放得下）
+390/430 > 340，故仅 .lb-actions 并排、工具栏单行
+三台均 < 520，故 workbench 头部纵向堆叠
+
+## 4. 对比度（WCAG 相对亮度公式，脚本计算）
+#62756f on #ffffff = 4.89
+#62756f on #f3f6f4 = 4.50
+#62756f on #eef5ef = 4.41  低于普通文字 4.5:1
+#62756f on #eef0ef = 4.27  低于普通文字 4.5:1
+建议值 #5b6b64：on #eef5ef = 5.08；on #eef0ef = 4.92；on #f3f6f4 = 5.17
+参考通过项：#ffffff on #256957 = 6.49；#256957 on #eef5ef = 5.85；
+          #a43c30 on #fff0eb = 5.79；#8a5e1e on #fff5df = 5.24
+
+## 5. rpx -> px（按视口宽度/750）
+64rpx = 33.3px @390 / 36.7px @430
+84rpx = 43.7px @390 / 48.2px @430
+24rpx = 12.5px @390 / 13.8px @430

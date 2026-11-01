@@ -1,0 +1,1 @@
+PASS simulated quota/privacy denial codes: no login, backend request, repeat callback or manual phone fallback; real SDK behavior not tested.

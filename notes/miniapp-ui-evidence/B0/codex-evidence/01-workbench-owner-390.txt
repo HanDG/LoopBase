@@ -1,0 +1,184 @@
+Window: "LoopBase-B0-Codex-local", App: 微信开发者工具.exe.
+	0 窗格 LoopBase-B0-Codex-local Secondary Actions: Raise
+		1 文档 Value: file:///C:/Program%20Files%20(x86)/Tencent/%E5%BE%AE%E4%BF%A1web%E5%BC%80%E5%8F%91%E8%80%85%E5%B7%A5%E5%85%B7/resources/app.asar/html/electron-project.html?projectpath=C%3A%2FUsers%2FHanDianGuang%2FAppData%2FLocal%2FTemp%2Floopbase-b0-codex-j_64wdpy&projectname=LoopBase-B0-Codex-local&projectid=&theme=dark&skeletonPath=C%3A%5CUsers%5CHanDianGuang%5CAppData%5CLocal%5C%E5%BE%AE%E4%BF%A1%E5%BC%80%E5%8F%91%E8%80%85%E5%B7%A5%E5%85%B7%5CUser%20Data%5C2ca4252ffa87560ea1fd48b913e45179%5CWeappCache%5CskeletonCache%5C9d288f4d4fb62cf6c25c822e910faa46%2Fpageskeleton.html&appid=wx4308a13db1c7025b&isTemp=1&windowMode=fullMode&compileType=weapp&openSource=cli&frame=0&devid=s3&runtimeid=2&devtype=miniprogram&proxyPort=33001&userDataPath=C%3A%255CUsers%255CHanDianGuang%255CAppData%255CLocal%255C%25E5%25BE%25AE%25E4%25BF%25A1%25E5%25BC%2580%25E5%258F%2591%25E8%2580%2585%25E5%25B7%25A5%25E5%2585%25B7%255CUser%2520Data%255C2ca4252ffa87560ea1fd48b913e45179&appVersion=2.02.2609231&appVersionType=1 ID: 207643936
+			31 文本 微信开发者工具
+			32 文本 项目
+			33 文本 编辑
+			34 文本 工具
+			35 文本 界面
+			36 文本 ...
+			10 文本 2.02.2609231 RC
+			11 文本 小程序模式
+			12 文本 
+			13 文本 预览
+			14 文本 真机调试
+			15 文本 上传
+			37 未加标签的图片 要获取缺失的图片说明，请打开上下文菜单。
+			16 链接
+			17 链接
+			18 链接
+			19 文本 普通编译
+			20 文本 
+			21 文本 20
+			22 文本 :
+			23 文本 40
+			229 链接 ID: autotest-simulator-navigate-home
+			227 链接 ID: simulator-navigationbar-right
+			228 链接 ID: simulator-navigationbar-right-exit
+			225 窗格
+				226 文档 Webview: pages/workbench/workbench Value: http://127.0.0.1:37372/__pageframe__/pages/workbench/workbench
+					230 文本 入口演示甲诊所
+					231 文本 老板
+					232 按钮 返回商户选择
+					233 按钮 兑换申请待办
+					234 文本 事实摘要 · 2026-11-01
+					235 文本 仅依据已登记事实，不代表已联系、已兑现或已到诊。
+					236 文本 更新于 2026-11-01 20:40:08.856173+08
+					237 文本 到期联系 0 位
+					238 文本 当前没有到期联系约定。
+					239 按钮 查看全部联系约定
+					240 文本 待处理申请 0 笔
+					241 文本 当前没有待处理申请。
+					242 按钮 查看原申请
+					243 按钮 查看 Point 概况
+					244 文本 铃铛、简报与通知对应同一笔申请；阅读不表示处理。
+					245 文本 当天来诊
+					246 文本 待来诊 0 笔 · 0 位客户
+					247 按钮 诊所预约
+					248 按钮 查看今日改约与取消 0 条
+					249 文本 可考虑保持联络
+					250 文本 从已登记关系看，可考虑保持联络。
+					251 按钮 推荐统计与来源
+					252 文本 仅依据本诊所系统已有记录；未知推荐日期只计累计。历史奖励与兑现未必全量补录，未登记不等于未发生；不含消费或收入数据。
+					253 文本 整理与建议
+					254 组
+						255 文本 尚未启用真实数据整理，以下为已登记记录。
+					256 文本 常用操作
+					257 按钮 公共来诊模板
+					258 文本 客户资料与推荐登记
+					259 按钮 登记客户
+					260 按钮 查找客户
+					261 按钮 员工管理
+					262 按钮 Point 查看权限
+					263 按钮 简报查看权限
+					264 按钮 通知情况
+					265 按钮 我的账号
+			266 窗格
+				267 文档 小程序渲染层 Value: http://127.0.0.1:37372/__pageframe__/instanceframe.html
+			25 组
+				46 组 ID: appservice
+					47 窗格
+						84 文档 小程序逻辑层 Value: http://127.0.0.1:37372/appservice/s3/_sessionId/simulator-app-session-s3/mainframe?load
+							85 窗格
+								89 文档 小程序逻辑层 Value: http://127.0.0.1:37372/appservice/instanceframe?s=1793536749142&autoload#id_1
+							91 窗格
+								109 文档 Value: http://127.0.0.1:37372/appservice/appContext?contextName=app&id=ifr-1_2#id_1
+							92 窗格
+								110 文档 Value: http://127.0.0.1:37372/appservice/app_xrframe_renderContext?contextName=app_xrframe_render&id=ifr-1_3&empty=true#id_1
+							111 窗格
+								112 文档 Value: http://127.0.0.1:37372/appservice/app_sub_debugContext?contextName=app_sub_debug&id=ifr-1_4&empty=true#id_1
+							118 窗格
+								119 文档 小程序逻辑层 Value: http://127.0.0.1:37372/appservice/instanceframe?s=1793536749142#id_2
+			53 链接 ID: simulator-navigationbar-right
+			54 链接 ID: simulator-navigationbar-right-exit
+			26 文本 iPhone 12/13 (Pro) 71% 16
+			27 文本 
+			28 文本 页面路径
+			29 文本 pages/workbench/workbench
+			55 链接 复制
+			30 组 ID: editor-root
+			59 窗格
+				63 文档 Value: devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@d2d27ce0ec51a3e5b5d20a0c4c6458456140ad50/&can_dock=&toolbarColor=rgba(223,223,223,1)&textColor=rgba(0,0,0,1)&experiments=true
+					64 组
+						65 按钮 Select an element in the page to inspect it
+						66 选项卡 Panels
+							67 选项卡项目 (selectable) Wxml ID: tab-wxml
+							68 选项卡项目 (selectable) Console ID: tab-console
+							69 选项卡项目 (selectable) Sources ID: tab-sources
+							70 选项卡项目 (selectable) Network ID: tab-network
+							71 选项卡项目 (selectable) Performance ID: tab-timeline
+							72 选项卡项目 (selectable) Memory ID: tab-heap_profiler
+							73 选项卡项目 (selectable) AppData ID: tab-app-data
+							74 选项卡项目 (selectable) Storage ID: tab-storage
+							75 选项卡项目 (selectable) Security ID: tab-security
+							76 选项卡项目 (selectable) Sensor ID: tab-sensor
+							86 选项卡项目 (selectable) Mock ID: tab-chrome-extension\://hooihiedjojheefpfmlpcgpdjmljnehhMock
+						88 菜单项 More tabs
+						77 按钮 Settings
+						78 菜单项 Customize and control DevTools
+						148 选项卡面板 Console panel
+							149 按钮 Show console sidebar
+							150 按钮 Clear console
+							151 按钮 JavaScript context: top
+							152 按钮 Create live expression
+							153 菜单项 Log level: Default levels
+								154 文本 Default levels
+							155 按钮 Console settings
+							156 组
+								157 组
+									158 链接 WAServiceMainContext…t=wechat&v=3.17.5:1
+										159 文本 WAServiceMainContext
+										160 文本 …
+										161 文本 t=wechat&v=3.17.5:1
+									162 文本 
+									163 文本 [system]
+									164 文本 
+									165 文本 WeChatLib: 3.17.5 (2026.10.26 13:43:01)
+								166 组
+									167 链接 WAServiceMainContext…t=wechat&v=3.17.5:1
+										168 文本 WAServiceMainContext
+										169 文本 …
+										170 文本 t=wechat&v=3.17.5:1
+									171 文本 
+									172 文本 [system]
+									173 文本 
+									174 文本 Subpackages: N/A
+								175 组
+									176 链接 WAServiceMainContext…t=wechat&v=3.17.5:1
+										177 文本 WAServiceMainContext
+										178 文本 …
+										179 文本 t=wechat&v=3.17.5:1
+									180 文本 
+									181 文本 [system]
+									182 文本 
+									183 文本 LazyCodeLoading: false
+								184 组
+									185 文本 The resource
+									186 链接 http://127.0.0.1:37372/__dev__/WAAutoService.js?t=wechat&v=3.17.5
+									187 文本 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+								188 组
+									189 文本 The resource
+									190 链接 http://127.0.0.1:37372/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5
+									191 文本 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+								202 组
+									203 组
+										204 文本 Sun Nov 01 2026 20:39:26 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查
+								205 树项目 (selectable) Warning WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。
+									206 组
+										207 链接 WAServiceMainContext…t=wechat&v=3.17.5:1
+											208 文本 WAServiceMainContext
+											209 文本 …
+											210 文本 t=wechat&v=3.17.5:1
+										211 文本 
+										212 文本 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。
+								268 树项目 (selectable) Warning WAWorker.js:1 [worker] reportRealtimeAction:fail not support
+									269 组
+										270 链接 WAWorker.js:1
+										271 文本 
+										272 文本 [worker] reportRealtimeAction:fail not support
+							192 组
+								193 编辑 (settable, string) Console prompt
+								194 组
+									196 文本 ​
+		2 窗格 (disabled)
+		3 窗格
+			4 窗格
+				5 窗格
+					6 窗格
+						7 窗格
+							8 窗格
+							9 窗格
+
+Document text: ```
+top         Default levels          WAServiceMainContext…t=wechat&v=3.17.5:1 [system] WeChatLib: 3.17.5 (2026.10.26 13:43:01)  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] Subpackages: N/A  WAServiceMainContext…t=wechat&v=3.17.5:1 [system] LazyCodeLoading: false   The resource http://127.0.0.1:37372/__dev__/WAAutoService.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.   The resource http://127.0.0.1:37372/__dev__/WAServiceMainContext.js?t=wechat&v=3.17.5 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.  Sun Nov 01 2026 20:39:26 GMT+0800 (中国标准时间) 配置中关闭合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书检查       WAServiceMainContext…t=wechat&v=3.17.5:1 工具未校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书。      WAWorker.js:1 [worker] reportRealtimeAction:fail not support           ​
+```
