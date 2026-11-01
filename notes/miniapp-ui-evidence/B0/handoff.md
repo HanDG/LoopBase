@@ -17,7 +17,7 @@
 
 | 文件 | 操作 | 说明 |
 |---|---|---|
-| `miniapp/app.wxss` | 新增 | 共用样式基座，57 条选择器 |
+| `miniapp/app.wxss` | 新增 | 共用样式基座，60 条选择器 |
 | `miniapp/pages/workbench/workbench.wxml` | 改 | 迁移到 `lb-` 类 |
 | `miniapp/pages/workbench/workbench.wxss` | 改 | 由 100 行缩为本页专有布局 |
 | `miniapp/pages/appointments/appointments.wxml` | 改 | 迁移到 `lb-` 类 |
@@ -30,7 +30,7 @@
 
 ### 1.2 `app.wxss` 的作用范围自证
 
-- 57 条选择器**全部包含 `.lb-` 类**（脚本核对，0 例外）。
+- 60 条选择器**全部包含 `.lb-` 类**（脚本核对，0 例外；§2.5 修复后由 57 增至 60）。
 - **无**任何全局 `page` / `button` / `text` / `input` / `textarea` / `label` / `view` 元素规则。
 - `::after` 边框清除只出现在 `.lb-btn::after`、`.lb-tab::after`、`.lb-rowbtn::after` 三处，**没有全局 button 例外**。
 - 未全局定义 `.card` / `.hint` / `.title` 等旧页面在用的类名。
@@ -84,9 +84,19 @@
 
 ## 2. Copilot 代码 review
 
-**审查人即本批作者，属「作者代码复核」，不是独立验收。**
+本批共做了三轮复核，**第一轮是作者自查，第二、三轮由不同模型的独立子代理执行**，必须分开记账：
 
-### 2.1 已实际执行的自查
+| 轮次 | 审查人 | 模型 | 是否参与本批编码 | 结论 |
+|---|---|---|---|---|
+| 1 | 本批作者（同一会话） | Claude Opus 5 | 是 | 通过（**事后证明有漏项**） |
+| 2 | 独立子代理（WXML 行为等价性） | gpt-6.1-sol | 否 | 通过，0 必须修复项 |
+| 3 | 独立子代理（WXSS 层叠与作用域） | gemini-4-argon | 否 | **需修复，5 个必须修复项** |
+
+第 2、3 轮由 Copilot CLI 调度，在独立上下文中执行，未参与本批代码编写，被明确要求「独立验证作者论证而非采信」。
+但三轮**都属 Copilot 侧复核**，均不能代替 DSH 的 UI 确认与 Codex 的非作者最终审核。
+
+### 2.1 第一轮：作者自查（已实际执行）
+
 
 | # | 检查 | 方式 | 结果 |
 |---|---|---|---|
@@ -106,7 +116,7 @@
 | 14 | `lb-` 泄漏到其他页面 | 全仓 `grep -l 'lb-'` | 仅 4 个在范围内的文件 |
 | 15 | 既有回归脚本 | `node notes/wp7-1-real-entry-evidence/run-page-checks.cjs` | **13 个脚本全部通过，148 项组件归属/恢复检查 PASS** |
 
-### 2.2 发现并在本批修复的问题
+### 2.2 第一轮自查发现并修复的问题
 
 1. `workbench.wxml` 的 `class="brief-section error"` 中，`.error` 在 `workbench.wxss` 与导入链中**均无定义**（工作台不导入 member 链），错误提示此前没有任何错误样式 → 改为 `.lb-notice.lb-notice-error`。
 2. 预约列表行原有 `class="card appointment-row"`，`.appointment-row` 全仓无定义（死类名）→ 改为 `.lb-row.lb-row-tap`。
@@ -114,7 +124,63 @@
 4. 用 `<button>` 承载整行时会带微信原生 `::after` 边框与默认底色 → 新增 `.lb-rowbtn` 专门中和，**不使用全局 button 规则**。
 5. `appointments.wxml` 根节点去掉 `member-page` 后，页面底色改由 `.lb-page` 提供。之所以必须去掉：`member.wxss` 经导入链属页面级样式，层叠顺序在 `app.wxss` 之后，同特异性下会压过 `.lb-page`。
 
-### 2.3 静态核对（待 DSH / Codex 验证，不自签通过）
+### 2.3 第二轮：WXML 行为等价性独立复审（gpt-6.1-sol，非本批作者）
+
+**结论：通过，必须修复项 0。**
+
+该轮实际读取了改动前后两版 WXML 与对应 `.js`，并模拟了事件处理：
+
+- **核实了本批最大的一处风险**：所有读取 dataset 的处理器一律使用 `e.currentTarget.dataset`，**没有任何一处使用 `e.target.dataset`**。因此本批在可点击节点内部新增 `.lb-row-body` / `.lb-chevron` 子节点，不会出现「点中子节点导致 dataset 为空」的故障。该轮还模拟了 `target.dataset` 为空的点击，客户选择、预约打开、简报跳转、表单处理均正常。
+- 9 条不变条件逐条核对无问题：无 JS/JSON/后端改动；事件与 `data-*` 同节点签名完全一致；工作台 4 条、预约页 4 条原有条件链相邻关系未破坏，新增的空列表 `wx:if/wx:else` 也相邻且未截断原链；循环属性与嵌套作用域不变；`disabled` 与权限条件原样保留；辅助属性保留；业务文案未删改；无新增功能/请求/tab/跳转/timer；表单绑定完全一致。
+- 对 §1.6 的 3 处结构调整独立判定**均等价**。
+- **纠正了作者的一处潜在误解**：微信官方文档未把 `picker` 列为 `<label>` 可绑定控件，因此原版「来诊日期」标签本就不能通过点标签打开 picker；本批把标签文字包进 `<text>` 没有改变这一点。checkbox 仍是其 label 内唯一可绑定控件，点文字仍可联动勾选。
+
+该轮未执行真机或开发者工具交互测试，不含 WXSS 视觉审查。
+
+### 2.4 第三轮：WXSS 层叠与作用域独立复审（gemini-4-argon，非本批作者）
+
+**结论：需修复，必须修复项 5。作者已全部修复（见 §2.5）。**
+
+该轮独立验证了作者的安全性论证，4 项前提**核实属实**：
+`app.wxss` 确实无需在 `app.json` 注册；全仓（含 `.js` 动态拼接与 `{{ }}` 三元字符串）确实只有 4 个文件出现 `lb-`；`app.wxss` 确实无裸元素选择器、无全局 `button::after`、无通配符、无独立属性选择器；确实没有 `.lb-xxx view` 这类作用域内元素选择器。
+另核实：根节点 `.member-page` 的 5 项属性已被 `.lb-ui` + `.lb-page` 完整等价替代（含 `box-sizing: border-box`，不会撑出横向滚动）；两页全部 50 个 `<button>`、4 个 `<input>`、1 个 `<textarea>`、6 个 `<picker>` 均已拿到对应 `lb-` 类，**无类名遗漏**；所有 `var(--lb-*)` 所在元素都在 `.lb-ui` 后代内，自定义属性可正常继承；`workbench.wxss` 删掉的 14 个旧类在模板中已全部替换、0 残留，且全仓 8 处 `@import` 均不引用它；两页死类名 0 个。
+
+**但找出了 6 个作者自查漏掉的真实缺陷**，其中 5 个被判为阻塞：
+
+| # | 缺陷 | 根因 | 可见后果 |
+|---|---|---|---|
+| 1 | `.lb-rowbtn { border: none }` 位于 `.lb-row` 之后，同特异性后者胜，`border` 简写把 `.lb-row` 的 `border-bottom` 一并清除 | CSS 简写重置四边 | 三处可点击列表（工作台「到期联系」、预约「选择客户」「受影响预约」）行间分隔线全部消失 |
+| 2 | `.lb-rowbtn` 未写 `margin` / `width` | **特异性只在同属性冲突时生效**；`.lb-row`/`.lb-rowbtn` 都没声明 margin，于是 `member.wxss` 的 `button{margin-top:18rpx}` 照常命中 | 预约页每条可点击列表行顶部多出 18rpx 空白 |
+| 3 | 开放时段行由 `.row` 改为 `.lb-row` 后，丢失 `appointments.wxss` 的 `.row picker{flex:1;min-width:0}` 与 `.row button{flex:none}` | 旧规则是后代元素选择器，依赖 `.row` 这个类名 | 两个时间选择器塌缩成内容宽度；「移除」按钮带 `.lb-btn` 的 16rpx 上边距，在 `align-items:center` 行中垂直错位 |
+| 4 | `.lb-input` / `.lb-textarea` 未声明 `margin` | 被链上 `input{margin-top:10rpx}`、`textarea{margin:18rpx 0}` 穿透 | 同一表单中 `<input>` 与 `<view class="lb-picker">` 和标签的间距不一致 |
+| 5 | `.lb-title` / `.lb-section` / `.lb-body` / `.lb-toolbar-title` / `.lb-meta` 未声明 `margin`（或只写了 `margin-top`） | 被 `notices.wxss` 的 `text{margin-bottom:10rpx}` 穿透 | 预约页顶部工具栏标题、时段行「至」字在居中 flex 行中向上偏移；两试点页同名类行距不一致 |
+| 6 | 作者把 `workbench.wxss` 的媒体查询断点从原 `520px` 误改为 `340px` | 340px 在 375px / 390px 主流机型上根本不触发 | 工作台头部不再纵向堆叠，老板视角下商户名可用宽度仅剩约 282rpx（约 7 个汉字）即被截断 |
+
+另提出一条非阻塞附注：`.lb-row:last-child{border-bottom:none}` 在「列表后面紧跟按钮」的 5 处结构中不会命中，最后一行会多出一条悬空分隔线。
+
+### 2.5 针对第三轮的修复（已完成）
+
+| 对应缺陷 | 修复 |
+|---|---|
+| 1 + 附注 | 行分隔改为相邻兄弟选择器：`.lb-row + .lb-row{border-top}`、`.lb-board-row + .lb-board-row{border-top}`，删去 `border-bottom` 与 `:last-child`。特异性 0,2,0 高于 `.lb-rowbtn`，**同时**让分隔线与「后面跟不跟按钮」无关，一并消除附注问题 |
+| 2 | `.lb-rowbtn` 补 `box-sizing:border-box; width:100%; margin:0;`，并移除不再需要的 `border:none`（原生按钮边框本就由 `.lb-rowbtn::after` 处理） |
+| 3 | 新增 `.lb-inline`（横向控件组，不画分隔线）及 `.lb-inline .lb-picker{flex:1;min-width:0;margin:0}`、`.lb-inline .lb-btn{flex:none;margin-top:0}`；`appointments.wxml` 的时段行由 `.lb-row` 改为 `.lb-inline`。语义上它本就是控件组而非列表行 |
+| 4 | `.lb-input,.lb-picker` 补 `height:auto; margin:0;`；`.lb-textarea` 补 `margin:0;`；`.lb-field-label` 改用 margin 简写 |
+| 5 | `.lb-display/.lb-title/.lb-section/.lb-body/.lb-toolbar-title/.lb-empty/.lb-value` 补 `margin:0`；`.lb-meta` 改为简写 `margin: var(--lb-s1) 0 0`；`.lb-unit` 补 `display:inline-block` 与 margin 简写（为后续批次在导入 `notices.wxss` 的页面上预防同类穿透）；`.lb-card/.lb-board/.lb-notice` 统一改用 margin 简写 |
+| 6 | `workbench.wxss` 断点改回 `@media (max-width: 520px)`，恢复改写前「手机视口一律纵向堆叠」的行为 |
+
+修复后 `app.wxss` 选择器 57 → **60 条，仍全部包含 `.lb-` 类**，`::after` 仍只限 `.lb-btn` / `.lb-tab` / `.lb-rowbtn`。
+修复后重跑 §2.1 全部自查项：类覆盖 0 未定义、可见文本丢失 0、事件与 `data-*` 逐节点签名 0 差异、辅助属性与循环计数不变、`git diff --check` 干净、13 个既有脚本与 148 项组件检查**仍全部通过**；`appointments.wxss` 与 `app.json` 改动行数仍为 **0**。
+
+### 2.6 本轮复核机制本身的教训（供后续批次采用）
+
+作者自查写了 15 项检查**全部通过**，却完全没发现上述 6 个缺陷。原因是自查项集中在「结构与行为是否等价」（文本比对、节点签名、计数），**对「样式实际层叠结果」几乎没有检查手段**——而这恰恰是一次纯样式迁移的主要风险面。
+B1 起应把以下三类检查固化为必做项，并继续使用不同模型的独立复审：
+1. 每个新类是否显式声明了 `margin` / `padding` / `height` 等**会被导入链上元素选择器穿透的属性**（特异性不保护未声明的属性）。
+2. 使用 CSS **简写属性**（`border`、`margin`、`background`、`padding`）时，是否无意重置了同特异性下先声明的分量。
+3. 把旧类名换成新类名时，是否连带失效了**依赖旧类名的后代选择器**（如 `.row picker`、`.toolbar .title`、`.tabs button`）。
+
+### 2.7 静态核对（待 DSH / Codex 验证，不自签通过）
 
 以下按 §6.4 UI-01~UI-07 逐项说明「本批做了什么」，**结论一律为静态核对，未在真实渲染环境确认**：
 
@@ -122,11 +188,11 @@
 - **UI-02 层级/留白**：间距统一到 8 的倍数 6 级；预约列表由每条一张卡改为单面板内分隔行；工作台「当天来诊」用浅主色底强调。静态核对，待验证。
 - **UI-03 提示权重**：见 §1.3。静态核对，待验证。
 - **UI-04 状态可读**：见 §1.4，颜色仅辅助。静态核对，待验证。
-- **UI-05 共用样式不影响未迁移页**：见 §1.5 与 §2.1 #14。**选择器层面可静态证明**，但实际渲染仍待验证，重点看 `visit-plans`。
+- **UI-05 共用样式不影响未迁移页**：见 §1.5 与 §2.1 #14，并经 §2.4 独立复审以全仓扫描（含 .js 动态拼接）复核属实。**选择器层面可静态证明**，但实际渲染仍待验证，重点看 `visit-plans`。
 - **UI-06 按钮层级**：每个卡片内至多一个 `.lb-btn-primary`；次级为 `.lb-btn`；「我的」降为 `.lb-btn-ghost`；危险操作用 `.lb-btn-danger` 文字色。静态核对，待验证。
 - **UI-07 表单**：标签用 `.lb-field-label`，控件用 `.lb-input` / `.lb-picker` / `.lb-textarea`，`<label>` 仍包裹 `<checkbox>`（点标签可勾选未变）。静态核对，待验证。
 
-### 2.4 未执行项（无条件，不代签）
+### 2.8 未执行项（无条件，不代签）
 
 - **未执行**：微信开发者工具编译、真机/模拟器实际渲染、截图。本机**无微信开发者工具、无 Docker、无 WSL**，按规则不安装新环境。
 - **未执行**：窄屏（≤340px）、长文本、折行的实际观感确认。代码中已写 `@media (max-width: 340px)` 与 `overflow-wrap:anywhere`，但**未见实际画面**。

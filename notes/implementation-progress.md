@@ -3284,3 +3284,12 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 作者代码复核 15 项自查全部通过：类引用/定义 0 未定义，可见文本丢失 0、新增 0，事件与 data-* 逐节点签名 0 差异（appointments 46 节点、workbench 19 节点），aria-label/disabled/wx:for/wx:key 计数不变，`git diff --check` 干净；`node notes/wp7-1-real-entry-evidence/run-page-checks.cjs` 13 个脚本与 148 项组件检查全部通过。修复了 `.error`、`.appointment-row` 两处原有死类名。
 - 未执行：微信开发者工具编译、真机/模拟器渲染、截图、窄屏与五类状态实际观感——本机无 DevTools/Docker/WSL，按规则不安装新环境。所有视觉项在[B0 交接记录](miniapp-ui-evidence/B0/handoff.md)中一律记为「静态核对，待 DSH/Codex 验证」，不自签视觉或最终验收通过；本次不 push。
 - 提交后 Copilot 停止写入，交 DSH 做 UI 确认；B1 在取得 DSH 确认与 Codex 最终 PASS 前不开始。遗留 D-G0-17（P0，member.js 按钮归属校验时序）与本批无关且未触碰。
+
+## 2026-11-01 小程序 UI B0 补做独立代码复审：发现并修复 6 处样式层叠缺陷
+- 应要求补做了作者自查之外的独立复审：由 Copilot CLI 调度两个**不同模型**的子代理在独立上下文中执行，均未参与本批编码，并被要求独立验证而非采信作者论证。范围拆分为 WXML 行为等价性（gpt-6.1-sol）与 WXSS 层叠作用域（gemini-4-argon）。三轮复核（作者自查 + 两轮独立）均属 Copilot 侧，不能代替 DSH 的 UI 确认与 Codex 的非作者最终审核。
+- WXML 轮结论通过、0 必须修复项。关键是核实了所有事件处理器一律读 `e.currentTarget.dataset` 而非 `e.target.dataset`，因此本批在可点击节点内新增 `.lb-row-body`/`.lb-chevron` 子节点不会导致点中子节点时 dataset 为空；并纠正作者一处误解：微信未把 picker 列为 label 可绑定控件，原版日期标签本就不能点标签打开 picker。
+- WXSS 轮结论需修复、找出 6 处作者自查漏掉的真实缺陷：`.lb-rowbtn` 的 `border` 简写清除了 `.lb-row` 的分隔线；`.lb-rowbtn` 未写 margin 被 `member.wxss` 的 `button{margin-top:18rpx}` 命中；开放时段行由 `.row` 改 `.lb-row` 后丢失 `.row picker{flex:1}` 致时间选择器塌缩；`.lb-input`/`.lb-textarea` 未写 margin 被链上旧规则穿透；排版类未写 margin 被 `notices.wxss` 的 `text{margin-bottom:10rpx}` 穿透致工具栏标题垂直偏移；`workbench.wxss` 断点被误从 520px 改为 340px，375/390px 主流机型不再换行、商户名仅剩约 7 个汉字即截断。
+- 6 项全部修复：行分隔改用相邻兄弟选择器 `.lb-row + .lb-row{border-top}`（一并消除「列表后跟按钮时末行悬空分隔线」的附注问题）；`.lb-rowbtn` 补 `box-sizing/width/margin`；新增 `.lb-inline` 横向控件组并在时段行改用；表单与排版类统一显式声明 margin 简写；断点改回 520px。`app.wxss` 选择器 57→60，仍全部含 `.lb-` 类，`::after` 仍只限三处。
+- 修复后重跑全部自查：类覆盖 0 未定义、可见文本丢失 0、事件与 data-* 逐节点签名 0 差异、辅助属性与循环计数不变、`git diff --check` 干净、13 个既有脚本与 148 项组件检查仍全部通过；`appointments.wxss` 与 `app.json` 改动行数仍为 0，`lb-` 仍只出现在 4 个范围内文件。
+- 教训已写入交接记录 §2.6：作者自查 15 项全过却漏掉全部 6 个缺陷，因其集中在结构/行为等价而缺少「样式实际层叠结果」的检查手段。B1 起把「新类是否显式声明会被元素选择器穿透的属性」「CSS 简写是否无意重置先声明分量」「换类名是否连带失效依赖旧类名的后代选择器」三项固化为必做，并继续使用不同模型独立复审。
+- 视觉项结论不变，仍一律为「静态核对，待 DSH/Codex 验证」；本次不 push。
