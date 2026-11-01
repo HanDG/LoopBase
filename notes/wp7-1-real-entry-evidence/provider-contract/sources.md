@@ -102,3 +102,23 @@ OpenApiDoc 的服务端手机号接口、network.html），**不含任何取令�
 **2026-11-01 更新**：上方第二次订正表中标「200，一手读取」的条目，
 已由本机直接访问官方页核实，复审者比对时应以该表的**现行 URL** 为准，
 不要使用本页下方历史表中的旧路径（其中 S2 的旧路径已 404）。
+
+## 2026-11-01 第三次补充：代码核对（非文档来源）
+
+G0 报告 §5.14 一节的证据**不来自官方文档，而来自本仓库自身的代码**。
+之所以单列，是因为此前几轮里有若干「关于代码」的断言
+（前端是否只写 `fail` 分支、是否会沿用旧 `operationId`、是否在弹窗期间跳转等）
+是由交接文档**转述**而来，未经读码确认。本轮逐条核对后，
+改正了 1 条写错的结论、确认了 6 条、并发现 1 条新风险。
+
+| 代号 | 文件 | 用途 |
+|---|---|---|
+| **C1** | `miniapp/utils/request.js` | 请求封装的失败归一化形态（`statusCode === 0` 为结果未知） |
+| **C2** | `miniapp/pages/member/member.js` | `_begin()` / `_failed()` / `beginPhoneAuthorization()` / `authorizePhone()` / `_api()` |
+| **C3** | `miniapp/pages/member/member.wxml` | 授权入口的合规判定（D-G0-15 / P10） |
+| **C4** | `backend/.../WeChatMiniappSessionExchange.java` | 可空 `errcode` 的既有正确范本 |
+| **C5** | `backend/.../MemberEntryService.java` | `enter()` 的三条承重不变量 |
+| **C6** | `backend/.../MemberAccessIT.java` | 已守护上述不变量的既有集成测试 |
+
+**这些是只读核对，本轮未修改任何代码。**
+行号在报告正文中给出，复审者可直接按文件比对。
