@@ -1,0 +1,477 @@
+/*
+ * LoopBase 小程序共用样式基座（B0 建立）
+ *
+ * 来源：令牌取自 pages/workbench/business-flow.prototype.html 已确立的设计语汇。
+ *
+ * 作用范围约束（见 notes/2026-11-01-miniapp-ui-ux-review.md §6.1）：
+ *   1. 本文件只定义 `lb-` 前缀的可选类，由迁移页面主动采用。
+ *   2. 不新增或修改全局 page / button / text / input / textarea / label 规则。
+ *   3. 不全局定义 .card / .hint / .title 等旧页面已在使用的类名。
+ *   4. 取消按钮边框只作用于 .lb-btn::after，没有全局例外。
+ *   5. 未迁移页面不含任何 lb- 类名，因此本文件对其零影响。
+ *
+ * 令牌定义在 .lb-ui 上而非 page 上，迁移页面在根节点加 lb-ui 后由后代继承。
+ */
+
+.lb-ui {
+  --lb-ink: #223a36;
+  --lb-muted: #62756f;
+  --lb-primary: #256957;
+  --lb-primary-soft: #eef5ef;
+  --lb-line: #dce6df;
+  --lb-surface: #ffffff;
+  --lb-canvas: #f3f6f4;
+  --lb-danger: #a43c30;
+  --lb-danger-soft: #fff0eb;
+  --lb-warn: #8a5e1e;
+  --lb-warn-soft: #fff5df;
+
+  /* 间距：8 的倍数，6 级 */
+  --lb-s1: 8rpx;
+  --lb-s2: 16rpx;
+  --lb-s3: 24rpx;
+  --lb-s4: 32rpx;
+  --lb-s5: 48rpx;
+  --lb-s6: 64rpx;
+
+  /* 圆角：3 级 */
+  --lb-r-sm: 12rpx;
+  --lb-r-md: 24rpx;
+  --lb-r-lg: 32rpx;
+
+  color: var(--lb-ink);
+  font-size: 30rpx;
+  line-height: 1.6;
+}
+
+.lb-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: var(--lb-s3);
+  background: var(--lb-canvas);
+}
+
+/* ---------- 排版：字号 + 字重 + 颜色共同构成层级 ---------- */
+
+.lb-display {
+  display: block;
+  font-size: 52rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.lb-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lb-section {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.lb-body {
+  display: block;
+  font-size: 30rpx;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 弱文本按语义分三级 ----------
+ * 旧页把时间戳、普通说明与合规声明一律写成 .hint，
+ * 使「不代表送达」这类声明与时间戳同等视觉权重。此处拆开。 */
+
+/* 最弱：时间戳、记录人、ID */
+.lb-meta {
+  display: block;
+  font-size: 24rpx;
+  color: var(--lb-muted);
+  line-height: 1.6;
+  margin-top: var(--lb-s1);
+  overflow-wrap: anywhere;
+}
+
+/* 普通说明、空态 */
+.lb-hint {
+  display: block;
+  font-size: 26rpx;
+  color: var(--lb-muted);
+  line-height: 1.7;
+  margin: var(--lb-s1) 0;
+  overflow-wrap: anywhere;
+}
+
+/* 合规声明：正文色 + 左侧色条，视觉上不可与普通说明混淆 */
+.lb-disclaimer {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: var(--lb-ink);
+  background: var(--lb-primary-soft);
+  border-left: 6rpx solid var(--lb-primary);
+  border-radius: 0 var(--lb-r-sm) var(--lb-r-sm) 0;
+  padding: var(--lb-s2) var(--lb-s3);
+  margin: var(--lb-s3) 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 承载面 ----------
+ * 旧页把每个元素都做成独立卡片（appointments 单页 27 个），
+ * 等重白盒堆叠导致没有层级。改为：面板承载多行，行间用分隔线。 */
+
+.lb-card {
+  background: var(--lb-surface);
+  border: 1rpx solid var(--lb-line);
+  border-radius: var(--lb-r-lg);
+  padding: var(--lb-s4);
+  margin-bottom: var(--lb-s3);
+}
+
+.lb-board {
+  background: var(--lb-surface);
+  border: 1rpx solid var(--lb-line);
+  border-radius: var(--lb-r-lg);
+  padding: 0 var(--lb-s4);
+  margin-bottom: var(--lb-s3);
+}
+
+.lb-board-row {
+  padding: var(--lb-s3) 0;
+  border-bottom: 1rpx solid var(--lb-line);
+}
+
+.lb-board-row:last-child {
+  border-bottom: none;
+}
+
+.lb-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--lb-s2);
+  margin: var(--lb-s4) 0 var(--lb-s2);
+}
+
+/* 次级分区：浅底，用于简报等同页多区域的情形 */
+.lb-group {
+  background: var(--lb-primary-soft);
+  border-radius: var(--lb-r-md);
+  padding: var(--lb-s3);
+  margin: var(--lb-s3) 0;
+}
+
+/* ---------- 列表行 ---------- */
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-s3);
+  padding: var(--lb-s3) 0;
+  border-bottom: 1rpx solid var(--lb-line);
+}
+
+.lb-row:last-child {
+  border-bottom: none;
+}
+
+.lb-row-tap:active {
+  background: var(--lb-primary-soft);
+}
+
+/* 整行可点时用 button 承载，需中和微信按钮默认外观 */
+.lb-rowbtn {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: 30rpx;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+
+.lb-rowbtn::after {
+  border: none;
+}
+
+.lb-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 右向指示符用 CSS 绘制，替代各端渲染不一致的字符 */
+.lb-chevron {
+  flex: none;
+  width: 16rpx;
+  height: 16rpx;
+  border-top: 3rpx solid var(--lb-muted);
+  border-right: 3rpx solid var(--lb-muted);
+  transform: rotate(45deg);
+}
+
+/* ---------- 按钮 ----------
+ * 每屏至多一个 lb-btn-primary，其余降为次级或文字按钮。 */
+
+.lb-btn {
+  box-sizing: border-box;
+  margin: var(--lb-s2) 0 0;
+  padding: 0 var(--lb-s3);
+  min-height: 84rpx;
+  line-height: 84rpx;
+  font-size: 30rpx;
+  font-weight: 400;
+  border-radius: var(--lb-r-md);
+  background: var(--lb-surface);
+  border: 1rpx solid var(--lb-line);
+  color: var(--lb-ink);
+}
+
+/* 微信原生按钮自带 1px ::after 边框，只对迁移按钮取消，无全局例外 */
+.lb-btn::after {
+  border: none;
+}
+
+.lb-btn-primary {
+  background: var(--lb-primary);
+  border-color: var(--lb-primary);
+  color: #fff;
+}
+
+.lb-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--lb-primary);
+}
+
+.lb-btn-danger {
+  color: var(--lb-danger);
+}
+
+.lb-btn-sm {
+  min-height: 64rpx;
+  line-height: 64rpx;
+  font-size: 26rpx;
+  padding: 0 var(--lb-s2);
+}
+
+.lb-btn[disabled] {
+  opacity: 0.45;
+}
+
+.lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lb-s2);
+}
+
+.lb-actions .lb-btn {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+
+/* ---------- 状态标签 ----------
+ * 刻意只用「颜色 + 完整文字」而不用图标：
+ * 本项目以不误导为底线，图标在医疗语境下有歧义风险，文字无歧义。
+ * 颜色只作辅助，去掉颜色后文字仍然完整可读。 */
+
+.lb-tag {
+  display: inline-block;
+  font-size: 24rpx;
+  line-height: 1.5;
+  padding: 2rpx 14rpx;
+  margin: 0 var(--lb-s1) var(--lb-s1) 0;
+  border-radius: var(--lb-r-sm);
+  background: var(--lb-primary-soft);
+  color: var(--lb-primary);
+}
+
+.lb-tag-danger {
+  background: var(--lb-danger-soft);
+  color: var(--lb-danger);
+}
+
+.lb-tag-warn {
+  background: var(--lb-warn-soft);
+  color: var(--lb-warn);
+}
+
+.lb-tag-neutral {
+  background: #eef0ef;
+  color: var(--lb-muted);
+}
+
+/* ---------- Tab ---------- */
+
+.lb-tabs {
+  display: flex;
+  gap: var(--lb-s1);
+  border-bottom: 1rpx solid var(--lb-line);
+  margin-bottom: var(--lb-s3);
+}
+
+.lb-tab {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--lb-s1);
+  min-height: 80rpx;
+  line-height: 80rpx;
+  font-size: 28rpx;
+  color: var(--lb-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 4rpx solid transparent;
+  border-radius: 0;
+}
+
+.lb-tab::after {
+  border: none;
+}
+
+.lb-tab-on {
+  color: var(--lb-primary);
+  font-weight: 600;
+  border-bottom-color: var(--lb-primary);
+}
+
+/* ---------- 工具栏 ---------- */
+
+.lb-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-s2);
+  margin-bottom: var(--lb-s3);
+}
+
+.lb-toolbar-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 34rpx;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-toolbar .lb-btn {
+  flex: none;
+  margin-top: 0;
+}
+
+/* ---------- 表单 ---------- */
+
+.lb-field {
+  display: block;
+  margin: var(--lb-s3) 0;
+}
+
+.lb-field-label {
+  display: block;
+  font-size: 26rpx;
+  color: var(--lb-muted);
+  margin-bottom: var(--lb-s1);
+}
+
+.lb-input,
+.lb-picker {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84rpx;
+  line-height: 1.5;
+  padding: var(--lb-s2) var(--lb-s3);
+  font-size: 30rpx;
+  color: var(--lb-ink);
+  background: var(--lb-surface);
+  border: 1rpx solid var(--lb-line);
+  border-radius: var(--lb-r-sm);
+}
+
+.lb-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 140rpx;
+  padding: var(--lb-s2) var(--lb-s3);
+  font-size: 30rpx;
+  color: var(--lb-ink);
+  background: var(--lb-surface);
+  border: 1rpx solid var(--lb-line);
+  border-radius: var(--lb-r-sm);
+}
+
+.lb-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lb-s2);
+  margin: var(--lb-s3) 0;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 提示条与状态 ---------- */
+
+.lb-notice {
+  padding: var(--lb-s3);
+  border-radius: var(--lb-r-md);
+  background: var(--lb-primary-soft);
+  color: var(--lb-ink);
+  font-size: 28rpx;
+  line-height: 1.6;
+  margin-bottom: var(--lb-s3);
+  overflow-wrap: anywhere;
+}
+
+.lb-notice-error {
+  background: var(--lb-danger-soft);
+  color: var(--lb-danger);
+}
+
+.lb-notice-warn {
+  background: var(--lb-warn-soft);
+  color: var(--lb-warn);
+}
+
+.lb-empty {
+  padding: var(--lb-s5) var(--lb-s3);
+  text-align: center;
+  color: var(--lb-muted);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 数值 ---------- */
+
+.lb-value {
+  display: block;
+  font-size: 72rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  word-break: break-all;
+}
+
+.lb-value-long {
+  font-size: 44rpx;
+}
+
+.lb-unit {
+  font-size: 28rpx;
+  font-weight: 400;
+  color: var(--lb-muted);
+  margin-left: var(--lb-s1);
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 340px) {
+  .lb-actions .lb-btn {
+    flex: 1 1 100%;
+  }
+
+  .lb-toolbar {
+    flex-wrap: wrap;
+  }
+}

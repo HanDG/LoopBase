@@ -3276,3 +3276,11 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 文档给出Copilot B0文件白名单、代码review清单、DSH可直接使用的确认步骤和反馈格式、Codex既有WSL/DevTools验证要求，以及版本绑定、退回修复、视觉受影响重确认及每批交接记录模板。DSH无需为UI确认安装环境或使用Git，必要实际截图可先由Codex准备。
 - 本次仅交付文档，未直接启动外部Copilot/DSH，也未开始UI实现或验收。不配置新环境，不读私有凭据、不进行真实微信/手机号授权、产品真实LLM接口、真机、上传、部署、push或WP7.2；历史Task和看板状态不改。
 - 文档自检通过：529个本地链接、方案v0.4引用、15页/1组件完整覆盖、B0–B5未开始状态、10个唯一验收ID、三方独立指令和现有脚本/页面路径均已核对；Git diff检查通过，产品及脚本无变化。仅提交交接、方案和主记录三份文档，不将文档自检记为代码或UI验收。
+
+## 2026-11-01 小程序 UI B0：共用样式基座 + 工作台/预约页试点（Copilot 开发与作者代码复核完成，待 DSH/Codex）
+- 按[交接规则](../docs/2026-11-01-miniapp-ui-copilot-dsh-handoff.md)§4.1 白名单实现 B0，起始提交 ab33067。实际变更 4 个文件：新增 `miniapp/app.wxss`，改 `workbench.wxml`/`workbench.wxss`/`appointments.wxml`；`appointments.wxss` 实际改动 0 行（白名单允许 2 行），其被 `visit-plans.wxss` 导入，不改动以把下游回归降到零。未触碰任何 JS/JSON（含 app.json）、后端、其他 13 页、ai-summary 组件与原型文件位置。
+- `app.wxss` 57 条选择器全部含 `.lb-` 类，无全局 page/button/text/input/textarea/label 规则，`::after` 边框清除仅限 `.lb-btn`/`.lb-tab`/`.lb-rowbtn`，设计令牌挂在 `.lb-ui` 而非 `page`；令牌取自仓库既有 `business-flow.prototype.html`，主色统一为 #256957，工作台原 #1e6fff 蓝已移除。全仓 grep 确认 `lb-` 仅出现在这 4 个文件，未迁移页面不含该前缀。
+- 把旧页混用的 `.hint` 按语义拆为 `.lb-meta`/`.lb-hint`/`.lb-disclaimer`，4 条合规声明（不代表已联系、阅读不表示处理、模拟通道不代表已发送、此处不表示已联系）改为带主色条的独立样式，文字一字未改。状态一律用「颜色+完整文字」标签，本批不含任何图标，🔔 与全角 ＋ 按 B5 后置原样保留。
+- 作者代码复核 15 项自查全部通过：类引用/定义 0 未定义，可见文本丢失 0、新增 0，事件与 data-* 逐节点签名 0 差异（appointments 46 节点、workbench 19 节点），aria-label/disabled/wx:for/wx:key 计数不变，`git diff --check` 干净；`node notes/wp7-1-real-entry-evidence/run-page-checks.cjs` 13 个脚本与 148 项组件检查全部通过。修复了 `.error`、`.appointment-row` 两处原有死类名。
+- 未执行：微信开发者工具编译、真机/模拟器渲染、截图、窄屏与五类状态实际观感——本机无 DevTools/Docker/WSL，按规则不安装新环境。所有视觉项在[B0 交接记录](miniapp-ui-evidence/B0/handoff.md)中一律记为「静态核对，待 DSH/Codex 验证」，不自签视觉或最终验收通过；本次不 push。
+- 提交后 Copilot 停止写入，交 DSH 做 UI 确认；B1 在取得 DSH 确认与 Codex 最终 PASS 前不开始。遗留 D-G0-17（P0，member.js 按钮归属校验时序）与本批无关且未触碰。

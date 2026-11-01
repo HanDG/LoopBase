@@ -1,55 +1,57 @@
-<view class="workbench-page">
-  <view class="workbench-page__card workbench-page__header" aria-label="当前商户信息">
+<view class="lb-ui lb-page">
+  <view class="workbench-page__header lb-card" aria-label="当前商户信息">
     <view class="workbench-page__identity">
-      <view class="workbench-page__tenant-name">{{tenantName || '未选择商户'}}</view>
-      <view class="workbench-page__role" wx:if="{{roleType === 'OWNER'}}">老板</view>
-      <view class="workbench-page__role" wx:elif="{{roleType === 'FRONTDESK'}}">牙医</view>
+      <view class="workbench-page__tenant-name lb-title">{{tenantName || '未选择商户'}}</view>
+      <view class="lb-meta" wx:if="{{roleType === 'OWNER'}}">老板</view>
+      <view class="lb-meta" wx:elif="{{roleType === 'FRONTDESK'}}">牙医</view>
     </view>
-    <button class="workbench-page__button workbench-page__button--secondary" disabled="{{returning}}" bindtap="backToTenants">{{returning ? '返回中…' : '返回商户选择'}}</button>
-    <button wx:if="{{isOwner && state === 'ready'}}" class="exchange-bell" aria-label="兑换申请待办" bindtap="openExchanges">🔔 {{exchangeCount !== null ? exchangeCount : '—'}}</button>
+    <view class="workbench-page__header-actions">
+      <button class="lb-btn lb-btn-sm" disabled="{{returning}}" bindtap="backToTenants">{{returning ? '返回中…' : '返回商户选择'}}</button>
+      <button wx:if="{{isOwner && state === 'ready'}}" class="exchange-bell lb-btn lb-btn-sm" aria-label="兑换申请待办" bindtap="openExchanges">🔔 {{exchangeCount !== null ? exchangeCount : '—'}}</button>
+    </view>
   </view>
 
   <!-- 加载态 -->
-  <view class="workbench-page__card workbench-page__message-card" wx:if="{{state === 'loading'}}" aria-live="polite">
-    <view class="workbench-page__message">正在加载工作台…</view>
+  <view class="lb-card" wx:if="{{state === 'loading'}}" aria-live="polite">
+    <view class="lb-empty">正在加载工作台…</view>
   </view>
 
   <!-- 基本错误提示 -->
-  <view class="workbench-page__card workbench-page__message-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
-    <view class="workbench-page__message workbench-page__message--error">{{errorMessage || '工作台加载失败，请重试'}}</view>
+  <view class="lb-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
+    <view class="lb-notice lb-notice-error">{{errorMessage || '工作台加载失败，请重试'}}</view>
   </view>
 
   <!-- 基本空态 -->
-  <view class="workbench-page__card workbench-page__message-card" wx:elif="{{state === 'empty'}}" aria-live="polite">
-    <view class="workbench-page__message">暂无商户信息，请返回商户选择。</view>
+  <view class="lb-card" wx:elif="{{state === 'empty'}}" aria-live="polite">
+    <view class="lb-empty">暂无商户信息，请返回商户选择。</view>
   </view>
 
   <!-- 当前首流：只展示已接通的客户资料入口。 -->
-  <view class="workbench-page__card" wx:elif="{{state === 'ready'}}">
-    <view wx:if="{{briefingError}}" class="brief-section error">{{briefingError}}<button bindtap="loadWorkbench">重新读取</button></view>
+  <view wx:elif="{{state === 'ready'}}">
+    <view wx:if="{{briefingError}}" class="lb-card"><view class="lb-notice lb-notice-error">{{briefingError}}</view><button class="lb-btn" bindtap="loadWorkbench">重新读取</button></view>
     <block wx:if="{{briefingAllowed && briefing}}">
-      <view class="brief-section"><view class="workbench-page__title">事实摘要 · {{briefing.today}}</view><text class="brief-hint">仅依据已登记事实，不代表已联系、已兑现或已到诊。</text><text class="brief-hint">更新于 {{briefing.generatedAt}}</text></view>
-      <view class="brief-section"><view class="workbench-page__title">到期联系 {{briefing.contactsCount}} 位</view><text wx:if="{{!briefing.contacts.length}}">当前没有到期联系约定。</text><button wx:for="{{briefing.contacts}}" wx:key="id" class="brief-row" data-id="{{item.id}}" bindtap="openBriefPatient">{{item.name}} · 原约定 {{item.contactDate}} ›</button><button data-section="contacts" bindtap="openBriefing">查看全部联系约定</button></view>
-      <view wx:if="{{briefing.allowPoints}}" class="brief-section"><view class="workbench-page__title">待处理申请 {{briefing.requestsCount}} 笔</view><text wx:if="{{!briefing.requests.length}}">当前没有待处理申请。</text><view wx:for="{{briefing.requests}}" wx:key="id" class="brief-row">{{item.name}} · 尚余 {{item.remaining}} Point{{item.insufficient ? ' · 余额不足，原余量保留' : ''}}</view><button data-section="requests" bindtap="openBriefing">查看原申请</button><button data-section="points" bindtap="openBriefing">查看 Point 概况</button><text class="brief-hint">铃铛、简报与通知对应同一笔申请；阅读不表示处理。</text></view>
-      <view wx:else class="brief-section brief-hint">Point / 申请概况：老板尚未开放查看。</view>
+      <view class="lb-card"><view class="lb-section">事实摘要 · {{briefing.today}}</view><text class="lb-disclaimer">仅依据已登记事实，不代表已联系、已兑现或已到诊。</text><text class="lb-meta">更新于 {{briefing.generatedAt}}</text></view>
+      <view class="lb-card"><view class="lb-section">到期联系 {{briefing.contactsCount}} 位</view><text wx:if="{{!briefing.contacts.length}}" class="lb-empty">当前没有到期联系约定。</text><button wx:for="{{briefing.contacts}}" wx:key="id" class="lb-row lb-rowbtn lb-row-tap" data-id="{{item.id}}" bindtap="openBriefPatient"><view class="lb-row-body"><text class="lb-body">{{item.name}}</text><text class="lb-meta">原约定 {{item.contactDate}}</text></view><view class="lb-chevron"></view></button><button class="lb-btn" data-section="contacts" bindtap="openBriefing">查看全部联系约定</button></view>
+      <view wx:if="{{briefing.allowPoints}}" class="lb-card"><view class="lb-section">待处理申请 {{briefing.requestsCount}} 笔</view><text wx:if="{{!briefing.requests.length}}" class="lb-empty">当前没有待处理申请。</text><view wx:for="{{briefing.requests}}" wx:key="id" class="lb-row"><view class="lb-row-body"><text class="lb-body">{{item.name}} · 尚余 {{item.remaining}} Point</text><text wx:if="{{item.insufficient}}" class="lb-tag lb-tag-danger">余额不足，原余量保留</text></view></view><view class="lb-actions"><button class="lb-btn" data-section="requests" bindtap="openBriefing">查看原申请</button><button class="lb-btn" data-section="points" bindtap="openBriefing">查看 Point 概况</button></view><text class="lb-disclaimer">铃铛、简报与通知对应同一笔申请；阅读不表示处理。</text></view>
+      <view wx:else class="lb-card lb-hint">Point / 申请概况：老板尚未开放查看。</view>
     </block>
-    <view class="brief-section visit-summary"><view class="workbench-page__title">当天来诊</view><block wx:if="{{briefing}}"><view>待来诊 {{briefing.bookedAppointmentsCount}} 笔 · {{briefing.bookedCustomerCount}} 位客户</view><view wx:for="{{briefing.bookedAppointments}}" wx:key="id">{{item.time}} · {{item.name}} · 预计 {{item.durationMinutes}} 分钟</view></block><block wx:elif="{{visitSummary}}"><view>待来诊 {{visitSummary.appointmentCount}} 笔 · {{visitSummary.customerCount}} 位客户</view><view wx:for="{{visitSummary.items}}" wx:key="id">{{item.time}} · {{item.patientName}} · 预计 {{item.durationMinutes}} 分钟</view></block><view wx:else>{{visitError || '正在读取当天预约…'}}</view><button class="workbench-page__button workbench-page__button--primary" aria-label="诊所预约" bindtap="openVisits">查看预约 / 登记单次来诊</button><button wx:if="{{briefingAllowed}}" data-section="changes" bindtap="openBriefing">查看今日改约与取消 {{briefing ? briefing.changesCount : '—'}} 条</button></view>
-    <view wx:if="{{briefingAllowed && briefing}}" class="brief-section"><view class="workbench-page__title">可考虑保持联络</view><text class="brief-hint">{{briefing.attentionText}}</text><view wx:for="{{briefing.attention}}" wx:key="id" class="brief-row">{{item.name}} · 直接 {{item.directCount}} 人 · 二级 {{item.indirectCount}} 人<text class="brief-hint">{{item.contactText}}</text></view><button aria-label="推荐统计与来源" bindtap="openBriefing">查看推荐统计与来源</button><text class="brief-hint">{{briefing.coverageText}}</text></view>
+    <view class="visit-summary lb-card"><view class="lb-section">当天来诊</view><block wx:if="{{briefing}}"><view class="lb-body">待来诊 {{briefing.bookedAppointmentsCount}} 笔 · {{briefing.bookedCustomerCount}} 位客户</view><view wx:for="{{briefing.bookedAppointments}}" wx:key="id" class="lb-row"><view class="lb-row-body"><text class="lb-body">{{item.time}} · {{item.name}}</text><text class="lb-meta">预计 {{item.durationMinutes}} 分钟</text></view></view></block><block wx:elif="{{visitSummary}}"><view class="lb-body">待来诊 {{visitSummary.appointmentCount}} 笔 · {{visitSummary.customerCount}} 位客户</view><view wx:for="{{visitSummary.items}}" wx:key="id" class="lb-row"><view class="lb-row-body"><text class="lb-body">{{item.time}} · {{item.patientName}}</text><text class="lb-meta">预计 {{item.durationMinutes}} 分钟</text></view></view></block><view wx:else class="lb-empty">{{visitError || '正在读取当天预约…'}}</view><button class="lb-btn lb-btn-primary" aria-label="诊所预约" bindtap="openVisits">查看预约 / 登记单次来诊</button><button wx:if="{{briefingAllowed}}" class="lb-btn" data-section="changes" bindtap="openBriefing">查看今日改约与取消 {{briefing ? briefing.changesCount : '—'}} 条</button></view>
+    <view wx:if="{{briefingAllowed && briefing}}" class="lb-card"><view class="lb-section">可考虑保持联络</view><text class="lb-hint">{{briefing.attentionText}}</text><view wx:for="{{briefing.attention}}" wx:key="id" class="lb-row"><view class="lb-row-body"><text class="lb-body">{{item.name}} · 直接 {{item.directCount}} 人 · 二级 {{item.indirectCount}} 人</text><text class="lb-meta">{{item.contactText}}</text></view></view><button class="lb-btn" aria-label="推荐统计与来源" bindtap="openBriefing">查看推荐统计与来源</button><text class="lb-hint">{{briefing.coverageText}}</text></view>
     <ai-summary wx:if="{{briefingAllowed && briefing}}" id="aiSummary" endpoint="/api/clinic/briefing/interpretation" scope="{{aiScope}}" revision="{{aiRevision}}" bind:accesschange="loadWorkbench"/>
-    <view class="brief-section"><view class="workbench-page__title">常用操作</view><button class="workbench-page__button workbench-page__button--secondary" aria-label="公共来诊模板" bindtap="openTemplates">公共来诊模板</button></view>
-    <view class="workbench-page__placeholder">客户资料与推荐登记</view>
-    <button class="workbench-page__button workbench-page__button--primary" aria-label="登记客户" bindtap="registerPatient">＋ 登记客户</button>
-    <button class="workbench-page__button" aria-label="查找客户" bindtap="openPatients">查找客户</button>
+    <view class="lb-card"><view class="lb-section">常用操作</view><button class="lb-btn" aria-label="公共来诊模板" bindtap="openTemplates">公共来诊模板</button></view>
+    <view class="lb-card">
+      <view class="lb-section">客户资料与推荐登记</view>
+      <button class="lb-btn lb-btn-primary" aria-label="登记客户" bindtap="registerPatient">＋ 登记客户</button>
+      <button class="lb-btn" aria-label="查找客户" bindtap="openPatients">查找客户</button>
+    </view>
 
-    <button
-      wx:if="{{isOwner}}"
-      class="workbench-page__button workbench-page__button--primary"
-      bindtap="openStaff">员工管理</button>
-    <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="Point 查看权限" bindtap="openPointSettings">Point 查看权限</button>
-    <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="简报查看权限" data-settings="1" bindtap="openBriefing">简报查看权限</button>
-    <button wx:if="{{isOwner}}" class="workbench-page__button" aria-label="通知情况" bindtap="openNotices">通知情况</button>
-    <button
-      class="workbench-page__button"
-      aria-label="我的账号" bindtap="openProfile">我的</button>
+    <view wx:if="{{isOwner}}" class="lb-card">
+      <button class="lb-btn" bindtap="openStaff">员工管理</button>
+      <button class="lb-btn" aria-label="Point 查看权限" bindtap="openPointSettings">Point 查看权限</button>
+      <button class="lb-btn" aria-label="简报查看权限" data-settings="1" bindtap="openBriefing">简报查看权限</button>
+      <button class="lb-btn" aria-label="通知情况" bindtap="openNotices">通知情况</button>
+    </view>
+
+    <button class="lb-btn lb-btn-ghost" aria-label="我的账号" bindtap="openProfile">我的</button>
   </view>
 </view>
