@@ -20,9 +20,14 @@
   其判别规则由 S5 提供官方依据，见报告 §5.8）；
   **B4 再解一项**（隐私未声明 `errno 112`）。
   **仅剩「账号权限未开通的专用错误码」一项仍无官方依据。**
-- **元观察**：`wx.login` 页正文链接的 code2Session 路径本次 **404**，
-  即**官方站内部链接自身就会失效**。故本索引记录的「某路径 404」
-  仅用于订正表述，**不应被当作证据质量指标**。
+- **元观察（两条，均降低「找不到」的证据价值）**：
+  1. `wx.login` 页正文链接的 code2Session 路径本次 **404**，
+     即**官方站内部链接自身就会失效**。故本索引记录的「某路径 404」
+     仅用于订正表述，**不应被当作证据质量指标**。
+  2. **抓取通用错误码页时存在系统性丢行**：`40001`/`40013`/`40014`/`45011`/`48001`
+     全部缺失，而相邻码齐全；但其中 `40013`/`45011` 确凿印在 S1，
+     `40001`/`40014` 确凿印在 S14/S15。
+     → **本索引中一切「未找到 X」只意味着「本次未取得」，不意味着「官方未收录」。**
 
 | # | 现行 URL | 页面/接口 | 2026-11-01 状态 | 引用内容 |
 |---|---|---|---|---|
@@ -39,7 +44,11 @@
 | **S10** | `/miniprogram/dev/server/getting_started/api_signature.html` | 接口调用加密与签名（**新增**） | **200，一手读取** | 签名 `RSAwithSHA256`/`SM2withSM3`、加密 `AES256_GCM`/`SM4_GCM`、后台「API 安全」配置密钥、AAD 格式 `urlpath\|appid\|timestamp\|sn`、「只有部分 API 支持加解密」 |
 | **S6b** | `/doc/oplatform/developers/errCode/` | 通用错误码（**S6 的现行可访问路径**） | **200，一手读取**（S6 原记录路径本次 DNS/TLS 失败） | `40029 invalid code / 无效的 oauth_code`、`40163 code been used / oauth_code已使用`、`40099 invalid code, this code has consumed.`、`40164`、`41004` 等 |
 | **S11** | `/miniprogram/dev/api/open-api/login/wx.login.html` | `wx.login`（**新增**） | **200，一手读取** | **code 有效期五分钟**（一手确认，此前仅见于框架页 S7）、支持 `timeout` 参数、`fail` 回调自 2.24.0 起带 `errno`；**本页正文链接的 code2Session 路径 404** |
-| **S12** | `/miniprogram/dev/component/button.html` | `button` 组件（**新增**） | **200，一手读取**（页面较长，属性表未完整读取） | `open-type` 合法值：`getPhoneNumber`（≥1.2.0）、`getRealtimePhoneNumber`（≥2.24.4）、`agreePrivacyAuthorization`（≥2.32.3）；**前两者在小程序插件中不能使用**；`agreePrivacyAuthorization`「用户点击一次此按钮后，所有已声明过的隐私接口可以正常调用」 |
+| **S12** | `/miniprogram/dev/component/button.html` | `button` 组件（**新增**） | **200，一手读取**（含属性表，分段读取） | `open-type` 合法值：`getPhoneNumber`（≥1.2.0）、`getRealtimePhoneNumber`（≥2.24.4）、`agreePrivacyAuthorization`（≥2.32.3）；**前两者在小程序插件中不能使用**；`phone-number-no-quota-toast` **默认 true、最低基础库 3.0.1**；**`bind:getphonenumber` Tips：「触发回调后应立即隐藏手机号按钮组件，或置为 disabled 状态，避免用户重复授权手机号产生额外费用」** |
+| **S13** | `/doc/oplatform/developers/dev/guide` | 服务端 API 调用指南（**新增**） | **200，一手读取** | **「调用失败时会固定返回 `errcode` 和 `errmsg`」**、**「API 调用成功时，部分接口不会返回 `errcode` 和 `errmsg`」**、POST 的 `access_token` 走 QueryString 其余走 JSON body、三种 Token 类型 |
+| **S14** | `/doc/oplatform/developers/dev/AccessToken` | AccessToken 使用指南（**新增**，页内「最后一次编辑于 2026-06-25」） | **200，一手读取** | 有效期 2 小时、**重复获取导致上次失效**、建议中控服务器、刷新时**新老令牌 5 分钟内都可用**、存储 ≥512 字符、**三个失效错误码 `42001`/`40001`/`40014` 及完整 JSON 示例（含 `rid`）**、「两者都可正常获取，**推荐使用稳定版**」 |
+| **S15** | `/miniprogram/dev/server/API/mp-access-token/api_getaccesstoken.html` | `getAccessToken` 完整错误码表（**S3 的补充读取**） | **200，一手读取** | `-1`、`40001`、`40002`、`40013`、`40125`、**`40164` 调用接口的IP地址不在白名单中（解决方案：请在接口IP白名单中进行设置）**、`40243`、`41004`、**`50004` 禁止使用 token 接口**、**`50007` 账号已冻结**；**API 诊断工具** `/console/devtools/debug` |
+| **S16** | `/miniprogram/dev/framework/open-ability/PhoneNumberGuide.html` | 手机号计费误差问题排查指南（**新增**） | **200，一手读取** | **回调后须立即隐藏或 disable 按钮，否则用户继续点击造成额外授权和计费**；**授权弹窗期间调用 `wx.reLaunch`/`navigateTo`/`redirectTo`/`navigateBack` 可能导致收不到 `bindgetphonenumber` 回调**；官方对账口径为 We 分析埋点 + 提供 `timestamp,openid` 清单 |
 
 ### 本次新发现的路径失效
 
