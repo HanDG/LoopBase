@@ -3303,3 +3303,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 新增移交 DSH/Codex 的真机必验项：禁用态是否真的变半透明；原生组件（input/textarea）无法应用 CSS 动画、无法 position:fixed、父级 overflow:hidden 不裁剪，且官方明示开发者工具用 web 组件模拟原生组件、不能还原真机，故相关样式验收只看工具截图可能是假阳性；CSS 变量在旧安卓 WebView 的兼容阈值；button 与 view 的按压节奏默认值不同。
 - 明确标注未取得官方来源、不作结论的三项：background-image 的 40KB 阈值说法、wx:key 误用的具体渲染后果、医疗类目专属内容审核规则。其中医疗类目规则会直接约束 B5「图标规范」能否用图标表达就诊状态，建议进入 B5 前由有 mp 后台权限者先行查明。
 - 修复后重跑全部校验：app.wxss 选择器 59 条全部含 `.lb-`、括号配平、`::after` 仍只限三处；两页可见文本差异 0、事件/dataset/disabled/aria 逐节点签名差异 0、未定义类 0、`git diff --check` 干净、13 个既有脚本与 148 项组件检查全部通过。视觉项结论不变，仍一律「静态核对，待 DSH/Codex 验证」；本次不 push。
+
+## 2026-11-01 拉取B0并补入T-POINT术语交接（仅文档）
+- 已在干净main上快进拉取`ab33067..3ac8173`，收到`f04812a`的B0开发、`b8e07b7`的层叠修复及`3ac8173`的禁用样式修复，包含[B0交接材料](miniapp-ui-evidence/B0/handoff.md)。Copilot侧开发/复核按原报告记录，DSH确认与Codex最终审核仍待完成；本次没有独立复验其测试或平台判断。
+- 按用户要求在[三方交接§8](../docs/2026-11-01-miniapp-ui-copilot-dsh-handoff.md)增加T-POINT：可见Point改为“积分”，数量单位用“分”，覆盖页面、标题、无障碍提示、JS弹窗、服务端提示、通知和简报来源。技术名、协议、数据库、历史证据及客户原文保留；旧系统通知只做限定标签展示映射，不迁移存储或重发。
+- 明确执行顺序为B0完成DSH/Codex验收→Copilot独立实施T-POINT并review→DSH确认→Codex测试及非作者最终验收→B1–B5；修订[UI方案v0.5](2026-11-01-miniapp-ui-ux-review.md)，让术语任务的JS/JSON/服务端展示文案例外与样式白名单一致。T-POINT列出PT-01至PT-05验收用例、交付路径和责任，未开始开发或预建空报告。
+- 本次只改三份文档，未修改产品代码、B0历史交接或测试证据，未执行WSL回归、DevTools、截图/真机、真实微信/LLM或部署；不将拉取及文档核对记为B0验收通过，不默认push。
+- 文档核对通过：536个本地链接、v0.5引用、B0/T-POINT状态和前后依赖、PT-01至PT-05唯一用例及所引源码路径均有效，`git diff --check`通过；只提交交接文档、UI方案和进度主记录。
