@@ -7,9 +7,11 @@ import java.time.OffsetDateTime;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /** Explicit isolated fixtures only. Never fall back to a claimed phone in real mode. */
 @Component
+@ConditionalOnProperty(name="loopbase.member.phone-authorization-enabled", havingValue="false", matchIfMissing=true)
 public class LocalMemberPhoneAuthorization implements MemberPhoneAuthorization {
     public record Fixture(String attempt,String loginCode,String phoneCode,String openid,String phone,String app) { }
     private final MemberSettings settings;

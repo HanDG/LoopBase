@@ -30,4 +30,4 @@ loopbase:
   session:
     ttl-hours: 12
   member:
-    phone-authorization-enabled: false # Real provider remains gated pending G0 and account permissions.
+    phone-authorization-enabled: false # Enable only after account and real-device verification.
