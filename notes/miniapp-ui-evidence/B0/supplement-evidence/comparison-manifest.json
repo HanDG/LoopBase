@@ -1,0 +1,972 @@
+[
+  {
+    "commit": "ab330676f75064d43db2bafdf578603d8fd8872c",
+    "role": "baseline",
+    "wslPath": "/mnt/c/Users/HanDianGuang/AppData/Local/Temp/loopbase-b0-supplement-baseline-h01f29x8",
+    "windowsPath": "C:/Users/HanDianGuang/AppData/Local/Temp/loopbase-b0-supplement-baseline-h01f29x8",
+    "files": [
+      {
+        "path": "miniapp/app.js",
+        "sourceSha256": "6a9dd4b7be0e3dd8bc1e8dad504c73611e175ca7ae0207e5a4afaf26d88918da",
+        "runtimeSha256": "6a9dd4b7be0e3dd8bc1e8dad504c73611e175ca7ae0207e5a4afaf26d88918da",
+        "override": false
+      },
+      {
+        "path": "miniapp/app.json",
+        "sourceSha256": "7a9b964f41ac031d39f688d4ea35190901a7c3a67fed10b1caa1f181e21c93bb",
+        "runtimeSha256": "7a9b964f41ac031d39f688d4ea35190901a7c3a67fed10b1caa1f181e21c93bb",
+        "override": false
+      },
+      {
+        "path": "miniapp/components/ai-summary/ai-summary.js",
+        "sourceSha256": "bb52bd06093ffa7970363c10444488ec41d64ebee5a3108cba9fe1e7ec69193c",
+        "runtimeSha256": "bb52bd06093ffa7970363c10444488ec41d64ebee5a3108cba9fe1e7ec69193c",
+        "override": false
+      },
+      {
+        "path": "miniapp/components/ai-summary/ai-summary.json",
+        "sourceSha256": "6bcc2e9e536384851fcfbdd823aee8ae4331243636adc4a656a64a44d9cf9318",
+        "runtimeSha256": "6bcc2e9e536384851fcfbdd823aee8ae4331243636adc4a656a64a44d9cf9318",
+        "override": false
+      },
+      {
+        "path": "miniapp/components/ai-summary/ai-summary.wxml",
+        "sourceSha256": "6cf1e1789c7fef1ba4d80a794a63b3a1d4bff9b842b2869e2df571d69be082bc",
+        "runtimeSha256": "6cf1e1789c7fef1ba4d80a794a63b3a1d4bff9b842b2869e2df571d69be082bc",
+        "override": false
+      },
+      {
+        "path": "miniapp/components/ai-summary/ai-summary.wxss",
+        "sourceSha256": "72e406c52bcba6b1542811737f1dc272799cf483f128cb4dd92e23430e156848",
+        "runtimeSha256": "72e406c52bcba6b1542811737f1dc272799cf483f128cb4dd92e23430e156848",
+        "override": false
+      },
+      {
+        "path": "miniapp/config.js",
+        "sourceSha256": "8dcd166dd52ca0698ab6cc1a25ca9ff6b51a6f13da0b759f5cf254ed55949fb6",
+        "runtimeSha256": "973835d6e6160ad7f8593afa0370e8de03a950f7a9210f25c416ba32e20d7834",
+        "override": true
+      },
+      {
+        "path": "miniapp/pages/appointments/appointments.js",
+        "sourceSha256": "2060057f8e65f722f8a22dc97359818f2a7e372d0f7f96a6cce5740061b70d1d",
+        "runtimeSha256": "2060057f8e65f722f8a22dc97359818f2a7e372d0f7f96a6cce5740061b70d1d",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/appointments/appointments.json",
+        "sourceSha256": "5f997aea6e2d7bf8977a9290acec1ead031a0bdfd849f03ba0b0b65249d44188",
+        "runtimeSha256": "5f997aea6e2d7bf8977a9290acec1ead031a0bdfd849f03ba0b0b65249d44188",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/appointments/appointments.wxml",
+        "sourceSha256": "0539263551cccc7fd406ff7835c04ccf6f2a7b1decd1253099c591babd8bb409",
+        "runtimeSha256": "0539263551cccc7fd406ff7835c04ccf6f2a7b1decd1253099c591babd8bb409",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/appointments/appointments.wxss",
+        "sourceSha256": "668324f43bc3c33d2f0d682fc557e2d533341b79f487256fc483899beb5ab5d1",
+        "runtimeSha256": "668324f43bc3c33d2f0d682fc557e2d533341b79f487256fc483899beb5ab5d1",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/briefing/briefing.js",
+        "sourceSha256": "2e3ca88991bc67f2f50a39b25d02ce64405769babf8621be895527f7e0591593",
+        "runtimeSha256": "2e3ca88991bc67f2f50a39b25d02ce64405769babf8621be895527f7e0591593",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/briefing/briefing.json",
+        "sourceSha256": "976a7085197987dabad38871bfa014a6d43ccfbb818a8fc715807d3e4a59952b",
+        "runtimeSha256": "976a7085197987dabad38871bfa014a6d43ccfbb818a8fc715807d3e4a59952b",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/briefing/briefing.wxml",
+        "sourceSha256": "28312befa3a17039c8704aef9db8dff8b11be7dfe6c71806e4727908730c5fbb",
+        "runtimeSha256": "28312befa3a17039c8704aef9db8dff8b11be7dfe6c71806e4727908730c5fbb",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/briefing/briefing.wxss",
+        "sourceSha256": "e4f377549a3ab7f3a96d1209e5237e5cc6d6452a5e9ae59ab774e5f169dd73e3",
+        "runtimeSha256": "e4f377549a3ab7f3a96d1209e5237e5cc6d6452a5e9ae59ab774e5f169dd73e3",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/exchanges/exchanges.js",
+        "sourceSha256": "b465624679c83e53b346c7877ea2ae2bf12d673eb12520b84b55829fc252908b",
+        "runtimeSha256": "b465624679c83e53b346c7877ea2ae2bf12d673eb12520b84b55829fc252908b",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/exchanges/exchanges.json",
+        "sourceSha256": "5a0136d1c6b425ae8aaba591c2427e27b8236a95a37fd1d8827cca580beb2bdf",
+        "runtimeSha256": "5a0136d1c6b425ae8aaba591c2427e27b8236a95a37fd1d8827cca580beb2bdf",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/exchanges/exchanges.wxml",
+        "sourceSha256": "ccf7be72e652a4f80c1a9e8b2ac1c8a3dbc333b93c5b185fdc0aab76faea6dc1",
+        "runtimeSha256": "ccf7be72e652a4f80c1a9e8b2ac1c8a3dbc333b93c5b185fdc0aab76faea6dc1",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/exchanges/exchanges.wxss",
+        "sourceSha256": "d04b9b253701d1dbac4e9a8ba56c155272e756a307e9b31d9a50601b258a9127",
+        "runtimeSha256": "d04b9b253701d1dbac4e9a8ba56c155272e756a307e9b31d9a50601b258a9127",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/index/index.js",
+        "sourceSha256": "edda4863032fd311b573b28a15b3b3b1bd5e2e8a4136a6913a928db26c767c43",
+        "runtimeSha256": "edda4863032fd311b573b28a15b3b3b1bd5e2e8a4136a6913a928db26c767c43",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/index/index.json",
+        "sourceSha256": "69cf61be268a97eda90c5df0cd1b5f0105551c11d36827eba8316fdf08fd7cf8",
+        "runtimeSha256": "69cf61be268a97eda90c5df0cd1b5f0105551c11d36827eba8316fdf08fd7cf8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/index/index.wxml",
+        "sourceSha256": "d99245aeb29c1be528558c48d0ded69e7075758ab84c0f1271cfb0db951f394c",
+        "runtimeSha256": "d99245aeb29c1be528558c48d0ded69e7075758ab84c0f1271cfb0db951f394c",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/index/index.wxss",
+        "sourceSha256": "2d5fffc72e5169da01cb4aa340d76ef50ea33918f0a6c72ac65026273b01d6e9",
+        "runtimeSha256": "2d5fffc72e5169da01cb4aa340d76ef50ea33918f0a6c72ac65026273b01d6e9",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/login-confirm/login-confirm.js",
+        "sourceSha256": "73724eca9d1ce0b9a52967f6e33c015c043ca7b9a4a638f5e6d800eab1d18f65",
+        "runtimeSha256": "73724eca9d1ce0b9a52967f6e33c015c043ca7b9a4a638f5e6d800eab1d18f65",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/login-confirm/login-confirm.json",
+        "sourceSha256": "dc386dbb8a7bc23ba106fb305f2eee32f8a1ec4f3fa968ac50a6f6342bb0b441",
+        "runtimeSha256": "dc386dbb8a7bc23ba106fb305f2eee32f8a1ec4f3fa968ac50a6f6342bb0b441",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/login-confirm/login-confirm.wxml",
+        "sourceSha256": "be7c2877fa5f76d059bf86fd96a306e56d2b52e0e3ba3c9dbcee3d85f77e9a46",
+        "runtimeSha256": "be7c2877fa5f76d059bf86fd96a306e56d2b52e0e3ba3c9dbcee3d85f77e9a46",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/login-confirm/login-confirm.wxss",
+        "sourceSha256": "7b9f6aa7ed0e1958c6ab73a04e9bb6099ec039c64bffc62e47928ffa6ec651c3",
+        "runtimeSha256": "7b9f6aa7ed0e1958c6ab73a04e9bb6099ec039c64bffc62e47928ffa6ec651c3",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member/member.js",
+        "sourceSha256": "37ba8be2bcfa70ccb4c964d89718ce8ee5e7f3420cef193cdd2fd4707f06f4d5",
+        "runtimeSha256": "37ba8be2bcfa70ccb4c964d89718ce8ee5e7f3420cef193cdd2fd4707f06f4d5",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member/member.json",
+        "sourceSha256": "2f03b0c6b1513749ba819b65c98e7f7d6a43450e823b66209808c6d7bca73e18",
+        "runtimeSha256": "2f03b0c6b1513749ba819b65c98e7f7d6a43450e823b66209808c6d7bca73e18",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member/member.wxml",
+        "sourceSha256": "4308ad5d1614196003995d030461ff8732566deb2174fc7d7fc9c88e07bf4d25",
+        "runtimeSha256": "4308ad5d1614196003995d030461ff8732566deb2174fc7d7fc9c88e07bf4d25",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member/member.wxss",
+        "sourceSha256": "c89a8141fe53cb9afe315e2b7077684acd97b187b67b6a69b843a8c48a6bc1ff",
+        "runtimeSha256": "c89a8141fe53cb9afe315e2b7077684acd97b187b67b6a69b843a8c48a6bc1ff",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-home/member-home.js",
+        "sourceSha256": "1d50b74f92b6f041af0baed736fc5d234d52a68db7d48c2732c3b9aad2d258a7",
+        "runtimeSha256": "1d50b74f92b6f041af0baed736fc5d234d52a68db7d48c2732c3b9aad2d258a7",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-home/member-home.json",
+        "sourceSha256": "7e0c6716b56b6ad3611bb537b2b031784e062393ce9d380d46f4f0671e0e7055",
+        "runtimeSha256": "7e0c6716b56b6ad3611bb537b2b031784e062393ce9d380d46f4f0671e0e7055",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-home/member-home.wxml",
+        "sourceSha256": "c6e52a5747b5b65ecf9d4d26a68ef29846b69e7d8de73757120b310e797ed92b",
+        "runtimeSha256": "c6e52a5747b5b65ecf9d4d26a68ef29846b69e7d8de73757120b310e797ed92b",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-home/member-home.wxss",
+        "sourceSha256": "4c5c7409c08bec024c095ab5454498be24388ebd3c757a8b63c1d6da0a869989",
+        "runtimeSha256": "4c5c7409c08bec024c095ab5454498be24388ebd3c757a8b63c1d6da0a869989",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-points/member-points.js",
+        "sourceSha256": "9276be29ca681300b4efdbef493114f1d3acd3500402db827237f4b8066d585f",
+        "runtimeSha256": "9276be29ca681300b4efdbef493114f1d3acd3500402db827237f4b8066d585f",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-points/member-points.json",
+        "sourceSha256": "df2ab102c9eba12fdcaac7bc2f92f261eaabe13fd5e7722c1ed975589ff53c92",
+        "runtimeSha256": "df2ab102c9eba12fdcaac7bc2f92f261eaabe13fd5e7722c1ed975589ff53c92",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-points/member-points.wxml",
+        "sourceSha256": "a2ee80e1d40b7ba44c715282c4eb38222936ba3f9aeb5d83487488f96a3add3d",
+        "runtimeSha256": "a2ee80e1d40b7ba44c715282c4eb38222936ba3f9aeb5d83487488f96a3add3d",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-points/member-points.wxss",
+        "sourceSha256": "5ee293f8d95a808982eb9c1745b1998e88481a0d2071304e955d04a96669a1e0",
+        "runtimeSha256": "5ee293f8d95a808982eb9c1745b1998e88481a0d2071304e955d04a96669a1e0",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/notices/notices.js",
+        "sourceSha256": "c487dd2bba526e7e805d53fb2801d461a8ba3489dfcf7f0adf65d2d0ccaecec8",
+        "runtimeSha256": "c487dd2bba526e7e805d53fb2801d461a8ba3489dfcf7f0adf65d2d0ccaecec8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/notices/notices.json",
+        "sourceSha256": "d3260f7890cd5abb0a34df5352a1139a4a76fc8411692756490890be3e65fb39",
+        "runtimeSha256": "d3260f7890cd5abb0a34df5352a1139a4a76fc8411692756490890be3e65fb39",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/notices/notices.wxml",
+        "sourceSha256": "bcc4091e8f01cb8626337233f7d7878f2fc63d3080a94a61546389d4f64758b8",
+        "runtimeSha256": "bcc4091e8f01cb8626337233f7d7878f2fc63d3080a94a61546389d4f64758b8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/notices/notices.wxss",
+        "sourceSha256": "62a545733fc71c083acfda6f30595116a4dc63ca5137ea225ad258f41533eb29",
+        "runtimeSha256": "62a545733fc71c083acfda6f30595116a4dc63ca5137ea225ad258f41533eb29",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/patients/patients.js",
+        "sourceSha256": "3351356c0a34000e46e9ad2856993509d363302554435ff91b7967874eaf675d",
+        "runtimeSha256": "3351356c0a34000e46e9ad2856993509d363302554435ff91b7967874eaf675d",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/patients/patients.json",
+        "sourceSha256": "9e537d74a340c35ec9508dbe87f14c8fa0a6a1f31772389b1f8112d8405aee5e",
+        "runtimeSha256": "9e537d74a340c35ec9508dbe87f14c8fa0a6a1f31772389b1f8112d8405aee5e",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/patients/patients.wxml",
+        "sourceSha256": "51aa021f6bb961f909ababc464e893dcc7e5f3a2c9c93fa27f9b9194316edded",
+        "runtimeSha256": "51aa021f6bb961f909ababc464e893dcc7e5f3a2c9c93fa27f9b9194316edded",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/patients/patients.wxss",
+        "sourceSha256": "3805281b4d2abef9c72f0e9c2a175446b85a1a06592adfe231f82fc1de7e9011",
+        "runtimeSha256": "3805281b4d2abef9c72f0e9c2a175446b85a1a06592adfe231f82fc1de7e9011",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/points/points.js",
+        "sourceSha256": "d015c74384e978130b37543cd2e7b3e3fdec713fe423d335f79625d01c2aa2c6",
+        "runtimeSha256": "d015c74384e978130b37543cd2e7b3e3fdec713fe423d335f79625d01c2aa2c6",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/points/points.json",
+        "sourceSha256": "5d442c814d173d4d470752a200978557a7d7c6a3735455cbe6193a9ba36728d5",
+        "runtimeSha256": "5d442c814d173d4d470752a200978557a7d7c6a3735455cbe6193a9ba36728d5",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/points/points.wxml",
+        "sourceSha256": "dbc33fa618781bd0fdc136c36a9e259dae005eb7b36920cc69ab4f6282a347ef",
+        "runtimeSha256": "dbc33fa618781bd0fdc136c36a9e259dae005eb7b36920cc69ab4f6282a347ef",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/points/points.wxss",
+        "sourceSha256": "ec4d7d513dc8e39a925e550ae5bf7c611c4d60cb96b83ad8f9e4664c5545b24b",
+        "runtimeSha256": "ec4d7d513dc8e39a925e550ae5bf7c611c4d60cb96b83ad8f9e4664c5545b24b",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/profile/profile.js",
+        "sourceSha256": "0f74a05cdb5641f1a44da9be2cfb9d8287a4bff74498fab9c0bd3b6149f64263",
+        "runtimeSha256": "0f74a05cdb5641f1a44da9be2cfb9d8287a4bff74498fab9c0bd3b6149f64263",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/profile/profile.json",
+        "sourceSha256": "10e378eca9eb2b638533413015e9ccf7fd8aa0371c4ffbe5c162c3dea9d155df",
+        "runtimeSha256": "10e378eca9eb2b638533413015e9ccf7fd8aa0371c4ffbe5c162c3dea9d155df",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/profile/profile.wxml",
+        "sourceSha256": "aabee808c265d7d93d83cce1d1066975978e187ea934d14ccb4b2695d23a8d71",
+        "runtimeSha256": "aabee808c265d7d93d83cce1d1066975978e187ea934d14ccb4b2695d23a8d71",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/profile/profile.wxss",
+        "sourceSha256": "af2ca04ace430a030309e5aacf45c0ea109c0fdd56268bdddd7ab68eef0dae79",
+        "runtimeSha256": "af2ca04ace430a030309e5aacf45c0ea109c0fdd56268bdddd7ab68eef0dae79",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/staff/staff.js",
+        "sourceSha256": "b6d72379c5717e62523a87b4c065ecfcd0318589975c1093f79c1e668b3bca3f",
+        "runtimeSha256": "b6d72379c5717e62523a87b4c065ecfcd0318589975c1093f79c1e668b3bca3f",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/staff/staff.json",
+        "sourceSha256": "ee942b1d9661712a5f25399a746f6f09b5a9abcabf2c3512f143b1f4db522275",
+        "runtimeSha256": "ee942b1d9661712a5f25399a746f6f09b5a9abcabf2c3512f143b1f4db522275",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/staff/staff.wxml",
+        "sourceSha256": "6e00fe40f16654c9a4f29da2fc3331e2dc57a16212e340ecd6055b4c25c89df8",
+        "runtimeSha256": "6e00fe40f16654c9a4f29da2fc3331e2dc57a16212e340ecd6055b4c25c89df8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/staff/staff.wxss",
+        "sourceSha256": "d0a48a9fa632ed48d75ae42b370eb17ea31c291ebcff9927825d68f91128817e",
+        "runtimeSha256": "d0a48a9fa632ed48d75ae42b370eb17ea31c291ebcff9927825d68f91128817e",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/tenants/tenants.js",
+        "sourceSha256": "3aae3b5a5e8ca47d685da332a30701fb1bc1ac3cd92bc4429ae3274fa257b827",
+        "runtimeSha256": "3aae3b5a5e8ca47d685da332a30701fb1bc1ac3cd92bc4429ae3274fa257b827",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/tenants/tenants.json",
+        "sourceSha256": "81ca683f37d71605589fcad47d17d967844b8b86dc09914ade6a5ea439f3beb9",
+        "runtimeSha256": "81ca683f37d71605589fcad47d17d967844b8b86dc09914ade6a5ea439f3beb9",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/tenants/tenants.wxml",
+        "sourceSha256": "5e03308295b68f54b2aaeeb89085c7ccb3ac7152d8fa3de2c01741bea57928b9",
+        "runtimeSha256": "5e03308295b68f54b2aaeeb89085c7ccb3ac7152d8fa3de2c01741bea57928b9",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/tenants/tenants.wxss",
+        "sourceSha256": "6e2b58740f5002f4496c5973e3c7f2d92d102fd5baf41a46cedaf378fd156a3c",
+        "runtimeSha256": "6e2b58740f5002f4496c5973e3c7f2d92d102fd5baf41a46cedaf378fd156a3c",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/visit-plans/visit-plans.js",
+        "sourceSha256": "9e0af90603630ee27d320114e9f13ff41b73a1732d7127729fa0153067920bfc",
+        "runtimeSha256": "9e0af90603630ee27d320114e9f13ff41b73a1732d7127729fa0153067920bfc",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/visit-plans/visit-plans.json",
+        "sourceSha256": "6c5cd8c8f8470c80aa0d751257af14f90b52709a583e098d48e0a8d1f621580c",
+        "runtimeSha256": "6c5cd8c8f8470c80aa0d751257af14f90b52709a583e098d48e0a8d1f621580c",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/visit-plans/visit-plans.wxml",
+        "sourceSha256": "ca2f67f799415d6f09efb492482822b951f478ee0407bae2176a5be661511137",
+        "runtimeSha256": "ca2f67f799415d6f09efb492482822b951f478ee0407bae2176a5be661511137",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/visit-plans/visit-plans.wxss",
+        "sourceSha256": "5515af4a0f7979f1bc6c6b2cca0d4e8d9cfb4a977dbecba9c68c062b0aee95d8",
+        "runtimeSha256": "5515af4a0f7979f1bc6c6b2cca0d4e8d9cfb4a977dbecba9c68c062b0aee95d8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/business-flow.prototype.html",
+        "sourceSha256": "579bc2e2ba2f143e91895a659c90f508b8d8cc14e953cfa27cd475c7a292cddc",
+        "runtimeSha256": "579bc2e2ba2f143e91895a659c90f508b8d8cc14e953cfa27cd475c7a292cddc",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/workbench.js",
+        "sourceSha256": "30305cf7d18da689de05686c61e2222e3af696cac6198617b920ae2be8eb7a2e",
+        "runtimeSha256": "30305cf7d18da689de05686c61e2222e3af696cac6198617b920ae2be8eb7a2e",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/workbench.json",
+        "sourceSha256": "db19ffd3002b398cb5e2a8e795450f300d2025f1fce26806206dded88578ddd5",
+        "runtimeSha256": "db19ffd3002b398cb5e2a8e795450f300d2025f1fce26806206dded88578ddd5",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/workbench.wxml",
+        "sourceSha256": "2371a243f2ad4ff797a2dcf397f12e8dfec7875874e3b4a931b425632d5ccf45",
+        "runtimeSha256": "2371a243f2ad4ff797a2dcf397f12e8dfec7875874e3b4a931b425632d5ccf45",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/workbench.wxss",
+        "sourceSha256": "e5ee366ac08bb3903cec227c231ccd6d1b642670ad1d4e13cad4139f84098e88",
+        "runtimeSha256": "e5ee366ac08bb3903cec227c231ccd6d1b642670ad1d4e13cad4139f84098e88",
+        "override": false
+      },
+      {
+        "path": "miniapp/project.config.json",
+        "sourceSha256": "40e4e3a980c5decd7c1e5f9244baead4ae4c02c67e991a1cb1492801a57cbd85",
+        "runtimeSha256": "40e4e3a980c5decd7c1e5f9244baead4ae4c02c67e991a1cb1492801a57cbd85",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/entry-scene.js",
+        "sourceSha256": "5c579a29c0564a6c5c6af5a9aea1ed74e25521dc6c52db7569064836e4c6a1ff",
+        "runtimeSha256": "5c579a29c0564a6c5c6af5a9aea1ed74e25521dc6c52db7569064836e4c6a1ff",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/member-read.js",
+        "sourceSha256": "4c6fc8e4b865adcbf5cfbe9aab26d7de95a0f1534dc1a1ea841f7dd0e0f7f6b0",
+        "runtimeSha256": "4c6fc8e4b865adcbf5cfbe9aab26d7de95a0f1534dc1a1ea841f7dd0e0f7f6b0",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/notice-link.js",
+        "sourceSha256": "4286b84f11aac30109d73cdbbcb6f777d58c2a182fb450dc8c00470a1bff50c5",
+        "runtimeSha256": "4286b84f11aac30109d73cdbbcb6f777d58c2a182fb450dc8c00470a1bff50c5",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/point-number.js",
+        "sourceSha256": "02b5a0742e6c188d2018ba6cff2fdc85e0092de53994b972590478a7e91c4724",
+        "runtimeSha256": "02b5a0742e6c188d2018ba6cff2fdc85e0092de53994b972590478a7e91c4724",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/request.js",
+        "sourceSha256": "f676c7405ee0ddf97b120c7be749a1b478727f268af9a57e89df728e78fb9bba",
+        "runtimeSha256": "f676c7405ee0ddf97b120c7be749a1b478727f268af9a57e89df728e78fb9bba",
+        "override": false
+      },
+      {
+        "path": "project.config.json",
+        "sourceSha256": "df58c30632650d3970f788d70634668ec6dcd0141a8ae4f8cd595391606d59d5",
+        "runtimeSha256": "bb31acf0b3a4e3d3fb143d644c5b2bcc28ce81c49fc27d8b2ae1b13a8c492bf4",
+        "override": true
+      }
+    ]
+  },
+  {
+    "commit": "3ac817305e7b583d1304128efe256376d6296ec0",
+    "role": "final",
+    "wslPath": "/mnt/c/Users/HanDianGuang/AppData/Local/Temp/loopbase-b0-supplement-final-s0teexcn",
+    "windowsPath": "C:/Users/HanDianGuang/AppData/Local/Temp/loopbase-b0-supplement-final-s0teexcn",
+    "files": [
+      {
+        "path": "miniapp/app.js",
+        "sourceSha256": "6a9dd4b7be0e3dd8bc1e8dad504c73611e175ca7ae0207e5a4afaf26d88918da",
+        "runtimeSha256": "6a9dd4b7be0e3dd8bc1e8dad504c73611e175ca7ae0207e5a4afaf26d88918da",
+        "override": false
+      },
+      {
+        "path": "miniapp/app.json",
+        "sourceSha256": "7a9b964f41ac031d39f688d4ea35190901a7c3a67fed10b1caa1f181e21c93bb",
+        "runtimeSha256": "7a9b964f41ac031d39f688d4ea35190901a7c3a67fed10b1caa1f181e21c93bb",
+        "override": false
+      },
+      {
+        "path": "miniapp/app.wxss",
+        "sourceSha256": "7c1a97f5ebcf9bd364c74c3e5bb72ea300d0e034873564de01e592045f2490e5",
+        "runtimeSha256": "7c1a97f5ebcf9bd364c74c3e5bb72ea300d0e034873564de01e592045f2490e5",
+        "override": false
+      },
+      {
+        "path": "miniapp/components/ai-summary/ai-summary.js",
+        "sourceSha256": "bb52bd06093ffa7970363c10444488ec41d64ebee5a3108cba9fe1e7ec69193c",
+        "runtimeSha256": "bb52bd06093ffa7970363c10444488ec41d64ebee5a3108cba9fe1e7ec69193c",
+        "override": false
+      },
+      {
+        "path": "miniapp/components/ai-summary/ai-summary.json",
+        "sourceSha256": "6bcc2e9e536384851fcfbdd823aee8ae4331243636adc4a656a64a44d9cf9318",
+        "runtimeSha256": "6bcc2e9e536384851fcfbdd823aee8ae4331243636adc4a656a64a44d9cf9318",
+        "override": false
+      },
+      {
+        "path": "miniapp/components/ai-summary/ai-summary.wxml",
+        "sourceSha256": "6cf1e1789c7fef1ba4d80a794a63b3a1d4bff9b842b2869e2df571d69be082bc",
+        "runtimeSha256": "6cf1e1789c7fef1ba4d80a794a63b3a1d4bff9b842b2869e2df571d69be082bc",
+        "override": false
+      },
+      {
+        "path": "miniapp/components/ai-summary/ai-summary.wxss",
+        "sourceSha256": "72e406c52bcba6b1542811737f1dc272799cf483f128cb4dd92e23430e156848",
+        "runtimeSha256": "72e406c52bcba6b1542811737f1dc272799cf483f128cb4dd92e23430e156848",
+        "override": false
+      },
+      {
+        "path": "miniapp/config.js",
+        "sourceSha256": "8dcd166dd52ca0698ab6cc1a25ca9ff6b51a6f13da0b759f5cf254ed55949fb6",
+        "runtimeSha256": "973835d6e6160ad7f8593afa0370e8de03a950f7a9210f25c416ba32e20d7834",
+        "override": true
+      },
+      {
+        "path": "miniapp/pages/appointments/appointments.js",
+        "sourceSha256": "2060057f8e65f722f8a22dc97359818f2a7e372d0f7f96a6cce5740061b70d1d",
+        "runtimeSha256": "2060057f8e65f722f8a22dc97359818f2a7e372d0f7f96a6cce5740061b70d1d",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/appointments/appointments.json",
+        "sourceSha256": "5f997aea6e2d7bf8977a9290acec1ead031a0bdfd849f03ba0b0b65249d44188",
+        "runtimeSha256": "5f997aea6e2d7bf8977a9290acec1ead031a0bdfd849f03ba0b0b65249d44188",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/appointments/appointments.wxml",
+        "sourceSha256": "89fd007fcbe227fc2a0f8ad67cfa0cbd1f94052a179435fc028c4db9206926a2",
+        "runtimeSha256": "89fd007fcbe227fc2a0f8ad67cfa0cbd1f94052a179435fc028c4db9206926a2",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/appointments/appointments.wxss",
+        "sourceSha256": "668324f43bc3c33d2f0d682fc557e2d533341b79f487256fc483899beb5ab5d1",
+        "runtimeSha256": "668324f43bc3c33d2f0d682fc557e2d533341b79f487256fc483899beb5ab5d1",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/briefing/briefing.js",
+        "sourceSha256": "2e3ca88991bc67f2f50a39b25d02ce64405769babf8621be895527f7e0591593",
+        "runtimeSha256": "2e3ca88991bc67f2f50a39b25d02ce64405769babf8621be895527f7e0591593",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/briefing/briefing.json",
+        "sourceSha256": "976a7085197987dabad38871bfa014a6d43ccfbb818a8fc715807d3e4a59952b",
+        "runtimeSha256": "976a7085197987dabad38871bfa014a6d43ccfbb818a8fc715807d3e4a59952b",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/briefing/briefing.wxml",
+        "sourceSha256": "28312befa3a17039c8704aef9db8dff8b11be7dfe6c71806e4727908730c5fbb",
+        "runtimeSha256": "28312befa3a17039c8704aef9db8dff8b11be7dfe6c71806e4727908730c5fbb",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/briefing/briefing.wxss",
+        "sourceSha256": "e4f377549a3ab7f3a96d1209e5237e5cc6d6452a5e9ae59ab774e5f169dd73e3",
+        "runtimeSha256": "e4f377549a3ab7f3a96d1209e5237e5cc6d6452a5e9ae59ab774e5f169dd73e3",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/exchanges/exchanges.js",
+        "sourceSha256": "b465624679c83e53b346c7877ea2ae2bf12d673eb12520b84b55829fc252908b",
+        "runtimeSha256": "b465624679c83e53b346c7877ea2ae2bf12d673eb12520b84b55829fc252908b",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/exchanges/exchanges.json",
+        "sourceSha256": "5a0136d1c6b425ae8aaba591c2427e27b8236a95a37fd1d8827cca580beb2bdf",
+        "runtimeSha256": "5a0136d1c6b425ae8aaba591c2427e27b8236a95a37fd1d8827cca580beb2bdf",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/exchanges/exchanges.wxml",
+        "sourceSha256": "ccf7be72e652a4f80c1a9e8b2ac1c8a3dbc333b93c5b185fdc0aab76faea6dc1",
+        "runtimeSha256": "ccf7be72e652a4f80c1a9e8b2ac1c8a3dbc333b93c5b185fdc0aab76faea6dc1",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/exchanges/exchanges.wxss",
+        "sourceSha256": "d04b9b253701d1dbac4e9a8ba56c155272e756a307e9b31d9a50601b258a9127",
+        "runtimeSha256": "d04b9b253701d1dbac4e9a8ba56c155272e756a307e9b31d9a50601b258a9127",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/index/index.js",
+        "sourceSha256": "edda4863032fd311b573b28a15b3b3b1bd5e2e8a4136a6913a928db26c767c43",
+        "runtimeSha256": "edda4863032fd311b573b28a15b3b3b1bd5e2e8a4136a6913a928db26c767c43",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/index/index.json",
+        "sourceSha256": "69cf61be268a97eda90c5df0cd1b5f0105551c11d36827eba8316fdf08fd7cf8",
+        "runtimeSha256": "69cf61be268a97eda90c5df0cd1b5f0105551c11d36827eba8316fdf08fd7cf8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/index/index.wxml",
+        "sourceSha256": "d99245aeb29c1be528558c48d0ded69e7075758ab84c0f1271cfb0db951f394c",
+        "runtimeSha256": "d99245aeb29c1be528558c48d0ded69e7075758ab84c0f1271cfb0db951f394c",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/index/index.wxss",
+        "sourceSha256": "2d5fffc72e5169da01cb4aa340d76ef50ea33918f0a6c72ac65026273b01d6e9",
+        "runtimeSha256": "2d5fffc72e5169da01cb4aa340d76ef50ea33918f0a6c72ac65026273b01d6e9",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/login-confirm/login-confirm.js",
+        "sourceSha256": "73724eca9d1ce0b9a52967f6e33c015c043ca7b9a4a638f5e6d800eab1d18f65",
+        "runtimeSha256": "73724eca9d1ce0b9a52967f6e33c015c043ca7b9a4a638f5e6d800eab1d18f65",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/login-confirm/login-confirm.json",
+        "sourceSha256": "dc386dbb8a7bc23ba106fb305f2eee32f8a1ec4f3fa968ac50a6f6342bb0b441",
+        "runtimeSha256": "dc386dbb8a7bc23ba106fb305f2eee32f8a1ec4f3fa968ac50a6f6342bb0b441",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/login-confirm/login-confirm.wxml",
+        "sourceSha256": "be7c2877fa5f76d059bf86fd96a306e56d2b52e0e3ba3c9dbcee3d85f77e9a46",
+        "runtimeSha256": "be7c2877fa5f76d059bf86fd96a306e56d2b52e0e3ba3c9dbcee3d85f77e9a46",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/login-confirm/login-confirm.wxss",
+        "sourceSha256": "7b9f6aa7ed0e1958c6ab73a04e9bb6099ec039c64bffc62e47928ffa6ec651c3",
+        "runtimeSha256": "7b9f6aa7ed0e1958c6ab73a04e9bb6099ec039c64bffc62e47928ffa6ec651c3",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member/member.js",
+        "sourceSha256": "37ba8be2bcfa70ccb4c964d89718ce8ee5e7f3420cef193cdd2fd4707f06f4d5",
+        "runtimeSha256": "37ba8be2bcfa70ccb4c964d89718ce8ee5e7f3420cef193cdd2fd4707f06f4d5",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member/member.json",
+        "sourceSha256": "2f03b0c6b1513749ba819b65c98e7f7d6a43450e823b66209808c6d7bca73e18",
+        "runtimeSha256": "2f03b0c6b1513749ba819b65c98e7f7d6a43450e823b66209808c6d7bca73e18",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member/member.wxml",
+        "sourceSha256": "4308ad5d1614196003995d030461ff8732566deb2174fc7d7fc9c88e07bf4d25",
+        "runtimeSha256": "4308ad5d1614196003995d030461ff8732566deb2174fc7d7fc9c88e07bf4d25",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member/member.wxss",
+        "sourceSha256": "c89a8141fe53cb9afe315e2b7077684acd97b187b67b6a69b843a8c48a6bc1ff",
+        "runtimeSha256": "c89a8141fe53cb9afe315e2b7077684acd97b187b67b6a69b843a8c48a6bc1ff",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-home/member-home.js",
+        "sourceSha256": "1d50b74f92b6f041af0baed736fc5d234d52a68db7d48c2732c3b9aad2d258a7",
+        "runtimeSha256": "1d50b74f92b6f041af0baed736fc5d234d52a68db7d48c2732c3b9aad2d258a7",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-home/member-home.json",
+        "sourceSha256": "7e0c6716b56b6ad3611bb537b2b031784e062393ce9d380d46f4f0671e0e7055",
+        "runtimeSha256": "7e0c6716b56b6ad3611bb537b2b031784e062393ce9d380d46f4f0671e0e7055",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-home/member-home.wxml",
+        "sourceSha256": "c6e52a5747b5b65ecf9d4d26a68ef29846b69e7d8de73757120b310e797ed92b",
+        "runtimeSha256": "c6e52a5747b5b65ecf9d4d26a68ef29846b69e7d8de73757120b310e797ed92b",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-home/member-home.wxss",
+        "sourceSha256": "4c5c7409c08bec024c095ab5454498be24388ebd3c757a8b63c1d6da0a869989",
+        "runtimeSha256": "4c5c7409c08bec024c095ab5454498be24388ebd3c757a8b63c1d6da0a869989",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-points/member-points.js",
+        "sourceSha256": "9276be29ca681300b4efdbef493114f1d3acd3500402db827237f4b8066d585f",
+        "runtimeSha256": "9276be29ca681300b4efdbef493114f1d3acd3500402db827237f4b8066d585f",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-points/member-points.json",
+        "sourceSha256": "df2ab102c9eba12fdcaac7bc2f92f261eaabe13fd5e7722c1ed975589ff53c92",
+        "runtimeSha256": "df2ab102c9eba12fdcaac7bc2f92f261eaabe13fd5e7722c1ed975589ff53c92",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-points/member-points.wxml",
+        "sourceSha256": "a2ee80e1d40b7ba44c715282c4eb38222936ba3f9aeb5d83487488f96a3add3d",
+        "runtimeSha256": "a2ee80e1d40b7ba44c715282c4eb38222936ba3f9aeb5d83487488f96a3add3d",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/member-points/member-points.wxss",
+        "sourceSha256": "5ee293f8d95a808982eb9c1745b1998e88481a0d2071304e955d04a96669a1e0",
+        "runtimeSha256": "5ee293f8d95a808982eb9c1745b1998e88481a0d2071304e955d04a96669a1e0",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/notices/notices.js",
+        "sourceSha256": "c487dd2bba526e7e805d53fb2801d461a8ba3489dfcf7f0adf65d2d0ccaecec8",
+        "runtimeSha256": "c487dd2bba526e7e805d53fb2801d461a8ba3489dfcf7f0adf65d2d0ccaecec8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/notices/notices.json",
+        "sourceSha256": "d3260f7890cd5abb0a34df5352a1139a4a76fc8411692756490890be3e65fb39",
+        "runtimeSha256": "d3260f7890cd5abb0a34df5352a1139a4a76fc8411692756490890be3e65fb39",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/notices/notices.wxml",
+        "sourceSha256": "bcc4091e8f01cb8626337233f7d7878f2fc63d3080a94a61546389d4f64758b8",
+        "runtimeSha256": "bcc4091e8f01cb8626337233f7d7878f2fc63d3080a94a61546389d4f64758b8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/notices/notices.wxss",
+        "sourceSha256": "62a545733fc71c083acfda6f30595116a4dc63ca5137ea225ad258f41533eb29",
+        "runtimeSha256": "62a545733fc71c083acfda6f30595116a4dc63ca5137ea225ad258f41533eb29",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/patients/patients.js",
+        "sourceSha256": "3351356c0a34000e46e9ad2856993509d363302554435ff91b7967874eaf675d",
+        "runtimeSha256": "3351356c0a34000e46e9ad2856993509d363302554435ff91b7967874eaf675d",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/patients/patients.json",
+        "sourceSha256": "9e537d74a340c35ec9508dbe87f14c8fa0a6a1f31772389b1f8112d8405aee5e",
+        "runtimeSha256": "9e537d74a340c35ec9508dbe87f14c8fa0a6a1f31772389b1f8112d8405aee5e",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/patients/patients.wxml",
+        "sourceSha256": "51aa021f6bb961f909ababc464e893dcc7e5f3a2c9c93fa27f9b9194316edded",
+        "runtimeSha256": "51aa021f6bb961f909ababc464e893dcc7e5f3a2c9c93fa27f9b9194316edded",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/patients/patients.wxss",
+        "sourceSha256": "3805281b4d2abef9c72f0e9c2a175446b85a1a06592adfe231f82fc1de7e9011",
+        "runtimeSha256": "3805281b4d2abef9c72f0e9c2a175446b85a1a06592adfe231f82fc1de7e9011",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/points/points.js",
+        "sourceSha256": "d015c74384e978130b37543cd2e7b3e3fdec713fe423d335f79625d01c2aa2c6",
+        "runtimeSha256": "d015c74384e978130b37543cd2e7b3e3fdec713fe423d335f79625d01c2aa2c6",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/points/points.json",
+        "sourceSha256": "5d442c814d173d4d470752a200978557a7d7c6a3735455cbe6193a9ba36728d5",
+        "runtimeSha256": "5d442c814d173d4d470752a200978557a7d7c6a3735455cbe6193a9ba36728d5",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/points/points.wxml",
+        "sourceSha256": "dbc33fa618781bd0fdc136c36a9e259dae005eb7b36920cc69ab4f6282a347ef",
+        "runtimeSha256": "dbc33fa618781bd0fdc136c36a9e259dae005eb7b36920cc69ab4f6282a347ef",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/points/points.wxss",
+        "sourceSha256": "ec4d7d513dc8e39a925e550ae5bf7c611c4d60cb96b83ad8f9e4664c5545b24b",
+        "runtimeSha256": "ec4d7d513dc8e39a925e550ae5bf7c611c4d60cb96b83ad8f9e4664c5545b24b",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/profile/profile.js",
+        "sourceSha256": "0f74a05cdb5641f1a44da9be2cfb9d8287a4bff74498fab9c0bd3b6149f64263",
+        "runtimeSha256": "0f74a05cdb5641f1a44da9be2cfb9d8287a4bff74498fab9c0bd3b6149f64263",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/profile/profile.json",
+        "sourceSha256": "10e378eca9eb2b638533413015e9ccf7fd8aa0371c4ffbe5c162c3dea9d155df",
+        "runtimeSha256": "10e378eca9eb2b638533413015e9ccf7fd8aa0371c4ffbe5c162c3dea9d155df",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/profile/profile.wxml",
+        "sourceSha256": "aabee808c265d7d93d83cce1d1066975978e187ea934d14ccb4b2695d23a8d71",
+        "runtimeSha256": "aabee808c265d7d93d83cce1d1066975978e187ea934d14ccb4b2695d23a8d71",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/profile/profile.wxss",
+        "sourceSha256": "af2ca04ace430a030309e5aacf45c0ea109c0fdd56268bdddd7ab68eef0dae79",
+        "runtimeSha256": "af2ca04ace430a030309e5aacf45c0ea109c0fdd56268bdddd7ab68eef0dae79",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/staff/staff.js",
+        "sourceSha256": "b6d72379c5717e62523a87b4c065ecfcd0318589975c1093f79c1e668b3bca3f",
+        "runtimeSha256": "b6d72379c5717e62523a87b4c065ecfcd0318589975c1093f79c1e668b3bca3f",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/staff/staff.json",
+        "sourceSha256": "ee942b1d9661712a5f25399a746f6f09b5a9abcabf2c3512f143b1f4db522275",
+        "runtimeSha256": "ee942b1d9661712a5f25399a746f6f09b5a9abcabf2c3512f143b1f4db522275",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/staff/staff.wxml",
+        "sourceSha256": "6e00fe40f16654c9a4f29da2fc3331e2dc57a16212e340ecd6055b4c25c89df8",
+        "runtimeSha256": "6e00fe40f16654c9a4f29da2fc3331e2dc57a16212e340ecd6055b4c25c89df8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/staff/staff.wxss",
+        "sourceSha256": "d0a48a9fa632ed48d75ae42b370eb17ea31c291ebcff9927825d68f91128817e",
+        "runtimeSha256": "d0a48a9fa632ed48d75ae42b370eb17ea31c291ebcff9927825d68f91128817e",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/tenants/tenants.js",
+        "sourceSha256": "3aae3b5a5e8ca47d685da332a30701fb1bc1ac3cd92bc4429ae3274fa257b827",
+        "runtimeSha256": "3aae3b5a5e8ca47d685da332a30701fb1bc1ac3cd92bc4429ae3274fa257b827",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/tenants/tenants.json",
+        "sourceSha256": "81ca683f37d71605589fcad47d17d967844b8b86dc09914ade6a5ea439f3beb9",
+        "runtimeSha256": "81ca683f37d71605589fcad47d17d967844b8b86dc09914ade6a5ea439f3beb9",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/tenants/tenants.wxml",
+        "sourceSha256": "5e03308295b68f54b2aaeeb89085c7ccb3ac7152d8fa3de2c01741bea57928b9",
+        "runtimeSha256": "5e03308295b68f54b2aaeeb89085c7ccb3ac7152d8fa3de2c01741bea57928b9",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/tenants/tenants.wxss",
+        "sourceSha256": "6e2b58740f5002f4496c5973e3c7f2d92d102fd5baf41a46cedaf378fd156a3c",
+        "runtimeSha256": "6e2b58740f5002f4496c5973e3c7f2d92d102fd5baf41a46cedaf378fd156a3c",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/visit-plans/visit-plans.js",
+        "sourceSha256": "9e0af90603630ee27d320114e9f13ff41b73a1732d7127729fa0153067920bfc",
+        "runtimeSha256": "9e0af90603630ee27d320114e9f13ff41b73a1732d7127729fa0153067920bfc",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/visit-plans/visit-plans.json",
+        "sourceSha256": "6c5cd8c8f8470c80aa0d751257af14f90b52709a583e098d48e0a8d1f621580c",
+        "runtimeSha256": "6c5cd8c8f8470c80aa0d751257af14f90b52709a583e098d48e0a8d1f621580c",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/visit-plans/visit-plans.wxml",
+        "sourceSha256": "ca2f67f799415d6f09efb492482822b951f478ee0407bae2176a5be661511137",
+        "runtimeSha256": "ca2f67f799415d6f09efb492482822b951f478ee0407bae2176a5be661511137",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/visit-plans/visit-plans.wxss",
+        "sourceSha256": "5515af4a0f7979f1bc6c6b2cca0d4e8d9cfb4a977dbecba9c68c062b0aee95d8",
+        "runtimeSha256": "5515af4a0f7979f1bc6c6b2cca0d4e8d9cfb4a977dbecba9c68c062b0aee95d8",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/business-flow.prototype.html",
+        "sourceSha256": "579bc2e2ba2f143e91895a659c90f508b8d8cc14e953cfa27cd475c7a292cddc",
+        "runtimeSha256": "579bc2e2ba2f143e91895a659c90f508b8d8cc14e953cfa27cd475c7a292cddc",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/workbench.js",
+        "sourceSha256": "30305cf7d18da689de05686c61e2222e3af696cac6198617b920ae2be8eb7a2e",
+        "runtimeSha256": "30305cf7d18da689de05686c61e2222e3af696cac6198617b920ae2be8eb7a2e",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/workbench.json",
+        "sourceSha256": "db19ffd3002b398cb5e2a8e795450f300d2025f1fce26806206dded88578ddd5",
+        "runtimeSha256": "db19ffd3002b398cb5e2a8e795450f300d2025f1fce26806206dded88578ddd5",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/workbench.wxml",
+        "sourceSha256": "5d17978e03cbeaf62dbd829d7cc11c082c7c20e184fe9829e8f38b54b7cca2ac",
+        "runtimeSha256": "5d17978e03cbeaf62dbd829d7cc11c082c7c20e184fe9829e8f38b54b7cca2ac",
+        "override": false
+      },
+      {
+        "path": "miniapp/pages/workbench/workbench.wxss",
+        "sourceSha256": "520e9d11ab362d19bb8ae7f9d737fe35891c35b5115d7e405a3ad98ac9b68e0f",
+        "runtimeSha256": "520e9d11ab362d19bb8ae7f9d737fe35891c35b5115d7e405a3ad98ac9b68e0f",
+        "override": false
+      },
+      {
+        "path": "miniapp/project.config.json",
+        "sourceSha256": "40e4e3a980c5decd7c1e5f9244baead4ae4c02c67e991a1cb1492801a57cbd85",
+        "runtimeSha256": "40e4e3a980c5decd7c1e5f9244baead4ae4c02c67e991a1cb1492801a57cbd85",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/entry-scene.js",
+        "sourceSha256": "5c579a29c0564a6c5c6af5a9aea1ed74e25521dc6c52db7569064836e4c6a1ff",
+        "runtimeSha256": "5c579a29c0564a6c5c6af5a9aea1ed74e25521dc6c52db7569064836e4c6a1ff",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/member-read.js",
+        "sourceSha256": "4c6fc8e4b865adcbf5cfbe9aab26d7de95a0f1534dc1a1ea841f7dd0e0f7f6b0",
+        "runtimeSha256": "4c6fc8e4b865adcbf5cfbe9aab26d7de95a0f1534dc1a1ea841f7dd0e0f7f6b0",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/notice-link.js",
+        "sourceSha256": "4286b84f11aac30109d73cdbbcb6f777d58c2a182fb450dc8c00470a1bff50c5",
+        "runtimeSha256": "4286b84f11aac30109d73cdbbcb6f777d58c2a182fb450dc8c00470a1bff50c5",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/point-number.js",
+        "sourceSha256": "02b5a0742e6c188d2018ba6cff2fdc85e0092de53994b972590478a7e91c4724",
+        "runtimeSha256": "02b5a0742e6c188d2018ba6cff2fdc85e0092de53994b972590478a7e91c4724",
+        "override": false
+      },
+      {
+        "path": "miniapp/utils/request.js",
+        "sourceSha256": "f676c7405ee0ddf97b120c7be749a1b478727f268af9a57e89df728e78fb9bba",
+        "runtimeSha256": "f676c7405ee0ddf97b120c7be749a1b478727f268af9a57e89df728e78fb9bba",
+        "override": false
+      },
+      {
+        "path": "project.config.json",
+        "sourceSha256": "df58c30632650d3970f788d70634668ec6dcd0141a8ae4f8cd595391606d59d5",
+        "runtimeSha256": "f0177fa27001c73396ca1624f30bf820c65274affe88a6439c83017d9dfeec19",
+        "override": true
+      }
+    ]
+  }
+]
