@@ -1,0 +1,129 @@
+{
+  "sourceCommit": "3f89442",
+  "environment": "Ubuntu-Hermes /mnt/d/Project/LoopBase",
+  "artificialOnly": true,
+  "checks": [
+    {
+      "name": "legacy-title",
+      "command": [
+        "node",
+        "notes/miniapp-ui-evidence/T-POINT/legacy-title-check.cjs"
+      ],
+      "start": "2026-11-03T06:40:27.544618+08:00",
+      "seconds": 0.305,
+      "exitCode": 0,
+      "log": "legacy-title.log",
+      "expectedExit": 0
+    },
+    {
+      "name": "13-page-checks",
+      "command": [
+        "node",
+        "notes/wp7-1-real-entry-evidence/run-page-checks.cjs"
+      ],
+      "start": "2026-11-03T06:40:27.852913+08:00",
+      "seconds": 7.046,
+      "exitCode": 0,
+      "log": "13-page-checks.log",
+      "expectedExit": 0
+    },
+    {
+      "name": "r2-phone-errors",
+      "command": [
+        "node",
+        "-r",
+        "./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs",
+        "notes/wp7-1-r2-evidence/phone-errors-check.cjs"
+      ],
+      "start": "2026-11-03T06:40:34.903990+08:00",
+      "seconds": 0.155,
+      "exitCode": 0,
+      "log": "r2-phone-errors.log",
+      "expectedExit": 0
+    },
+    {
+      "name": "point-page",
+      "command": [
+        "node",
+        "-r",
+        "./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs",
+        "notes/wp5-1-evidence/point-page-check.cjs"
+      ],
+      "start": "2026-11-03T06:40:35.004384+08:00",
+      "seconds": 0.129,
+      "exitCode": 0,
+      "log": "point-page.log",
+      "expectedExit": 0
+    },
+    {
+      "name": "notice-page",
+      "command": [
+        "node",
+        "-r",
+        "./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs",
+        "notes/wp5-3-evidence/notice-page-check.cjs"
+      ],
+      "start": "2026-11-03T06:40:35.137882+08:00",
+      "seconds": 0.181,
+      "exitCode": 0,
+      "log": "notice-page.log",
+      "expectedExit": 0
+    },
+    {
+      "name": "baseline-exchange-page-check",
+      "command": [
+        "node",
+        "-r",
+        "./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs",
+        "notes/wp5-2-evidence/exchange-page-check.cjs"
+      ],
+      "start": "2026-11-03T06:40:41.810399+08:00",
+      "seconds": 0.068,
+      "exitCode": 1,
+      "log": "baseline-exchange-page-check.log",
+      "expectedExit": 1
+    },
+    {
+      "name": "current-exchange-page-check",
+      "command": [
+        "node",
+        "-r",
+        "./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs",
+        "notes/wp5-2-evidence/exchange-page-check.cjs"
+      ],
+      "start": "2026-11-03T06:40:41.883597+08:00",
+      "seconds": 0.149,
+      "exitCode": 1,
+      "log": "current-exchange-page-check.log",
+      "expectedExit": 1
+    },
+    {
+      "name": "baseline-id-page-check",
+      "command": [
+        "node",
+        "-r",
+        "./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs",
+        "notes/wp5-2-evidence/id-page-check.cjs"
+      ],
+      "start": "2026-11-03T06:40:42.039641+08:00",
+      "seconds": 0.039,
+      "exitCode": 1,
+      "log": "baseline-id-page-check.log",
+      "expectedExit": 1
+    },
+    {
+      "name": "current-id-page-check",
+      "command": [
+        "node",
+        "-r",
+        "./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs",
+        "notes/wp5-2-evidence/id-page-check.cjs"
+      ],
+      "start": "2026-11-03T06:40:42.082262+08:00",
+      "seconds": 0.138,
+      "exitCode": 1,
+      "log": "current-id-page-check.log",
+      "expectedExit": 1
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Keep captured logs and machine results byte-identical across checkouts.
+* -text
+*.log -whitespace

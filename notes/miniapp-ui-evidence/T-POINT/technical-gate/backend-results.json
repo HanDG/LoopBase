@@ -1,0 +1,74 @@
+{
+  "sourceCommit": "3f89442",
+  "environment": "Ubuntu-Hermes /mnt/d/Project/LoopBase",
+  "command": [
+    "mvn",
+    "-ntp",
+    "-Dloopbase.postgres.enabled=true",
+    "-Dtest=ClinicPointIT,MemberPointIT,PointExchangeIT,BriefingIT,AiSummaryIT,AiGenerationIT,NotificationIT,SummaryOutputTest",
+    "test"
+  ],
+  "postgresDatabase": "loopbase_test",
+  "artificialOnly": true,
+  "start": "2026-11-03T06:40:59.385172+08:00",
+  "seconds": 486.677,
+  "exitCode": 0,
+  "classes": [
+    {
+      "class": "ClinicPointIT",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "MemberPointIT",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "PointExchangeIT",
+      "tests": 238,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "BriefingIT",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AiSummaryIT",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AiGenerationIT",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "NotificationIT",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "SummaryOutputTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

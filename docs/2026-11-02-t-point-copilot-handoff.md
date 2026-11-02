@@ -1,6 +1,8 @@
 # Copilot 执行单：T-POINT 可见术语统一
 
-2026-11-02。接手条件已满足：B0 已获[非作者本地限定 PASS](../notes/miniapp-ui-evidence/B0/final-independent-acceptance.md)，归档提交 `5941276`。本执行单交付后，Copilot 接手 **T-POINT 开发及代码 review**；完成提交后停写，交 DSH 确认 UI，再由 Codex 验证和非作者最终验收。当前仅交接，产品尚未修改。
+初始交接（2026-11-02，历史）：接手条件已满足，B0已获[非作者本地限定PASS](../notes/miniapp-ui-evidence/B0/final-independent-acceptance.md)，归档提交`5941276`。本执行单当时交Copilot开发及代码review，完成提交后停写；当时产品尚未修改。当前状态以下条更新为准。
+
+2026-11-03状态更新：Copilot已于`3f89442`交付代码及[报告](../notes/miniapp-ui-evidence/T-POINT/handoff.md)，以下为原实施要求。用户已确认改为[T-POINT技术核验](../notes/miniapp-ui-evidence/T-POINT/technical-gate/README.md)通过后允许[B1开发](2026-11-03-b1-copilot-handoff.md)，两项UI及最终验收合并、分别结论；取代下方原先“本项最终PASS后才进入B1”的时点限制，其他范围/用例不变。
 
 ## 1. 接手与依据
 

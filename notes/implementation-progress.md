@@ -3338,3 +3338,12 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - Copilot负责可见术语、必要的旧系统标题展示映射、测试代码及代码review；当前工具为GitHub Copilot，实际模型/推理由执行者填写，不沿用上批配置。无DevTools/Docker/WSL环境时不安装新环境，实际运行验收交已有DSH/Codex环境；作者自查、独立review、UI确认和最终验收分别记录。
 - 本次仅创建交接文档及入口，未启动或冒称Copilot已执行，未改产品、测试或历史证据；交付后按“Copilot提交停写→DSH确认→Codex验证与非作者验收”推进。真实微信、手机号授权、产品LLM、真机与部署继续暂停。远端推送在本文档提交后按用户本轮授权执行，以Git实际结果为准。
 - 文档检查：WSL核对三份文档551个本地链接、四个现有测试入口及五个唯一PT用例均通过；Git格式检查通过。未改正式Task/步骤或看板，不重复运行业务回归；本轮只提交这三份交接相关文档。
+
+## 2026-11-03 T-POINT技术核验与B1联合验收安排
+
+- 已按用户要求快进拉取`f34b703..3f89442`，读取[Copilot交接](miniapp-ui-evidence/T-POINT/handoff.md)及实际差异。Copilot CLI 1.0.103 / Claude Opus 5.5实现，非作者gpt-6.1-sol代码review为PASS with notes；属于Copilot侧代码review，不代替DSH或Codex最终验收。本轮Codex主代理执行技术检查与归档，未新启子Agent、未改产品。
+- 用户确认先技术核验再开发B1，T-POINT+B1的UI实操/最终验收合并、分别结论；仅调整这两项时点，PT-01至PT-05与UI-03至UI-07要求保留，两项均PASS才能进入B2。同步UI方案v0.6、三方交接及原T-POINT执行单状态；新建[B1 Copilot执行单](../docs/2026-11-03-b1-copilot-handoff.md)，只允许member/member-home/member-points的WXML/WXSS及必要限定共用样式，保留导入消费者和B0回归。
+- [技术核验已通过](miniapp-ui-evidence/T-POINT/technical-gate/README.md)：WSL实际重跑13脚本（含148组件）、R2拒绝模拟、新增旧标题行为测试、积分页及通知页定向检查，全部退出0。两个旧脚本分别在当前版和`git archive f34b703`基线复现相同断言失败；静态核清旧脚本未跟进briefing-context等页面接口，作为既有测试缺口保留，不冒称全部脚本PASS，也未夹带修复或删断言。
+- 在已核验归属的loopbase-pg/loopbase_test执行8类定向服务端测试，显式开启PG门控，**484/0/0/0**，各指定类非零且无跳过，耗时486.677秒；含当前源码编译。AI用例注入SyntheticOrganizer，公众号通道为FAKE，不访问真实模型或微信。未重置当前UI演示库；自身测试生成的wp4-1/wp4-2/wp5-3三份历史id-http导出已恢复原件。完整命令、退出码、日志及结果在技术核验目录，未重跑997项全量。
+- 状态：T-POINT为“技术通过，联合UI/最终验收待完成”；B1可交Copilot接手但本轮尚未开发/启动外部执行；B2–B5仍未开始。Copilot原报告和B0证据保留，新门禁由本次已授权安排覆盖；真实微信、手机号授权、产品真实LLM、真机、上传、部署与WP7.2仍暂停。当前未作T-POINT最终PASS，不关闭跨任务遗留。
+- 归档检查：六份本轮文档580个本地链接全部有效；8份服务端XML报告均属于本次运行，484项由470项PG集成与14项纯单元组成。14份技术证据保留SHA清单及局部字节保护。实际刷新dashboard（17计划、32依赖边），正式Task未改、HTML无差异；仅提交本轮交接/方案/主记录及技术证据，不改产品或历史证据，不默认push。
