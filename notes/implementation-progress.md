@@ -3319,3 +3319,15 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 门禁：B0仍待客户预约各视图、完整写入及错误保留/取消/返回/重复操作、320长文本、同FAKE数据旧页迁移前后对照，以及补充画面的DSH确认。DSH“327更窄”不成立，327比320宽7像素；对比度与64rpx触控建议非仓库硬门槛，单独列为改善项。
 - 同步UI方案、三方交接和B0记录；下一项先在现有FAKE环境补验并定向独立复核，不开发T-POINT/B1、不新增环境、不调用真实微信/手机号/LLM、不真机/上传/部署、不默认push。
 - 归档自检：572个本地链接、DSH原43项SHA及冻结副本78项非配置源文件哈希通过，四组正式命令退出0。Codex七张截图按实际JPEG格式命名，文件字节未变，另存21项SHA；B0目录增加局部`.gitattributes`只为保留两份证据包字节，防止跨平台换行转换破坏校验。产品、后端及脚本无变更。
+
+## 2026-11-02 B0补验、DSH收尾及独立最终验收（本地限定PASS）
+
+- 本轮归档起点`bd857e2`，产品持续冻结在`3ac8173`；Copilot原B0四文件之外无产品改动。Terra执行者`/root/b0_remaining_validation_terra`（Codex / gpt-6.1-terra / high）先完成[首次补验](miniapp-ui-evidence/B0/supplement-evidence/README.md)，已提交`bd857e2`，后补[320长内容及重复提交](miniapp-ui-evidence/B0/final-supplement-evidence/README.md)，16项已暂存未提交。用户要求改由DSH执行后Terra明确全部停写，保留证据及暂存，未复启其开发工作；[收尾交接](../docs/2026-11-02-b0-dsh-completion-handoff.md)记录切换。
+- 取消异常先复核：旧过夜现场有UIA空树、后续401；有效FAKE会话下实际取消返回、重进均成功。前次具体根因仍不能证明，不将工具异常改写为产品缺陷。老板在320保存开放范围、错误保留输入、预约并沟通同意改约，客户本人取消与历史查看均有实际GUI/库读回。重复提交双击只出现一个原生框，确认一次仅新增appointment id3和OWNER BOOK操作id6；日期2026-11-09由用户在原生picker手选，不能写成代理自动完成。
+- DSH Desktop界面实际模型为DeepSeek-V4.1-Flash / High（报告沿用会话别名deepseek-flash）。[补充确认](miniapp-ui-evidence/B0/dsh-supplement-confirmation/README.md)亲测390、看图确认Terra320；[收尾报告](miniapp-ui-evidence/B0/dsh-completion/README.md)在用户处理工具授权、打开final工程后完成320客户本人18位余额和同库同OWNER的patients/有数据notices前后对照，不重做已过写流程。两版CSS视口320×500（设备320×568含导航），基础库3.17.5/3.17.6、截图缩放不同，作为所记录环境的视觉对照，不称像素相等或真机。DSH已停GUI/DB/文件写入，未修改产品或暂存。
+- 按协作规则由全新非作者`/root/b0_final_acceptance_after_dsh`（Codex / gpt-6.1-terra / high）单次定向审核；未参与B0实现/修复/补验，产品经理不兼验收。审核实际查看关键320/390图、库前后记录、来源及日志，明确引用执行者测试、没有亲跑GUI/DB或重跑全套，给出[独立最终B0本地限定PASS](miniapp-ui-evidence/B0/final-independent-acceptance.md)：UI-01至UI-07闭合，无需退修的产品问题。保留原Sol静态PASS、Astra首轮/旧Terra待补证历史，不冒称原审查者已认可新增证据。
+- root接回唯一文档写权，在WSL只读核对六包**146项SHA全部匹配**；两份来源清单159项Git原字节均匹配，baseline运行79/79、final79/80，唯一差异为已在[来源附录](miniapp-ui-evidence/B0/final-supplement-evidence/source-appendix.md)登记的允许覆盖`project.config.json`。原报告/清单/图及SHA均保留；DSH收尾首段链接少一级目录在归档入口勘误，人工长姓名实际29字（原报称26）亦登记，不据此改产品。已有四组WSL日志沿用，不无故重跑997项后端全量或已过交互。
+- 同步[B0交接](miniapp-ui-evidence/B0/handoff.md)、[UI方案v0.5](2026-11-01-miniapp-ui-ux-review.md)及[三方任务交接](../docs/2026-11-01-miniapp-ui-copilot-dsh-handoff.md)，仅增加证据目录的局部字节保护。下一项T-POINT已具备接手条件但未开发，B1–B5均未开始；本次只做验收归档与commit，不自动push。真实微信、真实手机号授权、产品真实LLM、真机、上传、部署和WP7.2仍暂停；B0通过不等于全量UI或生产GO，既有D-G0-17等跨任务遗留不由本次结案关闭。
+- 归档检查按Windows Git确定本次实际改动范围，WSL验证12份Markdown的583个本地链接：无新增断链，保留DSH原文中的一处已登记链接勘误。首次WSL直接枚举diff因跨平台行尾统计混入历史文件，检查范围已纠正，未修改历史文件；人工长姓名字符数亦实际复核为29。
+- 按协作规则实际运行`python3 scripts/plan-dashboard.py`（17计划、32依赖边）；本次未改正式Task结构，生成HTML与基线相同，无看板差异，B0最终状态以UI方案和本主记录为准。
+- 提交前核对Git暂存对象：146项证据哈希及6份哈希清单字节与交付原件一致，112份图片扩展名与实际JPEG/PNG格式一致；74个暂存文件均在本轮授权范围，产品目录无改动，格式检查通过。旧证据没有因行尾转换改变。

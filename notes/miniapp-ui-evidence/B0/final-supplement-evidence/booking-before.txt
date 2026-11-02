@@ -1,0 +1,15 @@
+ id | tenant_id | patient_id |       starts_at        | duration_minutes |  status   | version 
+----+-----------+------------+------------------------+------------------+-----------+---------
+  1 |         1 |          1 | 2026-11-02 07:00:00+00 |               30 | CANCELLED |       3
+  2 |         1 |          3 | 2026-11-02 08:00:00+00 |       2147483647 | BOOKED    |       1
+(2 rows)
+
+ id |   action   | actor_role | appointment_id | patient_id 
+----+------------+------------+----------------+------------
+  1 | OPENING    | OWNER      |                |           
+  2 | BOOK       | OWNER      |              1 |          1
+  3 | RESCHEDULE | OWNER      |              1 |          1
+  4 | CANCEL     | MEMBER     |              1 |          1
+  5 | BOOK       | OWNER      |              2 |          3
+(5 rows)
+

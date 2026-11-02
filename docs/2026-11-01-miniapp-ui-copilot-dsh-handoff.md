@@ -1,6 +1,6 @@
 # 小程序全量 UI 修改：Copilot → DSH → Codex 交接
 
-日期：2026-11-01，状态同步：2026-11-02。编制起点：`fb7832e`；产品冻结：`3ac8173`。状态：**B0的Copilot代码与DSH覆盖范围内确认已交付；Codex静态/脚本通过，最终验收待补证，见[审核记录](../notes/miniapp-ui-evidence/B0/codex-evidence/review.md)；T-POINT尚未开发；B1–B5未开始。** B0材料见[该批记录](../notes/miniapp-ui-evidence/B0/handoff.md)，局部确认不代替最终验收。
+日期：2026-11-01，状态同步：2026-11-02。编制起点：`fb7832e`；产品冻结：`3ac8173`。状态：**B0已完成DSH补充/收尾确认和Codex非作者本地限定PASS，见[最终验收](../notes/miniapp-ui-evidence/B0/final-independent-acceptance.md)；T-POINT可以接手但尚未开发；B1–B5未开始。** B0完整材料见[该批记录](../notes/miniapp-ui-evidence/B0/handoff.md)，本批通过不代替全量UI验收。
 
 ## 1. 目标与依据
 
@@ -47,7 +47,7 @@ DSH按用户指定的UI确认负责人记录，不推断其具体工具或模型
 
 ### 4.1 B0 范围与当前接手点
 
-收到本交接并获得当前写入权后，先核对当前提交、干净状态和UI方案，不自行拉取覆盖未知改动。B0已冻结在`3ac8173`，DSH完成覆盖范围内确认，Codex最终审核待补证，Copilot暂停写入；以下保留B0文件边界供审核或退修使用：
+收到本交接并获得当前写入权后，先核对当前提交、干净状态和UI方案，不自行拉取覆盖未知改动。B0已冻结在`3ac8173`并获本地限定PASS，Copilot暂停写入；下一项按§8准备T-POINT，不重做B0。以下保留B0文件边界供历史核对或定向退修使用：
 
 - 可新增：`miniapp/app.wxss`。
 - 可修改：`miniapp/pages/workbench/workbench.wxml`、`workbench.wxss`。
@@ -130,7 +130,7 @@ Codex最终审核：非作者身份/模型、结论、关闭的问题、剩余�
 
 同一时点只有一个写入负责人，包括代码、交接记录、主进度和Git操作。Copilot提交停写后DSH确认，DSH报告归档完毕后Codex验证/归档；DSH发消息反馈不等于修改Git文件。需要修复时先明确交回Copilot，修复期间其他人不写同一工作树。
 
-已接收Copilot与DSH交付，Codex完成本轮独立审核和部分本地补验，最终结论为待补证；实际范围及下项补验见B0交接和审核记录。以下T-POINT只完成任务定义，B0最终PASS前不启动。
+已接收Copilot与DSH交付，B0补验及非作者最终审核已完成，结论为本地限定PASS；实际范围和边界见B0交接及最终验收。以下T-POINT已具备接手条件，当前仅完成任务定义，尚未开发。
 
 ## 8. T-POINT：界面统一使用“积分”
 
