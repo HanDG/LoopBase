@@ -35,7 +35,7 @@ public class PointExchangeService {
                 : s.roleType()!=RoleType.OWNER && s.roleType()!=RoleType.FRONTDESK))throw reject(403,"请使用对应身份的入口");
         if(!member && s.roleType()!=RoleType.OWNER && (write || !Boolean.TRUE.equals(db.queryForObject(
                 "SELECT COALESCE((SELECT allow_dentist_view_points FROM clinic_point_setting WHERE tenant_id=?),false)",Boolean.class,s.tenantId()))))
-            throw reject(403,write?"仅老板可处理兑现":"老板尚未开放 Point 查看权限");
+            throw reject(403,write?"仅老板可处理兑现":"老板尚未开放积分查看权限");
     }
     private Actor actor(long source,boolean member,Long patient,boolean write) {
         var s=valid(source);role(s,member,write);
@@ -96,7 +96,7 @@ public class PointExchangeService {
     private long balance(Actor c,long patient) {return db.queryForObject("SELECT COALESCE((SELECT balance FROM point_account WHERE tenant_id=? AND patient_id=?),0)",Long.class,c.tenant(),patient);}
     private Map<String,Object> account(Actor c) {
         var found=db.queryForList("SELECT id,balance FROM point_account WHERE tenant_id=? AND patient_id=? FOR UPDATE",c.tenant(),c.patient());
-        if(found.isEmpty())throw reject(409,"当前 Point 余额不足，本次未保存");return found.get(0);
+        if(found.isEmpty())throw reject(409,"当前积分余额不足，本次未保存");return found.get(0);
     }
     private long number(Map<String,Object> r,String k) {return ((Number)r.get(k)).longValue();}
     private Long nullable(Map<String,Object> r,String k) {return r.get(k)==null?null:number(r,k);}
@@ -218,7 +218,7 @@ public class PointExchangeService {
     @Transactional public JsonNode apply(long source,JsonNode raw) {
         var f=form(raw,Set.of("operationId","points","preferredMethod"));long amount=required(f,"points");String method=method(f,"preferredMethod");
         var c=actor(source,true,null,true);var p=payload(c,"REQUEST",f);var old=replay(c,p);if(old!=null){finish(c);return old;}
-        var account=account(c);if(number(account,"balance")<amount)throw reject(409,"当前 Point 余额不足，请按当前余额申请");
+        var account=account(c);if(number(account,"balance")<amount)throw reject(409,"当前积分余额不足，请按当前余额申请");
         if(active(c)!=null)throw reject(409,"已有一笔未处理申请，请先取消后重新申请");
         long request=db.queryForObject("INSERT INTO point_exchange_request(tenant_id,patient_id,account_id,requested_points,preferred_method) VALUES (?,?,?,?,?) RETURNING id",Long.class,c.tenant(),c.patient(),account.get("id"),amount,method);
         long op=operation(c,p,request,null,json.createObjectNode().put("before","0").put("after",Long.toString(amount)).put("delta","0"));
@@ -251,7 +251,7 @@ public class PointExchangeService {
         if(linked==null)confirmed(f,"unlinkedConfirmed");else required(f,"expectedRequestVersion");
         var c=actor(source,false,id(patientId),true);var p=payload(c,"REDEEM",f);var old=replay(c,p);if(old!=null){finish(c);return old;}
         if(linked!=null)find(c,"point_exchange_request",linked,false);
-        var account=account(c);if(number(account,"balance")<amount)throw reject(409,"当前 Point 余额不足，本次未保存");
+        var account=account(c);if(number(account,"balance")<amount)throw reject(409,"当前积分余额不足，本次未保存");
         if(!Objects.equals(active(c),expectedOpen))throw reject(409,"当前申请已变化，请重新核对关联");
         if(linked!=null) {
             if(!Objects.equals(linked,expectedOpen))throw reject(409,"请核对对应申请");

@@ -48,8 +48,8 @@ public class NoticeEvents {
             long patient=((Number)entry.get("patient_id")).longValue();
             String title=switch(kind) {
                 case "REWARD" -> "INDIRECT".equals(entry.get("level"))?"推荐带来的额外奖励":"推荐奖励";
-                case "ADD" -> "Point补加";
-                case "DEDUCT" -> "Point扣减";
+                case "ADD" -> "补加积分";
+                case "DEDUCT" -> "扣减积分";
                 case "REDEEM" -> "已登记实际兑现";
                 case "REDEEM_CORRECT" -> "兑现数量更正";
                 default -> throw new IllegalStateException("Unsupported notice source");

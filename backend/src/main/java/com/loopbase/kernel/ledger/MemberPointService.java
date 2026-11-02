@@ -89,7 +89,7 @@ public class MemberPointService {
                     else if(kind.equals("ADD") && r.getBoolean("historical"))label="历史未兑现奖励补加";
                     else if(!Set.of("ADD","DEDUCT").contains(kind))throw new MemberAccessException(503,"积分记录暂不可用，请稍后再试");
                     else if(original!=null)label="奖励登记更正";
-                    else label=kind.equals("ADD")?"Point 补加":"Point 扣减";
+                    else label=kind.equals("ADD")?"补加积分":"扣减积分";
                     var out=json.createObjectNode().put("id",r.getString("id")).put("kind",kind).put("label",label)
                             .put("delta",r.getString("delta")).put("balanceBefore",r.getString("balance_before"))
                             .put("balanceAfter",r.getString("balance_after")).put("recordedAt",r.getString("recorded_at"));

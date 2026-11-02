@@ -29,7 +29,7 @@ public class DatabaseSummarySource implements SummarySource {
             int n=0;
             for(String field:List.of("contactsCount","bookedAppointmentsCount","bookedCustomerCount","changesCount","requestsCount"))
                 if(b.has(field))add(facts,refs,"F"+(++n),field,b.path(field).asText(),"/pages/briefing/briefing?section="+(field.equals("requestsCount")?"requests":field.equals("contactsCount")?"contacts":field.equals("changesCount")?"changes":"appointments"),field);
-            if(b.has("points"))for(String field:List.of("balance","redeemed","reward"))add(facts,refs,"F"+(++n),"Point "+field,b.path("points").path(field).asText(),"/pages/briefing/briefing?section=points","Point计算依据");
+            if(b.has("points"))for(String field:List.of("balance","redeemed","reward"))add(facts,refs,"F"+(++n),"Point "+field,b.path("points").path(field).asText(),"/pages/briefing/briefing?section=points","积分计算依据");
             for(String section:List.of("contacts","bookedAppointments","requests","attention","changes")){
                 int index=0;
                 for(var row:b.path(section)){

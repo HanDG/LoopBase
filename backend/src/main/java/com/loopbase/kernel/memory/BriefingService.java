@@ -73,7 +73,7 @@ public class BriefingService {
         var c=actor(source,false);var r=range(null,null);var s=snapshot(c,r);var out=metadata(s,r);
         boolean points=c.roleType()==RoleType.OWNER||s.path("allowPoints").asBoolean();out.put("allowPoints",points);
         if(section!=null&&!Set.of("contacts","appointments","changes","attention","requests").contains(section))throw new BriefingException(400,"列表无效");
-        if("requests".equals(section)&&!points)throw new BriefingException(403,"老板尚未开放Point查看");
+        if("requests".equals(section)&&!points)throw new BriefingException(403,"老板尚未开放积分查看");
         var due=patients(s);due.removeIf(p->!p.hasNonNull("contactDate")||p.path("contactDate").asText().compareTo(s.path("today").asText())>0);due.sort(Comparator.comparing((JsonNode p)->p.path("contactDate").asText()).thenComparing(p->new BigInteger(p.path("id").asText())));
         section(out,"contacts",due,"contacts".equals(section)?50:5,"contacts".equals(section)?page*50:0);
         section(out,"attention",ranked(s,"direct"),"attention".equals(section)?50:5,"attention".equals(section)?page*50:0);

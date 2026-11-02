@@ -2,6 +2,8 @@ const read = require('../../utils/member-read.js');
 const request = require('../../utils/request.js');
 const config = require('../../config.js');
 const links = require('../../utils/notice-link.js');
+// Stored notices keep their original system titles; only these exact legacy system titles are renamed for display.
+const legacyTitles = new Map([['Point补加', '补加积分'], ['Point扣减', '扣减积分']]);
 const states = { PENDING: '待发送', SENDING: '发送中', ACCEPTED: '通道已受理（不代表已送达）', FAILED: '未发送成功', UNKNOWN: '发送结果未知', BLOCKED: '发送条件未就绪', SUPERSEDED:'旧提醒已停止' };
 Page({
   ...read,
@@ -37,7 +39,7 @@ Page({
   display(row) {
     const c = row.content;
     return { ...row, displayTime: row.recordedAt.replace('T', ' ').slice(0, 16), statusText: states[row.state] || '',
-      content: { ...c, signedDelta: c.delta ? (c.delta.startsWith('-') ? c.delta : '+' + c.delta) : '' },
+      content: { ...c, ...(legacyTitles.has(c.title) ? { title: legacyTitles.get(c.title) } : {}), signedDelta: c.delta ? (c.delta.startsWith('-') ? c.delta : '+' + c.delta) : '' },
       canManage: ['FAILED', 'UNKNOWN', 'BLOCKED'].includes(row.state),
       attempts: (row.attempts || []).map(a => ({ ...a, statusText: states[a.state] || '' })) };
   },
@@ -72,7 +74,7 @@ Page({
     if (!['contact', 'retry'].includes(action)) return;
     if (note.length > 2000 || (action === 'retry' && d.state === 'UNKNOWN' && !note)) { this.setData({ errorMessage: '发送结果未知时，请先核实未收到并填写依据（最多2000字）。' });return; }
     const ctx = this._ctx;this.setData({ busy: true });
-    wx.showModal({ title: '核对本次操作', content: action === 'contact' ? '确认已经另行联系？这只结束联系跟进，不代表公众号发送成功，也不改变 Point 或申请。' :
+    wx.showModal({ title: '核对本次操作', content: action === 'contact' ? '确认已经另行联系？这只结束联系跟进，不代表公众号发送成功，也不改变积分或申请。' :
       d.state === 'UNKNOWN' ? '确认已核实未收到并重新发送本条历史消息？不能保证不存在迟到消息。' : '确认按本条历史内容重新尝试发送？发送前将重验条件。', success: result => {
       if (!this.owns(ctx)) return;if (!result.confirm) { this.setData({ busy: false });return; }
       const body = { operationId: 'notice-' + Date.now() + '-' + Math.random().toString(36).slice(2), expectedVersion: d.version, note,

@@ -82,7 +82,7 @@ Page({
     if(this._pending){this.send();return;}
     if(!this.data.settings)return;
     const ctx=this._ctx;
-    wx.showModal({title:'保存简报查看权限',content:this.data.settingDraft?'允许另一名牙医查看事实简报。Point仍按独立权限。':'关闭另一名牙医的简报查看。原客户与预约操作仍可使用。',success:r=>{
+    wx.showModal({title:'保存简报查看权限',content:this.data.settingDraft?'允许另一名牙医查看事实简报。积分仍按独立权限。':'关闭另一名牙医的简报查看。原客户与预约操作仍可使用。',success:r=>{
       if(!this.owns(ctx)||!r.confirm||this.data.state!=='ready'||!this.data.me||this.data.me.role!=='OWNER')return;
       const body={operationId:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)+'_'+Math.random().toString(36).slice(2),expectedVersion:this.data.settings.version,allowDentistViewBriefing:this.data.settingDraft};
       try{wx.setStorageSync(this._scope,body);if(JSON.stringify(wx.getStorageSync(this._scope))!==JSON.stringify(body))throw Error('storage');}catch(e){this.setData({errorMessage:'无法保留这次提交，尚未发送。'});return;}

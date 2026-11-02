@@ -42,7 +42,7 @@ public class PointService {
                 || (s.roleType()!=RoleType.OWNER && s.roleType()!=RoleType.FRONTDESK))
             throw reject(403,"point_forbidden","请从诊所工作台进入");
         if (s.roleType()!=RoleType.OWNER && (write || (!capability && !allowed(c))))
-            throw reject(403,"point_forbidden",write?"仅老板可登记或调整 Point":"老板尚未开放 Point 查看权限");
+            throw reject(403,"point_forbidden",write?"仅老板可登记或调整积分":"老板尚未开放积分查看权限");
         return s.roleType();
     }
     private boolean allowed(Context c) {
@@ -88,8 +88,8 @@ public class PointService {
     }
     private Long points(JsonNode f,String key) {
         var v=f.get(key); if(v==null||v.isNull())return null;
-        if(!v.isTextual()||!v.asText().matches("[1-9][0-9]*"))throw reject(400,"point_integer","Point 只接受正整数，请勿填写小数或零");
-        try{return Long.parseLong(v.asText());}catch(NumberFormatException e){throw reject(400,"point_integer","Point 数量超出可保存范围");}
+        if(!v.isTextual()||!v.asText().matches("[1-9][0-9]*"))throw reject(400,"point_integer","积分数量只接受正整数，请勿填写小数或零");
+        try{return Long.parseLong(v.asText());}catch(NumberFormatException e){throw reject(400,"point_integer","积分数量超出可保存范围");}
     }
     private JsonNode parse(String value) {try{return json.readTree(value);}catch(Exception e){throw new IllegalStateException(e);}}
     private JsonNode payload(String kind,Long patient,JsonNode f) {
@@ -166,7 +166,7 @@ public class PointService {
         var account=db.queryForMap("SELECT id,balance FROM point_account WHERE tenant_id=? AND patient_id=? FOR UPDATE",c.tenantId(),patient);
         long before=((Number)account.get("balance")).longValue(),after;
         try{after=Math.addExact(before,delta);}catch(ArithmeticException e){throw reject(409,"point_overflow","余额超出可保存范围，本次未保存");}
-        if(after<0)throw reject(409,"point_insufficient","当前 Point 余额不足，本次未保存，请另行处理");
+        if(after<0)throw reject(409,"point_insufficient","当前积分余额不足，本次未保存，请另行处理");
         long entry=db.queryForObject("INSERT INTO point_entry(tenant_id,patient_id,account_id,operation_id,kind,level,delta,balance_before,balance_after,original_reward_entry_id) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
                 Long.class,c.tenantId(),patient,account.get("id"),op,kind,level,delta,before,after,original);
         db.update("UPDATE point_account SET balance=? WHERE tenant_id=? AND patient_id=?",after,c.tenantId(),patient);
@@ -189,7 +189,7 @@ public class PointService {
         String op=text(f,"operationId",80,true);long consumer=id(f,"consumerPatientId",false);
         long expectedA=id(f,"expectedDirectPatientId",true),expectedB=id(f,"expectedIndirectPatientId",true);
         Long a=points(f,"directPoints"),b=points(f,"indirectPoints");text(f,"note",2000,false);
-        if(a==null&&b==null)throw reject(400,"point_invalid","请至少填写一位推荐人的正整数 Point");
+        if(a==null&&b==null)throw reject(400,"point_invalid","请至少填写一位推荐人的正整数积分数量");
         grants.lockGrantDomain();var payload=payload("REWARD",consumer,f);var previous=replay(c,op,payload);
         if(previous!=null){lock(c,List.of());finishSession(c);return previous;}
         var source=chain(c,consumer);var involved=new ArrayList<ObjectNode>();
@@ -224,7 +224,7 @@ public class PointService {
         fields(f,Set.of("operationId","direction","points","reason","originalRewardEntryId","historicalOutstanding"));
         String kind=text(f,"direction",16,true),op=text(f,"operationId",80,true),reason=text(f,"reason",2000,true);
         if(!Set.of("ADD","DEDUCT").contains(kind))throw reject(400,"point_invalid","请选择补加或扣减");
-        Long amount=points(f,"points");if(amount==null)throw reject(400,"point_integer","请填写正整数 Point");
+        Long amount=points(f,"points");if(amount==null)throw reject(400,"point_integer","请填写正整数积分数量");
         Long original=f.hasNonNull("originalRewardEntryId")?id(f,"originalRewardEntryId",false):null;
         if(f.has("historicalOutstanding")&&!f.path("historicalOutstanding").isBoolean())throw reject(400,"point_invalid","请核对历史补录选项");
         boolean historical=f.path("historicalOutstanding").asBoolean();

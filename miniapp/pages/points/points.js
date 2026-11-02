@@ -2,7 +2,7 @@ const config = require('../../config.js');
 const request = require('../../utils/request.js');
 const quantity = require('../../utils/point-number.js');
 const fresh = () => ({ directPoints: '', indirectPoints: '', note: '', points: '', reason: '', direction: 'ADD', historicalOutstanding: false });
-const kindLabel = { REWARD: '推荐奖励', ADD: '补加 Point', DEDUCT: '扣减 Point', SETTING: '查看权限变更', REDEEM: '实际兑现', REDEEM_CORRECT: '兑现数量更正' };
+const kindLabel = { REWARD: '推荐奖励', ADD: '补加积分', DEDUCT: '扣减积分', SETTING: '查看权限变更', REDEEM: '实际兑现', REDEEM_CORRECT: '兑现数量更正' };
 
 Page({
   data: { state: 'loading', view: 'account', tab: 'received', canWrite: false, canView: false,
@@ -49,7 +49,7 @@ Page({
           this._initialEntryId = null;
         }
         if (this._settings) { this.loadSettings(); return; }
-        if (!capability.canViewPoints) { this._denied('老板尚未开放 Point 查看权限。'); return; }
+        if (!capability.canViewPoints) { this._denied('老板尚未开放积分查看权限。'); return; }
         this._api('/api/clinic/patients/' + this._patientId, 'GET', null, patient => {
           this.setData({ patient, state: 'ready' });
           if (this._pending && capability.canWrite) { this.restorePending(); return; }
@@ -125,7 +125,7 @@ Page({
   },
   _decorate(item) {
     const operation = item.operation || item;
-    return { ...item, kindLabel: kindLabel[item.kind] || 'Point 记录', recordedAt: operation.recordedAt,
+    return { ...item, kindLabel: kindLabel[item.kind] || '积分记录', recordedAt: operation.recordedAt,
       recordedRecipients: (item.kind === 'REWARD' ? item.entries || [] : []).map(entry => ({ id: entry.id,
         name: entry.level === 'DIRECT' ? operation.source.direct.name : operation.source.indirect.name,
         points: entry.delta, rewardName: entry.level === 'INDIRECT' ? '推荐带来的额外奖励' : '推荐奖励' })),
@@ -160,7 +160,7 @@ Page({
     if (!this._scopeReady() || this.data.busy || this._pending) return;
     this._api('/api/clinic/patients/' + this._patientId + '/reward-context', 'GET', null, context => {
       this.setData({ context, form: { ...this.data.form, directPoints: '', indirectPoints: '' }, relationChanged: false,
-        errorMessage: '已带出最新关系，请核对领取人后重新填写本次 Point。' });
+        errorMessage: '已带出最新关系，请核对领取人后重新填写本次积分数量。' });
     });
   },
   startAdjustment(e) {
@@ -196,7 +196,7 @@ Page({
         const c = this.data.context;
         if (!c || this.data.relationChanged || (!f.directPoints && !f.indirectPoints) ||
             (f.directPoints && (!c.direct || !quantity.valid(f.directPoints))) || (f.indirectPoints && (!c.indirect || !quantity.valid(f.indirectPoints)))) {
-          this.setData({ errorMessage: '请核对推荐人，至少填写一项正整数 Point，不接受小数或零。' });return;
+          this.setData({ errorMessage: '请核对推荐人，至少填写一项正整数积分数量，不接受小数或零。' });return;
         }
         Object.assign(payload, { consumerPatientId: this._patientId, expectedDirectPatientId: c.direct ? c.direct.id : null,
           expectedIndirectPatientId: c.indirect ? c.indirect.id : null, note: f.note });
@@ -204,7 +204,7 @@ Page({
         if (f.indirectPoints) payload.indirectPoints = f.indirectPoints;
         path = '/api/clinic/rewards';
       } else {
-        if (!quantity.valid(f.points) || !f.reason.trim()) { this.setData({ errorMessage: '请填写正整数 Point 和调整原因。' });return; }
+        if (!quantity.valid(f.points) || !f.reason.trim()) { this.setData({ errorMessage: '请填写正整数积分数量和调整原因。' });return; }
         Object.assign(payload, { direction: f.direction, points: f.points, reason: f.reason.trim(), historicalOutstanding: f.historicalOutstanding });
         if (this.data.originalEntryId) payload.originalRewardEntryId = this.data.originalEntryId;
         path = '/api/clinic/patients/' + this._patientId + '/point-adjustments';
@@ -224,7 +224,7 @@ Page({
       const result = this._decorate(saved);
       result.entries = saved.entries.map(x => ({ ...x, name: saved.kind === 'REWARD'
         ? (x.level === 'DIRECT' ? saved.source.direct.name : saved.source.indirect.name) : saved.source.patient.name }));
-      this.setData({ view: 'result', state: 'ready', result, busy: false, unknown: false, errorMessage: '', successMessage: 'Point 已登记。' });
+      this.setData({ view: 'result', state: 'ready', result, busy: false, unknown: false, errorMessage: '', successMessage: '积分已登记。' });
     }, res => {
       const unknown = res.statusCode === 0 || res.statusCode >= 500 || res.statusCode === 403;
       if (!unknown) this._clearPending();

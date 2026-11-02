@@ -188,12 +188,12 @@ Page({
   submit() {
     if (!this.owns(this._ctx) || this.data.busy || this._pending) return;
     const f = this.data.form, kind = this.data.formKind;this.preview();
-    if (!quantity.valid(f.points) || this.data.preview === null) { this.setData({ errorMessage: '请填写当前余额允许的正整数 Point，勿填小数或零。' });return; }
+    if (!quantity.valid(f.points) || this.data.preview === null) { this.setData({ errorMessage: '请填写当前余额允许的正整数积分数量，勿填小数或零。' });return; }
     if (kind === 'correct' && (!f.reason || f.points === this.data.detail.actualPoints)) { this.setData({ errorMessage: '请填写核对后的不同数量和更正原因。' });return; }
     let path, body, message;
     if (kind === 'apply') {
       path = '/api/member/exchange-requests';body = { points: f.points, preferredMethod: methods[f.methodIndex] };
-      message = '确认申请 ' + f.points + ' Point，通过' + names[f.methodIndex] + '兑现？申请不会扣减余额。';
+      message = '确认申请 ' + f.points + ' 分，通过' + names[f.methodIndex] + '兑现？申请不会扣减余额。';
     } else if (kind === 'redeem') {
       const r = this.data.activeRequest;
       if (this.data.associationChanged) { this.setData({ errorMessage: '请先重新核对申请关联。' });return; }
@@ -201,7 +201,7 @@ Page({
       path = '/api/clinic/patients/' + this._patientId + '/redemptions';
       body = { points: f.points, method: methods[f.methodIndex], confirmedActual: true, requestId: this.data.linked ? r.id : null,
         expectedRequestVersion: this.data.linked ? r.version : null, expectedActiveRequestId: r ? r.id : null, unlinkedConfirmed: !this.data.linked };
-      message = '确认已向' + this.data.patient.name + '在线下实际兑现 ' + f.points + ' Point？' + (this.data.linked ? '关联申请 ' + r.id : '这次确实没有对应申请') + '；登记后余额 ' + this.data.preview + '。';
+      message = '确认已向' + this.data.patient.name + '在线下实际兑现 ' + f.points + ' 分？' + (this.data.linked ? '关联申请 ' + r.id : '这次确实没有对应申请') + '；登记后余额 ' + this.data.preview + '。';
     } else {
       path = '/api/clinic/redemptions/' + this._redemptionId + '/corrections';
       body = { actualPoints: f.points, reason: f.reason, expectedVersion: this.data.detail.version, expectedRequestVersion: this.data.detail.request ? this.data.detail.request.version : null };

@@ -109,7 +109,7 @@ class MemberPointIT extends AbstractPostgresIT {
         adjust(a,"7","ADD",null,false);adjust(a,"3","DEDUCT",original,false);adjust(a,"40","ADD",original,true);
         assertEquals("74",get("/api/member/point",a.token()).path("balance").asText());
         var rows=get("/api/member/point-entries",a.token()).path("items");assertEquals(5,rows.size());
-        assertEquals(List.of("历史未兑现奖励补加","奖励登记更正","Point 补加","推荐带来的额外奖励","推荐奖励"),
+        assertEquals(List.of("历史未兑现奖励补加","奖励登记更正","补加积分","推荐带来的额外奖励","推荐奖励"),
                 java.util.stream.StreamSupport.stream(rows.spliterator(),false).map(r->r.path("label").asText()).toList());
         for(var row:rows){safe(row);assertEquals(row,get("/api/member/point-entries/"+row.path("id").asText(),a.token()));}
         assertEquals(Long.toString(original),rows.get(0).path("originalEntryId").asText());
