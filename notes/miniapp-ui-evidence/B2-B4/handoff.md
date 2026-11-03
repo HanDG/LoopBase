@@ -139,3 +139,23 @@
 - §7 各项实际渲染确认。
 - WSL 原环境复跑 §5 命令，并登记 wp6-2 booked-label 历史锚点失配。
 - 新的非作者独立验收者分别给 B2/B3/B4 结论后，才交 B5。本任务不开始 B5、不 push、不改主进度/方案/dashboard/历史证据。
+
+## 9. 补充非作者 review：B0/B1 注意点 §1 逐条（2026-11-03）
+
+首轮 review 没有逐条回应[注意点§1](../../../docs/2026-11-03-miniapp-ui-b0-b1-lessons.md)，尤其缺简写重置、旧后代规则失效、视觉/读屏顺序、文字与精度四项。因此请同一非作者 code-review 子代理（调度指定 gpt-6.1-sol，只读）对 `d82d4a4..ba6e98c` 补审。
+
+**结论：`PASS`（静态，不是视觉验收）。无新发现；首轮 ai-summary 主按钮问题已关闭。**
+
+| §1 注意点 | 结论 | 主要依据 |
+|---|---|---|
+| 导入链是实际影响面 | PASS | patients/notices 旧内容分别为 2009/728 字节前缀；workbench、appointments、member、member-home、member-points 文件逐字节未改，只经 notices 的不匹配前缀规则及 ai-summary 组件受影响 |
+| 类特异性不保护未声明属性 | PASS | 逐属性核对 app.wxss 中 button/tab/表单的 margin/padding/border/尺寸；导入的 input 高度由 `.lb-input` 覆盖；text display/margin 由文本类覆盖 |
+| CSS 简写重置分量 | PASS | `.ai-summary__source{border:none}`（0,1,0）不清除 `.lb-row + .lb-row` 分隔（0,2,0）；全边框规则只作用于非 `lb-row` 的卡片按钮；无前缀规则重置 `.lb-field` margin；无 `font:` 简写 |
+| 换类名使旧后代规则失效 | PASS | 逐单位核对旧 `.tabs button`、`.patient-row text`、`.toolbar`、min-width 等，均由 lb- 类或前缀规则补齐（briefing Tab 折行显式恢复）；11 个单位旧样式无 media query；workbench 520px 断点未改 |
+| WXSS 按本平台审 | PASS（静态） | disabled/off 同表达式；无新属性选择器；tenants hover 保留；无新增 `:has()/:not()`；原生 disabled 色与组件 import 实效仍需真机 |
+| WXML 看结构 | PASS | 独立比对 11 单位交互/文本顺序流及全部非 class 表达式 |
+| 视觉顺序和读屏顺序 | PASS | 无交互或文本节点重排；变更规则无 `order`/反向 flex/绝对定位 |
+| 组件不等于页面 | PASS（静态） | 组件默认隔离、JS/属性/事件不变；import 的基座无标签/ID/属性选择器 |
+| 保持文字与精度 | PASS（静态） | 非 class 表达式全同，无数值格式化；长余额/数量有显式断行，原因保留 pre-wrap；除原有 ai-summary 三行折叠外无新截断。长内容实际渲染未测 |
+
+补审命令（均退出 0）：git diff/show/`--check`；Python 探针（旧后代与 media 清单、新简写清单、交互/文本/表达式比对、字节前缀/页面不变/导入使用方、前缀独占）；B2-B4 `structure-check`、`booked-label-check`；B1 `structure-check`；带夹具预载的 wp5-1 `point-page-check`、wp7-1 `component-check`。未改文件，未运行 mutation-check/legacy-probes。
