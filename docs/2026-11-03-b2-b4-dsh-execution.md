@@ -16,6 +16,8 @@
 
 为避免上下文耗尽，DSH 改用短会话串行接力，仍是一次 B2–B4 联合任务与最终独立验收，不逐会话签最终 PASS。[首会话执行卡及可复制提示](2026-11-03-b2-b4-dsh-fresh-session.md)仅覆盖老板入口、R-01、B2资料和专用链积分；后续依次兑换/计划、B4 管理及剩余共享回归，最终统一按本单与场景表核对所有编号。每次接手先读上一会话实际检查点；结束保存证据、样本状态、未覆盖项，明确停 GUI/DB/文件，再交下一会话。只有接手者写 `dsh-evidence/`，不写主计划或 Git。
 
+2026-11-03 首轮已交回，画面与只读校准见[会话02准备](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/session-02/README.md)；下一轮按[会话02执行卡](2026-11-03-b2-b4-dsh-session-02.md)仅做兑换与计划。首轮余项保留给后续，不视为通过。
+
 ## 样本与安全恢复
 
 详情见[准备记录](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/README.md)。老板 `entry-owner`；牙医 `entry-dentist` 仅用作只读权限对照，不撤权/换号。原 patient4 的历史申请1已结束（兑现20、取消40），后加5，现余额85、无活动申请；`entry-member-a` 是 patient1，余额 `123456789012345678`。两者不得混同或改写历史。

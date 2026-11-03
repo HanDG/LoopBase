@@ -1,0 +1,1032 @@
+{
+  "recordedAt": "2026-11-03T19:35:27.013656+08:00",
+  "method": "isolated local Java FAKE; owner login/select sessions only then GET; no business writes",
+  "reads": {
+    "patient1_points": {
+      "patientId": "1",
+      "balance": "123456789012345678",
+      "canWrite": true
+    },
+    "patient4_exchange": {
+      "scope": {
+        "role": "OWNER",
+        "actorId": "1",
+        "tenantId": "1"
+      },
+      "balance": "85",
+      "asOf": "2026-11-03 19:35:27.045513+08",
+      "activeRequest": null,
+      "patient": {
+        "id": "4",
+        "name": "人工Point联合客户",
+        "phoneTail": "8301"
+      }
+    },
+    "patient10_exchange": {
+      "scope": {
+        "role": "OWNER",
+        "actorId": "1",
+        "tenantId": "1"
+      },
+      "balance": "100",
+      "asOf": "2026-11-03 19:35:27.079881+08",
+      "activeRequest": null,
+      "patient": {
+        "id": "10",
+        "name": "B234兑换人工样本",
+        "phoneTail": "9741"
+      }
+    },
+    "request1": {
+      "id": "1",
+      "points": "60",
+      "preferredMethod": "WECHAT",
+      "redeemed": "20",
+      "pending": "0",
+      "state": "ENDED",
+      "version": "3",
+      "createdAt": "2026-11-03 12:37:05.905343",
+      "endedAt": "2026-11-03 13:06:34.073513",
+      "endKind": "CANCELLED",
+      "endedByRole": "OWNER",
+      "insufficient": false,
+      "patient": {
+        "id": "4",
+        "name": "人工Point联合客户",
+        "phoneTail": "8301"
+      },
+      "history": {
+        "items": [
+          {
+            "id": "57",
+            "action": "CANCEL",
+            "pointsBefore": "40",
+            "pointsAfter": "0",
+            "delta": "0",
+            "actorRole": "OWNER",
+            "recordedAt": "2026-11-03 13:06:34.074875+08",
+            "entryId": null,
+            "actorId": "1",
+            "reason": null
+          },
+          {
+            "id": "56",
+            "action": "REDEEM",
+            "pointsBefore": "0",
+            "pointsAfter": "20",
+            "delta": "-20",
+            "actorRole": "OWNER",
+            "recordedAt": "2026-11-03 12:56:38.410499+08",
+            "entryId": "55",
+            "actorId": "1",
+            "reason": null
+          },
+          {
+            "id": "55",
+            "action": "REQUEST",
+            "pointsBefore": "0",
+            "pointsAfter": "60",
+            "delta": "0",
+            "actorRole": "MEMBER",
+            "recordedAt": "2026-11-03 12:37:05.908259+08",
+            "entryId": null,
+            "actorId": "6",
+            "reason": null
+          }
+        ],
+        "hasMore": false,
+        "nextBeforeId": null
+      },
+      "redemptions": {
+        "items": [
+          {
+            "id": "1",
+            "requestId": "1",
+            "originalPoints": "20",
+            "actualPoints": "20",
+            "method": "WECHAT",
+            "version": "1",
+            "recordedAt": "2026-11-03 12:56:38.407579",
+            "patient": {
+              "id": "4",
+              "name": "人工Point联合客户",
+              "phoneTail": "8301"
+            }
+          }
+        ],
+        "hasMore": false,
+        "nextBeforeId": null
+      }
+    },
+    "patient13": {
+      "id": "13",
+      "identityId": "15",
+      "name": "B234人工客户姓名较长含Point用于展示换行",
+      "phone": "13800009748",
+      "note": "B234人工样本的可选情况第一行\n第二行保留Point原文",
+      "createdAt": "2026-11-03 19:05:33.482252+08",
+      "createdBy": "1",
+      "createdRole": "OWNER",
+      "registeredPhone": "13800009748",
+      "contactDate": "2026-11-04",
+      "referralDate": "2026-11-03",
+      "contactVersion": "1",
+      "historical": false,
+      "referrerId": "12",
+      "referrerName": "B234人工直接推荐人",
+      "referrerPhoneTail": "9747"
+    },
+    "patient12": {
+      "id": "12",
+      "identityId": "14",
+      "name": "B234人工直接推荐人",
+      "phone": "13800009747",
+      "note": "B234人工样本的可选情况第一行\n第二行保留Point原文",
+      "createdAt": "2026-11-03 19:05:33.447899+08",
+      "createdBy": "1",
+      "createdRole": "OWNER",
+      "registeredPhone": "13800009747",
+      "contactDate": null,
+      "referralDate": "2026-11-03",
+      "contactVersion": "1",
+      "historical": false,
+      "referrerId": "11",
+      "referrerName": "B234人工间接推荐人",
+      "referrerPhoneTail": "9746"
+    },
+    "patient11": {
+      "id": "11",
+      "identityId": "13",
+      "name": "B234人工间接推荐人",
+      "phone": "13800009746",
+      "note": "B234人工样本的可选情况第一行\n第二行保留Point原文",
+      "createdAt": "2026-11-03 19:05:33.411796+08",
+      "createdBy": "1",
+      "createdRole": "OWNER",
+      "registeredPhone": "13800009746",
+      "contactDate": null,
+      "referralDate": null,
+      "contactVersion": "1",
+      "historical": false,
+      "referrerId": null,
+      "referrerName": null,
+      "referrerPhoneTail": null
+    },
+    "chain_context": {
+      "consumer": {
+        "id": "13",
+        "identityId": "15",
+        "name": "B234人工客户姓名较长含Point用于展示换行",
+        "referrerId": "12",
+        "phoneTail": "9748"
+      },
+      "direct": {
+        "id": "12",
+        "identityId": "14",
+        "name": "B234人工直接推荐人",
+        "referrerId": "11",
+        "phoneTail": "9747"
+      },
+      "indirect": {
+        "id": "11",
+        "identityId": "13",
+        "name": "B234人工间接推荐人",
+        "referrerId": null,
+        "phoneTail": "9746"
+      }
+    },
+    "points11": {
+      "patientId": "11",
+      "balance": "2",
+      "canWrite": true
+    },
+    "points12": {
+      "patientId": "12",
+      "balance": "3",
+      "canWrite": true
+    },
+    "points13": {
+      "patientId": "13",
+      "balance": "0",
+      "canWrite": true
+    },
+    "reward61": {
+      "id": "61",
+      "kind": "REWARD",
+      "actorId": "1",
+      "actorRole": "OWNER",
+      "recordedAt": "2026-11-03 19:05:33.539758+08",
+      "source": {
+        "note": "B234人工种子奖励设置，非实际消费",
+        "direct": {
+          "id": "12",
+          "name": "B234人工直接推荐人",
+          "phoneTail": "9747",
+          "identityId": "14",
+          "referrerId": "11"
+        },
+        "consumer": {
+          "id": "13",
+          "name": "B234人工客户姓名较长含Point用于展示换行",
+          "phoneTail": "9748",
+          "identityId": "15",
+          "referrerId": "12"
+        },
+        "indirect": {
+          "id": "11",
+          "name": "B234人工间接推荐人",
+          "phoneTail": "9746",
+          "identityId": "13",
+          "referrerId": null
+        },
+        "actorPhoneTail": "8100"
+      },
+      "entries": [
+        {
+          "id": "59",
+          "operationId": "61",
+          "patientId": "12",
+          "kind": "REWARD",
+          "level": "DIRECT",
+          "delta": "3",
+          "balanceBefore": "0",
+          "balanceAfter": "3",
+          "originalRewardEntryId": null
+        },
+        {
+          "id": "60",
+          "operationId": "61",
+          "patientId": "11",
+          "kind": "REWARD",
+          "level": "INDIRECT",
+          "delta": "2",
+          "balanceBefore": "0",
+          "balanceAfter": "2",
+          "originalRewardEntryId": null
+        }
+      ]
+    },
+    "entry59": {
+      "id": "59",
+      "operationId": "61",
+      "patientId": "12",
+      "kind": "REWARD",
+      "level": "DIRECT",
+      "delta": "3",
+      "balanceBefore": "0",
+      "balanceAfter": "3",
+      "originalRewardEntryId": null,
+      "operation": {
+        "id": "61",
+        "kind": "REWARD",
+        "actorId": "1",
+        "actorRole": "OWNER",
+        "recordedAt": "2026-11-03 19:05:33.539758+08",
+        "source": {
+          "note": "B234人工种子奖励设置，非实际消费",
+          "direct": {
+            "id": "12",
+            "name": "B234人工直接推荐人",
+            "phoneTail": "9747",
+            "identityId": "14",
+            "referrerId": "11"
+          },
+          "consumer": {
+            "id": "13",
+            "name": "B234人工客户姓名较长含Point用于展示换行",
+            "phoneTail": "9748",
+            "identityId": "15",
+            "referrerId": "12"
+          },
+          "indirect": {
+            "id": "11",
+            "name": "B234人工间接推荐人",
+            "phoneTail": "9746",
+            "identityId": "13",
+            "referrerId": null
+          },
+          "actorPhoneTail": "8100"
+        }
+      },
+      "adjustments": []
+    },
+    "entry60": {
+      "id": "60",
+      "operationId": "61",
+      "patientId": "11",
+      "kind": "REWARD",
+      "level": "INDIRECT",
+      "delta": "2",
+      "balanceBefore": "0",
+      "balanceAfter": "2",
+      "originalRewardEntryId": null,
+      "operation": {
+        "id": "61",
+        "kind": "REWARD",
+        "actorId": "1",
+        "actorRole": "OWNER",
+        "recordedAt": "2026-11-03 19:05:33.539758+08",
+        "source": {
+          "note": "B234人工种子奖励设置，非实际消费",
+          "direct": {
+            "id": "12",
+            "name": "B234人工直接推荐人",
+            "phoneTail": "9747",
+            "identityId": "14",
+            "referrerId": "11"
+          },
+          "consumer": {
+            "id": "13",
+            "name": "B234人工客户姓名较长含Point用于展示换行",
+            "phoneTail": "9748",
+            "identityId": "15",
+            "referrerId": "12"
+          },
+          "indirect": {
+            "id": "11",
+            "name": "B234人工间接推荐人",
+            "phoneTail": "9746",
+            "identityId": "13",
+            "referrerId": null
+          },
+          "actorPhoneTail": "8100"
+        }
+      },
+      "adjustments": []
+    },
+    "point_settings": {
+      "allowDentistViewPoints": false,
+      "canViewPoints": true,
+      "canWrite": true
+    },
+    "briefing_settings": {
+      "allowDentistViewBriefing": false,
+      "allowDentistViewPoints": false,
+      "version": "0"
+    },
+    "template1": {
+      "id": "1",
+      "title": "B234人工公共模板",
+      "version": "1",
+      "steps": [
+        {
+          "days": "0",
+          "title": "初诊人工步骤",
+          "durationMinutes": "45"
+        },
+        {
+          "days": "7",
+          "title": "复诊人工步骤",
+          "durationMinutes": "30"
+        },
+        {
+          "days": "14",
+          "title": "随访人工步骤",
+          "durationMinutes": "30"
+        }
+      ],
+      "history": [
+        {
+          "id": "1",
+          "action": "TEMPLATE_CREATE",
+          "recordedAt": "2026-11-03 19:02:51.871151",
+          "actorId": "1",
+          "actorRole": "OWNER",
+          "form": {
+            "steps": [
+              {
+                "days": "0",
+                "title": "初诊人工步骤",
+                "durationMinutes": "45"
+              },
+              {
+                "days": "7",
+                "title": "复诊人工步骤",
+                "durationMinutes": "30"
+              },
+              {
+                "days": "14",
+                "title": "随访人工步骤",
+                "durationMinutes": "30"
+              }
+            ],
+            "title": "B234人工公共模板",
+            "action": "TEMPLATE_CREATE",
+            "target": null,
+            "actorRole": "OWNER",
+            "operationId": "b234-4c67ac0cc9dc4f00bf962f5572fe6216"
+          },
+          "before": null,
+          "after": {
+            "id": "1",
+            "steps": [
+              {
+                "days": "0",
+                "title": "初诊人工步骤",
+                "durationMinutes": "45"
+              },
+              {
+                "days": "7",
+                "title": "复诊人工步骤",
+                "durationMinutes": "30"
+              },
+              {
+                "days": "14",
+                "title": "随访人工步骤",
+                "durationMinutes": "30"
+              }
+            ],
+            "title": "B234人工公共模板",
+            "version": "1"
+          }
+        }
+      ],
+      "historyHasMore": false,
+      "nextHistoryId": null
+    },
+    "patient10_plans": {
+      "items": [
+        {
+          "id": "2",
+          "title": "B234人工个人计划二",
+          "version": "1",
+          "firstExpectedDate": "2026-11-03",
+          "templateId": null,
+          "templateVersion": null,
+          "patientId": "10",
+          "steps": [
+            {
+              "id": "4",
+              "title": "初诊人工步骤",
+              "days": "0",
+              "durationMinutes": "45",
+              "hasAppointments": false,
+              "actualCompletedDate": null,
+              "expectedDate": "2026-11-03"
+            },
+            {
+              "id": "5",
+              "title": "复诊人工步骤",
+              "days": "7",
+              "durationMinutes": "30",
+              "hasAppointments": false,
+              "actualCompletedDate": null,
+              "expectedDate": "2026-11-10"
+            },
+            {
+              "id": "6",
+              "title": "随访人工步骤",
+              "days": "14",
+              "durationMinutes": "30",
+              "hasAppointments": false,
+              "actualCompletedDate": null,
+              "expectedDate": "2026-11-24"
+            }
+          ],
+          "currentStepId": "4",
+          "state": "ACTIVE",
+          "bookedAppointment": null
+        },
+        {
+          "id": "1",
+          "title": "B234人工个人计划一",
+          "version": "2",
+          "firstExpectedDate": "2026-11-03",
+          "templateId": null,
+          "templateVersion": null,
+          "patientId": "10",
+          "steps": [
+            {
+              "id": "1",
+              "title": "初诊人工步骤",
+              "days": "0",
+              "durationMinutes": "45",
+              "hasAppointments": false,
+              "actualCompletedDate": "2026-11-03",
+              "expectedDate": "2026-11-03"
+            },
+            {
+              "id": "2",
+              "title": "复诊人工步骤",
+              "days": "7",
+              "durationMinutes": "30",
+              "hasAppointments": false,
+              "actualCompletedDate": null,
+              "expectedDate": "2026-11-10"
+            },
+            {
+              "id": "3",
+              "title": "随访人工步骤",
+              "days": "14",
+              "durationMinutes": "30",
+              "hasAppointments": false,
+              "actualCompletedDate": null,
+              "expectedDate": "2026-11-24"
+            }
+          ],
+          "currentStepId": "2",
+          "state": "ACTIVE",
+          "bookedAppointment": null
+        }
+      ],
+      "hasMore": false,
+      "nextCursor": null
+    },
+    "plan1": {
+      "id": "1",
+      "title": "B234人工个人计划一",
+      "version": "2",
+      "firstExpectedDate": "2026-11-03",
+      "templateId": null,
+      "templateVersion": null,
+      "patientId": "10",
+      "steps": [
+        {
+          "id": "1",
+          "title": "初诊人工步骤",
+          "days": "0",
+          "durationMinutes": "45",
+          "hasAppointments": false,
+          "actualCompletedDate": "2026-11-03",
+          "expectedDate": "2026-11-03"
+        },
+        {
+          "id": "2",
+          "title": "复诊人工步骤",
+          "days": "7",
+          "durationMinutes": "30",
+          "hasAppointments": false,
+          "actualCompletedDate": null,
+          "expectedDate": "2026-11-10"
+        },
+        {
+          "id": "3",
+          "title": "随访人工步骤",
+          "days": "14",
+          "durationMinutes": "30",
+          "hasAppointments": false,
+          "actualCompletedDate": null,
+          "expectedDate": "2026-11-24"
+        }
+      ],
+      "currentStepId": "2",
+      "state": "ACTIVE",
+      "bookedAppointment": null,
+      "history": [
+        {
+          "id": "4",
+          "action": "COMPLETE",
+          "recordedAt": "2026-11-03 19:02:51.967068",
+          "actorId": "1",
+          "actorRole": "OWNER",
+          "form": {
+            "action": "COMPLETE",
+            "stepId": "1",
+            "target": "1",
+            "actorRole": "OWNER",
+            "confirmed": true,
+            "operationId": "b234-eaf5f2a488e145a7a14a79782b7b6558",
+            "expectedVersion": "1",
+            "actualCompletedDate": "2026-11-03"
+          },
+          "before": {
+            "id": "1",
+            "state": "ACTIVE",
+            "steps": [
+              {
+                "id": "1",
+                "days": "0",
+                "title": "初诊人工步骤",
+                "expectedDate": "2026-11-03",
+                "durationMinutes": "45",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "2",
+                "days": "7",
+                "title": "复诊人工步骤",
+                "expectedDate": "2026-11-10",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "3",
+                "days": "14",
+                "title": "随访人工步骤",
+                "expectedDate": "2026-11-24",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              }
+            ],
+            "title": "B234人工个人计划一",
+            "version": "1",
+            "patientId": "10",
+            "templateId": null,
+            "currentStepId": "1",
+            "templateVersion": null,
+            "bookedAppointment": null,
+            "firstExpectedDate": "2026-11-03"
+          },
+          "after": {
+            "id": "1",
+            "state": "ACTIVE",
+            "steps": [
+              {
+                "id": "1",
+                "days": "0",
+                "title": "初诊人工步骤",
+                "expectedDate": "2026-11-03",
+                "durationMinutes": "45",
+                "hasAppointments": false,
+                "actualCompletedDate": "2026-11-03"
+              },
+              {
+                "id": "2",
+                "days": "7",
+                "title": "复诊人工步骤",
+                "expectedDate": "2026-11-10",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "3",
+                "days": "14",
+                "title": "随访人工步骤",
+                "expectedDate": "2026-11-24",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              }
+            ],
+            "title": "B234人工个人计划一",
+            "version": "2",
+            "patientId": "10",
+            "templateId": null,
+            "currentStepId": "2",
+            "templateVersion": null,
+            "bookedAppointment": null,
+            "firstExpectedDate": "2026-11-03"
+          }
+        },
+        {
+          "id": "2",
+          "action": "PLAN_CREATE",
+          "recordedAt": "2026-11-03 19:02:51.906685",
+          "actorId": "1",
+          "actorRole": "OWNER",
+          "form": {
+            "steps": [
+              {
+                "days": "0",
+                "title": "初诊人工步骤",
+                "durationMinutes": "45"
+              },
+              {
+                "days": "7",
+                "title": "复诊人工步骤",
+                "durationMinutes": "30"
+              },
+              {
+                "days": "14",
+                "title": "随访人工步骤",
+                "durationMinutes": "30"
+              }
+            ],
+            "title": "B234人工个人计划一",
+            "action": "PLAN_CREATE",
+            "target": "10",
+            "actorRole": "OWNER",
+            "operationId": "b234-d400dce6231246d988b570676d474170",
+            "firstExpectedDate": "2026-11-03"
+          },
+          "before": null,
+          "after": {
+            "id": "1",
+            "state": "ACTIVE",
+            "steps": [
+              {
+                "id": "1",
+                "days": "0",
+                "title": "初诊人工步骤",
+                "expectedDate": "2026-11-03",
+                "durationMinutes": "45",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "2",
+                "days": "7",
+                "title": "复诊人工步骤",
+                "expectedDate": "2026-11-10",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "3",
+                "days": "14",
+                "title": "随访人工步骤",
+                "expectedDate": "2026-11-24",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              }
+            ],
+            "title": "B234人工个人计划一",
+            "version": "1",
+            "patientId": "10",
+            "templateId": null,
+            "currentStepId": "1",
+            "templateVersion": null,
+            "bookedAppointment": null,
+            "firstExpectedDate": "2026-11-03"
+          }
+        }
+      ],
+      "historyHasMore": false,
+      "nextHistoryId": null,
+      "originalSnapshot": {
+        "id": "1",
+        "state": "ACTIVE",
+        "steps": [
+          {
+            "id": "1",
+            "days": "0",
+            "title": "初诊人工步骤",
+            "expectedDate": "2026-11-03",
+            "durationMinutes": "45",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          },
+          {
+            "id": "2",
+            "days": "7",
+            "title": "复诊人工步骤",
+            "expectedDate": "2026-11-10",
+            "durationMinutes": "30",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          },
+          {
+            "id": "3",
+            "days": "14",
+            "title": "随访人工步骤",
+            "expectedDate": "2026-11-24",
+            "durationMinutes": "30",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          }
+        ],
+        "title": "B234人工个人计划一",
+        "version": "1",
+        "patientId": "10",
+        "templateId": null,
+        "currentStepId": "1",
+        "templateVersion": null,
+        "bookedAppointment": null,
+        "firstExpectedDate": "2026-11-03"
+      }
+    },
+    "plan2": {
+      "id": "2",
+      "title": "B234人工个人计划二",
+      "version": "1",
+      "firstExpectedDate": "2026-11-03",
+      "templateId": null,
+      "templateVersion": null,
+      "patientId": "10",
+      "steps": [
+        {
+          "id": "4",
+          "title": "初诊人工步骤",
+          "days": "0",
+          "durationMinutes": "45",
+          "hasAppointments": false,
+          "actualCompletedDate": null,
+          "expectedDate": "2026-11-03"
+        },
+        {
+          "id": "5",
+          "title": "复诊人工步骤",
+          "days": "7",
+          "durationMinutes": "30",
+          "hasAppointments": false,
+          "actualCompletedDate": null,
+          "expectedDate": "2026-11-10"
+        },
+        {
+          "id": "6",
+          "title": "随访人工步骤",
+          "days": "14",
+          "durationMinutes": "30",
+          "hasAppointments": false,
+          "actualCompletedDate": null,
+          "expectedDate": "2026-11-24"
+        }
+      ],
+      "currentStepId": "4",
+      "state": "ACTIVE",
+      "bookedAppointment": null,
+      "history": [
+        {
+          "id": "3",
+          "action": "PLAN_CREATE",
+          "recordedAt": "2026-11-03 19:02:51.933675",
+          "actorId": "1",
+          "actorRole": "OWNER",
+          "form": {
+            "steps": [
+              {
+                "days": "0",
+                "title": "初诊人工步骤",
+                "durationMinutes": "45"
+              },
+              {
+                "days": "7",
+                "title": "复诊人工步骤",
+                "durationMinutes": "30"
+              },
+              {
+                "days": "14",
+                "title": "随访人工步骤",
+                "durationMinutes": "30"
+              }
+            ],
+            "title": "B234人工个人计划二",
+            "action": "PLAN_CREATE",
+            "target": "10",
+            "actorRole": "OWNER",
+            "operationId": "b234-0852dc0d5609497eb093593abd5bdde2",
+            "firstExpectedDate": "2026-11-03"
+          },
+          "before": null,
+          "after": {
+            "id": "2",
+            "state": "ACTIVE",
+            "steps": [
+              {
+                "id": "4",
+                "days": "0",
+                "title": "初诊人工步骤",
+                "expectedDate": "2026-11-03",
+                "durationMinutes": "45",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "5",
+                "days": "7",
+                "title": "复诊人工步骤",
+                "expectedDate": "2026-11-10",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "6",
+                "days": "14",
+                "title": "随访人工步骤",
+                "expectedDate": "2026-11-24",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              }
+            ],
+            "title": "B234人工个人计划二",
+            "version": "1",
+            "patientId": "10",
+            "templateId": null,
+            "currentStepId": "4",
+            "templateVersion": null,
+            "bookedAppointment": null,
+            "firstExpectedDate": "2026-11-03"
+          }
+        }
+      ],
+      "historyHasMore": false,
+      "nextHistoryId": null,
+      "originalSnapshot": {
+        "id": "2",
+        "state": "ACTIVE",
+        "steps": [
+          {
+            "id": "4",
+            "days": "0",
+            "title": "初诊人工步骤",
+            "expectedDate": "2026-11-03",
+            "durationMinutes": "45",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          },
+          {
+            "id": "5",
+            "days": "7",
+            "title": "复诊人工步骤",
+            "expectedDate": "2026-11-10",
+            "durationMinutes": "30",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          },
+          {
+            "id": "6",
+            "days": "14",
+            "title": "随访人工步骤",
+            "expectedDate": "2026-11-24",
+            "durationMinutes": "30",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          }
+        ],
+        "title": "B234人工个人计划二",
+        "version": "1",
+        "patientId": "10",
+        "templateId": null,
+        "currentStepId": "4",
+        "templateVersion": null,
+        "bookedAppointment": null,
+        "firstExpectedDate": "2026-11-03"
+      }
+    },
+    "patient13_plans": {
+      "items": [],
+      "hasMore": false,
+      "nextCursor": null
+    },
+    "patient13_appointments": {
+      "items": [],
+      "hasMore": false,
+      "nextCursor": null
+    },
+    "patient10_appointments": {
+      "items": [],
+      "hasMore": false,
+      "nextCursor": null
+    },
+    "opening": {
+      "configured": true,
+      "timeZone": "Asia/Shanghai",
+      "version": "1",
+      "durationMinutes": "30",
+      "weekly": [
+        [
+          {
+            "end": "17:00",
+            "start": "09:00"
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "closedDates": []
+    },
+    "appointment_context": {
+      "actorId": "1",
+      "tenantId": "1",
+      "role": "OWNER",
+      "timeZone": "Asia/Shanghai",
+      "now": "2026-11-03T19:35:27.464630+08:00[Asia/Shanghai]",
+      "today": "2026-11-03"
+    },
+    "staff1": {
+      "staff": [
+        {
+          "roleId": 14,
+          "phone": "13800009742",
+          "roleType": "FRONTDESK"
+        }
+      ],
+      "pendingCount": 0
+    },
+    "staff2": {
+      "staff": [
+        {
+          "roleId": 15,
+          "phone": "13800009742",
+          "roleType": "FRONTDESK"
+        }
+      ],
+      "pendingCount": 0
+    }
+  },
+  "futureOpenDayReadback": {
+    "date": "2026-11-09",
+    "weeklyIndex": 0,
+    "opening": [
+      {
+        "end": "17:00",
+        "start": "09:00"
+      }
+    ],
+    "appointmentsReturned": 1,
+    "hasMore": false,
+    "note": "opening is not a reservation or guarantee; reconfirm live in UI"
+  }
+}

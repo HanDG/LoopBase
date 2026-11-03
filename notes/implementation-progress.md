@@ -3387,3 +3387,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - root只读核对后交同一准备执行者`/root/b234_dsh_preparation`（gpt-6.1-terra/high）做有界诊断：十次现成CLI操作，仅会话选择和读取。tenants原state=ready、kind=PLATFORM、甲乙商户均OWNER；该页本无顶层roleType。实际tap完整button[data-tenant-id='1']后进入workbench，roleType=OWNER、aiScope=1:1:OWNER，租户为1。见[诊断与脱敏记录](miniapp-ui-evidence/B2-B4/codex-preparation/entry-diagnostic/README.md)。此前具体点击为何没跳转未证实，不据此次成功认定原产品缺陷或给任何UI PASS。
 - 更新[正式执行单](../docs/2026-11-03-b2-b4-dsh-execution.md)，新增[DSH首个短会话卡](../docs/2026-11-03-b2-b4-dsh-fresh-session.md)：先核对并复用当前OWNER甲工作台，仅老板入口/R-01/B2资料和独立推荐链积分；暂不做patient10兑换或员工撤权/换号。后续按实际检查点接力覆盖兑换/计划、B4管理及剩余项，仍同一B2–B4联合任务，全部完成后新非作者统一最终复核。
 - 诊断没有产品修复、新业务样本写入、全量测试或真实能力调用；执行者已停写。root仅归档当前材料并给用户新会话提示词，不自动操作DSH旧会话、不push、不进入B5。
+
+
+## 2026-11-03 B2–B4 DSH 首轮接力与会话02准备（未验收）
+
+- DSH Desktop/deepseek-flash 首轮[报告及原图](miniapp-ui-evidence/B2-B4/dsh-evidence/session-01/README.md)已停GUI/DB/文件；唯一准备执行者 `/root/b234_dsh_preparation`（Codex/gpt-6.1-terra/high）核验4项SHA并实看3图。工作台复用、B2-01客户列表与B2-03客户13详情只覆盖部分；R-01未覆盖，详情虽出现AI关闭提示仍不足关闭B2-04，其他B2写入未做。B4-03本轮未重走选诊所，不能称完整覆盖。
+- WSL隔离FAKE正常会话后只读核验：patient10=100/无活动申请，patient4=85/历史申请1已结束，patient1长余额不变；13→12→11及余额0/3/2、reward61/entry59/60、员工甲乙role14/15不变；患者13无计划或预约，patient10计划1/2存在。模板1及现有周一营业时段可用，具体预约现场核对。[起始只读记录](miniapp-ui-evidence/B2-B4/codex-preparation/session-02/README.md)。本次仅会话建立及GET、无业务写入/环境重启，不重跑既有技术日志。
+- 新建[DSH会话02执行卡](../docs/2026-11-03-b2-b4-dsh-session-02.md)：只做patient10兑换、客户13计划/预约及patient10计划本人只读；其他剩余场景留后续。原DSH证据不改，B2/B3/B4整体均未PASS；不启动DSH、不进入B5、不push，真实能力仍暂停。
