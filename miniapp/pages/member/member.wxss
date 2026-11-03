@@ -1,1 +1,5 @@
 .member-page{padding:24rpx;background:#f5f7f6;min-height:100vh;box-sizing:border-box;color:#22332d}.card{background:#fff;border:1rpx solid #e1e8e3;border-radius:20rpx;padding:28rpx;margin-bottom:24rpx}.title{font-size:36rpx;font-weight:600;margin-bottom:18rpx}.hint{display:block;color:#596b62;font-size:28rpx;line-height:1.7;margin:12rpx 0}.simulation{display:block;color:#795600;background:#fff2cc;padding:14rpx;margin-top:16rpx;font-size:28rpx}.error{color:#9c3434;line-height:1.6}button{margin-top:18rpx;font-size:30rpx}.primary{background:#246b59;color:#fff}.picker,input{padding:24rpx;border:1rpx solid #c9d8cf;border-radius:12rpx;margin-top:18rpx;font-size:32rpx}input{height:54rpx}.name{display:block;font-size:40rpx;margin:24rpx 0}.text-button{background:transparent;color:#246b59}.actions{margin-top:32rpx}
+
+/* B1：以下只服务已迁移的 member 页。本文件经导入链进入 member-home、member-points、exchanges、notices、
+ * appointments、visit-plans，因此上方旧规则保留给未迁移页面，新增规则一律使用本页独有的 member-entry__ 前缀。 */
+.member-entry__name{margin:var(--lb-s2) 0 var(--lb-s1);overflow-wrap:anywhere;word-break:break-all}

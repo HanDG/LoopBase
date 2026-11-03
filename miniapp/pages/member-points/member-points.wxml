@@ -1,15 +1,15 @@
-<view class="member-page">
-  <view class="card"><view class="title">{{isDetail ? '积分记录' : '我的积分'}}</view><text wx:if="{{me}}" class="hint">{{me.tenantName}} · {{me.name}}</text><text wx:if="{{me.verificationSource === 'FAKE'}}" class="simulation">模拟授权 · 隔离本地演示</text></view>
+<view class="lb-ui lb-page">
+  <view class="lb-card"><view class="lb-title">{{isDetail ? '积分记录' : '我的积分'}}</view><text wx:if="{{me}}" class="lb-meta">{{me.tenantName}} · {{me.name}}</text><text wx:if="{{me.verificationSource === 'FAKE'}}" class="lb-tag lb-tag-warn">模拟授权 · 隔离本地演示</text></view>
   <block wx:if="{{!isDetail}}">
-    <view class="tabs"><button data-tab="REWARD" aria-label="奖励明细" class="{{tab === 'REWARD' ? 'selected' : ''}}" bindtap="switchTab">奖励明细</button><button data-tab="ALL" aria-label="全部变动" class="{{tab === 'ALL' ? 'selected' : ''}}" bindtap="switchTab">全部变动</button></view>
-    <view class="tabs"><button data-kind="redemptions" aria-label="兑现记录" bindtap="openExchangeHistory">兑现记录</button><button data-kind="requests" aria-label="申请历史" bindtap="openExchangeHistory">申请历史</button></view>
-    <view wx:if="{{state === 'ready' && !items.length}}" class="card hint">暂无已登记{{tab === 'REWARD' ? '奖励' : '积分变动'}}。</view>
-    <button wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" class="card entry" bindtap="openEntry"><text class="body">{{item.label}}</text><text class="delta">{{item.signedDelta}} 分</text><text class="hint">{{item.displayTime}}</text><text class="hint">查看这笔记录 ›</text></button>
-    <button wx:if="{{hasMore}}" aria-label="加载更多积分记录" bindtap="more" disabled="{{busy}}">加载更多</button>
+    <view class="lb-tabs"><button data-tab="REWARD" aria-label="奖励明细" class="lb-tab {{tab === 'REWARD' ? 'lb-tab-on' : ''}}" bindtap="switchTab">奖励明细</button><button data-tab="ALL" aria-label="全部变动" class="lb-tab {{tab === 'ALL' ? 'lb-tab-on' : ''}}" bindtap="switchTab">全部变动</button></view>
+    <view class="lb-actions member-points__links"><button data-kind="redemptions" aria-label="兑现记录" class="lb-btn lb-btn-sm" bindtap="openExchangeHistory">兑现记录</button><button data-kind="requests" aria-label="申请历史" class="lb-btn lb-btn-sm" bindtap="openExchangeHistory">申请历史</button></view>
+    <view wx:if="{{state === 'ready' && !items.length}}" class="lb-card"><view class="lb-empty">暂无已登记{{tab === 'REWARD' ? '奖励' : '积分变动'}}。</view></view>
+    <button wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" class="member-points__entry" bindtap="openEntry"><view class="lb-row-body"><text class="lb-body">{{item.label}}</text><text class="member-points__delta">{{item.signedDelta}} 分</text><text class="lb-meta">{{item.displayTime}}</text><text class="lb-meta">查看这笔记录</text></view><view class="lb-chevron"></view></button>
+    <button wx:if="{{hasMore}}" class="lb-btn {{busy ? 'lb-btn-off' : ''}}" aria-label="加载更多积分记录" bindtap="more" disabled="{{busy}}">加载更多</button>
   </block>
-  <view wx:if="{{detail}}" class="card"><view class="title">{{detail.label}}</view><text class="delta">{{detail.signedDelta}} 分</text><text class="hint">登记时间：{{detail.displayTime}}</text><text class="body">本次登记前：{{detail.balanceBefore}} 分</text><text class="body">本次登记后：{{detail.balanceAfter}} 分</text><text class="hint">这里是当时余额，当前余额请返回首页查看。</text><button wx:if="{{detail.originalEntryId}}" aria-label="查看关联原奖励" bindtap="openOriginal">查看关联原奖励</button></view>
-  <view wx:if="{{busy}}" class="card hint" aria-live="polite">正在读取本人记录…</view>
-  <view wx:if="{{errorMessage}}" class="card error" aria-live="assertive">{{errorMessage}}<button wx:if="{{state !== 'expired'}}" aria-label="重新读取记录" bindtap="retry">重新读取</button></view>
-  <view class="card actions"><button aria-label="返回上一页" bindtap="back">返回</button><button aria-label="回本人首页" bindtap="goHome">本人首页</button><button wx:if="{{state === 'expired'}}" bindtap="goEntry">重新进入</button></view>
-  <text class="hint">仅显示系统已登记记录。</text>
+  <view wx:if="{{detail}}" class="lb-card"><view class="lb-section">{{detail.label}}</view><text class="member-points__delta">{{detail.signedDelta}} 分</text><text class="lb-meta">登记时间：{{detail.displayTime}}</text><view class="lb-board-row member-points__balances"><text class="lb-body">本次登记前：{{detail.balanceBefore}} 分</text><text class="lb-body">本次登记后：{{detail.balanceAfter}} 分</text></view><text class="lb-disclaimer">这里是当时余额，当前余额请返回首页查看。</text><button wx:if="{{detail.originalEntryId}}" class="lb-btn" aria-label="查看关联原奖励" bindtap="openOriginal">查看关联原奖励</button></view>
+  <view wx:if="{{busy}}" class="lb-card" aria-live="polite"><view class="lb-empty">正在读取本人记录…</view></view>
+  <view wx:if="{{errorMessage}}" class="lb-card" aria-live="assertive"><view class="lb-notice lb-notice-error">{{errorMessage}}</view><button wx:if="{{state !== 'expired'}}" class="lb-btn" aria-label="重新读取记录" bindtap="retry">重新读取</button></view>
+  <view class="lb-card"><view class="lb-actions"><button class="lb-btn" aria-label="返回上一页" bindtap="back">返回</button><button class="lb-btn" aria-label="回本人首页" bindtap="goHome">本人首页</button><button wx:if="{{state === 'expired'}}" class="lb-btn" bindtap="goEntry">重新进入</button></view></view>
+  <text class="lb-hint">仅显示系统已登记记录。</text>
 </view>
