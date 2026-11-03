@@ -1,6 +1,6 @@
 # 小程序全量 UI 修改：Copilot → DSH → Codex 交接
 
-日期：2026-11-01，状态同步：2026-11-03。编制起点：`fb7832e`；B0冻结：`3ac8173`，T-POINT代码：`3f89442`，B1冻结：`72a11c1`。状态：**B0、T-POINT及B1已本地限定PASS；B2具备接手条件但尚未开始，B2–B5未开发。** B0材料见[该批记录](../notes/miniapp-ui-evidence/B0/handoff.md)，T-POINT见[交接报告](../notes/miniapp-ui-evidence/T-POINT/handoff.md)和[技术核验](../notes/miniapp-ui-evidence/T-POINT/technical-gate/README.md)，局部通过不代替全量UI验收。
+日期：2026-11-01，状态同步：2026-11-03。编制起点：`fb7832e`；B0冻结：`3ac8173`，T-POINT代码：`3f89442`，B1冻结：`72a11c1`。状态：**B0、T-POINT及B1已本地限定PASS；B2–B4已合并成一个任务并交接，开发尚未开始；B5独立保留。** B0材料见[该批记录](../notes/miniapp-ui-evidence/B0/handoff.md)，T-POINT见[交接报告](../notes/miniapp-ui-evidence/T-POINT/handoff.md)和[技术核验](../notes/miniapp-ui-evidence/T-POINT/technical-gate/README.md)，局部通过不代替全量UI验收。
 
 ## 1. 目标与依据
 
@@ -9,7 +9,7 @@
 先读以下资料，范围发生矛盾时以已确认业务规格及用户最新指示为准，不自行改业务：
 
 1. 工作环境中的 `AGENTS.md` 和[协作规则](superpowers/plans/2026-09-07-agent-development-workflow.md)。
-2. [UI方案 v0.7](../notes/2026-11-01-miniapp-ui-ux-review.md)，重点为§6.1样式边界、§6.2首批文件、§6.4验收、§6.5全量清单和§6.6完成标准。完整页面清单只在该方案维护，不在本文另立副本。
+2. [UI方案 v0.8](../notes/2026-11-01-miniapp-ui-ux-review.md)，重点为§6.1样式边界、§6.2首批文件、§6.4验收、§6.5全量清单和§6.6完成标准。完整页面清单只在该方案维护，不在本文另立副本。
 3. [已确认页面设计](../notes/2026-10-09-business-design.md)、[业务需求](../notes/2026-10-08-business-requirements.md)及[业务契约](superpowers/specs/2026-10-09-dental-business-contract.md)。
 4. [进度主记录](../notes/implementation-progress.md)最近UI章节和实际Git分支/提交。已有R2结果见[独立验收](../notes/2026-11-01-wp7-1-r2-independent-acceptance.md)，不因UI美化重开授权流程。
 
@@ -29,9 +29,11 @@ DSH按用户指定的UI确认负责人记录，不推断其具体工具或模型
 
 ## 3. 每批顺序与版本冻结
 
+2026-11-03最新调度：B2、B3、B4合并为一个开发任务，按[合并执行单](2026-11-03-b2-b4-copilot-handoff.md)一次完成、一次冻结交付和联合验收。内部可分提交，不以B2先取得DSH/Codex通过作为B3/B4开发前置；三项覆盖和验收结论分别保留，全部通过后进入独立B5。实施和review优先落实[B0/B1注意点](2026-11-03-miniapp-ui-b0-b1-lessons.md)。其余三方职责、单写入者及最终证据要求不变。
+
 固定顺序为：**Copilot开发 → Copilot代码review及修复 → 提交/冻结 → DSH UI确认 → Codex验证与最终审核 → 归档 → 下一批。**
 
-2026-11-03用户确认的定向例外：**T-POINT技术核验通过后可开发B1，T-POINT+B1在B1冻结版本统一安排DSH UI实操和Codex非作者最终验收，两项分别结论，均PASS后进入B2。** 技术门槛及证据见[T-POINT核验](../notes/miniapp-ui-evidence/T-POINT/technical-gate/README.md)，B1范围见[执行单](2026-11-03-b1-copilot-handoff.md)。只合并这两项的验收时点，未执行项继续待验；B2–B5沿用逐批门禁。
+2026-11-03用户确认的定向例外：**T-POINT技术核验通过后可开发B1，T-POINT+B1在B1冻结版本统一安排DSH UI实操和Codex非作者最终验收，两项分别结论，均PASS后进入B2。** 技术门槛及证据见[T-POINT核验](../notes/miniapp-ui-evidence/T-POINT/technical-gate/README.md)，B1范围见[执行单](2026-11-03-b1-copilot-handoff.md)。只合并这两项的验收时点，未执行项继续待验；B2–B4按用户最新安排合并为单一任务门禁，B5独立验收。
 
 1. 产品经理按UI方案确定本批文件白名单和起始提交，交Copilot唯一写入权。只做当前批次，不抢先修改后续页面。
 2. Copilot完成开发、代码复核和必要修复，提交后停止写入，交付确切提交号。不得写“DSH通过”或“Codex通过”。
@@ -132,7 +134,7 @@ Codex最终审核：非作者身份/模型、结论、关闭的问题、剩余�
 
 同一时点只有一个写入负责人，包括代码、交接记录、主进度和Git操作。Copilot提交停写后DSH确认，DSH报告归档完毕后Codex验证/归档；DSH发消息反馈不等于修改Git文件。需要修复时先明确交回Copilot，修复期间其他人不写同一工作树。
 
-已完成B0以及T-POINT+B1联合验收，三批均为非作者本地限定PASS。T-POINT与B1各自条件、DSH实操/看图、Codex补验及最终结论见[联合归档](../notes/miniapp-ui-evidence/T-POINT-B1/README.md)。下一项B2具备接手条件，本轮未开始。
+已完成B0以及T-POINT+B1联合验收，三批均为非作者本地限定PASS。T-POINT与B1各自条件、DSH实操/看图、Codex补验及最终结论见[联合归档](../notes/miniapp-ui-evidence/T-POINT-B1/README.md)。下一项为[B2–B4合并任务](2026-11-03-b2-b4-copilot-handoff.md)，已交接未开发，B5另行收口。
 
 **接手T-POINT时使用[Copilot执行单](2026-11-02-t-point-copilot-handoff.md)**：它明确当前基线、实施步骤、环境分工及交付条件；术语规则和PT-01至PT-05仍以本节为准。
 
