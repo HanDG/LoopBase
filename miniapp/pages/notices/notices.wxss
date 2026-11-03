@@ -1,2 +1,10 @@
 @import "../member-home/member-home.wxss";
 .toolbar,.tabs{display:flex;align-items:center;gap:12rpx}.toolbar button{font-size:26rpx;padding:0 16rpx;flex:none}.toolbar .title{flex:1;font-size:34rpx}.tabs button{flex:1;font-size:28rpx}.selected{color:#126b60;background:#e4f3ee}.section-title{font-size:30rpx;font-weight:600;margin-bottom:14rpx}.notice-row:active{background:#edf6f3}.history{border-top:1rpx solid #e1e7e5;padding-top:18rpx;margin-top:18rpx}textarea{box-sizing:border-box;width:100%;min-height:140rpx;background:#f5f7f6;border:1rpx solid #ccd7d1;border-radius:12rpx;padding:18rpx;margin:18rpx 0}text{display:block;overflow-wrap:anywhere;margin-bottom:10rpx}.card{margin-bottom:24rpx}.error{overflow-wrap:anywhere}
+
+/* B3：以下只服务已迁移的 notices 页。本文件被 appointments 导入并再经其传到 visit-plans，
+ * 因此上方旧规则逐字节保留，新增规则一律使用本页独有的 notices__ 前缀（其他页面 WXML 不使用该前缀）。 */
+/* 列表无 wx:else 空态分支，不能用带边框的 lb-board，否则空列表会留下一条空框线；改为无边框白底面板 */
+.notices__list{background:var(--lb-surface);border-radius:var(--lb-r-lg);padding:0 var(--lb-s4);margin:0 0 var(--lb-s3)}
+.notices__notice{display:block}
+.notices__entry{border-top:1rpx solid var(--lb-line);padding:var(--lb-s2) 0 0;margin:var(--lb-s2) 0 0}
+.notices__actions{margin:var(--lb-s2) 0 0}

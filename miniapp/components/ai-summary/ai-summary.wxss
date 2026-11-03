@@ -1,2 +1,17 @@
+@import "../../app.wxss";
 .ai-card{margin:24rpx 0;padding:28rpx;background:#fff;border:1rpx solid #d9e5df;border-radius:20rpx;color:#203d34}.heading{font-weight:600;font-size:32rpx;margin-bottom:16rpx}.hint,.body,.quote{display:block;line-height:1.65;overflow-wrap:anywhere}.hint{color:#6c8078;font-size:26rpx;margin:10rpx 0}.body{font-size:29rpx}.badge{font-size:22rpx;color:#8a5e1e;background:#fff5df;margin-left:12rpx;padding:4rpx 10rpx}.item{padding:14rpx 0;border-bottom:1rpx solid #edf1ee}.quote{font-size:26rpx;background:#f4f7f5;padding:16rpx;border-radius:10rpx}.action{margin-top:16rpx;color:#246b59;font-size:27rpx;background:#fff;border:1rpx solid #d9e5df}.source{text-align:left}
 .collapsed { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+/* B3：组件保持默认样式隔离，app.wxss 的 lb- 类不会自动进入组件，因此在顶部显式 @import "../../app.wxss"，
+ * 并在根节点加 lb-ui 取得令牌。组件 WXSS 只用类选择器；上方旧规则保留到 B5 统一清理。
+ * 使用页面（workbench / patients / briefing）的 button 元素规则仍会穿透到组件内，
+ * 其 margin / font-size / background / border / color / border-radius 均由 lb-btn、lb-rowbtn 与下方 __source 显式覆盖。 */
+.ai-summary__card{margin:var(--lb-s3) 0}
+.ai-summary__heading{margin:0 0 var(--lb-s2)}
+.ai-summary__badge{margin:0 0 0 var(--lb-s1);font-weight:400;vertical-align:middle}
+/* 同一节点依次显示错误、状态说明或读取中提示，无法按状态分色，统一用中性底色，避免失败被画成成功 */
+.ai-summary__status{margin:0 0 var(--lb-s2);padding:var(--lb-s2) var(--lb-s3);border-radius:var(--lb-r-sm);background:#eef0ef;font-size:28rpx}
+.ai-summary__collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.ai-summary__evidence{margin:var(--lb-s2) 0 0}
+.ai-summary__quote{margin:0 0 var(--lb-s2);padding:var(--lb-s2);border-radius:var(--lb-r-sm);background:var(--lb-canvas);font-size:26rpx}
+.ai-summary__source{border:none;color:var(--lb-primary);line-height:1.6}

@@ -1,2 +1,19 @@
 @import "../patients/patients.wxss";
 .facts-row{padding:22rpx 0;border-bottom:1rpx solid #e4eae7;display:flex;flex-direction:column;gap:10rpx}.tabs{flex-wrap:wrap}.tabs button{min-width:120rpx}.metric{font-size:38rpx;color:#246b59;overflow-wrap:anywhere}.title{margin-bottom:16rpx}.hint{display:block;overflow-wrap:anywhere}.switch{gap:20rpx}button{white-space:normal}
+
+/* B3：以下只服务已迁移的 briefing 页（本文件无其他页面导入）。上方旧规则保留到 B5 统一清理。
+ * 导入的 patients.wxss 中 button / label / input 元素规则由 lb- 类显式覆盖；patients 链没有 text 元素规则，
+ * 所以 text 上的 lb-notice 需要在此补 display:block。 */
+/* 旧 .tabs button{min-width:120rpx} 随类名更换失效；改为按内容宽度排布并整行换行，避免窄屏时 Tab 文字折成两行 */
+.briefing__tabs{flex-wrap:wrap}
+.briefing__tabs .lb-tab{flex:1 1 auto;min-width:120rpx;white-space:nowrap}
+.briefing__level{margin:var(--lb-s3) 0 0}
+.briefing__switch{display:flex;align-items:center;justify-content:space-between;gap:var(--lb-s3);margin:var(--lb-s3) 0 0}
+.briefing__switch-label{flex:1;min-width:0}
+.briefing__notice{display:block}
+.briefing__fact{overflow-wrap:anywhere;word-break:break-all}
+.briefing__entry{border-top:1rpx solid var(--lb-line);padding:var(--lb-s2) 0 0;margin:var(--lb-s2) 0 0}
+.briefing__coverage{font-size:24rpx;line-height:1.6;color:var(--lb-muted);overflow-wrap:anywhere}
+.briefing__metric{margin:var(--lb-s1) 0;font-size:38rpx;font-weight:600;color:var(--lb-primary);word-break:break-all}
+.briefing__toggle{margin:0 0 var(--lb-s3)}
+.briefing__actions{margin:var(--lb-s2) 0 0}

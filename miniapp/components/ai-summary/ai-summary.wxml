@@ -1,19 +1,19 @@
-<view class="ai-card" wx:if="{{status || error || busy}}">
-  <view class="heading">整理与建议 <text wx:if="{{status.simulated}}" class="badge">模拟 · 仅测试</text></view>
-  <text class="hint" aria-live="polite">{{error || status.message || '正在读取整理状态，原记录仍可查看。'}}</text>
+<view class="lb-ui lb-card ai-summary__card" wx:if="{{status || error || busy}}">
+  <view class="lb-section ai-summary__heading">整理与建议 <text wx:if="{{status.simulated}}" class="lb-tag lb-tag-warn ai-summary__badge">模拟 · 仅测试</text></view>
+  <text class="lb-body ai-summary__status" aria-live="polite">{{error || status.message || '正在读取整理状态，原记录仍可查看。'}}</text>
   <block wx:if="{{status.state === 'READY' && status.result}}">
-    <text wx:if="{{status.result.summary}}" class="body {{expanded ? '' : 'collapsed'}}">{{status.result.summary}}</text>
-    <view wx:for="{{status.result.items}}" wx:key="index" class="item"><text class="body">{{item.factText}}</text><text class="hint">建议：{{item.suggestion}}</text></view>
-    <text class="hint">更新于 {{status.generatedAt}}</text>
-    <button class="action" aria-label="展开整理依据" bindtap="toggle">{{expanded ? '收起依据' : '查看原话与依据'}}</button>
-    <view wx:if="{{expanded}}">
-      <text wx:for="{{status.result.evidenceQuotes}}" wx:key="sourceRef" class="quote">原话：“{{item.quote}}”</text>
-      <button wx:for="{{status.result.sources}}" wx:key="id" class="action source" data-url="{{item.url}}" bindtap="openSource">{{item.label}} ›</button>
-      <block wx:for="{{status.result.items}}" wx:key="index" wx:for-item="sentence"><button wx:for="{{sentence.sources}}" wx:key="id" class="action source" data-url="{{item.url}}" bindtap="openSource">{{item.label}} ›</button></block>
+    <text wx:if="{{status.result.summary}}" class="lb-body {{expanded ? '' : 'ai-summary__collapsed'}}">{{status.result.summary}}</text>
+    <view wx:for="{{status.result.items}}" wx:key="index" class="lb-board-row"><text class="lb-body">{{item.factText}}</text><text class="lb-hint">建议：{{item.suggestion}}</text></view>
+    <text class="lb-meta">更新于 {{status.generatedAt}}</text>
+    <button class="lb-btn lb-btn-sm" aria-label="展开整理依据" bindtap="toggle">{{expanded ? '收起依据' : '查看原话与依据'}}</button>
+    <view wx:if="{{expanded}}" class="ai-summary__evidence">
+      <text wx:for="{{status.result.evidenceQuotes}}" wx:key="sourceRef" class="lb-body ai-summary__quote">原话：“{{item.quote}}”</text>
+      <button wx:for="{{status.result.sources}}" wx:key="id" class="lb-row lb-rowbtn lb-row-tap ai-summary__source" data-url="{{item.url}}" bindtap="openSource"><view class="lb-row-body"><text class="lb-body">{{item.label}}</text></view><view class="lb-chevron"></view></button>
+      <block wx:for="{{status.result.items}}" wx:key="index" wx:for-item="sentence"><button wx:for="{{sentence.sources}}" wx:key="id" class="lb-row lb-rowbtn lb-row-tap ai-summary__source" data-url="{{item.url}}" bindtap="openSource"><view class="lb-row-body"><text class="lb-body">{{item.label}}</text></view><view class="lb-chevron"></view></button></block>
     </view>
   </block>
-  <button class="action" wx:if="{{unknown || status.state === 'RUNNING'}}" aria-label="核对原整理操作" bindtap="check" disabled="{{busy}}">核对原整理操作</button>
-  <button class="action" wx:elif="{{status.canGenerate}}" aria-label="整理已有记录" bindtap="submit" disabled="{{busy}}">{{status.state === 'NOT_REQUESTED' ? '整理已有记录' : '重新整理当前记录'}}</button>
-  <button class="action" wx:if="{{unknown && status && !busy}}" aria-label="放弃本地整理核对" bindtap="abandon">放弃本地核对</button>
-  <button class="action" wx:if="{{busy}}" aria-label="停止等待整理" bindtap="cancel">停止等待，保留原操作</button>
+  <button class="lb-btn {{busy ? 'lb-btn-off' : ''}}" wx:if="{{unknown || status.state === 'RUNNING'}}" aria-label="核对原整理操作" bindtap="check" disabled="{{busy}}">核对原整理操作</button>
+  <button class="lb-btn {{busy ? 'lb-btn-off' : ''}}" wx:elif="{{status.canGenerate}}" aria-label="整理已有记录" bindtap="submit" disabled="{{busy}}">{{status.state === 'NOT_REQUESTED' ? '整理已有记录' : '重新整理当前记录'}}</button>
+  <button class="lb-btn" wx:if="{{unknown && status && !busy}}" aria-label="放弃本地整理核对" bindtap="abandon">放弃本地核对</button>
+  <button class="lb-btn" wx:if="{{busy}}" aria-label="停止等待整理" bindtap="cancel">停止等待，保留原操作</button>
 </view>

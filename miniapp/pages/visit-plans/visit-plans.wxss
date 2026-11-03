@@ -1,2 +1,12 @@
 @import "../appointments/appointments.wxss";
 .step-inputs{border-top:1rpx solid #dce5e0;padding-top:24rpx;margin-top:24rpx}.step-heading{font-weight:600;margin-bottom:16rpx}.tag{color:#246b59}.preview{margin-top:16rpx;padding:20rpx;background:#f1f6f3;border-radius:12rpx}.tabs button{font-size:28rpx}
+
+/* B3：以下只服务已迁移的 visit-plans 页（本文件无其他页面导入）。上方旧规则保留到 B5 统一清理。
+ * 导入链 appointments → notices → member-home → member 中的 text / button / input / textarea / label 元素规则
+ * 已由 lb- 类显式声明的 display / margin / padding / border / font-size 等覆盖，下面只补本页独有的布局。 */
+.visit-plans__head{margin:0 0 var(--lb-s3)}
+/* 列表无 wx:else 空态分支，不能用带边框的 lb-board，否则空列表会留下一条空框线；改为无边框白底面板 */
+.visit-plans__list{background:var(--lb-surface);border-radius:var(--lb-r-lg);padding:0 var(--lb-s4);margin:0 0 var(--lb-s3)}
+.visit-plans__notice{display:block}
+.visit-plans__entry{border-top:1rpx solid var(--lb-line);padding:var(--lb-s2) 0 0;margin:var(--lb-s2) 0 0}
+.visit-plans__preview{margin:var(--lb-s2) 0 0;padding:var(--lb-s2) var(--lb-s3);background:var(--lb-primary-soft);border-radius:var(--lb-r-sm)}
