@@ -11,3 +11,24 @@
 .record { display: block; width: 100%; text-align: left; line-height: 1.6; }
 .saved-entry { margin-top: 28rpx; padding: 18rpx 0 28rpx; border-top: 1rpx solid #dce6df; }
 .section-title { font-size: 30rpx; margin: 8rpx 12rpx 24rpx; }
+
+/* B2：以下只服务已迁移的 points 页（本文件无其他导入者）。上方旧规则及导入的 patients.wxss 元素规则
+ * （button{border;color;border-radius;margin-top}、label{}、input/textarea{} 等）保留，留待 B5 统一清理；
+ * 下列规则对 lb-rowbtn、lb-textarea 等基座类未声明的属性逐项显式补齐，新增选择器一律用本页独有的 points__ 前缀。 */
+.points__tenant.lb-toolbar-title{white-space:normal;overflow:visible;overflow-wrap:anywhere;word-break:break-all;font-size:30rpx;font-weight:600}
+.points__balance.lb-value{margin:var(--lb-s1) 0;font-size:64rpx;overflow-wrap:anywhere;word-break:break-all}
+.points__actions{margin:var(--lb-s2) 0 0}
+.points__filters{margin-top:var(--lb-s1)}
+.points__entry.lb-rowbtn{box-sizing:border-box;display:flex;align-items:center;gap:var(--lb-s3);width:100%;margin:0 0 var(--lb-s2);padding:var(--lb-s3) var(--lb-s4);background:var(--lb-surface);border:1rpx solid var(--lb-line);border-radius:var(--lb-r-lg);color:var(--lb-ink);font-size:30rpx;font-weight:400;line-height:1.6;text-align:left;white-space:normal}
+.points__entry::after{border:none}
+.points__recipient{margin-top:var(--lb-s1);word-break:break-all}
+.points__textarea.lb-textarea{height:200rpx}
+.points__current{margin-top:var(--lb-s2);font-weight:600;word-break:break-all}
+.points__saved{margin-top:var(--lb-s3);padding-top:var(--lb-s3);border-top:1rpx solid var(--lb-line)}
+.points__saved .lb-body{word-break:break-all}
+.points__then{margin-top:var(--lb-s2);font-weight:600;word-break:break-all}
+.points__note{white-space:pre-wrap}
+.points__tagline{margin-top:var(--lb-s2)}
+.points__switch{display:flex;align-items:center;justify-content:space-between;gap:var(--lb-s3);margin:var(--lb-s3) 0}
+.points__switch .lb-body{flex:1;min-width:0}
+.points__section-title{margin:var(--lb-s1) var(--lb-s1) var(--lb-s3)}

@@ -1,75 +1,75 @@
-<view class="patients-page">
-  <view class="page-heading"><button class="back" bindtap="goBack" disabled="{{busy}}">‹ 返回</button><text>{{tenantName}}</text></view>
-  <view wx:if="{{state === 'loading'}}" class="card" aria-live="polite">正在读取客户资料…</view>
-  <view wx:elif="{{state === 'error'}}" class="card" aria-live="assertive"><text>{{errorMessage}}</text><button bindtap="retry">重新读取</button></view>
+<view class="lb-ui lb-page">
+  <view class="lb-toolbar"><button class="lb-btn lb-btn-sm {{busy ? 'lb-btn-off' : ''}}" bindtap="goBack" disabled="{{busy}}">‹ 返回</button><text class="lb-toolbar-title patients__tenant">{{tenantName}}</text></view>
+  <view wx:if="{{state === 'loading'}}" class="lb-notice" aria-live="polite">正在读取客户资料…</view>
+  <view wx:elif="{{state === 'error'}}" class="lb-notice lb-notice-error" aria-live="assertive"><text class="lb-body">{{errorMessage}}</text><button class="lb-btn" bindtap="retry">重新读取</button></view>
   <block wx:else>
-    <view wx:if="{{legacyWarning}}" class="card error">{{legacyWarning}}<button bindtap="checkLegacy">核对旧版本提交</button></view>
-    <view wx:if="{{successMessage}}" class="notice" aria-live="polite">{{successMessage}}</view>
-    <view wx:if="{{errorMessage}}" class="error card" aria-live="assertive">{{errorMessage}}<button wx:if="{{existingId}}" bindtap="openExisting">打开已有资料</button></view>
+    <view wx:if="{{legacyWarning}}" class="lb-notice lb-notice-warn">{{legacyWarning}}<button class="lb-btn" bindtap="checkLegacy">核对旧版本提交</button></view>
+    <view wx:if="{{successMessage}}" class="lb-notice" aria-live="polite">{{successMessage}}</view>
+    <view wx:if="{{errorMessage}}" class="lb-notice lb-notice-error" aria-live="assertive">{{errorMessage}}<button wx:if="{{existingId}}" class="lb-btn" bindtap="openExisting">打开已有资料</button></view>
     <block wx:if="{{view === 'list'}}">
-      <view class="card"><view class="title">查找客户</view><text class="hint">手机号是主要联系方式，也可以按姓名查找。</text>
-        <input aria-label="客户姓名或手机号" placeholder="输入姓名或手机号" maxlength="80" value="{{query}}" bindinput="onQuery" bindconfirm="loadList" confirm-type="search"/>
-        <button class="primary" bindtap="loadList" disabled="{{busy}}">{{busy ? '正在查找…' : '查找'}}</button><button bindtap="startNew" disabled="{{busy}}">＋ 登记客户</button>
+      <view class="lb-card"><view class="lb-section">查找客户</view><text class="lb-hint">手机号是主要联系方式，也可以按姓名查找。</text>
+        <view class="lb-field"><input class="lb-input" aria-label="客户姓名或手机号" placeholder="输入姓名或手机号" maxlength="80" value="{{query}}" bindinput="onQuery" bindconfirm="loadList" confirm-type="search"/></view>
+        <view class="lb-actions"><button class="lb-btn lb-btn-primary {{busy ? 'lb-btn-off' : ''}}" bindtap="loadList" disabled="{{busy}}">{{busy ? '正在查找…' : '查找'}}</button><button class="lb-btn {{busy ? 'lb-btn-off' : ''}}" bindtap="startNew" disabled="{{busy}}">＋ 登记客户</button></view>
       </view>
-      <view class="hint coverage">{{coverageText}}</view>
-      <view wx:if="{{!patients.length && !busy}}" class="card">没有找到对应资料，可核对手机号或登记客户。</view>
-      <button wx:for="{{patients}}" wx:key="id" class="patient-row card" data-id="{{item.id}}" bindtap="openPatient"><text class="title">{{item.name}}</text><text class="hint">{{item.phone}}</text><text class="hint">{{item.referrerName ? '直接推荐人：' + item.referrerName : '未登记推荐人'}}</text><text>查看资料 ›</text></button>
+      <view class="lb-hint patients__coverage">{{coverageText}}</view>
+      <view wx:if="{{!patients.length && !busy}}" class="lb-card lb-empty">没有找到对应资料，可核对手机号或登记客户。</view>
+      <button wx:for="{{patients}}" wx:key="id" class="lb-rowbtn patients__entry" data-id="{{item.id}}" bindtap="openPatient"><view class="lb-row-body"><text class="lb-section">{{item.name}}</text><text class="lb-body">{{item.phone}}</text><text class="lb-meta">{{item.referrerName ? '直接推荐人：' + item.referrerName : '未登记推荐人'}}</text><text class="lb-meta">查看资料</text></view><view class="lb-chevron"></view></button>
     </block>
     <block wx:elif="{{view === 'detail' && patient}}">
-      <view class="card"><view class="title">{{patient.name}}</view><text class="hint">{{patient.phone}}</text></view>
-      <view class="card"><text class="title">来诊安排</text><text class="hint">查看此客户预约，或登记一次单次来诊。</text><button aria-label="客户来诊安排" bindtap="openVisits">查看 / 登记预约</button><button aria-label="客户个人来诊计划" bindtap="openPlans">查看 / 建立个人计划</button></view>
-      <view class="tabs"><button class="{{tab === 'overview' ? 'selected' : ''}}" data-tab="overview" bindtap="switchTab">概览</button><button class="{{tab === 'history' ? 'selected' : ''}}" data-tab="history" bindtap="switchTab">登记经过</button><button wx:if="{{isOwner}}" class="{{tab === 'access' ? 'selected' : ''}}" data-tab="access" bindtap="switchTab">本人访问</button><button aria-label="客户积分" bindtap="openPoints">积分 ›</button></view>
+      <view class="lb-card"><view class="lb-title">{{patient.name}}</view><text class="lb-body">{{patient.phone}}</text></view>
+      <view class="lb-card"><text class="lb-section">来诊安排</text><text class="lb-hint">查看此客户预约，或登记一次单次来诊。</text><view class="lb-actions patients__actions"><button class="lb-btn" aria-label="客户来诊安排" bindtap="openVisits">查看 / 登记预约</button><button class="lb-btn" aria-label="客户个人来诊计划" bindtap="openPlans">查看 / 建立个人计划</button></view></view>
+      <view class="lb-tabs"><button class="lb-tab {{tab === 'overview' ? 'lb-tab-on' : ''}}" data-tab="overview" bindtap="switchTab">概览</button><button class="lb-tab {{tab === 'history' ? 'lb-tab-on' : ''}}" data-tab="history" bindtap="switchTab">登记经过</button><button wx:if="{{isOwner}}" class="lb-tab {{tab === 'access' ? 'lb-tab-on' : ''}}" data-tab="access" bindtap="switchTab">本人访问</button><button class="lb-tab patients__tablink" aria-label="客户积分" bindtap="openPoints">积分 ›</button></view>
       <block wx:if="{{tab === 'overview'}}">
         <ai-summary id="aiSummary" endpoint="{{'/api/clinic/patients/' + patient.id + '/summary'}}" scope="{{aiScope}}" revision="{{aiRevision}}" auto-start="{{!!successMessage}}" bind:accesschange="retry"/>
-        <view class="card"><view class="section-heading"><text class="title">联系情况</text><button class="text-button" aria-label="记录联系情况" bindtap="editContact">记一句 / 改日期</button></view><text class="body">{{(noteExpanded ? patient.note : patient.notePreview) || '没有填写情况。'}}</text><button wx:if="{{patient.note.length > 120}}" aria-label="展开情况原话" bindtap="toggleNote">{{noteExpanded ? '收起原话' : '查看完整原话'}}</button><text class="hint">{{patient.contactDate ? '约定联系：' + patient.contactDate : '未设置联系日期'}}</text><button wx:if="{{patient.contactDate}}" aria-label="处理联系约定" bindtap="processContact">处理这次联系约定</button></view>
-        <view class="card"><view class="section-heading"><text class="title">推荐关系</text><button class="text-button" aria-label="修改推荐关系" bindtap="editReferral">修改</button></view><text class="body">{{patient.referrerName ? patient.referrerName + ' · 尾号 ' + patient.referrerPhoneTail : '未登记直接推荐人'}}</text><text wx:if="{{patient.referrerId}}" class="hint">{{patient.referralDate ? '实际推荐日期：' + patient.referralDate : '实际推荐日期未知'}}</text><button aria-label="查看带来的奖励" data-source="{{true}}" bindtap="openPoints">查看带来的奖励 ›</button></view>
-        <view class="card"><view class="title">登记依据</view><text class="hint">{{patient.createdAt}} · {{patient.createdRoleLabel}}</text><text class="hint">登记时手机号：{{patient.registeredPhone}}</text><text class="hint">查看“登记经过”可回看原表单及修改前后内容。</text></view>
+        <view class="lb-card"><view class="lb-section-head patients__head"><text class="lb-section">联系情况</text><button class="lb-btn lb-btn-sm lb-btn-ghost" aria-label="记录联系情况" bindtap="editContact">记一句 / 改日期</button></view><text class="lb-body patients__pre">{{(noteExpanded ? patient.note : patient.notePreview) || '没有填写情况。'}}</text><button wx:if="{{patient.note.length > 120}}" class="lb-btn lb-btn-sm lb-btn-ghost" aria-label="展开情况原话" bindtap="toggleNote">{{noteExpanded ? '收起原话' : '查看完整原话'}}</button><text class="lb-hint">{{patient.contactDate ? '约定联系：' + patient.contactDate : '未设置联系日期'}}</text><button wx:if="{{patient.contactDate}}" class="lb-btn" aria-label="处理联系约定" bindtap="processContact">处理这次联系约定</button></view>
+        <view class="lb-card"><view class="lb-section-head patients__head"><text class="lb-section">推荐关系</text><button class="lb-btn lb-btn-sm lb-btn-ghost" aria-label="修改推荐关系" bindtap="editReferral">修改</button></view><text class="lb-body">{{patient.referrerName ? patient.referrerName + ' · 尾号 ' + patient.referrerPhoneTail : '未登记直接推荐人'}}</text><text wx:if="{{patient.referrerId}}" class="lb-hint">{{patient.referralDate ? '实际推荐日期：' + patient.referralDate : '实际推荐日期未知'}}</text><button class="lb-btn" aria-label="查看带来的奖励" data-source="{{true}}" bindtap="openPoints">查看带来的奖励 ›</button></view>
+        <view class="lb-card"><view class="lb-section">登记依据</view><text class="lb-meta">{{patient.createdAt}} · {{patient.createdRoleLabel}}</text><text class="lb-hint">登记时手机号：{{patient.registeredPhone}}</text><text class="lb-hint">查看“登记经过”可回看原表单及修改前后内容。</text></view>
       </block>
       <block wx:elif="{{tab === 'access' && isOwner}}">
-        <view wx:if="{{memberAccess}}" class="card"><view class="title">客户本人访问</view><text class="body">{{memberAccess.statusText}}</text><text class="hint">仅调整本人入口；资料、奖励及工作人员身份仍保留。</text>
-          <button wx:if="{{!accessEditing}}" aria-label="管理本人访问" bindtap="startAccess" disabled="{{busy}}">{{memberAccess.status === 'ACTIVE' ? '停止本人访问' : '恢复本人访问'}}</button>
-          <block wx:else><label>处理原因 · 必填<textarea aria-label="本人访问处理原因" value="{{accessReason}}" maxlength="500" bindinput="onAccessReason" disabled="{{busy || accessUnknown}}"/></label><button class="primary" aria-label="确认本人访问操作" bindtap="saveAccess" disabled="{{busy}}">{{accessUnknown ? '核对原提交' : '保存并确认'}}</button><button aria-label="取消本人访问操作" bindtap="cancelAccess">取消并返回</button></block>
+        <view wx:if="{{memberAccess}}" class="lb-card"><view class="lb-section">客户本人访问</view><text class="lb-body">{{memberAccess.statusText}}</text><text class="lb-disclaimer">仅调整本人入口；资料、奖励及工作人员身份仍保留。</text>
+          <button wx:if="{{!accessEditing}}" class="lb-btn {{busy ? 'lb-btn-off' : ''}}" aria-label="管理本人访问" bindtap="startAccess" disabled="{{busy}}">{{memberAccess.status === 'ACTIVE' ? '停止本人访问' : '恢复本人访问'}}</button>
+          <block wx:else><label class="lb-field"><text class="lb-field-label">处理原因 · 必填</text><textarea class="lb-textarea patients__textarea" aria-label="本人访问处理原因" value="{{accessReason}}" maxlength="500" bindinput="onAccessReason" disabled="{{busy || accessUnknown}}"/></label><view class="lb-actions"><button class="lb-btn lb-btn-primary {{busy ? 'lb-btn-off' : ''}}" aria-label="确认本人访问操作" bindtap="saveAccess" disabled="{{busy}}">{{accessUnknown ? '核对原提交' : '保存并确认'}}</button><button class="lb-btn" aria-label="取消本人访问操作" bindtap="cancelAccess">取消并返回</button></view></block>
         </view>
-        <view wx:for="{{memberAccess.history}}" wx:key="recordedAt" class="card"><view class="title">{{item.action === 'ACCESS_REVOKE' ? '停止本人访问' : '恢复本人访问'}}</view><text class="hint">{{item.recordedAt}} · 老板 · 尾号 {{item.actorPhoneTail}}</text><text class="body">{{item.reason}}</text><text class="hint">{{item.before.status === 'ACTIVE' ? '未停止' : '已停止'}} → {{item.after.status === 'ACTIVE' ? '未停止' : '已停止'}}</text></view>
+        <view wx:for="{{memberAccess.history}}" wx:key="recordedAt" class="lb-card"><view class="lb-section">{{item.action === 'ACCESS_REVOKE' ? '停止本人访问' : '恢复本人访问'}}</view><text class="lb-meta">{{item.recordedAt}} · 老板 · 尾号 {{item.actorPhoneTail}}</text><text class="lb-body patients__pre">{{item.reason}}</text><text class="lb-hint">{{item.before.status === 'ACTIVE' ? '未停止' : '已停止'}} → {{item.after.status === 'ACTIVE' ? '未停止' : '已停止'}}</text></view>
       </block>
       <block wx:else>
-        <view wx:for="{{history}}" wx:key="id" class="card"><view class="title">{{item.actionLabel}}</view><text class="hint">{{item.recordedAt}} · {{item.actorLabel}} · 尾号 {{item.actorPhoneTail}}</text>
-          <view wx:if="{{item.action === 'REGISTER'}}" class="body">
-            <text class="audit-field">登记时姓名：{{item.form.name}}</text>
-            <text class="audit-field">登记时手机号：{{item.form.phone}}</text>
-            <text class="audit-field">历史补录：{{item.form.historical ? '是' : '否'}}</text>
-            <text class="audit-field">当时填写的联系日期：{{item.form.contactDate || '未设置'}}</text>
-            <text class="audit-field">当时填写的推荐日期：{{item.form.referrerId ? (item.form.referralDate || (item.form.historical ? '未知' : '未填写，按登记当天记录')) : '未登记推荐人'}}</text>
-            <text class="audit-field">情况原话：{{item.form.note || '未填写情况。'}}</text>
+        <view wx:for="{{history}}" wx:key="id" class="lb-card"><view class="lb-section">{{item.actionLabel}}</view><text class="lb-meta">{{item.recordedAt}} · {{item.actorLabel}} · 尾号 {{item.actorPhoneTail}}</text>
+          <view wx:if="{{item.action === 'REGISTER'}}" class="lb-body patients__audit">
+            <text class="patients__audit-field">登记时姓名：{{item.form.name}}</text>
+            <text class="patients__audit-field">登记时手机号：{{item.form.phone}}</text>
+            <text class="patients__audit-field">历史补录：{{item.form.historical ? '是' : '否'}}</text>
+            <text class="patients__audit-field">当时填写的联系日期：{{item.form.contactDate || '未设置'}}</text>
+            <text class="patients__audit-field">当时填写的推荐日期：{{item.form.referrerId ? (item.form.referralDate || (item.form.historical ? '未知' : '未填写，按登记当天记录')) : '未登记推荐人'}}</text>
+            <text class="patients__audit-field patients__pre">情况原话：{{item.form.note || '未填写情况。'}}</text>
           </view>
-          <text wx:if="{{item.action === 'CONTACT'}}" class="body">原情况：{{item.before.note || '未填写'}}
+          <text wx:if="{{item.action === 'CONTACT'}}" class="lb-body patients__pre">原情况：{{item.before.note || '未填写'}}
 现情况：{{item.after.note || '未填写'}}
 原联系日期：{{item.before.contactDate || '未设置'}}
 现联系日期：{{item.after.contactDate || '未设置'}}</text>
-          <text wx:if="{{item.action === 'CONTACT_PROCESS'}}" class="body">结束原约定：{{item.before.contactDate}}\n处理备注：{{item.form.note || '未填写'}}\n原情况保留，当前没有待处理联系日期。</text>
-          <text wx:if="{{item.action === 'REFERRAL'}}" class="body">推荐人：{{item.beforeRef}} → {{item.afterRef}}
+          <text wx:if="{{item.action === 'CONTACT_PROCESS'}}" class="lb-body patients__pre">结束原约定：{{item.before.contactDate}}\n处理备注：{{item.form.note || '未填写'}}\n原情况保留，当前没有待处理联系日期。</text>
+          <text wx:if="{{item.action === 'REFERRAL'}}" class="lb-body patients__pre">推荐人：{{item.beforeRef}} → {{item.afterRef}}
 推荐日期：{{item.before.referralDate || '未知'}} → {{item.after.referralDate || '未知'}}
 {{item.form.reason || '未填写补充说明'}}</text>
-          <text wx:if="{{item.action === 'REGISTER'}}" class="hint">推荐人：{{item.after.referrerName || '未登记'}} · {{item.after.referralDate || '日期未知'}}</text>
-          <text wx:if="{{item.action === 'ACCESS_REVOKE' || item.action === 'ACCESS_RESTORE'}}" class="body">{{item.form.reason}}</text>
+          <text wx:if="{{item.action === 'REGISTER'}}" class="lb-hint">推荐人：{{item.after.referrerName || '未登记'}} · {{item.after.referralDate || '日期未知'}}</text>
+          <text wx:if="{{item.action === 'ACCESS_REVOKE' || item.action === 'ACCESS_RESTORE'}}" class="lb-body patients__pre">{{item.form.reason}}</text>
         </view>
       </block>
     </block>
-    <view wx:elif="{{view === 'form'}}" class="card">
-      <view class="title">{{mode === 'create' ? '登记客户' : mode === 'referral' ? '修改推荐关系' : mode === 'process' ? '处理这次联系约定' : '记一句情况'}}</view><text class="hint">{{mode === 'create' ? '只建立基本资料；推荐人和情况都可稍后补充。' : '保存后可回看修改前后的内容。'}}</text>
-      <button wx:if="{{errorMessage && !unknown && (mode === 'contact' || mode === 'process')}}" aria-label="核对当前联系约定" bindtap="reviewContact">查看当前约定（草稿保留）</button>
-      <view wx:if="{{contactReview}}" class="notice">当前约定：{{contactReview.contactDate || '未设置'}} · 当前原话：{{contactReview.note || '未填写'}}<button aria-label="核对后重新填写联系" bindtap="useCurrentContact">核对后重新填写</button></view>
-      <block wx:if="{{mode === 'create'}}"><label>姓名 · 必填<input aria-label="姓名" data-field="name" value="{{form.name}}" bindinput="onField" maxlength="80" disabled="{{busy || unknown}}"/></label><label>手机号 · 必填<input aria-label="手机号" data-field="phone" value="{{form.phone}}" bindinput="onField" type="number" maxlength="20" disabled="{{busy || unknown}}"/></label></block>
+    <view wx:elif="{{view === 'form'}}" class="lb-card">
+      <view class="lb-title">{{mode === 'create' ? '登记客户' : mode === 'referral' ? '修改推荐关系' : mode === 'process' ? '处理这次联系约定' : '记一句情况'}}</view><text class="lb-hint">{{mode === 'create' ? '只建立基本资料；推荐人和情况都可稍后补充。' : '保存后可回看修改前后的内容。'}}</text>
+      <button wx:if="{{errorMessage && !unknown && (mode === 'contact' || mode === 'process')}}" class="lb-btn" aria-label="核对当前联系约定" bindtap="reviewContact">查看当前约定（草稿保留）</button>
+      <view wx:if="{{contactReview}}" class="lb-notice patients__review">当前约定：{{contactReview.contactDate || '未设置'}} · 当前原话：{{contactReview.note || '未填写'}}<button class="lb-btn lb-btn-sm" aria-label="核对后重新填写联系" bindtap="useCurrentContact">核对后重新填写</button></view>
+      <block wx:if="{{mode === 'create'}}"><label class="lb-field"><text class="lb-field-label">姓名 · 必填</text><input class="lb-input" aria-label="姓名" data-field="name" value="{{form.name}}" bindinput="onField" maxlength="80" disabled="{{busy || unknown}}"/></label><label class="lb-field"><text class="lb-field-label">手机号 · 必填</text><input class="lb-input" aria-label="手机号" data-field="phone" value="{{form.phone}}" bindinput="onField" type="number" maxlength="20" disabled="{{busy || unknown}}"/></label></block>
       <block wx:if="{{mode !== 'contact' && mode !== 'process'}}">
-        <label>直接推荐人 · 选填<input aria-label="查找推荐人" placeholder="姓名或手机号" value="{{referrerQuery}}" bindinput="onReferrerQuery" disabled="{{busy || unknown}}"/></label><button aria-label="查找推荐人" bindtap="findReferrer" disabled="{{busy || unknown}}">查找推荐人</button>
-        <picker range="{{referrerOptions}}" range-key="label" value="{{referrerIndex}}" bindchange="chooseReferrer" disabled="{{busy || unknown}}"><view class="picker">{{referrerOptions[referrerIndex].label}} ▾</view></picker>
-        <view class="switch"><text>历史补录</text><switch checked="{{form.historical}}" bindchange="onHistorical" disabled="{{busy || unknown}}" color="#246b59"/></view>
-        <text class="hint">历史日期未知可以留空；新推荐未填写日期时按登记当天记录。纠正关系不自动重置原日期。</text>
-        <label>实际推荐日期 · 选填<input aria-label="实际推荐日期" placeholder="年-月-日，可留空" data-field="referralDate" value="{{form.referralDate}}" bindinput="onField" disabled="{{busy || unknown}}"/></label>
-        <label wx:if="{{mode === 'referral'}}">补充说明 · 选填<textarea aria-label="推荐修改说明" data-field="reason" value="{{form.reason}}" bindinput="onField" maxlength="2000" disabled="{{busy || unknown}}"/></label>
+        <label class="lb-field"><text class="lb-field-label">直接推荐人 · 选填</text><input class="lb-input" aria-label="查找推荐人" placeholder="姓名或手机号" value="{{referrerQuery}}" bindinput="onReferrerQuery" disabled="{{busy || unknown}}"/></label><button class="lb-btn {{busy || unknown ? 'lb-btn-off' : ''}}" aria-label="查找推荐人" bindtap="findReferrer" disabled="{{busy || unknown}}">查找推荐人</button>
+        <picker class="lb-field" range="{{referrerOptions}}" range-key="label" value="{{referrerIndex}}" bindchange="chooseReferrer" disabled="{{busy || unknown}}"><view class="lb-picker">{{referrerOptions[referrerIndex].label}} ▾</view></picker>
+        <view class="patients__switch"><text class="lb-body">历史补录</text><switch checked="{{form.historical}}" bindchange="onHistorical" disabled="{{busy || unknown}}" color="#246b59"/></view>
+        <text class="lb-hint">历史日期未知可以留空；新推荐未填写日期时按登记当天记录。纠正关系不自动重置原日期。</text>
+        <label class="lb-field"><text class="lb-field-label">实际推荐日期 · 选填</text><input class="lb-input" aria-label="实际推荐日期" placeholder="年-月-日，可留空" data-field="referralDate" value="{{form.referralDate}}" bindinput="onField" disabled="{{busy || unknown}}"/></label>
+        <label wx:if="{{mode === 'referral'}}" class="lb-field"><text class="lb-field-label">补充说明 · 选填</text><textarea class="lb-textarea patients__textarea" aria-label="推荐修改说明" data-field="reason" value="{{form.reason}}" bindinput="onField" maxlength="2000" disabled="{{busy || unknown}}"/></label>
       </block>
-      <block wx:if="{{mode !== 'referral'}}"><view wx:if="{{mode === 'process'}}">结束 {{form.expectedContactDate}} 的联系约定；原情况保留。</view><label>{{mode === 'process' ? '处理备注 · 选填' : '情况 · 选填'}}<textarea aria-label="情况备注" placeholder="顺手记一句即可" data-field="note" value="{{form.note}}" bindinput="onField" maxlength="2000" disabled="{{busy || unknown}}"/></label><label wx:if="{{mode !== 'process'}}">下次联系日期 · 选填<input aria-label="下次联系日期" placeholder="年-月-日，可留空" data-field="contactDate" value="{{form.contactDate}}" bindinput="onField" disabled="{{busy || unknown}}"/></label></block>
-      <button class="primary" aria-label="保存客户资料" bindtap="submit" disabled="{{busy}}">{{busy ? '正在保存…' : unknown ? '核对上次保存结果' : '保存'}}</button><button bindtap="goBack" disabled="{{busy}}">{{unknown ? '返回，保留待核对提交' : '取消并返回'}}</button>
+      <block wx:if="{{mode !== 'referral'}}"><view wx:if="{{mode === 'process'}}" class="lb-notice patients__process">结束 {{form.expectedContactDate}} 的联系约定；原情况保留。</view><label class="lb-field"><text class="lb-field-label">{{mode === 'process' ? '处理备注 · 选填' : '情况 · 选填'}}</text><textarea class="lb-textarea patients__textarea" aria-label="情况备注" placeholder="顺手记一句即可" data-field="note" value="{{form.note}}" bindinput="onField" maxlength="2000" disabled="{{busy || unknown}}"/></label><label wx:if="{{mode !== 'process'}}" class="lb-field"><text class="lb-field-label">下次联系日期 · 选填</text><input class="lb-input" aria-label="下次联系日期" placeholder="年-月-日，可留空" data-field="contactDate" value="{{form.contactDate}}" bindinput="onField" disabled="{{busy || unknown}}"/></label></block>
+      <view class="lb-actions patients__actions"><button class="lb-btn lb-btn-primary {{busy ? 'lb-btn-off' : ''}}" aria-label="保存客户资料" bindtap="submit" disabled="{{busy}}">{{busy ? '正在保存…' : unknown ? '核对上次保存结果' : '保存'}}</button><button class="lb-btn {{busy ? 'lb-btn-off' : ''}}" bindtap="goBack" disabled="{{busy}}">{{unknown ? '返回，保留待核对提交' : '取消并返回'}}</button></view>
     </view>
   </block>
 </view>
