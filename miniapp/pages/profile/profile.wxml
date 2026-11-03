@@ -1,54 +1,56 @@
-<view class="profile-page">
-  <view class="profile-page__card profile-page__header">
-    <view class="profile-page__title">我的</view>
+<view class="lb-ui lb-page">
+  <view class="lb-card">
+    <view class="lb-title">我的</view>
   </view>
 
   <!-- 加载态 -->
-  <view class="profile-page__card profile-page__message-card" wx:if="{{state === 'loading'}}" aria-live="polite">
-    <view class="profile-page__message">正在加载账号信息…</view>
+  <view class="lb-card" wx:if="{{state === 'loading'}}" aria-live="polite">
+    <view class="lb-empty">正在加载账号信息…</view>
   </view>
 
   <!-- 错误态 -->
-  <view class="profile-page__card profile-page__message-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
-    <view class="profile-page__message profile-page__message--error">{{errorMessage || '账号信息加载失败，请重试'}}</view>
-    <button class="profile-page__button" disabled="{{loggingOut}}" bindtap="retry">重试</button>
+  <view class="lb-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
+    <view class="lb-notice lb-notice-error">{{errorMessage || '账号信息加载失败，请重试'}}</view>
+    <button class="lb-btn lb-btn-primary {{loggingOut ? 'lb-btn-off' : ''}}" disabled="{{loggingOut}}" bindtap="retry">重试</button>
   </view>
 
   <!-- 账号信息与换手机号 -->
   <view wx:elif="{{state === 'ready'}}">
-    <view class="profile-page__card profile-page__section">
-      <view class="profile-page__section-title">账号信息</view>
-      <view class="profile-page__row">
-        <text class="profile-page__label">手机号</text>
-        <text class="profile-page__phone">****{{phoneTail}}</text>
+    <view class="lb-card">
+      <view class="lb-section">账号信息</view>
+      <view class="lb-row">
+        <text class="lb-row-body lb-hint profile__key">手机号</text>
+        <text class="lb-body profile__phone">****{{phoneTail}}</text>
       </view>
     </view>
 
-    <view class="profile-page__card profile-page__section">
-      <view class="profile-page__section-title">修改手机号</view>
-      <view class="profile-page__hint">换号后原手机号上的待加入邀请将自动作废；若新号码已被其他账号使用，请联系平台处理。</view>
-      <form class="profile-page__form" bindsubmit="submitChangePhone">
-        <label class="profile-page__label" for="profile-new-phone">新手机号</label>
-        <input
-          id="profile-new-phone"
-          class="profile-page__input"
-          name="newPhone"
-          type="number"
-          inputmode="numeric"
-          maxlength="20"
-          placeholder="请输入新手机号"
-          value="{{newPhone}}"
-          bindinput="onNewPhoneInput" />
+    <view class="lb-card">
+      <view class="lb-section">修改手机号</view>
+      <view class="lb-notice lb-notice-warn profile__warn">换号后原手机号上的待加入邀请将自动作废；若新号码已被其他账号使用，请联系平台处理。</view>
+      <form class="profile__form" bindsubmit="submitChangePhone">
+        <view class="lb-field">
+          <label class="lb-field-label" for="profile-new-phone">新手机号</label>
+          <input
+            id="profile-new-phone"
+            class="lb-input"
+            name="newPhone"
+            type="number"
+            inputmode="numeric"
+            maxlength="20"
+            placeholder="请输入新手机号"
+            value="{{newPhone}}"
+            bindinput="onNewPhoneInput" />
+        </view>
         <button
-          class="profile-page__button profile-page__button--primary"
+          class="lb-btn lb-btn-danger {{submitting || loggingOut ? 'lb-btn-off' : ''}}"
           formType="submit"
           disabled="{{submitting || loggingOut}}">{{submitting ? '提交中…' : '更新手机号'}}</button>
       </form>
-      <view class="profile-page__feedback profile-page__feedback--error" wx:if="{{errorMessage}}" aria-live="assertive">{{errorMessage}}</view>
-      <view class="profile-page__feedback profile-page__feedback--success" wx:if="{{successMessage}}" aria-live="polite">{{successMessage}}</view>
+      <view class="lb-notice lb-notice-error profile__feedback" wx:if="{{errorMessage}}" aria-live="assertive">{{errorMessage}}</view>
+      <view class="lb-notice profile__feedback" wx:if="{{successMessage}}" aria-live="polite">{{successMessage}}</view>
     </view>
   </view>
-  <view class="profile-page__card profile-page__section">
-    <button class="profile-page__button" aria-label="退出登录" disabled="{{loggingOut}}" bindtap="logout">{{loggingOut ? '退出中…' : '退出登录'}}</button>
+  <view class="lb-card">
+    <button class="lb-btn {{loggingOut ? 'lb-btn-off' : ''}}" aria-label="退出登录" disabled="{{loggingOut}}" bindtap="logout">{{loggingOut ? '退出中…' : '退出登录'}}</button>
   </view>
 </view>

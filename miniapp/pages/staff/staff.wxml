@@ -1,71 +1,73 @@
-<view class="staff-page">
-  <view class="staff-page__card staff-page__header">
-    <view class="staff-page__title">员工管理</view>
-    <button class="staff-page__button staff-page__button--secondary" bindtap="backToWorkbench">返回工作台</button>
+<view class="lb-ui lb-page">
+  <view class="lb-card lb-toolbar staff__header">
+    <view class="lb-toolbar-title">员工管理</view>
+    <button class="lb-btn lb-btn-sm" bindtap="backToWorkbench">返回工作台</button>
   </view>
 
   <!-- 加载态 -->
-  <view class="staff-page__card staff-page__message-card" wx:if="{{state === 'loading'}}" aria-live="polite">
-    <view class="staff-page__message">正在加载员工信息…</view>
+  <view class="lb-card" wx:if="{{state === 'loading'}}" aria-live="polite">
+    <view class="lb-empty">正在加载员工信息…</view>
   </view>
 
   <!-- 错误态 -->
-  <view class="staff-page__card staff-page__message-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
-    <view class="staff-page__message staff-page__message--error">{{errorMessage || '员工信息加载失败，请重试'}}</view>
-    <button class="staff-page__button" bindtap="retry">重试</button>
+  <view class="lb-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
+    <view class="lb-notice lb-notice-error">{{errorMessage || '员工信息加载失败，请重试'}}</view>
+    <button class="lb-btn lb-btn-primary" bindtap="retry">重试</button>
   </view>
 
   <!-- 员工与邀请列表 -->
   <view wx:elif="{{state === 'ready'}}">
-    <view class="staff-page__card staff-page__section">
-      <view class="staff-page__section-title">当前员工</view>
-      <view class="staff-page__list" wx:if="{{staff.length}}" aria-label="当前员工列表">
-        <view class="staff-page__person" wx:for="{{staff}}" wx:key="roleId">
-          <text class="staff-page__phone">{{item.phone}}</text>
-          <text class="staff-page__role" wx:if="{{item.roleType === 'OWNER'}}">老板</text>
-          <text class="staff-page__role" wx:elif="{{item.roleType === 'FRONTDESK'}}">牙医</text>
+    <view class="lb-card">
+      <view class="lb-section">当前员工</view>
+      <view class="staff__list" wx:if="{{staff.length}}" aria-label="当前员工列表">
+        <view class="lb-row" wx:for="{{staff}}" wx:key="roleId">
+          <text class="lb-row-body lb-body staff__phone">{{item.phone}}</text>
+          <text class="lb-tag lb-tag-neutral staff__role" wx:if="{{item.roleType === 'OWNER'}}">老板</text>
+          <text class="lb-tag lb-tag-neutral staff__role" wx:elif="{{item.roleType === 'FRONTDESK'}}">牙医</text>
           <button wx:if="{{item.roleType === 'FRONTDESK'}}"
-                  class="staff-page__button staff-page__button--revoke"
+                  class="lb-btn lb-btn-sm lb-btn-danger staff__revoke {{submitting ? 'lb-btn-off' : ''}}"
                   data-role-id="{{item.roleId}}" bindtap="revokeFrontdesk"
                   disabled="{{submitting}}" aria-label="撤销 {{item.phone}} 的牙医权限">撤销权限</button>
         </view>
       </view>
-      <view class="staff-page__empty" wx:else>暂无在职员工。</view>
+      <view class="lb-empty" wx:else>暂无在职员工。</view>
     </view>
 
-    <view class="staff-page__card staff-page__section">
-      <view class="staff-page__section-title">待加入</view>
-      <view class="staff-page__hint">待加入的牙医邀请</view>
-      <view class="staff-page__list" wx:if="{{pendingInvitations.length}}" aria-label="待加入员工邀请列表">
-        <view class="staff-page__person" wx:for="{{pendingInvitations}}" wx:key="phone">
-          <text class="staff-page__phone">{{item.phone}}</text>
-          <text class="staff-page__role" wx:if="{{item.roleType === 'FRONTDESK'}}">牙医</text>
+    <view class="lb-card">
+      <view class="lb-section">待加入</view>
+      <view class="lb-hint">待加入的牙医邀请</view>
+      <view class="staff__list" wx:if="{{pendingInvitations.length}}" aria-label="待加入员工邀请列表">
+        <view class="lb-row" wx:for="{{pendingInvitations}}" wx:key="phone">
+          <text class="lb-row-body lb-body staff__phone">{{item.phone}}</text>
+          <text class="lb-tag lb-tag-neutral staff__role" wx:if="{{item.roleType === 'FRONTDESK'}}">牙医</text>
         </view>
       </view>
-      <view class="staff-page__empty" wx:else>暂无待加入的员工邀请。</view>
+      <view class="lb-empty" wx:else>暂无待加入的员工邀请。</view>
     </view>
 
-    <view class="staff-page__card staff-page__section">
-      <view class="staff-page__section-title">邀请员工</view>
-      <form class="staff-page__form" bindsubmit="submitInvite">
-        <label class="staff-page__label" for="staff-phone">手机号</label>
-        <input
-          id="staff-phone"
-          class="staff-page__input"
-          name="phone"
-          type="number"
-          inputmode="numeric"
-          maxlength="20"
-          placeholder="请输入员工手机号"
-          value="{{phone}}"
-          bindinput="onPhoneInput" />
+    <view class="lb-card">
+      <view class="lb-section">邀请员工</view>
+      <form class="staff__form" bindsubmit="submitInvite">
+        <view class="lb-field">
+          <label class="lb-field-label" for="staff-phone">手机号</label>
+          <input
+            id="staff-phone"
+            class="lb-input"
+            name="phone"
+            type="number"
+            inputmode="numeric"
+            maxlength="20"
+            placeholder="请输入员工手机号"
+            value="{{phone}}"
+            bindinput="onPhoneInput" />
+        </view>
         <button
-          class="staff-page__button staff-page__button--primary"
+          class="lb-btn lb-btn-primary {{submitting ? 'lb-btn-off' : ''}}"
           formType="submit"
           disabled="{{submitting}}">{{submitting ? '提交中…' : '发送邀请'}}</button>
       </form>
-      <view class="staff-page__feedback staff-page__feedback--error" wx:if="{{errorMessage}}" aria-live="assertive">{{errorMessage}}</view>
-      <view class="staff-page__feedback staff-page__feedback--success" wx:if="{{successMessage}}" aria-live="polite">{{successMessage}}</view>
+      <view class="lb-notice lb-notice-error staff__feedback" wx:if="{{errorMessage}}" aria-live="assertive">{{errorMessage}}</view>
+      <view class="lb-notice staff__feedback" wx:if="{{successMessage}}" aria-live="polite">{{successMessage}}</view>
     </view>
   </view>
 </view>

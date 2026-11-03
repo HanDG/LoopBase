@@ -1,48 +1,48 @@
-<view class="tenants-page">
+<view class="lb-ui lb-page">
   <!-- 加载态 -->
-  <view class="tenants-page__card" wx:if="{{state === 'loading'}}" aria-live="polite">
-    <view class="tenants-page__title">选择商户</view>
-    <view class="tenants-page__loading">正在加载商户…</view>
+  <view class="lb-card" wx:if="{{state === 'loading'}}" aria-live="polite">
+    <view class="lb-title">选择商户</view>
+    <view class="lb-empty">正在加载商户…</view>
   </view>
 
   <!-- 列表态 -->
-  <view class="tenants-page__card" wx:elif="{{state === 'ready'}}">
-    <view class="tenants-page__title">选择商户</view>
-    <view class="tenants-page__hint">请选择要进入的诊所。</view>
-    <view class="tenants-page__merchant-list" aria-label="商户列表">
+  <view class="lb-card" wx:elif="{{state === 'ready'}}">
+    <view class="lb-title">选择商户</view>
+    <view class="lb-hint">请选择要进入的诊所。</view>
+    <view class="tenants__list" aria-label="商户列表">
       <button
         wx:for="{{merchants}}"
         wx:key="tenantId"
-        class="tenants-page__merchant"
+        class="lb-row lb-rowbtn tenants__merchant"
         bindtap="selectTenant"
         data-tenant-id="{{item.tenantId}}"
         hover-class="tenants-page__merchant--hover">
-        <view class="tenants-page__merchant-main">
-          <text class="tenants-page__merchant-name">{{item.name}}</text>
-          <text class="tenants-page__merchant-role" wx:if="{{item.roleType === 'OWNER'}}">老板</text>
-          <text class="tenants-page__merchant-role" wx:elif="{{item.roleType === 'FRONTDESK'}}">牙医</text>
+        <view class="lb-row-body">
+          <text class="lb-body tenants__name">{{item.name}}</text>
+          <text class="lb-tag lb-tag-neutral" wx:if="{{item.roleType === 'OWNER'}}">老板</text>
+          <text class="lb-tag lb-tag-neutral" wx:elif="{{item.roleType === 'FRONTDESK'}}">牙医</text>
         </view>
-        <text class="tenants-page__merchant-arrow" aria-hidden="true">›</text>
+        <text class="lb-chevron" aria-hidden="true"></text>
       </button>
     </view>
     <button
-      class="tenants-page__button"
+      class="lb-btn"
       bindtap="openProfile">我的</button>
   </view>
 
   <!-- 空态：小程序只承载诊所业务，平台管理使用网页后台。 -->
-  <view class="tenants-page__card" wx:elif="{{state === 'empty'}}">
-    <view class="tenants-page__title">暂无可用商户</view>
-    <view class="tenants-page__empty-copy">请联系诊所开通权限。</view>
+  <view class="lb-card" wx:elif="{{state === 'empty'}}">
+    <view class="lb-title">暂无可用商户</view>
+    <view class="lb-empty">请联系诊所开通权限。</view>
     <button
-      class="tenants-page__button"
+      class="lb-btn"
       bindtap="openProfile">我的</button>
   </view>
 
   <!-- 错误态 -->
-  <view class="tenants-page__card" wx:elif="{{state === 'error'}}" aria-live="assertive">
-    <view class="tenants-page__title">商户加载失败</view>
-    <view class="tenants-page__error">{{errorMessage || '加载失败，请重试'}}</view>
-    <button class="tenants-page__button" bindtap="retry">重试</button>
+  <view class="lb-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
+    <view class="lb-title">商户加载失败</view>
+    <view class="lb-notice lb-notice-error tenants__error">{{errorMessage || '加载失败，请重试'}}</view>
+    <button class="lb-btn lb-btn-primary" bindtap="retry">重试</button>
   </view>
 </view>
