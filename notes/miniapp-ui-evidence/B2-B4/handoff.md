@@ -134,6 +134,8 @@
 
 ## 8. DSH/Codex 剩余项（不自签）
 
+参考用的逐项实操场景单（入口、角色、样本、触发方式、看什么）见 [dsh-scenario-sheet.md](dsh-scenario-sheet.md)，以 Codex 执行单为准。
+
 - 按任务单 §5 场景组表，B2/B3/B4 三栏分别实操：11 单位正常/空/加载/错误/禁用/未知分支，320/390 宽，长姓名/诊所/原因/时间，正负 18 位数量，Tab/分页/详情返回/重复操作。
 - B0 回归：workbench（ai-summary）、appointments（notices.wxss 追加规则）同角色同数据对照。
 - §7 各项实际渲染确认。
