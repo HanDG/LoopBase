@@ -10,6 +10,12 @@
 - 320 和 390 **CSS 视口**同角色同数据对照；记录 systemInfo、基础库、缩放、截图像素。若工具不能切视口，记录能力与实际值，交用户完成，不反复重试。所有 10 页及组件均留至少一张可辨原图；保留操作日志、SHA、时间与编号。
 - 真实微信、真实手机号授权、真实 LLM、真机、上传、部署、B5 和 D-G0-17 不开展。样本均为本地人工数据，正常 API 准备不是 UI 证明。
 
+## 入口核验与短会话接力
+
+2026-11-03 有界诊断：在 final 的 tenants 页面读取 `state=ready`、`kind=PLATFORM`、`errorMessage` 为空和 `merchants[i].roleType=OWNER` 后，实际点击完整 `button[data-tenant-id='1']` 一次，进入 workbench；此时 `roleType=OWNER`，`aiScope=1:1:OWNER` 中租户为1。详见[脱敏调用及截图](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/entry-diagnostic/README.md)。新会话先只读核对当前 route/state/roleType/租户，若仍是 workbench、ready、OWNER、租户1则直接复用，无须重启或登录。tenants 页面没有顶层 roleType，不以其为空认定失败；记录实际路径、商户列表和工作台作用域，若未到工作台或 scope 不符则停止该路径并交回。此前尝试的具体失败原因未证实。
+
+为避免上下文耗尽，DSH 改用短会话串行接力，仍是一次 B2–B4 联合任务与最终独立验收，不逐会话签最终 PASS。[首会话执行卡及可复制提示](2026-11-03-b2-b4-dsh-fresh-session.md)仅覆盖老板入口、R-01、B2资料和专用链积分；后续依次兑换/计划、B4 管理及剩余共享回归，最终统一按本单与场景表核对所有编号。每次接手先读上一会话实际检查点；结束保存证据、样本状态、未覆盖项，明确停 GUI/DB/文件，再交下一会话。只有接手者写 `dsh-evidence/`，不写主计划或 Git。
+
 ## 样本与安全恢复
 
 详情见[准备记录](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/README.md)。老板 `entry-owner`；牙医 `entry-dentist` 仅用作只读权限对照，不撤权/换号。原 patient4 的历史申请1已结束（兑现20、取消40），后加5，现余额85、无活动申请；`entry-member-a` 是 patient1，余额 `123456789012345678`。两者不得混同或改写历史。

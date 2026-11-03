@@ -3380,3 +3380,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 新建独立前后运行副本与人工样本，校准[场景表](miniapp-ui-evidence/B2-B4/dsh-scenario-sheet.md)并签发[DSH执行单](../docs/2026-11-03-b2-b4-dsh-execution.md)；本轮样本设置不算 GUI 操作。B2/B3/B4分别待DSH实操及非作者最终验收，不标PASS，不开始B5。真实微信、手机号授权、LLM、真机、上传和部署均未开展。
 - 本轮准备由唯一执行者`/root/b234_dsh_preparation`（Codex/gpt-6.1-terra/high）完成，root只做交接定向复核。新人工patient10初始100/无申请仅跑兑换；正常API另备13→12→11奖励链、专用员工entry-b234-staff甲乙角色14/15及隔离换号/邀请用号，旧patient1/4余额保持。计划样本已备，未预约不冒称覆盖。
 - root复核后修正了申请前先兑现、其他积分操作污染100起始余额的执行依赖，并发现Windows archive的CRLF转换；执行者以WSL Git blob重写两运行副本非覆盖文件。root复算160项来源/运行哈希、156项非覆盖原字节、21项准备材料SHA和619本地链接均通过；局部原字节保护纳入SHA后共22项，后续暂存对象再次核对。不进行真实微信/手机号/LLM/真机/部署，不向DSH提前宣称最终通过。
+
+## 2026-11-03 DSH入口停写交回及新短会话接力
+
+- DSH交回[B2–B4环境尝试](miniapp-ui-evidence/B2-B4/dsh-evidence/README.md)，仅环境截图，业务场景全部未覆盖；旧DSH会话上下文/交互额度接近上限，已停GUI/DB/文件写入，后续使用新的短会话接力，不复用旧对话。原报告/图保留，所谓“零写入”仅指未做客户/积分/预约/员工业务写入；已产生登录/诊所选择会话，不将其“未登录、未建会话”字面陈述当实际数据库证明。
+- root只读核对后交同一准备执行者`/root/b234_dsh_preparation`（gpt-6.1-terra/high）做有界诊断：十次现成CLI操作，仅会话选择和读取。tenants原state=ready、kind=PLATFORM、甲乙商户均OWNER；该页本无顶层roleType。实际tap完整button[data-tenant-id='1']后进入workbench，roleType=OWNER、aiScope=1:1:OWNER，租户为1。见[诊断与脱敏记录](miniapp-ui-evidence/B2-B4/codex-preparation/entry-diagnostic/README.md)。此前具体点击为何没跳转未证实，不据此次成功认定原产品缺陷或给任何UI PASS。
+- 更新[正式执行单](../docs/2026-11-03-b2-b4-dsh-execution.md)，新增[DSH首个短会话卡](../docs/2026-11-03-b2-b4-dsh-fresh-session.md)：先核对并复用当前OWNER甲工作台，仅老板入口/R-01/B2资料和独立推荐链积分；暂不做patient10兑换或员工撤权/换号。后续按实际检查点接力覆盖兑换/计划、B4管理及剩余项，仍同一B2–B4联合任务，全部完成后新非作者统一最终复核。
+- 诊断没有产品修复、新业务样本写入、全量测试或真实能力调用；执行者已停写。root仅归档当前材料并给用户新会话提示词，不自动操作DSH旧会话、不push、不进入B5。
