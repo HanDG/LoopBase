@@ -1,0 +1,3 @@
+PASS list (owner/member): only exact Point补加/Point扣减 are renamed; new, unknown, prototype-key and user-text titles unchanged.
+PASS detail (owner/member): same mapping; patientName, note, exact large balance/delta and signedDelta preserved; input not mutated.
+PASS display(): returns a new content object; original row keeps legacy title Point扣减.

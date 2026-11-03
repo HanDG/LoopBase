@@ -1,0 +1,39 @@
+{
+  "data": {
+    "hasMore": false,
+    "simulated": true,
+    "items": [
+      {
+        "content": {
+          "title": "Point扣减",
+          "delta": "-1",
+          "balance": "80"
+        },
+        "id": "900001",
+        "state": "BLOCKED",
+        "recordedAt": "2026-11-03T13:40:00"
+      },
+      {
+        "content": {
+          "title": "推荐奖励",
+          "delta": "100",
+          "balance": "100"
+        },
+        "id": "900002",
+        "state": "BLOCKED",
+        "recordedAt": "2026-11-03T13:40:00"
+      },
+      {
+        "content": {
+          "title": "推荐带来的额外奖励",
+          "delta": "5",
+          "balance": "105"
+        },
+        "id": "900003",
+        "state": "BLOCKED",
+        "recordedAt": "2026-11-03T13:40:00"
+      }
+    ]
+  },
+  "statusCode": 200
+}

@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "72a11c117d72891f821351b9ae97a7384cce6f2c",
+  "jarSha256": "21baf7964fa78927dcb176c37be7da1fb0475086563eed61d06ee3fe1ff27ec1",
+  "runtimePath": "/tmp/loopbase-b1-joint-20261103-ng292v6n",
+  "pid": 46695,
+  "port": 18981,
+  "database": "loopbase_entry_20261031_v2",
+  "wechatMode": "fake",
+  "realPhoneAuthorization": false,
+  "notificationsScheduled": false,
+  "aiMode": "disabled",
+  "health": "/api/me returned 401",
+  "privateConfigurationArchived": false
+}

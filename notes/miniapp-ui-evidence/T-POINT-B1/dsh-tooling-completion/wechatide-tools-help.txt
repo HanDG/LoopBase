@@ -1,0 +1,108 @@
+===== automation_runtime_info -h =====
+[1103/133159.211:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: 拒绝访问。 (0x5)
+Tool: automation_runtime_info (运行时信息)
+Summary: 读取当前小程序运行时信息。
+
+Options:
+  --project <string> (required)
+  --action <string> (required) [pageStack|currentPage|systemInfo]
+
+Usage:
+  wechatide -c <clientName> automation_runtime_info [options]
+
+===== automation_page_action -h =====
+[1103/133159.377:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: 拒绝访问。 (0x5)
+Tool: automation_page_action (页面级操作)
+Summary: 针对当前页面实例执行页面级读写。可选 waitForSelector/wait 在操作前等待
+
+Options:
+  --project <string> (required)
+      项目绝对路径
+  --action <string> (required) [getData|setData|querySelector|querySelectorAll|size|callMethod|scrollTop]
+      操作类型
+  --data-path <string>
+      页面 data 字段路径（getData 可选；如 list、userInfo.nickName，不是页面路由）
+  --patch <string>
+      data json 字符串 更改（setData 需要）
+  --selector <string>
+      选择器字符串（querySelector/querySelectorAll 需要）
+  --method <string>
+      页面方法名（callMethod 需要）
+  --args <json>
+  --args-file <path> (optional)
+      方法参数（callMethod 需要）
+  --wait <number>
+      执行前固定等待秒数（可选；和 waitForSelector 可同时传；范围 0-10）
+  --wait-for-selector <string>
+      执行前等待出现的选择器（可选；推荐优先使用）
+
+Usage:
+  wechatide -c <clientName> automation_page_action [options]
+
+===== automation_element_action -h =====
+[1103/133159.530:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: 拒绝访问。 (0x5)
+Tool: automation_element_action (元素级操作)
+Summary: 读取或操作 selector 命中的元素；交互 action 会真实触发点击、输入、滚动或触摸事件，支持操作前等待。
+
+Options:
+  --project <string> (required)
+  --action <string> (required) [tap|longpress|trigger|input|size|offset|text|attribute|value|property|wxml|outerWxml|style|scrollWidth|scrollHeight|scrollTo|touchstart|touchmove|touchend]
+  --selector <string> (required)
+  --type <string>
+  --detail <json>
+  --detail-file <path> (optional)
+  --value <string>
+  --name <string>
+  --x <number>
+  --y <number>
+  --touches <json>
+  --touches-file <path> (optional)
+  --changed-touches <json>
+  --changed-touches-file <path> (optional)
+  --wait <number>
+      执行前固定等待秒数（可选；和 waitForSelector 可同时传；范围 0-10）
+  --wait-for-selector <string>
+      执行前等待出现的选择器（可选；推荐优先使用）
+
+Usage:
+  wechatide -c <clientName> automation_element_action [options]
+
+===== automation_wx_api -h =====
+[1103/133159.688:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: 拒绝访问。 (0x5)
+Tool: automation_wx_api (小程序 API 调试)
+Summary: 调用、mock 或恢复 wx API。
+
+Options:
+  --project <string> (required)
+  --action <string> (required) [call|mock|restore]
+  --method <string> (required)
+  --args <json>
+  --args-file <path> (optional)
+  --result <json>
+  --result-file <path> (optional)
+  --function-declaration <string>
+
+Usage:
+  wechatide -c <clientName> automation_wx_api [options]
+
+===== simulator_screenshot -h =====
+[1103/133159.839:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: 拒绝访问。 (0x5)
+Tool: simulator_screenshot (截取模拟器画面)
+Summary: 截图；返回 path + imageWidth/imageHeight；默认优化尺寸（长边 1280 JPEG）
+
+Options:
+  --project <string> (required)
+      项目绝对路径
+  --path <string>
+      可选，截图本地输出路径；不传则写入系统临时目录并返回该路径
+  --wait <number>
+      截图前固定等待秒数（可选；和 waitForSelector 可同时传；范围 0-10）
+  --wait-for-selector <string>
+      截图前等待出现的选择器（可选；推荐优先使用）
+  --optimize
+      是否优化截图尺寸和分辨率（默认 true，写 JPEG）；false 时写原始 PNG
+  --quality <number>
+      JPEG 质量（默认 80，范围 1-100）；仅 optimize=true 时生效
+
+Usage:
+  wechatide -c <clientName> simulator_screenshot [options]

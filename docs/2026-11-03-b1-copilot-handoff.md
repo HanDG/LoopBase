@@ -1,5 +1,7 @@
 # Copilot 执行单：B1 客户本人入口与首页
 
+2026-11-03最终状态：本任务已完成联合补验、DSH确认与非作者本地限定PASS，见[联合归档](../notes/miniapp-ui-evidence/T-POINT-B1/README.md)及[最终报告](../notes/miniapp-ui-evidence/T-POINT-B1/final-independent-acceptance.md)。以下为原交接与实施要求，历史“未开始/待验”不是当前状态；真实能力未验，B2本轮未开始。
+
 2026-11-03。产品基线 `3f89442`（T-POINT）；B0 已本地限定通过，[T-POINT技术核验](../notes/miniapp-ui-evidence/T-POINT/technical-gate/README.md)也已通过（484项服务端检查及页面/映射检查，两个既有脚本失败单独记录）。**本单已生效，可交Copilot开发B1；T-POINT与B1的DSH UI实操及Codex最终验收合并安排，分别给结论。** 不把技术核验当作T-POINT最终PASS。
 
 ## 1. 接手

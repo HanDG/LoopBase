@@ -3347,3 +3347,18 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 在已核验归属的loopbase-pg/loopbase_test执行8类定向服务端测试，显式开启PG门控，**484/0/0/0**，各指定类非零且无跳过，耗时486.677秒；含当前源码编译。AI用例注入SyntheticOrganizer，公众号通道为FAKE，不访问真实模型或微信。未重置当前UI演示库；自身测试生成的wp4-1/wp4-2/wp5-3三份历史id-http导出已恢复原件。完整命令、退出码、日志及结果在技术核验目录，未重跑997项全量。
 - 状态：T-POINT为“技术通过，联合UI/最终验收待完成”；B1可交Copilot接手但本轮尚未开发/启动外部执行；B2–B5仍未开始。Copilot原报告和B0证据保留，新门禁由本次已授权安排覆盖；真实微信、手机号授权、产品真实LLM、真机、上传、部署与WP7.2仍暂停。当前未作T-POINT最终PASS，不关闭跨任务遗留。
 - 归档检查：六份本轮文档580个本地链接全部有效；8份服务端XML报告均属于本次运行，484项由470项PG集成与14项纯单元组成。14份技术证据保留SHA清单及局部字节保护。实际刷新dashboard（17计划、32依赖边），正式Task未改、HTML无差异；仅提交本轮交接/方案/主记录及技术证据，不改产品或历史证据，不默认push。
+
+## 2026-11-03 T-POINT+B1联合实操、补证与独立最终验收（两项本地限定PASS）
+
+- 从干净main快进拉取`7aa2d12..72a11c1`，接收Copilot的B1六个WXML/WXSS及结构/13变异检查；作者Claude Opus5.5、非作者Gemini/Sol review按[B1原报告](miniapp-ui-evidence/B1/handoff.md)保留。T-POINT产品仍3f89442，本轮没有产品修复或JS/JSON/app.wxss/后端源码变动。B1追加规则只命中本页前缀，保留旧导入消费者。
+- root在原WSL环境重跑九组受影响检查（含13脚本/148组件、13变异、R2、积分/通知/预约/计划/旧标题），均退出0；挂载目录CRLF导致的初次结构误报保留，在原生LF detached副本通过。T-POINT既有484项（470 PG+14 unit）沿用；exchange-page/id-page两个旧脚本仍为基线同断言失败，不改称通过，不无故再跑997项全量。见[B1技术材料](miniapp-ui-evidence/B1/codex-evidence/README.md)。
+- root为两工程从3f89442/72a11c1各准备80文件manifest，仅config.js/project.config.json允许本地覆盖；将18981隔离Java FAKE更新到当前源码JAR，沿用原人工库、不影响其他服务。人工身份配置重载后PID47869，旧runtime.json的46695为历史；JAR SHA及实际配置来源另存，私有运行配置和令牌未归档。最终156个非覆盖源码哈希全部匹配。
+- DSH Desktop界面实际模型DeepSeek-V4.1-Flash/high（报告会话别名deepseek-flash），分轮完成320/390基础页、四个320旧消费者同OWNER同数据对照、姓名空值/保存、积分Tab/分页、0/小数及超余额错误、新标题与原文。详见[联合索引](miniapp-ui-evidence/T-POINT-B1/README.md)。各轮pending报告/原图/SHA保留；三页场景、工具导航、实际点击与受控画面分别标注。
+- 本人余额100、申请60→老板兑现20后80/40→取消余量后仍80，已结束申请保留兑现/取消经过。两个wx.showModal原生确定均由用户亲点，自动工具点击失败没有冒称成功。root只读确认及后续历史回看已留证，不将API样本准备当作GUI写入证明。
+- DSH选择器和查询参数受阻后明确停写，root接管现有IDE自带wechatide.cmd，未安装新环境。改用args-file保住choose=1与CSS单引号选择器，实际走完entry4→原奖2→返回4、申请历史、多诊所甲乙首页、上界输入保留、牙医权限拒绝与简报概况；受控error/unknown/busy/未开通/长文本/旧Point扣减响应及来源标签有注入、恢复和方法边界。旧标题经原fetch/display正常映射，不造历史数据；真实模型关闭。见[root补验](miniapp-ui-evidence/T-POINT-B1/codex-completion-evidence/README.md)。
+- 为查看正常生成的额外奖励通知，root仅通过正常业务API追加人工patient9及direct1/indirect5（operation59、entries56/57）；patient4在原申请结束80之后另收5分，最终正常余额85、无活动申请。此为API样本设置，不是GUI奖励登记、真实消费/付款/微信发送；原申请不重开。真实直接/额外奖励通知详情无第三方姓名、手机号或消费金额，受控映射不代替这些正常读取。
+- 独立非作者`/root/tpoint_b1_final_acceptance`（Codex/gpt-6.1-terra/high）首轮pending、针对新增证据复核后分别T-POINT/PT-01至05与B1/UI-03至07本地限定PASS。DSH随后[最终只读看图确认](miniapp-ui-evidence/T-POINT-B1/dsh-final-visual-confirmation.md)，同一验收者最后定向核对后维持PASS；产品经理只归档，不兼独立验收。见[最终报告](miniapp-ui-evidence/T-POINT-B1/final-independent-acceptance.md)。
+- 原报告勘误由新索引登记，不改原件：baseline已中文；IDE实际2.02.2609240 Stable、SDK3.17.5；姓名保存也是业务写入；部分DSH相对链接少一级；01/03同字节是返回同页的画面，往返另依02与日志；DSH长文本实际看10/13，36由独立代理看过，不扩大其声明。图13受控空卡片并存仅为非自然注入局限。
+- 同步UI方案v0.7、三方交接、两执行单和本记录。B2具备接手条件但本轮未开始，不自动push。真实微信、手机号授权、产品真实LLM、真机、上传、部署及WP7.2继续暂停；D-G0-17不因本批结案关闭，两批PASS不等于全量UI或生产GO。
+- 归档核对：24份Markdown的675个本地链接，无新增断链；三处DSH原报告链接少一级目录已在当前索引勘误，原件保留。十包153项SHA全部匹配；实际刷新dashboard（17计划、32依赖边），正式Task结构未改，HTML与基线相同。所有参与者已停写，root接回唯一归档/Git写权。
+- 提交前再核对暂存对象：153项工作区/暂存SHA一致，10份SHA清单字节未变，99张图片扩展名与JPEG/PNG实际格式一致，176个暂存文件全部为授权文档/证据，产品文件为0。首次格式检查将原始CRLF证据判作行尾空白，已仅在本证据目录设置cr-at-eol及字节保护后通过，不改原文件或关闭产品检查。

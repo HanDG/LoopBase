@@ -1,0 +1,52 @@
+{
+  "scene": "clinic-a",
+  "state": "ready",
+  "busy": false,
+  "name": "",
+  "me": {
+    "verificationSource": "FAKE",
+    "patientId": 4,
+    "tenantName": "入口演示甲诊所",
+    "name": "人工Point联合客户",
+    "phoneTail": "8301",
+    "roleType": "MEMBER"
+  },
+  "clinics": [],
+  "errorMessage": "",
+  "simulated": true,
+  "phoneAvailable": false,
+  "fixtures": [
+    {
+      "label": "人工客户甲",
+      "loginCode": "entry-a-login",
+      "phoneAuthorizationCode": "entry-a-phone",
+      "reloginCode": "dev:openid:entry-member-a"
+    },
+    {
+      "label": "联合实测100/60客户",
+      "loginCode": "joint-flow-login",
+      "phoneAuthorizationCode": "joint-flow-phone",
+      "reloginCode": "dev:openid:entry-joint-flow"
+    },
+    {
+      "label": "联合实测姓名新客户",
+      "loginCode": "joint-name-login",
+      "phoneAuthorizationCode": "joint-name-phone",
+      "reloginCode": "dev:openid:entry-joint-name"
+    },
+    {
+      "label": "联合实测多诊所客户",
+      "loginCode": "joint-multi-login",
+      "phoneAuthorizationCode": "joint-multi-phone",
+      "reloginCode": "dev:openid:entry-joint-multi"
+    }
+  ],
+  "fixtureIndex": 1,
+  "phoneAttempt": "mw09pnzp_u0dn6yxb5al_fcvxqhbi7rg",
+  "phoneButtons": [
+    {
+      "attempt": "mw09pnzp_u0dn6yxb5al_fcvxqhbi7rg"
+    }
+  ],
+  "__webviewId__": 99
+}

@@ -1,0 +1,6 @@
+PASS member: 25 behaviour-bearing tags identical in order, attributes, condition/loop scope and if/elif/else chains; dynamic class conditions identical; visible text identical except removed ›; only lb-/page-prefixed classes; disabled<->lb-btn-off paired; JS/JSON unchanged.
+PASS member-home: 25 behaviour-bearing tags identical in order, attributes, condition/loop scope and if/elif/else chains; dynamic class conditions identical; visible text identical; only lb-/page-prefixed classes; disabled<->lb-btn-off paired; JS/JSON unchanged.
+PASS member-points: 18 behaviour-bearing tags identical in order, attributes, condition/loop scope and if/elif/else chains; dynamic class conditions identical; visible text identical except removed ›; only lb-/page-prefixed classes; disabled<->lb-btn-off paired; JS/JSON unchanged.
+PASS miniapp/pages/member/member.wxss: original rules kept as prefix; 1 appended selectors all scoped to the page-only prefix.
+PASS miniapp/pages/member-home/member-home.wxss: original rules kept as prefix; 6 appended selectors all scoped to the page-only prefix.
+PASS miniapp/pages/member-points/member-points.wxss: original rules kept as prefix; 5 appended selectors all scoped to the page-only prefix.

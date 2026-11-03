@@ -1,0 +1,62 @@
+{
+  "method": "normal business APIs; data setup only, not GUI reward entry proof",
+  "consumerPatientId": "9",
+  "syntheticPhone": "13800008321",
+  "reward": {
+    "id": "59",
+    "kind": "REWARD",
+    "actorId": "1",
+    "actorRole": "OWNER",
+    "recordedAt": "2026-11-03 13:48:04.761538+08",
+    "source": {
+      "note": "人工通知隐私验收设置Point原文，不是真实消费",
+      "direct": {
+        "id": "5",
+        "name": "人工联合推荐来源",
+        "phoneTail": "8311",
+        "identityId": "7",
+        "referrerId": "4"
+      },
+      "consumer": {
+        "id": "9",
+        "name": "人工额外奖励通知来源",
+        "phoneTail": "8321",
+        "identityId": "10",
+        "referrerId": "5"
+      },
+      "indirect": {
+        "id": "4",
+        "name": "人工Point联合客户",
+        "phoneTail": "8301",
+        "identityId": "6",
+        "referrerId": null
+      },
+      "actorPhoneTail": "8100"
+    },
+    "entries": [
+      {
+        "id": "56",
+        "patientId": "5",
+        "kind": "REWARD",
+        "delta": "1",
+        "balanceBefore": "0",
+        "balanceAfter": "1",
+        "level": "DIRECT",
+        "originalRewardEntryId": null
+      },
+      {
+        "id": "57",
+        "patientId": "4",
+        "kind": "REWARD",
+        "delta": "5",
+        "balanceBefore": "80",
+        "balanceAfter": "85",
+        "level": "INDIRECT",
+        "originalRewardEntryId": null
+      }
+    ]
+  },
+  "expectedPatient4BalanceAfter": "85",
+  "previousEndedRequestBalanceWas": "80",
+  "noRealDataOrWechat": true
+}

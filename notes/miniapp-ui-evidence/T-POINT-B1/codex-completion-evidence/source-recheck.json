@@ -1,0 +1,18 @@
+[
+  {
+    "mismatches": [],
+    "nonOverrideCount": 78,
+    "projectConfigHash": "5456d11f2085749438ffddfb8f4d5ee6ea927313611b1644304ff7debad7a334",
+    "sourceCommit": "3f89442161568cba03adcb6f2dba4f25d74a5dec",
+    "configHash": "a327a496a1848177bb5c95a4faceaf6b3e5ef4d64f083c020cf91d6fd7f8b98d",
+    "role": "baseline"
+  },
+  {
+    "mismatches": [],
+    "nonOverrideCount": 78,
+    "projectConfigHash": "b040a88b8577ad0290bdcc5e182676cb8c53f30cf47d7b8a6bda63f1d42a93ea",
+    "sourceCommit": "72a11c117d72891f821351b9ae97a7384cce6f2c",
+    "configHash": "300d4af42f6598251a2aac6e05e3bf2632ad8d5ef9bbf0151b53ebe5ff5efa98",
+    "role": "final"
+  }
+]

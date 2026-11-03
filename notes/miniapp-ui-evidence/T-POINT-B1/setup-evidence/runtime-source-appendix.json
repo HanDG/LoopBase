@@ -1,0 +1,41 @@
+{
+  "phase": "supplement fixture preparation",
+  "productChanged": false,
+  "runtimeSource": [
+    {
+      "role": "baseline",
+      "sourceCommit": "3f89442161568cba03adcb6f2dba4f25d74a5dec",
+      "unchangedSourceFiles": 78,
+      "allowedConfigSnapshots": [
+        {
+          "path": "miniapp/config.js",
+          "currentSha256": "a327a496a1848177bb5c95a4faceaf6b3e5ef4d64f083c020cf91d6fd7f8b98d",
+          "snapshot": "baseline-config.js"
+        },
+        {
+          "path": "project.config.json",
+          "currentSha256": "5456d11f2085749438ffddfb8f4d5ee6ea927313611b1644304ff7debad7a334",
+          "snapshot": "baseline-project.config.json"
+        }
+      ]
+    },
+    {
+      "role": "final",
+      "sourceCommit": "72a11c117d72891f821351b9ae97a7384cce6f2c",
+      "unchangedSourceFiles": 78,
+      "allowedConfigSnapshots": [
+        {
+          "path": "miniapp/config.js",
+          "currentSha256": "300d4af42f6598251a2aac6e05e3bf2632ad8d5ef9bbf0151b53ebe5ff5efa98",
+          "snapshot": "final-config.js"
+        },
+        {
+          "path": "project.config.json",
+          "currentSha256": "b040a88b8577ad0290bdcc5e182676cb8c53f30cf47d7b8a6bda63f1d42a93ea",
+          "snapshot": "final-project.config.json"
+        }
+      ]
+    }
+  ],
+  "privateBackendConfigurationArchived": false
+}

@@ -1,0 +1,20 @@
+{
+  "id": "64",
+  "noticeType": "REWARD",
+  "recordedAt": "2026-11-03 13:48:04.761538",
+  "content": {
+    "delta": "5",
+    "title": "推荐带来的额外奖励",
+    "balance": "85",
+    "signedDelta": "+5"
+  },
+  "latestTarget": {
+    "type": "ENTRY",
+    "id": "57"
+  },
+  "simulated": false,
+  "displayTime": "2026-11-03 13:48",
+  "statusText": "",
+  "canManage": false,
+  "attempts": []
+}

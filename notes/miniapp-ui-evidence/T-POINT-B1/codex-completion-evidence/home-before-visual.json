@@ -1,0 +1,28 @@
+{
+  "state": "ready",
+  "busy": false,
+  "me": {
+    "verificationSource": "FAKE",
+    "patientId": 4,
+    "tenantName": "入口演示甲诊所",
+    "name": "人工Point联合客户",
+    "phoneTail": "8301",
+    "roleType": "MEMBER"
+  },
+  "balance": "80",
+  "asOf": "2026-11-03 13:39:19.510851+08",
+  "errorMessage": "",
+  "__webviewId__": 70,
+  "activeRequest": null,
+  "items": [],
+  "detail": null,
+  "hasMore": false,
+  "nextBeforeId": null,
+  "visitSummary": {
+    "next": null,
+    "overdueCount": "0",
+    "planPreviews": [],
+    "asOf": "2026-11-03T05:39:19.534376Z"
+  },
+  "visitError": ""
+}

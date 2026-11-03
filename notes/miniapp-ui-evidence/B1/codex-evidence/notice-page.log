@@ -1,0 +1,5 @@
+PASS both OWNER actions x500/network/local-clear: actual WXML reconcile visible, same operation and payload; saved POST/failed GET never auto-POST.
+PASS 40 same-token POST boundaries, including stale 401; no view/token/navigation/timer effects.
+PASS stale context GETs and same-token ownership; no asynchronous timer is scheduled in notice views.
+PASS explicit verification, cancel, role/empty-stack back, owner latest target, pending recovery and canonical string scope.
+PASS notice Page self-check complete.

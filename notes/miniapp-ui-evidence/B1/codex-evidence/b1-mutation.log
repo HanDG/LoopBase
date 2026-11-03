@@ -1,0 +1,14 @@
+caught: drop bare wx:else -> member-home: behaviour-bearing tags changed
+caught: empty view inside if/elif chain -> member: wx:if/elif/else chain changed
+caught: move list out of !isDetail -> member-points: behaviour-bearing tag order changed
+caught: close !isDetail block early (order kept) -> member-points: condition/loop scope changed
+caught: swap tab toggle branches -> member-points: dynamic class condition changed
+caught: negate tab toggle condition -> member-points: dynamic class condition changed
+caught: change disabled expression -> member-points: behaviour-bearing tags changed
+caught: change event handler -> member-points: behaviour-bearing tags changed
+caught: mix in old class -> member-points: unexpected class back
+caught: change visible text -> member-points: visible text changed
+caught: wx:else to wx:if -> member-home: behaviour-bearing tags changed
+caught: append unscoped wxss rule -> miniapp/pages/member-points/member-points.wxss: unscoped selector button
+caught: edit original wxss rule -> miniapp/pages/member/member.wxss: existing rules changed
+PASS 13/13 mutations caught; files restored.

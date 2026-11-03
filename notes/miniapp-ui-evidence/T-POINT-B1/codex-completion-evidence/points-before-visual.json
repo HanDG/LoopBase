@@ -1,0 +1,35 @@
+{
+  "state": "ready",
+  "busy": false,
+  "me": {
+    "verificationSource": "FAKE",
+    "patientId": 4,
+    "tenantName": "入口演示甲诊所",
+    "name": "人工Point联合客户",
+    "phoneTail": "8301",
+    "roleType": "MEMBER"
+  },
+  "items": [
+    {
+      "id": "2",
+      "kind": "REWARD",
+      "label": "推荐奖励",
+      "delta": "100",
+      "balanceBefore": "0",
+      "balanceAfter": "100",
+      "recordedAt": "2026-11-03 12:37:03.907459+08",
+      "originalEntryId": null,
+      "signedDelta": "+100",
+      "displayTime": "2026-11-03 12:37"
+    }
+  ],
+  "detail": null,
+  "isDetail": false,
+  "tab": "REWARD",
+  "hasMore": false,
+  "nextBeforeId": null,
+  "errorMessage": "",
+  "__webviewId__": 71,
+  "balance": null,
+  "activeRequest": null
+}

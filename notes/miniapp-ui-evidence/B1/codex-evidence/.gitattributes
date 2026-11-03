@@ -1,0 +1,3 @@
+# Preserve actual captures and machine verification bytes.
+* -text
+*.log -whitespace

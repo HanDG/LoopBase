@@ -1,0 +1,987 @@
+{
+  "state": "ready",
+  "busy": false,
+  "items": [
+    {
+      "id": "62",
+      "noticeType": "CANCEL",
+      "recordedAt": "2026-11-03 13:06:34.074875",
+      "content": {
+        "title": "兑换申请已取消未兑现部分",
+        "balance": "80",
+        "pending": "0",
+        "redeemed": "20",
+        "requestId": "1",
+        "requested": "60",
+        "requestState": "ENDED",
+        "preferredMethod": "WECHAT",
+        "signedDelta": ""
+      },
+      "latestTarget": {
+        "type": "REQUEST",
+        "id": "1"
+      },
+      "displayTime": "2026-11-03 13:06",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "61",
+      "noticeType": "REDEEM",
+      "recordedAt": "2026-11-03 12:56:38.410499",
+      "content": {
+        "delta": "-20",
+        "title": "已登记实际兑现",
+        "balance": "80",
+        "pending": "40",
+        "redeemed": "20",
+        "requestId": "1",
+        "requested": "60",
+        "actualPoints": "20",
+        "insufficient": false,
+        "requestState": "OPEN",
+        "activePending": "40",
+        "activeRequestId": "1",
+        "preferredMethod": "WECHAT",
+        "signedDelta": "-20"
+      },
+      "latestTarget": {
+        "type": "REDEMPTION",
+        "id": "1"
+      },
+      "displayTime": "2026-11-03 12:56",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "59",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.804644",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "54"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "58",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.774418",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "53"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "57",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.737884",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "52"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "56",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.703348",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "51"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "55",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.663324",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "50"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "54",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.61624",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "49"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "53",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.575352",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "48"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "52",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.540699",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "47"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "51",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.50857",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "46"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "50",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.478789",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "45"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "49",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.442878",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "44"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "48",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.405963",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "43"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "47",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.365346",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "42"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "46",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.326265",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "41"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "45",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.29259",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "40"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "44",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.252652",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "39"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "43",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.216136",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "38"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "42",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.168705",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "37"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "41",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:05.108258",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "36"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "40",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:05.04089",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "35"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "39",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.96522",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "34"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "38",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.919159",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "33"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "37",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.88323",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "32"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "36",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.856488",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "31"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "35",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.828181",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "30"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "34",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.804061",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "29"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "33",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.779779",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "28"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "32",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.756722",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "27"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "31",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.732766",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "26"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "30",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.707778",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "25"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "29",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.68558",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "24"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "28",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.659805",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "23"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "27",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.633173",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "22"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "26",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.609342",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "21"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "25",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.585798",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "20"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "24",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.559661",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "19"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "23",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.516611",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "18"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "22",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.490632",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "17"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "21",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.463109",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "16"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "20",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.435595",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "15"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "19",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.387579",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "14"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "18",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.342742",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "13"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "17",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.30832",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "12"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "16",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.272465",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "11"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "15",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.236734",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "10"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "14",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.196494",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "9"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "13",
+      "noticeType": "DEDUCT",
+      "recordedAt": "2026-11-03 12:37:04.16389",
+      "content": {
+        "delta": "-1",
+        "title": "扣减积分",
+        "balance": "100",
+        "signedDelta": "-1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "8"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    },
+    {
+      "id": "12",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-03 12:37:04.125898",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "101",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "7"
+      },
+      "displayTime": "2026-11-03 12:37",
+      "statusText": "",
+      "canManage": false,
+      "attempts": []
+    }
+  ],
+  "detail": null,
+  "member": true,
+  "filter": "CONTACT",
+  "isDetail": false,
+  "hasMore": true,
+  "nextCursor": "12",
+  "simulated": false,
+  "errorMessage": "",
+  "note": "",
+  "formKind": "",
+  "unknown": false,
+  "__webviewId__": 77,
+  "me": null,
+  "balance": null,
+  "activeRequest": null,
+  "nextBeforeId": null
+}

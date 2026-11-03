@@ -1,6 +1,6 @@
 # 小程序全量 UI 修改：Copilot → DSH → Codex 交接
 
-日期：2026-11-01，状态同步：2026-11-03。编制起点：`fb7832e`；B0冻结：`3ac8173`，T-POINT代码：`3f89442`。状态：**B0已本地限定PASS；T-POINT开发、Copilot侧代码review和技术核验已完成，UI及最终验收与B1合并；B1可接手但尚未开始，B2–B5未开始。** B0材料见[该批记录](../notes/miniapp-ui-evidence/B0/handoff.md)，T-POINT见[交接报告](../notes/miniapp-ui-evidence/T-POINT/handoff.md)和[技术核验](../notes/miniapp-ui-evidence/T-POINT/technical-gate/README.md)，局部通过不代替全量UI验收。
+日期：2026-11-01，状态同步：2026-11-03。编制起点：`fb7832e`；B0冻结：`3ac8173`，T-POINT代码：`3f89442`，B1冻结：`72a11c1`。状态：**B0、T-POINT及B1已本地限定PASS；B2具备接手条件但尚未开始，B2–B5未开发。** B0材料见[该批记录](../notes/miniapp-ui-evidence/B0/handoff.md)，T-POINT见[交接报告](../notes/miniapp-ui-evidence/T-POINT/handoff.md)和[技术核验](../notes/miniapp-ui-evidence/T-POINT/technical-gate/README.md)，局部通过不代替全量UI验收。
 
 ## 1. 目标与依据
 
@@ -9,7 +9,7 @@
 先读以下资料，范围发生矛盾时以已确认业务规格及用户最新指示为准，不自行改业务：
 
 1. 工作环境中的 `AGENTS.md` 和[协作规则](superpowers/plans/2026-09-07-agent-development-workflow.md)。
-2. [UI方案 v0.6](../notes/2026-11-01-miniapp-ui-ux-review.md)，重点为§6.1样式边界、§6.2首批文件、§6.4验收、§6.5全量清单和§6.6完成标准。完整页面清单只在该方案维护，不在本文另立副本。
+2. [UI方案 v0.7](../notes/2026-11-01-miniapp-ui-ux-review.md)，重点为§6.1样式边界、§6.2首批文件、§6.4验收、§6.5全量清单和§6.6完成标准。完整页面清单只在该方案维护，不在本文另立副本。
 3. [已确认页面设计](../notes/2026-10-09-business-design.md)、[业务需求](../notes/2026-10-08-business-requirements.md)及[业务契约](superpowers/specs/2026-10-09-dental-business-contract.md)。
 4. [进度主记录](../notes/implementation-progress.md)最近UI章节和实际Git分支/提交。已有R2结果见[独立验收](../notes/2026-11-01-wp7-1-r2-independent-acceptance.md)，不因UI美化重开授权流程。
 
@@ -132,7 +132,7 @@ Codex最终审核：非作者身份/模型、结论、关闭的问题、剩余�
 
 同一时点只有一个写入负责人，包括代码、交接记录、主进度和Git操作。Copilot提交停写后DSH确认，DSH报告归档完毕后Codex验证/归档；DSH发消息反馈不等于修改Git文件。需要修复时先明确交回Copilot，修复期间其他人不写同一工作树。
 
-已接收Copilot与DSH的B0交付并完成非作者本地限定PASS；T-POINT的Copilot代码与review已交付，按§3定向例外核验技术门槛，再与B1统一UI/最终验收，不将代码交付标成任务已关闭。
+已完成B0以及T-POINT+B1联合验收，三批均为非作者本地限定PASS。T-POINT与B1各自条件、DSH实操/看图、Codex补验及最终结论见[联合归档](../notes/miniapp-ui-evidence/T-POINT-B1/README.md)。下一项B2具备接手条件，本轮未开始。
 
 **接手T-POINT时使用[Copilot执行单](2026-11-02-t-point-copilot-handoff.md)**：它明确当前基线、实施步骤、环境分工及交付条件；术语规则和PT-01至PT-05仍以本节为准。
 
@@ -186,3 +186,5 @@ Codex按实际调用链选择现有`ClinicPointIT`、`MemberPointIT`、`PointExc
 任务开始时创建`notes/miniapp-ui-evidence/T-POINT/handoff.md`，沿用§7字段，补充旧文案→新文案清单、系统残留分类、新旧通知样例、未改技术名证明及实际测试结果。源码提交与DSH/Codex证据一致；开发者不代签DSH或最终验收。本项实际交付工具/模型为Copilot CLI 1.0.103 / Claude Opus 5.5，非作者代码review为gpt-6.1-sol；后续任务单独登记实际配置，不自动沿用。
 
 只有PT-01至PT-05均有相应证据、DSH确认及Codex非作者最终PASS后，T-POINT才关闭；B1在技术门槛通过后先开发，并与本项合并验收时点，两项均PASS才进入B2。B1–B5沿用新术语，B5检查全量一致性。真实公众号发送、手机号授权、真机及部署仍不开展。
+
+2026-11-03归档：上述联合验收现已完成，T-POINT与B1分别本地限定PASS；[独立最终报告](../notes/miniapp-ui-evidence/T-POINT-B1/final-independent-acceptance.md)保留首轮pending及后续补证裁定，[DSH最后看图确认](../notes/miniapp-ui-evidence/T-POINT-B1/dsh-final-visual-confirmation.md)只签实际看图范围。root通过IDE自带CLI补齐剩余操作，受控展示与实际业务分开记录，没有产品修复。历史标题/来源/长文本的受控验证不证明真实模型、历史存储或消息送达；真实能力继续暂停。
