@@ -9,13 +9,18 @@ const pages = ['member', 'member-home', 'member-points'];
 const allowedTextRemovals = { member: ['›'], 'member-home': [], 'member-points': ['›'] };
 const tag = /<(\/?)([a-z-]+)\b((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
 const attr = /([a-zA-Z:_-]+)="([^"]*)"/g;
+// Parses tags into a tree: bare attributes (e.g. wx:else) count as attributes with value '';
+// each tag records its parent and its previous element sibling.
 function parse(src) {
-  const tags = [], text = [];let last = 0;
+  const tags = [], text = [], root = { children: [] }, stack = [root];let last = 0;
   for (const m of src.matchAll(tag)) {
     text.push(src.slice(last, m.index));last = m.index + m[0].length;
-    if (m[1]) continue;
+    if (m[1]) { const i = stack.map(n => n.name).lastIndexOf(m[2]);if (i > 0) stack.length = i;continue; }
     const attrs = {};for (const a of m[3].matchAll(attr)) attrs[a[1]] = a[2];
-    tags.push({ name: m[2], attrs });
+    for (const b of m[3].replace(/[a-zA-Z:_-]+="[^"]*"/g, ' ').replace(/'[^']*'/g, ' ').matchAll(/[a-zA-Z:_-]+/g)) attrs[b[0]] = '';
+    const parent = stack[stack.length - 1], t = { name: m[2], attrs, parent, prev: parent.children[parent.children.length - 1], children: [] };
+    parent.children.push(t);tags.push(t);
+    if (!m[4]) stack.push(t);
   }
   text.push(src.slice(last));
   return { tags, text: text.join('\u0000').split('\u0000').map(s => s.trim()).filter(Boolean) };
@@ -33,6 +38,15 @@ for (const page of pages) {
   assert.deepEqual(diff(withBehaviour(before.tags), withBehaviour(after.tags)), [], `${page}: behaviour-bearing tags changed`);
   // 2. Order of behaviour-bearing tags (events, conditions, loops, dataset) is unchanged.
   assert.deepEqual(withBehaviour(after.tags), withBehaviour(before.tags), `${page}: behaviour-bearing tag order changed`);
+  // 2a. Each behaviour-bearing tag keeps the same chain of behaviour-bearing ancestors (conditions/loops scope).
+  const scoped = list => list.filter(t => behavioural(t)).map(t => { const path = [];for (let p = t.parent; p && p.name; p = p.parent) if (behavioural(p)) path.unshift(signature(p));return path.concat(signature(t)).join(' > '); });
+  assert.deepEqual(scoped(after.tags), scoped(before.tags), `${page}: condition/loop scope changed`);
+  // 2b. wx:elif / wx:else keep the same immediately preceding sibling (no tag inserted into or removed from the chain).
+  const chains = list => list.filter(t => 'wx:elif' in t.attrs || 'wx:else' in t.attrs).map(t => (t.prev ? signature(t.prev) : '<none>') + ' => ' + signature(t));
+  assert.deepEqual(chains(after.tags), chains(before.tags), `${page}: wx:if/elif/else chain changed`);
+  // 2c. Dynamic class toggles other than lb-btn-off (checked in 5) keep the same condition and the same non-empty branch.
+  const toggles = list => list.flatMap(t => [...(t.attrs.class || '').matchAll(/\{\{\s*(.*?)\s*\?\s*'([^']*)'\s*:\s*'([^']*)'\s*\}\}/g)].filter(m => m[2] !== 'lb-btn-off').map(m => `${signature(t)} :: ${m[1]} ? ${m[2] ? 'X' : '-'} : ${m[3] ? 'X' : '-'}`));
+  assert.deepEqual(toggles(after.tags), toggles(before.tags), `${page}: dynamic class condition changed`);
   // 3. Visible text: identical after removing the allowed glyphs.
   const strip = s => allowedTextRemovals[page].reduce((x, g) => x.split(g).join(''), s).replace(/\s+/g, '');
   assert.equal(after.text.map(strip).join('|').replace(/\|+/g, '|'), before.text.map(strip).join('|').replace(/\|+/g, '|'), `${page}: visible text changed`);
@@ -49,7 +63,7 @@ for (const page of pages) {
   }
   // 6. Pure-style batch: JS and JSON untouched.
   for (const ext of ['js', 'json']) assert.equal(execFileSync('git', ['diff', '--name-only', base, '--', `miniapp/pages/${page}/${page}.${ext}`], { encoding: 'utf8' }).trim(), '', `${page}.${ext} changed`);
-  console.log(`PASS ${page}: ${withBehaviour(after.tags).length} behaviour-bearing tags identical in order and attributes; visible text identical${allowedTextRemovals[page].length ? ' except removed ' + allowedTextRemovals[page].join(' ') : ''}; only lb-/page-prefixed classes; disabled<->lb-btn-off paired; JS/JSON unchanged.`);
+  console.log(`PASS ${page}: ${withBehaviour(after.tags).length} behaviour-bearing tags identical in order, attributes, condition/loop scope and if/elif/else chains; dynamic class conditions identical; visible text identical${allowedTextRemovals[page].length ? ' except removed ' + allowedTextRemovals[page].join(' ') : ''}; only lb-/page-prefixed classes; disabled<->lb-btn-off paired; JS/JSON unchanged.`);
 }
 // 7. Old selectors in the imported stylesheets are preserved byte-for-byte (only appended rules).
 for (const page of pages) {

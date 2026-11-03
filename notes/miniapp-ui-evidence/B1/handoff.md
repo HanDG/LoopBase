@@ -23,6 +23,7 @@
 | `miniapp/pages/member-points/member-points.wxml` | 全部改用 `lb-` 类 |
 | `miniapp/pages/member-points/member-points.wxss` | 旧规则逐字保留；末尾追加 5 条 `member-points__` 规则 |
 | `notes/miniapp-ui-evidence/B1/structure-check.cjs` | 新增静态等价检查（§2） |
+| `notes/miniapp-ui-evidence/B1/mutation-check.cjs` | 新增结构检查的变异回归（§2） |
 
 `app.wxss` 不需要改：现有 `lb-` 类已覆盖三页全部需要；三页独有的布局放在本页 wxss 并加页面专属前缀。
 
@@ -99,8 +100,8 @@
 
 | 命令 | 结果 |
 |---|---|
-| `node notes/miniapp-ui-evidence/B1/structure-check.cjs`（默认对比 `3f89442`） | PASS。member 25、member-home 23、member-points 18 个带行为属性的标签，名称、属性和顺序逐一相同；可见文本只少了 `›`；只出现 `lb-` 与本页前缀类；`disabled` 与 `lb-btn-off` 双向配对；JS/JSON 未变；wxss 旧规则保持为前缀，追加选择器全部带本页前缀 |
-| 对上述检查做 7 个变异（改禁用表达式、改事件、混入旧类、改文案、追加无前缀规则、改旧规则、`wx:else` 改为 `wx:if`） | 7 个全部被拦截，源文件已恢复 |
+| `node notes/miniapp-ui-evidence/B1/structure-check.cjs`（默认对比 `3f89442`） | PASS。member 25、member-home 25、member-points 18 个带行为属性的标签（不带值的 `wx:else` 也计入），名称、属性和顺序逐一相同；每个标签的条件/循环祖先链相同；`wx:elif`/`wx:else` 紧邻的前一个兄弟节点相同；`lb-btn-off` 以外的动态 class 条件和取值分支相同；可见文本只少了 `›`；只出现 `lb-` 与本页前缀类；`disabled` 与 `lb-btn-off` 双向配对；JS/JSON 未变；wxss 旧规则保持为前缀，追加选择器全部带本页前缀 |
+| `node notes/miniapp-ui-evidence/B1/mutation-check.cjs` | PASS，13/13 个变异被拦截，源文件自动恢复。含最初 7 个（改禁用表达式、改事件、混入旧类、改文案、追加无前缀规则、改旧规则、`wx:else` 改为 `wx:if`），以及 §4 Sol 评审指出的漏检：删除不带值的 `wx:else`、在 if/elif 之间插入空 `view`、把积分列表移出 `!isDetail`（改顺序 / 保持顺序只提前结束条件块）、交换或取反 Tab 选中表达式 |
 | `node notes/wp7-1-real-entry-evidence/run-page-checks.cjs` | PASS，13 个脚本 |
 | `node -r ./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs <脚本>`：`phone-errors-check`、`member-page-check`、`phone-event-check`、`member-home-page-check`、`member-points-page-check`、`point-page-check`、`notice-page-check`、`appointment-page-check`、`plan-page-check`、`web-only-miniapp-check`；以及 `node notes/miniapp-ui-evidence/T-POINT/legacy-title-check.cjs` | 全部 PASS；基线 `3f89442` 结果相同 |
 | `exchange-page-check.cjs`、`id-page-check.cjs` | 失败（`assert.ok(bell)` / `assert.ok(selected)`）；基线同样失败，为 T-POINT 技术核验已记录的既有缺口，未改断言或夹具 |
@@ -115,6 +116,8 @@ Node 检查只覆盖 Page 逻辑与 WXML 文本结构，**不能证明实际渲�
 
 ## 4. 非作者独立 review
 
+### 4.1 第一次：gemini-4-argon
+
 - 审查人：Copilot CLI 的 code-review 子代理，模型 `gemini-4-argon`（作者为 `claude-opus-5.5`），未参与编码，只读审查。
 - 结论：**PASS**；0 阻断 / 0 重要 / 0 建议，无需修复，§1、§2 无变更。
 - 审查人自行运行了 `structure-check.cjs`、`run-page-checks.cjs`（13 个脚本）、`phone-event-check.cjs`，均与 §2 一致。
@@ -126,6 +129,13 @@ Node 检查只覆盖 Page 逻辑与 WXML 文本结构，**不能证明实际渲�
   5. 窄屏/长文本：`min-width:0`、断词、`lb-value-long` 切换、≤340px 按钮堆叠均在。
   6. 平台：无属性选择器；`::after` 仅 `.member-points__entry`；`label`/`picker` 包裹合规；`app.json` 无 `style:v2`。
   7. 层级：每个互斥状态最多 1 个主按钮；原入口全部保留；4 处 FAKE 标识可见。
+
+### 4.2 第二次：gpt-6.1-sol（用户要求，审 `6478fc1`）
+
+- 审查人：Copilot CLI 的 code-review 子代理，模型 `gpt-6.1-sol`，未参与编码，只读审查。
+- 结论：**PASS with notes**；0 阻断 / 0 重要 / 1 建议。审查人自行运行了 §2/§6 全部命令，结果一致；另做了独立的标签树比对（含不带值的 `wx:else`、祖先作用域、兄弟相邻），三页通过；下游四个消费者文件未变、新前缀 0 命中。
+- 建议（已处理）：`structure-check.cjs` 有漏检。属性解析遗漏不带值的 `wx:else`，比较时不看父子关系，也不核对动态 class 的条件。审查人在内存中做的 4 个变异（删 `wx:else`、if/elif 之间插空 `view`、列表移出 `!isDetail`、反转 Tab 选中表达式）原脚本均为 PASS。三页本身没有这些问题。
+- 处理：`structure-check.cjs` 改为按树解析，计入不带值属性，并新增 2a 祖先链、2b 条件链前邻、2c 动态 class 条件三项断言；新增 `mutation-check.cjs` 固化 13 个变异。三页 WXML/WXSS 未改动。
 
 ## 5. 交给 DSH 的实操要点（现有 FAKE 环境，B1 冻结版本）
 
@@ -142,6 +152,7 @@ Node 检查只覆盖 Page 逻辑与 WXML 文本结构，**不能证明实际渲�
 
 ```bash
 node notes/miniapp-ui-evidence/B1/structure-check.cjs
+node notes/miniapp-ui-evidence/B1/mutation-check.cjs
 node notes/wp7-1-real-entry-evidence/run-page-checks.cjs
 node -r ./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs notes/wp7-1-r2-evidence/phone-errors-check.cjs
 for s in wp2-2-evidence/member-page-check wp2-2-evidence/phone-event-check wp3-2-evidence/member-home-page-check wp3-2-evidence/member-points-page-check wp5-3-evidence/notice-page-check wp6-1-evidence/appointment-page-check wp6-2-evidence/plan-page-check; do node -r ./notes/wp7-1-real-entry-evidence/page-fixture-config.cjs notes/$s.cjs; done
