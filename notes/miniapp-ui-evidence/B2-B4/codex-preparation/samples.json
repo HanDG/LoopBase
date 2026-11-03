@@ -1,0 +1,99 @@
+{
+  "method": "normal local fake business API setup; not GUI evidence",
+  "patient": {
+    "id": "10",
+    "identityId": "11",
+    "phone": "13800009741",
+    "openid": "entry-b234-flow",
+    "tenant": "1",
+    "balance": "100",
+    "activeRequest": null,
+    "adjustmentOperation": "60",
+    "entry": "58",
+    "writeRestriction": "redemption core only: 100 -> request 60 -> redeem 20 -> 80/40 -> cancel 40 -> 80 -> correct 20 to 15 gives 85 without reopening"
+  },
+  "historicReadback": {
+    "patient4": {
+      "balance": "85",
+      "activeRequest": null
+    },
+    "patient1": {
+      "balance": "123456789012345678"
+    }
+  },
+  "staff": {
+    "openid": "entry-b234-staff",
+    "phone": "13800009742",
+    "tenantRoles": [
+      {
+        "tenantId": "1",
+        "role": "FRONTDESK",
+        "roleId": "14"
+      },
+      {
+        "tenantId": "2",
+        "role": "FRONTDESK",
+        "roleId": "15"
+      }
+    ]
+  },
+  "planSetup": {
+    "templateId": "1",
+    "patientId": "10",
+    "planIds": [
+      "1",
+      "2"
+    ],
+    "plan1Version": "2",
+    "completedStepId": "1",
+    "currentStepId": "2",
+    "bookedAppointment": null
+  },
+  "fakeAuthorization": "authorized then entered, re-login verified; one-time authorization consumed",
+  "realWechatPhoneLlm": false,
+  "secretsArchived": false,
+  "referralChain": {
+    "purpose": "dedicated owner patient and points write scenarios; API setup only",
+    "consumer": {
+      "patientId": "13",
+      "identityId": "15",
+      "phone": "13800009748",
+      "balance": "0",
+      "contactDate": "2026-11-04",
+      "noteHasNewlineAndPoint": true
+    },
+    "direct": {
+      "patientId": "12",
+      "identityId": "14",
+      "phone": "13800009747",
+      "balance": "3",
+      "referrerId": "11"
+    },
+    "indirect": {
+      "patientId": "11",
+      "identityId": "13",
+      "phone": "13800009746",
+      "balance": "2",
+      "referrerId": null
+    },
+    "seedReward": {
+      "operationId": "61",
+      "entries": [
+        {
+          "id": "59",
+          "patientId": "12",
+          "delta": "3",
+          "level": "DIRECT"
+        },
+        {
+          "id": "60",
+          "patientId": "11",
+          "delta": "2",
+          "level": "INDIRECT"
+        }
+      ]
+    },
+    "referralDates": "2026-11-03",
+    "readback": "reward-context confirmed 13 -> 12 -> 11; original balances patient1/patient4/patient10 unchanged"
+  }
+}

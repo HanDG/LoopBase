@@ -134,7 +134,7 @@ Codex最终审核：非作者身份/模型、结论、关闭的问题、剩余�
 
 同一时点只有一个写入负责人，包括代码、交接记录、主进度和Git操作。Copilot提交停写后DSH确认，DSH报告归档完毕后Codex验证/归档；DSH发消息反馈不等于修改Git文件。需要修复时先明确交回Copilot，修复期间其他人不写同一工作树。
 
-已完成B0以及T-POINT+B1联合验收，三批均为非作者本地限定PASS。T-POINT与B1各自条件、DSH实操/看图、Codex补验及最终结论见[联合归档](../notes/miniapp-ui-evidence/T-POINT-B1/README.md)。下一项为[B2–B4合并任务](2026-11-03-b2-b4-copilot-handoff.md)，已交接未开发，B5另行收口。
+已完成B0以及T-POINT+B1联合验收，三批均为非作者本地限定PASS。T-POINT与B1各自条件、DSH实操/看图、Codex补验及最终结论见[联合归档](../notes/miniapp-ui-evidence/T-POINT-B1/README.md)。下一项为[B2–B4合并任务](2026-11-03-b2-b4-copilot-handoff.md)，代码交付、技术检查已做，DSH待执行，见[正式执行单](2026-11-03-b2-b4-dsh-execution.md)；B5另行收口。
 
 **接手T-POINT时使用[Copilot执行单](2026-11-02-t-point-copilot-handoff.md)**：它明确当前基线、实施步骤、环境分工及交付条件；术语规则和PT-01至PT-05仍以本节为准。
 

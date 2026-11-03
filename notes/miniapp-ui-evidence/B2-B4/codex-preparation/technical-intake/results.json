@@ -1,0 +1,86 @@
+{
+  "sourceCommit": "0f53be96cd167206ee154c3afd21c1d6b56529fb",
+  "runtime": "WSL Ubuntu-Hermes native LF worktree, Node v22.22.2",
+  "path": "/tmp/loopbase-b234-intake-ambm_8_1",
+  "checks": [
+    {
+      "name": "structure",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "mutation",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "booked-companion",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "13-page-checks",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "R2",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "B1-structure",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "legacy-title",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "points",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "notices",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "plans",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "briefing",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "profile",
+      "exit": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "name": "old-booked-anchor",
+      "exit": 1,
+      "expected": 1,
+      "matches": true
+    }
+  ],
+  "worktreeCleanAfterMutation": true
+}

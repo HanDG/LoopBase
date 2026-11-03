@@ -3371,3 +3371,12 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 同步UI方案v0.8及三方交接，取消旧B3须等B2验收、B4须等B3验收的开发前置，B5范围/门槛保持。Copilot工具确定为GitHub Copilot，实际开发及非作者review模型/推理由执行者登记；单写入者、纯WXML/WXSS、既有5个已验页面回归、UI-03至UI-07不弱化。
 - 当前仅交接文档完成，尚未启动Copilot、未写产品代码或新测试，未配置环境或执行UI/后端验收。真实微信、手机号、LLM、真机、上传/部署、WP7.2及D-G0-17边界不变。本次commit后按用户授权推送归档与新交接提交，以实际Git结果为准。
 - 文档验证：原WSL检查五份文档601个本地链接全部有效，10待迁移页面+5已验页面与app.json的15页完全对应，组件1个、白名单22文件及4个现成命令入口全部存在。实际刷新dashboard（17计划、32依赖边），正式Task结构未变、HTML无差异；本轮没有运行产品测试或新增验收声明。
+
+
+## 2026-11-03 B2–B4 代码交付、技术核对与 DSH 准备（待实操）
+
+- 干净 main 接收 Copilot 至 `0f53be9`，产品改动止于 `a62e6e2`，相对 `d82d4a4` 为10页面与1组件共22个WXML/WXSS；JS/JSON、app.wxss 和后端未改。[Copilot交接](miniapp-ui-evidence/B2-B4/handoff.md)中非作者代码复审及经验补审为静态结论，不代替 UI。
+- root 在 WSL 原生 LF 隔离副本执行12组检查均退出0，24变异全部检出并恢复；旧 booked 脚本旧类锚点预期退出1，伴随检查对照基线通过；旧 exchange/id 基线失败保留。[技术日志及样本准备](miniapp-ui-evidence/B2-B4/codex-preparation/README.md)。不重跑后端484/997项。
+- 新建独立前后运行副本与人工样本，校准[场景表](miniapp-ui-evidence/B2-B4/dsh-scenario-sheet.md)并签发[DSH执行单](../docs/2026-11-03-b2-b4-dsh-execution.md)；本轮样本设置不算 GUI 操作。B2/B3/B4分别待DSH实操及非作者最终验收，不标PASS，不开始B5。真实微信、手机号授权、LLM、真机、上传和部署均未开展。
+- 本轮准备由唯一执行者`/root/b234_dsh_preparation`（Codex/gpt-6.1-terra/high）完成，root只做交接定向复核。新人工patient10初始100/无申请仅跑兑换；正常API另备13→12→11奖励链、专用员工entry-b234-staff甲乙角色14/15及隔离换号/邀请用号，旧patient1/4余额保持。计划样本已备，未预约不冒称覆盖。
+- root复核后修正了申请前先兑现、其他积分操作污染100起始余额的执行依赖，并发现Windows archive的CRLF转换；执行者以WSL Git blob重写两运行副本非覆盖文件。root复算160项来源/运行哈希、156项非覆盖原字节、21项准备材料SHA和619本地链接均通过；局部原字节保护纳入SHA后共22项，后续暂存对象再次核对。不进行真实微信/手机号/LLM/真机/部署，不向DSH提前宣称最终通过。

@@ -1,0 +1,25 @@
+caught: patients: drop a bare wx:else -> patients: behaviour-bearing tags changed
+caught: notices: empty view before an elif/else -> notices: wx:if/elif/else chain changed
+caught: briefing: swap Tab toggle branches -> briefing: dynamic class condition changed
+caught: points: negate a toggle condition -> points: dynamic class condition changed
+caught: ai-summary: flip the collapsed toggle -> ai-summary: dynamic class condition changed
+caught: exchanges: change a disabled expression -> exchanges: behaviour-bearing tags changed
+caught: staff: lb-btn-off on a button without disabled -> staff: lb-btn-off without identical disabled on button bindtap=backToWorkbench
+caught: visit-plans: rename an event handler -> visit-plans: behaviour-bearing tags changed
+caught: points: drop a data-* attribute -> points: behaviour-bearing tags changed
+caught: tenants: change hover-class -> tenants: behaviour-bearing tags changed
+caught: index: mix in an old class -> index: unexpected class page
+caught: index: change visible text -> index: visible text changed
+caught: patients: root without lb-page -> patients: root view  must carry lb-ui lb-page
+caught: briefing: dynamic class outside a ternary -> briefing: unsupported class expression on view 
+caught: notices: move last button out of its conditional (order kept) -> notices: condition/loop scope changed
+caught: patients.wxss: edit an original (imported) rule -> miniapp/pages/patients/patients.wxss: existing rules changed (imported by other pages)
+caught: notices.wxss: append an element selector -> miniapp/pages/notices/notices.wxss: unscoped or modified selector "text"
+caught: points.wxss: append another unit prefix -> miniapp/pages/points/points.wxss: unscoped or modified selector ".patients__x"
+caught: exchanges.wxss: change the @import -> miniapp/pages/exchanges/exchanges.wxss: @import changed
+caught: ai-summary.wxss: unscoped class rule -> miniapp/components/ai-summary/ai-summary.wxss: unscoped or modified selector ".collapsed"
+caught: tenants.wxss: modify the kept hover-class rule -> miniapp/pages/tenants/tenants.wxss: unscoped or modified selector ".tenants-page__merchant--hover"
+caught: tenants.wxss: global button::after -> miniapp/pages/tenants/tenants.wxss: unscoped or modified selector "button::after"
+caught: profile.js changed -> profile.js changed
+caught: workbench.wxml uses a B2-B4 prefix -> miniapp/pages/workbench/workbench.wxml uses notices__ classes
+PASS 24/24 mutations caught; files restored.
