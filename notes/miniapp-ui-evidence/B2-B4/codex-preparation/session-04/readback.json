@@ -1,0 +1,1809 @@
+{
+  "recordedAt": "2026-11-04T09:07:49.324819+08:00",
+  "source": "WSL local isolated Java FAKE: session creation then read-only GET; no business writes",
+  "reads": {
+    "patient1": {
+      "patientId": "1",
+      "balance": "123456789012345678",
+      "canWrite": true
+    },
+    "patient4": {
+      "scope": {
+        "role": "OWNER",
+        "actorId": "1",
+        "tenantId": "1"
+      },
+      "balance": "85",
+      "asOf": "2026-11-04 09:07:49.350789+08",
+      "activeRequest": null,
+      "patient": {
+        "id": "4",
+        "name": "人工Point联合客户",
+        "phoneTail": "8301"
+      }
+    },
+    "request1": {
+      "id": "1",
+      "points": "60",
+      "preferredMethod": "WECHAT",
+      "redeemed": "20",
+      "pending": "0",
+      "state": "ENDED",
+      "version": "3",
+      "createdAt": "2026-11-03 12:37:05.905343",
+      "endedAt": "2026-11-03 13:06:34.073513",
+      "endKind": "CANCELLED",
+      "endedByRole": "OWNER",
+      "insufficient": false,
+      "patient": {
+        "id": "4",
+        "name": "人工Point联合客户",
+        "phoneTail": "8301"
+      },
+      "history": {
+        "items": [
+          {
+            "id": "57",
+            "action": "CANCEL",
+            "pointsBefore": "40",
+            "pointsAfter": "0",
+            "delta": "0",
+            "actorRole": "OWNER",
+            "recordedAt": "2026-11-03 13:06:34.074875+08",
+            "entryId": null,
+            "actorId": "1",
+            "reason": null
+          },
+          {
+            "id": "56",
+            "action": "REDEEM",
+            "pointsBefore": "0",
+            "pointsAfter": "20",
+            "delta": "-20",
+            "actorRole": "OWNER",
+            "recordedAt": "2026-11-03 12:56:38.410499+08",
+            "entryId": "55",
+            "actorId": "1",
+            "reason": null
+          },
+          {
+            "id": "55",
+            "action": "REQUEST",
+            "pointsBefore": "0",
+            "pointsAfter": "60",
+            "delta": "0",
+            "actorRole": "MEMBER",
+            "recordedAt": "2026-11-03 12:37:05.908259+08",
+            "entryId": null,
+            "actorId": "6",
+            "reason": null
+          }
+        ],
+        "hasMore": false,
+        "nextBeforeId": null
+      },
+      "redemptions": {
+        "items": [
+          {
+            "id": "1",
+            "requestId": "1",
+            "originalPoints": "20",
+            "actualPoints": "20",
+            "method": "WECHAT",
+            "version": "1",
+            "recordedAt": "2026-11-03 12:56:38.407579",
+            "patient": {
+              "id": "4",
+              "name": "人工Point联合客户",
+              "phoneTail": "8301"
+            }
+          }
+        ],
+        "hasMore": false,
+        "nextBeforeId": null
+      }
+    },
+    "patient10": {
+      "scope": {
+        "role": "OWNER",
+        "actorId": "1",
+        "tenantId": "1"
+      },
+      "balance": "85",
+      "asOf": "2026-11-04 09:07:49.395448+08",
+      "activeRequest": null,
+      "patient": {
+        "id": "10",
+        "name": "B234兑换人工样本",
+        "phoneTail": "9741"
+      }
+    },
+    "request2": {
+      "id": "2",
+      "points": "60",
+      "preferredMethod": "WECHAT",
+      "redeemed": "15",
+      "pending": "0",
+      "state": "ENDED",
+      "version": "4",
+      "createdAt": "2026-11-03 19:52:47.636993",
+      "endedAt": "2026-11-03 20:01:36.6589",
+      "endKind": "CANCELLED",
+      "endedByRole": "OWNER",
+      "insufficient": false,
+      "patient": {
+        "id": "10",
+        "name": "B234兑换人工样本",
+        "phoneTail": "9741"
+      },
+      "history": {
+        "items": [
+          {
+            "id": "65",
+            "action": "REDEEM_CORRECT",
+            "pointsBefore": "20",
+            "pointsAfter": "15",
+            "delta": "5",
+            "actorRole": "OWNER",
+            "recordedAt": "2026-11-03 20:07:07.612395+08",
+            "entryId": "62",
+            "actorId": "1",
+            "reason": "B2-B4：将20更正为15"
+          },
+          {
+            "id": "64",
+            "action": "CANCEL",
+            "pointsBefore": "40",
+            "pointsAfter": "0",
+            "delta": "0",
+            "actorRole": "OWNER",
+            "recordedAt": "2026-11-03 20:01:36.660621+08",
+            "entryId": null,
+            "actorId": "1",
+            "reason": null
+          },
+          {
+            "id": "63",
+            "action": "REDEEM",
+            "pointsBefore": "0",
+            "pointsAfter": "20",
+            "delta": "-20",
+            "actorRole": "OWNER",
+            "recordedAt": "2026-11-03 19:57:45.466022+08",
+            "entryId": "61",
+            "actorId": "1",
+            "reason": null
+          },
+          {
+            "id": "62",
+            "action": "REQUEST",
+            "pointsBefore": "0",
+            "pointsAfter": "60",
+            "delta": "0",
+            "actorRole": "MEMBER",
+            "recordedAt": "2026-11-03 19:52:47.638453+08",
+            "entryId": null,
+            "actorId": "11",
+            "reason": null
+          }
+        ],
+        "hasMore": false,
+        "nextBeforeId": null
+      },
+      "redemptions": {
+        "items": [
+          {
+            "id": "2",
+            "requestId": "2",
+            "originalPoints": "20",
+            "actualPoints": "15",
+            "method": "WECHAT",
+            "version": "2",
+            "recordedAt": "2026-11-03 19:57:45.464638",
+            "patient": {
+              "id": "10",
+              "name": "B234兑换人工样本",
+              "phoneTail": "9741"
+            }
+          }
+        ],
+        "hasMore": false,
+        "nextBeforeId": null
+      }
+    },
+    "redemptions10": {
+      "items": [
+        {
+          "id": "2",
+          "requestId": "2",
+          "originalPoints": "20",
+          "actualPoints": "15",
+          "method": "WECHAT",
+          "version": "2",
+          "recordedAt": "2026-11-03 19:57:45.464638",
+          "patient": {
+            "id": "10",
+            "name": "B234兑换人工样本",
+            "phoneTail": "9741"
+          }
+        }
+      ],
+      "hasMore": false,
+      "nextBeforeId": null
+    },
+    "plan3": {
+      "id": "3",
+      "title": "B234人工公共模板",
+      "version": "2",
+      "firstExpectedDate": null,
+      "templateId": "1",
+      "templateVersion": "1",
+      "patientId": "13",
+      "steps": [
+        {
+          "id": "7",
+          "title": "初诊人工步骤",
+          "days": "0",
+          "durationMinutes": "45",
+          "hasAppointments": false,
+          "actualCompletedDate": "2026-11-03",
+          "expectedDate": null
+        },
+        {
+          "id": "8",
+          "title": "复诊人工步骤",
+          "days": "7",
+          "durationMinutes": "30",
+          "hasAppointments": true,
+          "actualCompletedDate": null,
+          "expectedDate": "2026-11-10"
+        },
+        {
+          "id": "9",
+          "title": "随访人工步骤",
+          "days": "14",
+          "durationMinutes": "30",
+          "hasAppointments": false,
+          "actualCompletedDate": null,
+          "expectedDate": "2026-11-24"
+        }
+      ],
+      "currentStepId": "8",
+      "state": "ACTIVE",
+      "bookedAppointment": {
+        "id": "4",
+        "stepId": "8",
+        "date": "2026-11-09",
+        "time": "10:00",
+        "durationMinutes": "30"
+      },
+      "history": [
+        {
+          "id": "6",
+          "action": "COMPLETE",
+          "recordedAt": "2026-11-03 19:48:29.5099",
+          "actorId": "1",
+          "actorRole": "OWNER",
+          "form": {
+            "action": "COMPLETE",
+            "stepId": "7",
+            "target": "3",
+            "actorRole": "OWNER",
+            "confirmed": true,
+            "operationId": "plan-1793706509594-y0m5dwnjdg",
+            "expectedVersion": "1",
+            "actualCompletedDate": "2026-11-03"
+          },
+          "before": {
+            "id": "3",
+            "state": "ACTIVE",
+            "steps": [
+              {
+                "id": "7",
+                "days": "0",
+                "title": "初诊人工步骤",
+                "expectedDate": null,
+                "durationMinutes": "45",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "8",
+                "days": "7",
+                "title": "复诊人工步骤",
+                "expectedDate": null,
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "9",
+                "days": "14",
+                "title": "随访人工步骤",
+                "expectedDate": null,
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              }
+            ],
+            "title": "B234人工公共模板",
+            "version": "1",
+            "patientId": "13",
+            "templateId": "1",
+            "currentStepId": "7",
+            "templateVersion": "1",
+            "bookedAppointment": null,
+            "firstExpectedDate": null
+          },
+          "after": {
+            "id": "3",
+            "state": "ACTIVE",
+            "steps": [
+              {
+                "id": "7",
+                "days": "0",
+                "title": "初诊人工步骤",
+                "expectedDate": null,
+                "durationMinutes": "45",
+                "hasAppointments": false,
+                "actualCompletedDate": "2026-11-03"
+              },
+              {
+                "id": "8",
+                "days": "7",
+                "title": "复诊人工步骤",
+                "expectedDate": "2026-11-10",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "9",
+                "days": "14",
+                "title": "随访人工步骤",
+                "expectedDate": "2026-11-24",
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              }
+            ],
+            "title": "B234人工公共模板",
+            "version": "2",
+            "patientId": "13",
+            "templateId": "1",
+            "currentStepId": "8",
+            "templateVersion": "1",
+            "bookedAppointment": null,
+            "firstExpectedDate": null
+          }
+        },
+        {
+          "id": "5",
+          "action": "PLAN_CREATE",
+          "recordedAt": "2026-11-03 19:47:12.343849",
+          "actorId": "1",
+          "actorRole": "OWNER",
+          "form": {
+            "steps": [
+              {
+                "days": "0",
+                "title": "初诊人工步骤",
+                "durationMinutes": "45"
+              },
+              {
+                "days": "7",
+                "title": "复诊人工步骤",
+                "durationMinutes": "30"
+              },
+              {
+                "days": "14",
+                "title": "随访人工步骤",
+                "durationMinutes": "30"
+              }
+            ],
+            "title": "B234人工公共模板",
+            "action": "PLAN_CREATE",
+            "target": "13",
+            "actorRole": "OWNER",
+            "templateId": "1",
+            "operationId": "plan-1793706432256-0h75ejvu8m2f",
+            "firstExpectedDate": null,
+            "expectedTemplateVersion": "1"
+          },
+          "before": null,
+          "after": {
+            "id": "3",
+            "state": "ACTIVE",
+            "steps": [
+              {
+                "id": "7",
+                "days": "0",
+                "title": "初诊人工步骤",
+                "expectedDate": null,
+                "durationMinutes": "45",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "8",
+                "days": "7",
+                "title": "复诊人工步骤",
+                "expectedDate": null,
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              },
+              {
+                "id": "9",
+                "days": "14",
+                "title": "随访人工步骤",
+                "expectedDate": null,
+                "durationMinutes": "30",
+                "hasAppointments": false,
+                "actualCompletedDate": null
+              }
+            ],
+            "title": "B234人工公共模板",
+            "version": "1",
+            "patientId": "13",
+            "templateId": "1",
+            "currentStepId": "7",
+            "templateVersion": "1",
+            "bookedAppointment": null,
+            "firstExpectedDate": null
+          }
+        }
+      ],
+      "historyHasMore": false,
+      "nextHistoryId": null,
+      "originalSnapshot": {
+        "id": "3",
+        "state": "ACTIVE",
+        "steps": [
+          {
+            "id": "7",
+            "days": "0",
+            "title": "初诊人工步骤",
+            "expectedDate": null,
+            "durationMinutes": "45",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          },
+          {
+            "id": "8",
+            "days": "7",
+            "title": "复诊人工步骤",
+            "expectedDate": null,
+            "durationMinutes": "30",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          },
+          {
+            "id": "9",
+            "days": "14",
+            "title": "随访人工步骤",
+            "expectedDate": null,
+            "durationMinutes": "30",
+            "hasAppointments": false,
+            "actualCompletedDate": null
+          }
+        ],
+        "title": "B234人工公共模板",
+        "version": "1",
+        "patientId": "13",
+        "templateId": "1",
+        "currentStepId": "7",
+        "templateVersion": "1",
+        "bookedAppointment": null,
+        "firstExpectedDate": null
+      }
+    },
+    "appointment4": {
+      "id": "4",
+      "patientId": "13",
+      "date": "2026-11-09",
+      "time": "10:00",
+      "timeZone": "Asia/Shanghai",
+      "durationMinutes": "30",
+      "state": "BOOKED",
+      "version": "1",
+      "planId": "3",
+      "stepId": "8",
+      "actualDate": null,
+      "createdAt": "2026-11-03 19:50:38.022517",
+      "patientName": "B234人工客户姓名较长含Point用于展示换行",
+      "overdue": false,
+      "history": [
+        {
+          "id": "7",
+          "action": "BOOK",
+          "recordedAt": "2026-11-03 19:50:38.050212",
+          "actor": "诊所",
+          "before": null,
+          "after": {
+            "id": "4",
+            "date": "2026-11-09",
+            "time": "10:00",
+            "state": "BOOKED",
+            "planId": "3",
+            "stepId": "8",
+            "overdue": false,
+            "version": "1",
+            "timeZone": "Asia/Shanghai",
+            "createdAt": "2026-11-03 19:50:38.022517",
+            "actualDate": null,
+            "durationMinutes": "30"
+          },
+          "actorId": "1",
+          "actorRole": "OWNER",
+          "form": {
+            "date": "2026-11-09",
+            "time": "10:00",
+            "action": "BOOK",
+            "planId": "3",
+            "stepId": "8",
+            "target": "13",
+            "actorRole": "OWNER",
+            "operationId": "visit-1793706637929-js7jxgog3nc",
+            "expectedPlanVersion": "2",
+            "expectedOpeningVersion": "1"
+          }
+        }
+      ],
+      "historyHasMore": false,
+      "nextHistoryId": null,
+      "reminder": {
+        "state": "WAITING",
+        "appointmentVersion": "1",
+        "dueAt": "2026-11-08T02:00:00Z",
+        "noticeState": null
+      },
+      "notifications": [
+        {
+          "id": "68",
+          "type": "APPOINTMENT_BOOK",
+          "state": "PENDING",
+          "needsContact": false
+        }
+      ]
+    },
+    "chain": {
+      "consumer": {
+        "id": "13",
+        "identityId": "15",
+        "name": "B234人工客户姓名较长含Point用于展示换行",
+        "referrerId": "12",
+        "phoneTail": "9748"
+      },
+      "direct": {
+        "id": "12",
+        "identityId": "14",
+        "name": "B234人工直接推荐人",
+        "referrerId": "11",
+        "phoneTail": "9747"
+      },
+      "indirect": {
+        "id": "11",
+        "identityId": "13",
+        "name": "B234人工间接推荐人",
+        "referrerId": null,
+        "phoneTail": "9746"
+      }
+    },
+    "patient13": {
+      "id": "13",
+      "identityId": "15",
+      "name": "B234人工客户姓名较长含Point用于展示换行",
+      "phone": "13800009748",
+      "note": "B234人工样本的可选情况第一行\n第二行保留Point原文",
+      "createdAt": "2026-11-03 19:05:33.482252+08",
+      "createdBy": "1",
+      "createdRole": "OWNER",
+      "registeredPhone": "13800009748",
+      "contactDate": "2026-11-04",
+      "referralDate": "2026-11-03",
+      "contactVersion": "1",
+      "historical": false,
+      "referrerId": "12",
+      "referrerName": "B234人工直接推荐人",
+      "referrerPhoneTail": "9747"
+    },
+    "point11": {
+      "patientId": "11",
+      "balance": "2",
+      "canWrite": true
+    },
+    "point12": {
+      "patientId": "12",
+      "balance": "3",
+      "canWrite": true
+    },
+    "point13": {
+      "patientId": "13",
+      "balance": "0",
+      "canWrite": true
+    },
+    "reward61": {
+      "id": "61",
+      "kind": "REWARD",
+      "actorId": "1",
+      "actorRole": "OWNER",
+      "recordedAt": "2026-11-03 19:05:33.539758+08",
+      "source": {
+        "note": "B234人工种子奖励设置，非实际消费",
+        "direct": {
+          "id": "12",
+          "name": "B234人工直接推荐人",
+          "phoneTail": "9747",
+          "identityId": "14",
+          "referrerId": "11"
+        },
+        "consumer": {
+          "id": "13",
+          "name": "B234人工客户姓名较长含Point用于展示换行",
+          "phoneTail": "9748",
+          "identityId": "15",
+          "referrerId": "12"
+        },
+        "indirect": {
+          "id": "11",
+          "name": "B234人工间接推荐人",
+          "phoneTail": "9746",
+          "identityId": "13",
+          "referrerId": null
+        },
+        "actorPhoneTail": "8100"
+      },
+      "entries": [
+        {
+          "id": "59",
+          "operationId": "61",
+          "patientId": "12",
+          "kind": "REWARD",
+          "level": "DIRECT",
+          "delta": "3",
+          "balanceBefore": "0",
+          "balanceAfter": "3",
+          "originalRewardEntryId": null
+        },
+        {
+          "id": "60",
+          "operationId": "61",
+          "patientId": "11",
+          "kind": "REWARD",
+          "level": "INDIRECT",
+          "delta": "2",
+          "balanceBefore": "0",
+          "balanceAfter": "2",
+          "originalRewardEntryId": null
+        }
+      ]
+    },
+    "entry59": {
+      "id": "59",
+      "operationId": "61",
+      "patientId": "12",
+      "kind": "REWARD",
+      "level": "DIRECT",
+      "delta": "3",
+      "balanceBefore": "0",
+      "balanceAfter": "3",
+      "originalRewardEntryId": null,
+      "operation": {
+        "id": "61",
+        "kind": "REWARD",
+        "actorId": "1",
+        "actorRole": "OWNER",
+        "recordedAt": "2026-11-03 19:05:33.539758+08",
+        "source": {
+          "note": "B234人工种子奖励设置，非实际消费",
+          "direct": {
+            "id": "12",
+            "name": "B234人工直接推荐人",
+            "phoneTail": "9747",
+            "identityId": "14",
+            "referrerId": "11"
+          },
+          "consumer": {
+            "id": "13",
+            "name": "B234人工客户姓名较长含Point用于展示换行",
+            "phoneTail": "9748",
+            "identityId": "15",
+            "referrerId": "12"
+          },
+          "indirect": {
+            "id": "11",
+            "name": "B234人工间接推荐人",
+            "phoneTail": "9746",
+            "identityId": "13",
+            "referrerId": null
+          },
+          "actorPhoneTail": "8100"
+        }
+      },
+      "adjustments": []
+    },
+    "entry60": {
+      "id": "60",
+      "operationId": "61",
+      "patientId": "11",
+      "kind": "REWARD",
+      "level": "INDIRECT",
+      "delta": "2",
+      "balanceBefore": "0",
+      "balanceAfter": "2",
+      "originalRewardEntryId": null,
+      "operation": {
+        "id": "61",
+        "kind": "REWARD",
+        "actorId": "1",
+        "actorRole": "OWNER",
+        "recordedAt": "2026-11-03 19:05:33.539758+08",
+        "source": {
+          "note": "B234人工种子奖励设置，非实际消费",
+          "direct": {
+            "id": "12",
+            "name": "B234人工直接推荐人",
+            "phoneTail": "9747",
+            "identityId": "14",
+            "referrerId": "11"
+          },
+          "consumer": {
+            "id": "13",
+            "name": "B234人工客户姓名较长含Point用于展示换行",
+            "phoneTail": "9748",
+            "identityId": "15",
+            "referrerId": "12"
+          },
+          "indirect": {
+            "id": "11",
+            "name": "B234人工间接推荐人",
+            "phoneTail": "9746",
+            "identityId": "13",
+            "referrerId": null
+          },
+          "actorPhoneTail": "8100"
+        }
+      },
+      "adjustments": []
+    },
+    "pointSettings": {
+      "allowDentistViewPoints": false,
+      "canViewPoints": true,
+      "canWrite": true
+    },
+    "briefingSettings": {
+      "allowDentistViewBriefing": false,
+      "allowDentistViewPoints": false,
+      "version": "0"
+    },
+    "notices": {
+      "items": [
+        {
+          "id": "72",
+          "noticeType": "REDEEM_CORRECT",
+          "recordedAt": "2026-11-03 20:07:07.612395",
+          "content": {
+            "delta": "5",
+            "title": "兑现数量更正",
+            "balance": "85",
+            "pending": "0",
+            "redeemed": "15",
+            "requestId": "2",
+            "requested": "60",
+            "actualPoints": "15",
+            "requestState": "ENDED",
+            "preferredMethod": "WECHAT"
+          },
+          "latestTarget": {
+            "type": "REDEMPTION",
+            "id": "2",
+            "patientId": "10"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "B234兑换人工样本"
+        },
+        {
+          "id": "71",
+          "noticeType": "CANCEL",
+          "recordedAt": "2026-11-03 20:01:36.660621",
+          "content": {
+            "title": "兑换申请已取消未兑现部分",
+            "balance": "80",
+            "pending": "0",
+            "redeemed": "20",
+            "requestId": "2",
+            "requested": "60",
+            "requestState": "ENDED",
+            "preferredMethod": "WECHAT"
+          },
+          "latestTarget": {
+            "type": "REQUEST",
+            "id": "2",
+            "patientId": "10"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "B234兑换人工样本"
+        },
+        {
+          "id": "70",
+          "noticeType": "REDEEM",
+          "recordedAt": "2026-11-03 19:57:45.466022",
+          "content": {
+            "delta": "-20",
+            "title": "已登记实际兑现",
+            "balance": "80",
+            "pending": "40",
+            "redeemed": "20",
+            "requestId": "2",
+            "requested": "60",
+            "actualPoints": "20",
+            "insufficient": false,
+            "requestState": "OPEN",
+            "activePending": "40",
+            "activeRequestId": "2",
+            "preferredMethod": "WECHAT"
+          },
+          "latestTarget": {
+            "type": "REDEMPTION",
+            "id": "2",
+            "patientId": "10"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "B234兑换人工样本"
+        },
+        {
+          "id": "69",
+          "noticeType": "REQUEST",
+          "recordedAt": "2026-11-03 19:52:47.638453",
+          "content": {
+            "title": "收到兑换申请",
+            "balance": "100",
+            "pending": "60",
+            "redeemed": "0",
+            "requestId": "2",
+            "requested": "60",
+            "requestState": "OPEN",
+            "preferredMethod": "WECHAT"
+          },
+          "latestTarget": {
+            "type": "REQUEST",
+            "id": "2",
+            "patientId": "10"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "B234兑换人工样本"
+        },
+        {
+          "id": "68",
+          "noticeType": "APPOINTMENT_BOOK",
+          "recordedAt": "2026-11-03 19:50:38.050212",
+          "content": {
+            "date": "2026-11-09",
+            "time": "10:00",
+            "title": "预约成功",
+            "timeZone": "Asia/Shanghai",
+            "appointmentId": "4",
+            "durationMinutes": "30",
+            "appointmentState": "BOOKED"
+          },
+          "latestTarget": {
+            "type": "APPOINTMENT",
+            "id": "4",
+            "patientId": "13"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "B234人工客户姓名较长含Point用于展示换行"
+        },
+        {
+          "id": "67",
+          "noticeType": "REWARD",
+          "recordedAt": "2026-11-03 19:05:33.539758",
+          "content": {
+            "delta": "2",
+            "title": "推荐带来的额外奖励",
+            "balance": "2"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "60",
+            "patientId": "11"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "B234人工间接推荐人"
+        },
+        {
+          "id": "66",
+          "noticeType": "REWARD",
+          "recordedAt": "2026-11-03 19:05:33.539758",
+          "content": {
+            "delta": "3",
+            "title": "推荐奖励",
+            "balance": "3"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "59",
+            "patientId": "12"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "B234人工直接推荐人"
+        },
+        {
+          "id": "65",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 18:58:15.684281",
+          "content": {
+            "delta": "100",
+            "title": "补加积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "58",
+            "patientId": "10"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "B234兑换人工样本"
+        },
+        {
+          "id": "64",
+          "noticeType": "REWARD",
+          "recordedAt": "2026-11-03 13:48:04.761538",
+          "content": {
+            "delta": "5",
+            "title": "推荐带来的额外奖励",
+            "balance": "85"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "57",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "63",
+          "noticeType": "REWARD",
+          "recordedAt": "2026-11-03 13:48:04.761538",
+          "content": {
+            "delta": "1",
+            "title": "推荐奖励",
+            "balance": "1"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "56",
+            "patientId": "5"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工联合推荐来源"
+        },
+        {
+          "id": "62",
+          "noticeType": "CANCEL",
+          "recordedAt": "2026-11-03 13:06:34.074875",
+          "content": {
+            "title": "兑换申请已取消未兑现部分",
+            "balance": "80",
+            "pending": "0",
+            "redeemed": "20",
+            "requestId": "1",
+            "requested": "60",
+            "requestState": "ENDED",
+            "preferredMethod": "WECHAT"
+          },
+          "latestTarget": {
+            "type": "REQUEST",
+            "id": "1",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "61",
+          "noticeType": "REDEEM",
+          "recordedAt": "2026-11-03 12:56:38.410499",
+          "content": {
+            "delta": "-20",
+            "title": "已登记实际兑现",
+            "balance": "80",
+            "pending": "40",
+            "redeemed": "20",
+            "requestId": "1",
+            "requested": "60",
+            "actualPoints": "20",
+            "insufficient": false,
+            "requestState": "OPEN",
+            "activePending": "40",
+            "activeRequestId": "1",
+            "preferredMethod": "WECHAT"
+          },
+          "latestTarget": {
+            "type": "REDEMPTION",
+            "id": "1",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "60",
+          "noticeType": "REQUEST",
+          "recordedAt": "2026-11-03 12:37:05.908259",
+          "content": {
+            "title": "收到兑换申请",
+            "balance": "100",
+            "pending": "60",
+            "redeemed": "0",
+            "requestId": "1",
+            "requested": "60",
+            "requestState": "OPEN",
+            "preferredMethod": "WECHAT"
+          },
+          "latestTarget": {
+            "type": "REQUEST",
+            "id": "1",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "59",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.804644",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "54",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "58",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.774418",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "53",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "57",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.737884",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "52",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "56",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.703348",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "51",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "55",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.663324",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "50",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "54",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.61624",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "49",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "53",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.575352",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "48",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "52",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.540699",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "47",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "51",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.50857",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "46",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "50",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.478789",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "45",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "49",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.442878",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "44",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "48",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.405963",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "43",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "47",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.365346",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "42",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "46",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.326265",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "41",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "45",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.29259",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "40",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "44",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.252652",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "39",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "43",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.216136",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "38",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "42",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.168705",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "37",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "41",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:05.108258",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "36",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "40",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:05.04089",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "35",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "39",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.96522",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "34",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "38",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:04.919159",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "33",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "37",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.88323",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "32",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "36",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:04.856488",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "31",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "35",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.828181",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "30",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "34",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:04.804061",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "29",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "33",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.779779",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "28",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "32",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:04.756722",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "27",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "31",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.732766",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "26",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "30",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:04.707778",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "25",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "29",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.68558",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "24",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "28",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:04.659805",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "23",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "27",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.633173",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "22",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "26",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:04.609342",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "21",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "25",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.585798",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "20",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "24",
+          "noticeType": "ADD",
+          "recordedAt": "2026-11-03 12:37:04.559661",
+          "content": {
+            "delta": "1",
+            "title": "补加积分",
+            "balance": "101"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "19",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        },
+        {
+          "id": "23",
+          "noticeType": "DEDUCT",
+          "recordedAt": "2026-11-03 12:37:04.516611",
+          "content": {
+            "delta": "-1",
+            "title": "扣减积分",
+            "balance": "100"
+          },
+          "latestTarget": {
+            "type": "ENTRY",
+            "id": "18",
+            "patientId": "4"
+          },
+          "state": "PENDING",
+          "version": "1",
+          "needsContact": false,
+          "patientName": "人工Point联合客户"
+        }
+      ],
+      "hasMore": true,
+      "nextCursor": "23",
+      "simulated": false
+    },
+    "staff1": {
+      "staff": [
+        {
+          "roleId": 14,
+          "phone": "13800009742",
+          "roleType": "FRONTDESK"
+        }
+      ],
+      "pendingCount": 0
+    },
+    "staff2": {
+      "staff": [
+        {
+          "roleId": 15,
+          "phone": "13800009742",
+          "roleType": "FRONTDESK"
+        }
+      ],
+      "pendingCount": 0
+    }
+  }
+}
