@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "status": null,
+        "busy": false,
+        "error": "已停止等待，原整理操作仍保留，可重新核对。",
+        "unknown": true,
+        "expanded": false,
+        "endpoint": "/api/clinic/briefing/interpretation",
+        "scope": "1:1:OWNER",
+        "revision": 1,
+        "autoStart": false
+      }
+    }
+  }
+}

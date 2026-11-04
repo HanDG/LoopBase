@@ -1,0 +1,15 @@
+{
+  "notice_count": 77,
+  "unique": 77,
+  "has_more": false,
+  "manageable": 0,
+  "states": [
+    "PENDING"
+  ],
+  "patient_has_more": false,
+  "additional_access_count": 10,
+  "additional_active": 10,
+  "additional_history_count": 0,
+  "restored_notice": "PENDING",
+  "restored_scope": "1:1:OWNER"
+}

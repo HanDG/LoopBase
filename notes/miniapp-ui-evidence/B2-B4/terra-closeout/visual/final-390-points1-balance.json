@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": "123456789012345678"
+  }
+}

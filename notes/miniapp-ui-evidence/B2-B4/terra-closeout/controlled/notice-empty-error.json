@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": "发送结果未知时，请先核实未收到并填写依据（最多2000字）。"
+  }
+}

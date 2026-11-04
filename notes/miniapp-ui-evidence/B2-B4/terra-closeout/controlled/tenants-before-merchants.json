@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": [
+      {
+        "tenantId": "1",
+        "roleType": "OWNER",
+        "name": "入口演示甲诊所"
+      },
+      {
+        "tenantId": "2",
+        "roleType": "OWNER",
+        "name": "入口演示乙诊所"
+      }
+    ]
+  }
+}

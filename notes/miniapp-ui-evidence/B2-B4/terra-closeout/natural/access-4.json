@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "status": "ACTIVE",
+      "history": [],
+      "associated": true,
+      "statusText": "本人入口已关联"
+    }
+  }
+}
