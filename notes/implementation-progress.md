@@ -3434,3 +3434,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - root接手唯一诊断写入，在同一FAKE final工程OWNER staff上运行Windows DevTools短号探针两次均退出1：实际input123+CLI tap后errorMessage为空。按钮运行态form-type=submit、disabled=false且文本正确，未修改formType或添加bindtap。再用computer-use @oai/sky真实鼠标点击同按钮两次，均出现页面校验“请输入正确的手机号”；第二次先正常输入清空反馈才点击。[重放/读回/原图及范围](miniapp-ui-evidence/B2-B4/codex-preparation/staff-submit-diagnostic/README.md)。无合法邀请、撤权、改号、改权限或产品写入；未抓取网络，不称服务端合法路径已验。
 - 对照支持当前CLI tap未触发与原生点击相同的form submit行为，CLI探针仍红，桥内部未修复/未审计，不泛化其他版本。根因处置为更换真实输入通道后继续验业务，不改产品迎合工具。更新[原会话08卡](../docs/2026-11-04-b2-b4-dsh-session-08.md)，复用当前OWNER staff，续跑只写session-08-resume并先真实提交743；不会再发一张重复摸索的执行卡。邀请/重复、非老板拒绝、撤甲及742恢复均待正常结果，时间不足不启撤权。
 - root诊断后停止GUI/业务操作，当前phone123及校验、pending=[]。只归档文档及证据，不重跑后端/全量产品测试，不启动真实能力或部署，不push；最终B2/B3/B4仍待新非作者统一验收。
+
+## 2026-11-04 DSH会话08续跑交回与换号闭环准备（未验收）
+
+- 直接读取[08续跑原报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-08-resume/README.md)，16项SHA匹配；root实看重复邀请、staff非老板拒绝、撤甲后列表、乙工作台及恢复后甲列表五图。09-05/07同图是同样确认框、09-14/15同图是同一末态，不重复计独立覆盖；原件保留。实际提交/确认按报告为用户现场点击，不写成root本轮执行。
+- 743正常邀请/重复拒绝后保留一条待加入；9742甲role14取消撤销后保留、确认撤销后移除，专用员工重登仅乙，正常邀请742并登录消费后甲恢复为**role19**。末态甲OWNER staff roles1/3/19、pending743；乙原15未操作声明与乙工作台画面分开，未实时重查乙角色ID。B4-06列表部分、07/08/09实操证据已归档，入口仍待真实点击，B4整体及B2/B3仍待独立最终裁定。
+- [会话09卡](../docs/2026-11-04-b2-b4-dsh-session-09.md)只做专用员工B4-11错误/同号/742→744→742及角色读回，并用原生点击补OWNER员工管理入口。源代码核对profile字段和IdentityService.changePhoneOwn，未改产品；新卡明确form提交真实输入、未知结果先读回、恢复优先，不再使用旧role14、不触碰743或其他角色。root本轮未GUI/API/业务操作，未重跑产品测试；归档后交新DSH，不push。真实能力、部署及B5继续暂停。
