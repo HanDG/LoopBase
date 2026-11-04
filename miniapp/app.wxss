@@ -284,8 +284,17 @@
 
 /* WXSS 官方明示「属性名选择器 [...] 不会生效」，
  * 因此禁用态不能写 .lb-btn[disabled]，只能由模板用同一个表达式切换类。 */
-.lb-btn-off {
-  opacity: 0.45;
+.lb-ui .lb-btn.lb-btn-off,
+.lb-ui .lb-tab.lb-btn-off,
+.lb-ui .lb-rowbtn.lb-btn-off {
+  /* 显式覆盖原生禁用配色，避免白字与整体透明度叠加后无法辨认忙碌文案。 */
+  color: var(--lb-ink);
+  background: var(--lb-primary-soft);
+  opacity: 1;
+}
+
+.lb-ui .lb-btn.lb-btn-off {
+  border-color: var(--lb-line);
 }
 
 .lb-actions {

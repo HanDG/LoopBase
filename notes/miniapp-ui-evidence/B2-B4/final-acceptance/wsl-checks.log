@@ -1,0 +1,18 @@
+PASS B2 patients: 69 behaviour-bearing tags, 7 elif/else links, 3 dynamic toggles, 8 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 16 new scoped rules appended after verbatim original.
+PASS B2 points: 72 behaviour-bearing tags, 11 elif/else links, 5 dynamic toggles, 14 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 17 new scoped rules.
+PASS B2 exchanges: 55 behaviour-bearing tags, 0 elif/else links, 4 dynamic toggles, 11 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 10 new scoped rules.
+PASS B3 visit-plans: 73 behaviour-bearing tags, 7 elif/else links, 0 dynamic toggles, 9 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 5 new scoped rules.
+PASS B3 notices: 50 behaviour-bearing tags, 3 elif/else links, 2 dynamic toggles, 8 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 4 new scoped rules appended after verbatim original.
+PASS B3 briefing: 54 behaviour-bearing tags, 10 elif/else links, 10 dynamic toggles, 15 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 12 new scoped rules.
+PASS B3 ai-summary: 16 behaviour-bearing tags, 1 elif/else links, 1 dynamic toggles, 2 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 8 new scoped rules.
+PASS B4 index: 15 behaviour-bearing tags, 4 elif/else links, 1 dynamic toggles, 1 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 7 new scoped rules.
+PASS B4 tenants: 12 behaviour-bearing tags, 4 elif/else links, 0 dynamic toggles, 0 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 4 new scoped rules.
+PASS B4 staff: 21 behaviour-bearing tags, 5 elif/else links, 0 dynamic toggles, 2 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 7 new scoped rules.
+PASS B4 profile: 11 behaviour-bearing tags, 2 elif/else links, 0 dynamic toggles, 3 disabled pairs equal to base; text/classes/root/JS/JSON ok; wxss 5 new scoped rules.
+PASS base d82d4a4 and working visit-plans.wxml: same current-step/preview label expressions; booking-priority assertions hold on both.
+PASS member: 25 behaviour-bearing tags identical in order, attributes, condition/loop scope and if/elif/else chains; dynamic class conditions identical; visible text identical except removed ›; only lb-/page-prefixed classes; disabled<->lb-btn-off paired; JS/JSON unchanged.
+PASS member-home: 25 behaviour-bearing tags identical in order, attributes, condition/loop scope and if/elif/else chains; dynamic class conditions identical; visible text identical; only lb-/page-prefixed classes; disabled<->lb-btn-off paired; JS/JSON unchanged.
+PASS member-points: 18 behaviour-bearing tags identical in order, attributes, condition/loop scope and if/elif/else chains; dynamic class conditions identical; visible text identical except removed ›; only lb-/page-prefixed classes; disabled<->lb-btn-off paired; JS/JSON unchanged.
+PASS miniapp/pages/member/member.wxss: original rules kept as prefix; 1 appended selectors all scoped to the page-only prefix.
+PASS miniapp/pages/member-home/member-home.wxss: original rules kept as prefix; 6 appended selectors all scoped to the page-only prefix.
+PASS miniapp/pages/member-points/member-points.wxss: original rules kept as prefix; 5 appended selectors all scoped to the page-only prefix.

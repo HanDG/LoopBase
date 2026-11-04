@@ -1,0 +1,13 @@
+{
+  "customer13SourceIds": [
+    "68",
+    "61"
+  ],
+  "customer13ReceivedIds": [
+    "67"
+  ],
+  "finalScope": "1:1:OWNER",
+  "finalState": "ready",
+  "width": 320,
+  "sdk": "3.17.6"
+}

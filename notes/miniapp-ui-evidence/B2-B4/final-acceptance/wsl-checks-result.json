@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "outputLines": 18,
+  "node": "v22.22.2",
+  "runtime": "WSL Ubuntu-Hermes native LF checkout",
+  "base": "8d761c0",
+  "appWxssSha256": "ed9a982fe3287267ada2c74d5da50954b5c3acedd0b0431750fdf92ff665d25c"
+}

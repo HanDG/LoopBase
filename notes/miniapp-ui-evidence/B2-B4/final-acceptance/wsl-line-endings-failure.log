@@ -1,0 +1,1036 @@
+miniapp/app.wxss:1: trailing whitespace.
++/*
+miniapp/app.wxss:2: trailing whitespace.
++ * LoopBase 小程序共用样式基座（B0 建立）
+miniapp/app.wxss:3: trailing whitespace.
++ *
+miniapp/app.wxss:4: trailing whitespace.
++ * 来源：令牌取自 pages/workbench/business-flow.prototype.html 已确立的设计语汇。
+miniapp/app.wxss:5: trailing whitespace.
++ *
+miniapp/app.wxss:6: trailing whitespace.
++ * 作用范围约束（见 notes/2026-11-01-miniapp-ui-ux-review.md §6.1）：
+miniapp/app.wxss:7: trailing whitespace.
++ *   1. 本文件只定义 `lb-` 前缀的可选类，由迁移页面主动采用。
+miniapp/app.wxss:8: trailing whitespace.
++ *   2. 不新增或修改全局 page / button / text / input / textarea / label 规则。
+miniapp/app.wxss:9: trailing whitespace.
++ *   3. 不全局定义 .card / .hint / .title 等旧页面已在使用的类名。
+miniapp/app.wxss:10: trailing whitespace.
++ *   4. 取消按钮边框只作用于 .lb-btn::after，没有全局例外。
+miniapp/app.wxss:11: trailing whitespace.
++ *   5. 未迁移页面不含任何 lb- 类名，因此本文件对其零影响。
+miniapp/app.wxss:12: trailing whitespace.
++ *
+miniapp/app.wxss:13: trailing whitespace.
++ * 令牌定义在 .lb-ui 上而非 page 上，迁移页面在根节点加 lb-ui 后由后代继承。
+miniapp/app.wxss:14: trailing whitespace.
++ */
+miniapp/app.wxss:15: trailing whitespace.
++
+miniapp/app.wxss:16: trailing whitespace.
++.lb-ui {
+miniapp/app.wxss:17: trailing whitespace.
++  --lb-ink: #223a36;
+miniapp/app.wxss:18: trailing whitespace.
++  --lb-muted: #62756f;
+miniapp/app.wxss:19: trailing whitespace.
++  --lb-primary: #256957;
+miniapp/app.wxss:20: trailing whitespace.
++  --lb-primary-soft: #eef5ef;
+miniapp/app.wxss:21: trailing whitespace.
++  --lb-line: #dce6df;
+miniapp/app.wxss:22: trailing whitespace.
++  --lb-surface: #ffffff;
+miniapp/app.wxss:23: trailing whitespace.
++  --lb-canvas: #f3f6f4;
+miniapp/app.wxss:24: trailing whitespace.
++  --lb-danger: #a43c30;
+miniapp/app.wxss:25: trailing whitespace.
++  --lb-danger-soft: #fff0eb;
+miniapp/app.wxss:26: trailing whitespace.
++  --lb-warn: #8a5e1e;
+miniapp/app.wxss:27: trailing whitespace.
++  --lb-warn-soft: #fff5df;
+miniapp/app.wxss:28: trailing whitespace.
++
+miniapp/app.wxss:29: trailing whitespace.
++  /* 间距：8 的倍数，6 级 */
+miniapp/app.wxss:30: trailing whitespace.
++  --lb-s1: 8rpx;
+miniapp/app.wxss:31: trailing whitespace.
++  --lb-s2: 16rpx;
+miniapp/app.wxss:32: trailing whitespace.
++  --lb-s3: 24rpx;
+miniapp/app.wxss:33: trailing whitespace.
++  --lb-s4: 32rpx;
+miniapp/app.wxss:34: trailing whitespace.
++  --lb-s5: 48rpx;
+miniapp/app.wxss:35: trailing whitespace.
++  --lb-s6: 64rpx;
+miniapp/app.wxss:36: trailing whitespace.
++
+miniapp/app.wxss:37: trailing whitespace.
++  /* 圆角：3 级 */
+miniapp/app.wxss:38: trailing whitespace.
++  --lb-r-sm: 12rpx;
+miniapp/app.wxss:39: trailing whitespace.
++  --lb-r-md: 24rpx;
+miniapp/app.wxss:40: trailing whitespace.
++  --lb-r-lg: 32rpx;
+miniapp/app.wxss:41: trailing whitespace.
++
+miniapp/app.wxss:42: trailing whitespace.
++  color: var(--lb-ink);
+miniapp/app.wxss:43: trailing whitespace.
++  font-size: 30rpx;
+miniapp/app.wxss:44: trailing whitespace.
++  line-height: 1.6;
+miniapp/app.wxss:45: trailing whitespace.
++}
+miniapp/app.wxss:46: trailing whitespace.
++
+miniapp/app.wxss:47: trailing whitespace.
++.lb-page {
+miniapp/app.wxss:48: trailing whitespace.
++  box-sizing: border-box;
+miniapp/app.wxss:49: trailing whitespace.
++  min-height: 100vh;
+miniapp/app.wxss:50: trailing whitespace.
++  padding: var(--lb-s3);
+miniapp/app.wxss:51: trailing whitespace.
++  background: var(--lb-canvas);
+miniapp/app.wxss:52: trailing whitespace.
++}
+miniapp/app.wxss:53: trailing whitespace.
++
+miniapp/app.wxss:54: trailing whitespace.
++/* ---------- 排版：字号 + 字重 + 颜色共同构成层级 ---------- */
+miniapp/app.wxss:55: trailing whitespace.
++
+miniapp/app.wxss:56: trailing whitespace.
++.lb-display {
+miniapp/app.wxss:57: trailing whitespace.
++  display: block;
+miniapp/app.wxss:58: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:59: trailing whitespace.
++  font-size: 52rpx;
+miniapp/app.wxss:60: trailing whitespace.
++  font-weight: 700;
+miniapp/app.wxss:61: trailing whitespace.
++  line-height: 1.3;
+miniapp/app.wxss:62: trailing whitespace.
++}
+miniapp/app.wxss:63: trailing whitespace.
++
+miniapp/app.wxss:64: trailing whitespace.
++.lb-title {
+miniapp/app.wxss:65: trailing whitespace.
++  display: block;
+miniapp/app.wxss:66: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:67: trailing whitespace.
++  font-size: 40rpx;
+miniapp/app.wxss:68: trailing whitespace.
++  font-weight: 650;
+miniapp/app.wxss:69: trailing whitespace.
++  line-height: 1.35;
+miniapp/app.wxss:70: trailing whitespace.
++  overflow-wrap: anywhere;
+miniapp/app.wxss:71: trailing whitespace.
++}
+miniapp/app.wxss:72: trailing whitespace.
++
+miniapp/app.wxss:73: trailing whitespace.
++.lb-section {
+miniapp/app.wxss:74: trailing whitespace.
++  display: block;
+miniapp/app.wxss:75: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:76: trailing whitespace.
++  font-size: 34rpx;
+miniapp/app.wxss:77: trailing whitespace.
++  font-weight: 600;
+miniapp/app.wxss:78: trailing whitespace.
++  line-height: 1.4;
+miniapp/app.wxss:79: trailing whitespace.
++  overflow-wrap: anywhere;
+miniapp/app.wxss:80: trailing whitespace.
++}
+miniapp/app.wxss:81: trailing whitespace.
++
+miniapp/app.wxss:82: trailing whitespace.
++.lb-body {
+miniapp/app.wxss:83: trailing whitespace.
++  display: block;
+miniapp/app.wxss:84: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:85: trailing whitespace.
++  font-size: 30rpx;
+miniapp/app.wxss:86: trailing whitespace.
++  line-height: 1.6;
+miniapp/app.wxss:87: trailing whitespace.
++  overflow-wrap: anywhere;
+miniapp/app.wxss:88: trailing whitespace.
++}
+miniapp/app.wxss:89: trailing whitespace.
++
+miniapp/app.wxss:90: trailing whitespace.
++/* ---------- 弱文本按语义分三级 ----------
+miniapp/app.wxss:91: trailing whitespace.
++ * 旧页把时间戳、普通说明与合规声明一律写成 .hint，
+miniapp/app.wxss:92: trailing whitespace.
++ * 使「不代表送达」这类声明与时间戳同等视觉权重。此处拆开。 */
+miniapp/app.wxss:93: trailing whitespace.
++
+miniapp/app.wxss:94: trailing whitespace.
++/* 最弱：时间戳、记录人、ID */
+miniapp/app.wxss:95: trailing whitespace.
++.lb-meta {
+miniapp/app.wxss:96: trailing whitespace.
++  display: block;
+miniapp/app.wxss:97: trailing whitespace.
++  font-size: 24rpx;
+miniapp/app.wxss:98: trailing whitespace.
++  color: var(--lb-muted);
+miniapp/app.wxss:99: trailing whitespace.
++  line-height: 1.6;
+miniapp/app.wxss:100: trailing whitespace.
++  margin: var(--lb-s1) 0 0;
+miniapp/app.wxss:101: trailing whitespace.
++  overflow-wrap: anywhere;
+miniapp/app.wxss:102: trailing whitespace.
++}
+miniapp/app.wxss:103: trailing whitespace.
++
+miniapp/app.wxss:104: trailing whitespace.
++/* 普通说明、空态 */
+miniapp/app.wxss:105: trailing whitespace.
++.lb-hint {
+miniapp/app.wxss:106: trailing whitespace.
++  display: block;
+miniapp/app.wxss:107: trailing whitespace.
++  font-size: 26rpx;
+miniapp/app.wxss:108: trailing whitespace.
++  color: var(--lb-muted);
+miniapp/app.wxss:109: trailing whitespace.
++  line-height: 1.7;
+miniapp/app.wxss:110: trailing whitespace.
++  margin: var(--lb-s1) 0;
+miniapp/app.wxss:111: trailing whitespace.
++  overflow-wrap: anywhere;
+miniapp/app.wxss:112: trailing whitespace.
++}
+miniapp/app.wxss:113: trailing whitespace.
++
+miniapp/app.wxss:114: trailing whitespace.
++/* 合规声明：正文色 + 左侧色条，视觉上不可与普通说明混淆 */
+miniapp/app.wxss:115: trailing whitespace.
++.lb-disclaimer {
+miniapp/app.wxss:116: trailing whitespace.
++  display: block;
+miniapp/app.wxss:117: trailing whitespace.
++  font-size: 26rpx;
+miniapp/app.wxss:118: trailing whitespace.
++  line-height: 1.7;
+miniapp/app.wxss:119: trailing whitespace.
++  color: var(--lb-ink);
+miniapp/app.wxss:120: trailing whitespace.
++  background: var(--lb-primary-soft);
+miniapp/app.wxss:121: trailing whitespace.
++  border-left: 6rpx solid var(--lb-primary);
+miniapp/app.wxss:122: trailing whitespace.
++  border-radius: 0 var(--lb-r-sm) var(--lb-r-sm) 0;
+miniapp/app.wxss:123: trailing whitespace.
++  padding: var(--lb-s2) var(--lb-s3);
+miniapp/app.wxss:124: trailing whitespace.
++  margin: var(--lb-s3) 0;
+miniapp/app.wxss:125: trailing whitespace.
++  overflow-wrap: anywhere;
+miniapp/app.wxss:126: trailing whitespace.
++}
+miniapp/app.wxss:127: trailing whitespace.
++
+miniapp/app.wxss:128: trailing whitespace.
++/* ---------- 承载面 ----------
+miniapp/app.wxss:129: trailing whitespace.
++ * 旧页把每个元素都做成独立卡片（appointments 单页 27 个），
+miniapp/app.wxss:130: trailing whitespace.
++ * 等重白盒堆叠导致没有层级。改为：面板承载多行，行间用分隔线。 */
+miniapp/app.wxss:131: trailing whitespace.
++
+miniapp/app.wxss:132: trailing whitespace.
++.lb-card {
+miniapp/app.wxss:133: trailing whitespace.
++  background: var(--lb-surface);
+miniapp/app.wxss:134: trailing whitespace.
++  border: 1rpx solid var(--lb-line);
+miniapp/app.wxss:135: trailing whitespace.
++  border-radius: var(--lb-r-lg);
+miniapp/app.wxss:136: trailing whitespace.
++  padding: var(--lb-s4);
+miniapp/app.wxss:137: trailing whitespace.
++  margin: 0 0 var(--lb-s3);
+miniapp/app.wxss:138: trailing whitespace.
++}
+miniapp/app.wxss:139: trailing whitespace.
++
+miniapp/app.wxss:140: trailing whitespace.
++.lb-board {
+miniapp/app.wxss:141: trailing whitespace.
++  background: var(--lb-surface);
+miniapp/app.wxss:142: trailing whitespace.
++  border: 1rpx solid var(--lb-line);
+miniapp/app.wxss:143: trailing whitespace.
++  border-radius: var(--lb-r-lg);
+miniapp/app.wxss:144: trailing whitespace.
++  padding: 0 var(--lb-s4);
+miniapp/app.wxss:145: trailing whitespace.
++  margin: 0 0 var(--lb-s3);
+miniapp/app.wxss:146: trailing whitespace.
++}
+miniapp/app.wxss:147: trailing whitespace.
++
+miniapp/app.wxss:148: trailing whitespace.
++.lb-board-row {
+miniapp/app.wxss:149: trailing whitespace.
++  padding: var(--lb-s3) 0;
+miniapp/app.wxss:150: trailing whitespace.
++}
+miniapp/app.wxss:151: trailing whitespace.
++
+miniapp/app.wxss:152: trailing whitespace.
++.lb-board-row + .lb-board-row {
+miniapp/app.wxss:153: trailing whitespace.
++  border-top: 1rpx solid var(--lb-line);
+miniapp/app.wxss:154: trailing whitespace.
++}
+miniapp/app.wxss:155: trailing whitespace.
++
+miniapp/app.wxss:156: trailing whitespace.
++.lb-section-head {
+miniapp/app.wxss:157: trailing whitespace.
++  display: flex;
+miniapp/app.wxss:158: trailing whitespace.
++  align-items: baseline;
+miniapp/app.wxss:159: trailing whitespace.
++  justify-content: space-between;
+miniapp/app.wxss:160: trailing whitespace.
++  gap: var(--lb-s2);
+miniapp/app.wxss:161: trailing whitespace.
++  margin: var(--lb-s4) 0 var(--lb-s2);
+miniapp/app.wxss:162: trailing whitespace.
++}
+miniapp/app.wxss:163: trailing whitespace.
++
+miniapp/app.wxss:164: trailing whitespace.
++/* 次级分区：浅底，用于简报等同页多区域的情形 */
+miniapp/app.wxss:165: trailing whitespace.
++.lb-group {
+miniapp/app.wxss:166: trailing whitespace.
++  background: var(--lb-primary-soft);
+miniapp/app.wxss:167: trailing whitespace.
++  border-radius: var(--lb-r-md);
+miniapp/app.wxss:168: trailing whitespace.
++  padding: var(--lb-s3);
+miniapp/app.wxss:169: trailing whitespace.
++  margin: var(--lb-s3) 0;
+miniapp/app.wxss:170: trailing whitespace.
++}
+miniapp/app.wxss:171: trailing whitespace.
++
+miniapp/app.wxss:172: trailing whitespace.
++/* ---------- 列表行 ---------- */
+miniapp/app.wxss:173: trailing whitespace.
++
+miniapp/app.wxss:174: trailing whitespace.
++.lb-row {
+miniapp/app.wxss:175: trailing whitespace.
++  display: flex;
+miniapp/app.wxss:176: trailing whitespace.
++  align-items: center;
+miniapp/app.wxss:177: trailing whitespace.
++  gap: var(--lb-s3);
+miniapp/app.wxss:178: trailing whitespace.
++  padding: var(--lb-s3) 0;
+miniapp/app.wxss:179: trailing whitespace.
++}
+miniapp/app.wxss:180: trailing whitespace.
++
+miniapp/app.wxss:181: trailing whitespace.
++.lb-row + .lb-row {
+miniapp/app.wxss:182: trailing whitespace.
++  border-top: 1rpx solid var(--lb-line);
+miniapp/app.wxss:183: trailing whitespace.
++}
+miniapp/app.wxss:184: trailing whitespace.
++
+miniapp/app.wxss:185: trailing whitespace.
++.lb-row-tap:active {
+miniapp/app.wxss:186: trailing whitespace.
++  background: var(--lb-primary-soft);
+miniapp/app.wxss:187: trailing whitespace.
++}
+miniapp/app.wxss:188: trailing whitespace.
++
+miniapp/app.wxss:189: trailing whitespace.
++/* 整行可点时用 button 承载，需中和微信按钮默认外观 */
+miniapp/app.wxss:190: trailing whitespace.
++.lb-rowbtn {
+miniapp/app.wxss:191: trailing whitespace.
++  box-sizing: border-box;
+miniapp/app.wxss:192: trailing whitespace.
++  width: 100%;
+miniapp/app.wxss:193: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:194: trailing whitespace.
++  background: transparent;
+miniapp/app.wxss:195: trailing whitespace.
++  border-radius: 0;
+miniapp/app.wxss:196: trailing whitespace.
++  font-size: 30rpx;
+miniapp/app.wxss:197: trailing whitespace.
++  font-weight: 400;
+miniapp/app.wxss:198: trailing whitespace.
++  text-align: left;
+miniapp/app.wxss:199: trailing whitespace.
++  white-space: normal;
+miniapp/app.wxss:200: trailing whitespace.
++}
+miniapp/app.wxss:201: trailing whitespace.
++
+miniapp/app.wxss:202: trailing whitespace.
++.lb-rowbtn::after {
+miniapp/app.wxss:203: trailing whitespace.
++  border: none;
+miniapp/app.wxss:204: trailing whitespace.
++}
+miniapp/app.wxss:205: trailing whitespace.
++
+miniapp/app.wxss:206: trailing whitespace.
++/* 横向控件组（时间段等）。不是列表行，不画分隔线。 */
+miniapp/app.wxss:207: trailing whitespace.
++.lb-inline {
+miniapp/app.wxss:208: trailing whitespace.
++  display: flex;
+miniapp/app.wxss:209: trailing whitespace.
++  align-items: center;
+miniapp/app.wxss:210: trailing whitespace.
++  gap: var(--lb-s2);
+miniapp/app.wxss:211: trailing whitespace.
++  margin-top: var(--lb-s2);
+miniapp/app.wxss:212: trailing whitespace.
++}
+miniapp/app.wxss:213: trailing whitespace.
++
+miniapp/app.wxss:214: trailing whitespace.
++.lb-inline .lb-picker {
+miniapp/app.wxss:215: trailing whitespace.
++  flex: 1;
+miniapp/app.wxss:216: trailing whitespace.
++  min-width: 0;
+miniapp/app.wxss:217: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:218: trailing whitespace.
++}
+miniapp/app.wxss:219: trailing whitespace.
++
+miniapp/app.wxss:220: trailing whitespace.
++.lb-inline .lb-btn {
+miniapp/app.wxss:221: trailing whitespace.
++  flex: none;
+miniapp/app.wxss:222: trailing whitespace.
++  margin-top: 0;
+miniapp/app.wxss:223: trailing whitespace.
++}
+miniapp/app.wxss:224: trailing whitespace.
++
+miniapp/app.wxss:225: trailing whitespace.
++.lb-row-body {
+miniapp/app.wxss:226: trailing whitespace.
++  flex: 1;
+miniapp/app.wxss:227: trailing whitespace.
++  min-width: 0;
+miniapp/app.wxss:228: trailing whitespace.
++}
+miniapp/app.wxss:229: trailing whitespace.
++
+miniapp/app.wxss:230: trailing whitespace.
++/* 右向指示符用 CSS 绘制，替代各端渲染不一致的字符 */
+miniapp/app.wxss:231: trailing whitespace.
++.lb-chevron {
+miniapp/app.wxss:232: trailing whitespace.
++  flex: none;
+miniapp/app.wxss:233: trailing whitespace.
++  width: 16rpx;
+miniapp/app.wxss:234: trailing whitespace.
++  height: 16rpx;
+miniapp/app.wxss:235: trailing whitespace.
++  border-top: 3rpx solid var(--lb-muted);
+miniapp/app.wxss:236: trailing whitespace.
++  border-right: 3rpx solid var(--lb-muted);
+miniapp/app.wxss:237: trailing whitespace.
++  transform: rotate(45deg);
+miniapp/app.wxss:238: trailing whitespace.
++}
+miniapp/app.wxss:239: trailing whitespace.
++
+miniapp/app.wxss:240: trailing whitespace.
++/* ---------- 按钮 ----------
+miniapp/app.wxss:241: trailing whitespace.
++ * 每屏至多一个 lb-btn-primary，其余降为次级或文字按钮。 */
+miniapp/app.wxss:242: trailing whitespace.
++
+miniapp/app.wxss:243: trailing whitespace.
++.lb-btn {
+miniapp/app.wxss:244: trailing whitespace.
++  box-sizing: border-box;
+miniapp/app.wxss:245: trailing whitespace.
++  margin: var(--lb-s2) 0 0;
+miniapp/app.wxss:246: trailing whitespace.
++  padding: 0 var(--lb-s3);
+miniapp/app.wxss:247: trailing whitespace.
++  min-height: 84rpx;
+miniapp/app.wxss:248: trailing whitespace.
++  line-height: 84rpx;
+miniapp/app.wxss:249: trailing whitespace.
++  font-size: 30rpx;
+miniapp/app.wxss:250: trailing whitespace.
++  font-weight: 400;
+miniapp/app.wxss:251: trailing whitespace.
++  border-radius: var(--lb-r-md);
+miniapp/app.wxss:252: trailing whitespace.
++  background: var(--lb-surface);
+miniapp/app.wxss:253: trailing whitespace.
++  border: 1rpx solid var(--lb-line);
+miniapp/app.wxss:254: trailing whitespace.
++  color: var(--lb-ink);
+miniapp/app.wxss:255: trailing whitespace.
++}
+miniapp/app.wxss:256: trailing whitespace.
++
+miniapp/app.wxss:257: trailing whitespace.
++/* 微信原生按钮自带 1px ::after 边框，只对迁移按钮取消，无全局例外 */
+miniapp/app.wxss:258: trailing whitespace.
++.lb-btn::after {
+miniapp/app.wxss:259: trailing whitespace.
++  border: none;
+miniapp/app.wxss:260: trailing whitespace.
++}
+miniapp/app.wxss:261: trailing whitespace.
++
+miniapp/app.wxss:262: trailing whitespace.
++.lb-btn-primary {
+miniapp/app.wxss:263: trailing whitespace.
++  background: var(--lb-primary);
+miniapp/app.wxss:264: trailing whitespace.
++  border-color: var(--lb-primary);
+miniapp/app.wxss:265: trailing whitespace.
++  color: #fff;
+miniapp/app.wxss:266: trailing whitespace.
++}
+miniapp/app.wxss:267: trailing whitespace.
++
+miniapp/app.wxss:268: trailing whitespace.
++.lb-btn-ghost {
+miniapp/app.wxss:269: trailing whitespace.
++  background: transparent;
+miniapp/app.wxss:270: trailing whitespace.
++  border-color: transparent;
+miniapp/app.wxss:271: trailing whitespace.
++  color: var(--lb-primary);
+miniapp/app.wxss:272: trailing whitespace.
++}
+miniapp/app.wxss:273: trailing whitespace.
++
+miniapp/app.wxss:274: trailing whitespace.
++.lb-btn-danger {
+miniapp/app.wxss:275: trailing whitespace.
++  color: var(--lb-danger);
+miniapp/app.wxss:276: trailing whitespace.
++}
+miniapp/app.wxss:277: trailing whitespace.
++
+miniapp/app.wxss:278: trailing whitespace.
++.lb-btn-sm {
+miniapp/app.wxss:279: trailing whitespace.
++  min-height: 64rpx;
+miniapp/app.wxss:280: trailing whitespace.
++  line-height: 64rpx;
+miniapp/app.wxss:281: trailing whitespace.
++  font-size: 26rpx;
+miniapp/app.wxss:282: trailing whitespace.
++  padding: 0 var(--lb-s2);
+miniapp/app.wxss:283: trailing whitespace.
++}
+miniapp/app.wxss:284: trailing whitespace.
++
+miniapp/app.wxss:285: trailing whitespace.
++/* WXSS 官方明示「属性名选择器 [...] 不会生效」，
+miniapp/app.wxss:286: trailing whitespace.
++ * 因此禁用态不能写 .lb-btn[disabled]，只能由模板用同一个表达式切换类。 */
+miniapp/app.wxss:287: trailing whitespace.
++.lb-ui .lb-btn.lb-btn-off,
+miniapp/app.wxss:288: trailing whitespace.
++.lb-ui .lb-tab.lb-btn-off,
+miniapp/app.wxss:289: trailing whitespace.
++.lb-ui .lb-rowbtn.lb-btn-off {
+miniapp/app.wxss:290: trailing whitespace.
++  /* 显式覆盖原生禁用配色，避免白字与整体透明度叠加后无法辨认忙碌文案。 */
+miniapp/app.wxss:291: trailing whitespace.
++  color: var(--lb-ink);
+miniapp/app.wxss:292: trailing whitespace.
++  background: var(--lb-primary-soft);
+miniapp/app.wxss:293: trailing whitespace.
++  opacity: 1;
+miniapp/app.wxss:294: trailing whitespace.
++}
+miniapp/app.wxss:295: trailing whitespace.
++
+miniapp/app.wxss:296: trailing whitespace.
++.lb-ui .lb-btn.lb-btn-off {
+miniapp/app.wxss:297: trailing whitespace.
++  border-color: var(--lb-line);
+miniapp/app.wxss:298: trailing whitespace.
++}
+miniapp/app.wxss:299: trailing whitespace.
++
+miniapp/app.wxss:300: trailing whitespace.
++.lb-actions {
+miniapp/app.wxss:301: trailing whitespace.
++  display: flex;
+miniapp/app.wxss:302: trailing whitespace.
++  flex-wrap: wrap;
+miniapp/app.wxss:303: trailing whitespace.
++  gap: var(--lb-s2);
+miniapp/app.wxss:304: trailing whitespace.
++}
+miniapp/app.wxss:305: trailing whitespace.
++
+miniapp/app.wxss:306: trailing whitespace.
++.lb-actions .lb-btn {
+miniapp/app.wxss:307: trailing whitespace.
++  flex: 1 1 auto;
+miniapp/app.wxss:308: trailing whitespace.
++  margin-top: 0;
+miniapp/app.wxss:309: trailing whitespace.
++}
+miniapp/app.wxss:310: trailing whitespace.
++
+miniapp/app.wxss:311: trailing whitespace.
++/* ---------- 状态标签 ----------
+miniapp/app.wxss:312: trailing whitespace.
++ * 刻意只用「颜色 + 完整文字」而不用图标：
+miniapp/app.wxss:313: trailing whitespace.
++ * 本项目以不误导为底线，图标在医疗语境下有歧义风险，文字无歧义。
+miniapp/app.wxss:314: trailing whitespace.
++ * 颜色只作辅助，去掉颜色后文字仍然完整可读。 */
+miniapp/app.wxss:315: trailing whitespace.
++
+miniapp/app.wxss:316: trailing whitespace.
++.lb-tag {
+miniapp/app.wxss:317: trailing whitespace.
++  display: inline-block;
+miniapp/app.wxss:318: trailing whitespace.
++  font-size: 24rpx;
+miniapp/app.wxss:319: trailing whitespace.
++  line-height: 1.5;
+miniapp/app.wxss:320: trailing whitespace.
++  padding: 2rpx 14rpx;
+miniapp/app.wxss:321: trailing whitespace.
++  margin: 0 var(--lb-s1) var(--lb-s1) 0;
+miniapp/app.wxss:322: trailing whitespace.
++  border-radius: var(--lb-r-sm);
+miniapp/app.wxss:323: trailing whitespace.
++  background: var(--lb-primary-soft);
+miniapp/app.wxss:324: trailing whitespace.
++  color: var(--lb-primary);
+miniapp/app.wxss:325: trailing whitespace.
++}
+miniapp/app.wxss:326: trailing whitespace.
++
+miniapp/app.wxss:327: trailing whitespace.
++.lb-tag-danger {
+miniapp/app.wxss:328: trailing whitespace.
++  background: var(--lb-danger-soft);
+miniapp/app.wxss:329: trailing whitespace.
++  color: var(--lb-danger);
+miniapp/app.wxss:330: trailing whitespace.
++}
+miniapp/app.wxss:331: trailing whitespace.
++
+miniapp/app.wxss:332: trailing whitespace.
++.lb-tag-warn {
+miniapp/app.wxss:333: trailing whitespace.
++  background: var(--lb-warn-soft);
+miniapp/app.wxss:334: trailing whitespace.
++  color: var(--lb-warn);
+miniapp/app.wxss:335: trailing whitespace.
++}
+miniapp/app.wxss:336: trailing whitespace.
++
+miniapp/app.wxss:337: trailing whitespace.
++.lb-tag-neutral {
+miniapp/app.wxss:338: trailing whitespace.
++  background: #eef0ef;
+miniapp/app.wxss:339: trailing whitespace.
++  color: var(--lb-muted);
+miniapp/app.wxss:340: trailing whitespace.
++}
+miniapp/app.wxss:341: trailing whitespace.
++
+miniapp/app.wxss:342: trailing whitespace.
++/* ---------- Tab ---------- */
+miniapp/app.wxss:343: trailing whitespace.
++
+miniapp/app.wxss:344: trailing whitespace.
++.lb-tabs {
+miniapp/app.wxss:345: trailing whitespace.
++  display: flex;
+miniapp/app.wxss:346: trailing whitespace.
++  gap: var(--lb-s1);
+miniapp/app.wxss:347: trailing whitespace.
++  border-bottom: 1rpx solid var(--lb-line);
+miniapp/app.wxss:348: trailing whitespace.
++  margin-bottom: var(--lb-s3);
+miniapp/app.wxss:349: trailing whitespace.
++}
+miniapp/app.wxss:350: trailing whitespace.
++
+miniapp/app.wxss:351: trailing whitespace.
++.lb-tab {
+miniapp/app.wxss:352: trailing whitespace.
++  flex: 1;
+miniapp/app.wxss:353: trailing whitespace.
++  min-width: 0;
+miniapp/app.wxss:354: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:355: trailing whitespace.
++  padding: 0 var(--lb-s1);
+miniapp/app.wxss:356: trailing whitespace.
++  min-height: 80rpx;
+miniapp/app.wxss:357: trailing whitespace.
++  line-height: 80rpx;
+miniapp/app.wxss:358: trailing whitespace.
++  font-size: 28rpx;
+miniapp/app.wxss:359: trailing whitespace.
++  color: var(--lb-muted);
+miniapp/app.wxss:360: trailing whitespace.
++  background: transparent;
+miniapp/app.wxss:361: trailing whitespace.
++  border: none;
+miniapp/app.wxss:362: trailing whitespace.
++  border-bottom: 4rpx solid transparent;
+miniapp/app.wxss:363: trailing whitespace.
++  border-radius: 0;
+miniapp/app.wxss:364: trailing whitespace.
++}
+miniapp/app.wxss:365: trailing whitespace.
++
+miniapp/app.wxss:366: trailing whitespace.
++.lb-tab::after {
+miniapp/app.wxss:367: trailing whitespace.
++  border: none;
+miniapp/app.wxss:368: trailing whitespace.
++}
+miniapp/app.wxss:369: trailing whitespace.
++
+miniapp/app.wxss:370: trailing whitespace.
++.lb-tab-on {
+miniapp/app.wxss:371: trailing whitespace.
++  color: var(--lb-primary);
+miniapp/app.wxss:372: trailing whitespace.
++  font-weight: 600;
+miniapp/app.wxss:373: trailing whitespace.
++  border-bottom-color: var(--lb-primary);
+miniapp/app.wxss:374: trailing whitespace.
++}
+miniapp/app.wxss:375: trailing whitespace.
++
+miniapp/app.wxss:376: trailing whitespace.
++/* ---------- 工具栏 ---------- */
+miniapp/app.wxss:377: trailing whitespace.
++
+miniapp/app.wxss:378: trailing whitespace.
++.lb-toolbar {
+miniapp/app.wxss:379: trailing whitespace.
++  display: flex;
+miniapp/app.wxss:380: trailing whitespace.
++  align-items: center;
+miniapp/app.wxss:381: trailing whitespace.
++  gap: var(--lb-s2);
+miniapp/app.wxss:382: trailing whitespace.
++  margin-bottom: var(--lb-s3);
+miniapp/app.wxss:383: trailing whitespace.
++}
+miniapp/app.wxss:384: trailing whitespace.
++
+miniapp/app.wxss:385: trailing whitespace.
++.lb-toolbar-title {
+miniapp/app.wxss:386: trailing whitespace.
++  flex: 1;
+miniapp/app.wxss:387: trailing whitespace.
++  min-width: 0;
+miniapp/app.wxss:388: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:389: trailing whitespace.
++  font-size: 34rpx;
+miniapp/app.wxss:390: trailing whitespace.
++  font-weight: 600;
+miniapp/app.wxss:391: trailing whitespace.
++  overflow: hidden;
+miniapp/app.wxss:392: trailing whitespace.
++  text-overflow: ellipsis;
+miniapp/app.wxss:393: trailing whitespace.
++  white-space: nowrap;
+miniapp/app.wxss:394: trailing whitespace.
++}
+miniapp/app.wxss:395: trailing whitespace.
++
+miniapp/app.wxss:396: trailing whitespace.
++.lb-toolbar .lb-btn {
+miniapp/app.wxss:397: trailing whitespace.
++  flex: none;
+miniapp/app.wxss:398: trailing whitespace.
++  margin-top: 0;
+miniapp/app.wxss:399: trailing whitespace.
++}
+miniapp/app.wxss:400: trailing whitespace.
++
+miniapp/app.wxss:401: trailing whitespace.
++/* ---------- 表单 ---------- */
+miniapp/app.wxss:402: trailing whitespace.
++
+miniapp/app.wxss:403: trailing whitespace.
++.lb-field {
+miniapp/app.wxss:404: trailing whitespace.
++  display: block;
+miniapp/app.wxss:405: trailing whitespace.
++  margin: var(--lb-s3) 0;
+miniapp/app.wxss:406: trailing whitespace.
++}
+miniapp/app.wxss:407: trailing whitespace.
++
+miniapp/app.wxss:408: trailing whitespace.
++.lb-field-label {
+miniapp/app.wxss:409: trailing whitespace.
++  display: block;
+miniapp/app.wxss:410: trailing whitespace.
++  font-size: 26rpx;
+miniapp/app.wxss:411: trailing whitespace.
++  color: var(--lb-muted);
+miniapp/app.wxss:412: trailing whitespace.
++  margin: 0 0 var(--lb-s1);
+miniapp/app.wxss:413: trailing whitespace.
++}
+miniapp/app.wxss:414: trailing whitespace.
++
+miniapp/app.wxss:415: trailing whitespace.
++.lb-input,
+miniapp/app.wxss:416: trailing whitespace.
++.lb-picker {
+miniapp/app.wxss:417: trailing whitespace.
++  box-sizing: border-box;
+miniapp/app.wxss:418: trailing whitespace.
++  width: 100%;
+miniapp/app.wxss:419: trailing whitespace.
++  height: auto;
+miniapp/app.wxss:420: trailing whitespace.
++  min-height: 84rpx;
+miniapp/app.wxss:421: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:422: trailing whitespace.
++  line-height: 1.5;
+miniapp/app.wxss:423: trailing whitespace.
++  padding: var(--lb-s2) var(--lb-s3);
+miniapp/app.wxss:424: trailing whitespace.
++  font-size: 30rpx;
+miniapp/app.wxss:425: trailing whitespace.
++  color: var(--lb-ink);
+miniapp/app.wxss:426: trailing whitespace.
++  background: var(--lb-surface);
+miniapp/app.wxss:427: trailing whitespace.
++  border: 1rpx solid var(--lb-line);
+miniapp/app.wxss:428: trailing whitespace.
++  border-radius: var(--lb-r-sm);
+miniapp/app.wxss:429: trailing whitespace.
++}
+miniapp/app.wxss:430: trailing whitespace.
++
+miniapp/app.wxss:431: trailing whitespace.
++.lb-textarea {
+miniapp/app.wxss:432: trailing whitespace.
++  box-sizing: border-box;
+miniapp/app.wxss:433: trailing whitespace.
++  width: 100%;
+miniapp/app.wxss:434: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:435: trailing whitespace.
++  min-height: 140rpx;
+miniapp/app.wxss:436: trailing whitespace.
++  padding: var(--lb-s2) var(--lb-s3);
+miniapp/app.wxss:437: trailing whitespace.
++  font-size: 30rpx;
+miniapp/app.wxss:438: trailing whitespace.
++  color: var(--lb-ink);
+miniapp/app.wxss:439: trailing whitespace.
++  background: var(--lb-surface);
+miniapp/app.wxss:440: trailing whitespace.
++  border: 1rpx solid var(--lb-line);
+miniapp/app.wxss:441: trailing whitespace.
++  border-radius: var(--lb-r-sm);
+miniapp/app.wxss:442: trailing whitespace.
++}
+miniapp/app.wxss:443: trailing whitespace.
++
+miniapp/app.wxss:444: trailing whitespace.
++.lb-check {
+miniapp/app.wxss:445: trailing whitespace.
++  display: flex;
+miniapp/app.wxss:446: trailing whitespace.
++  align-items: flex-start;
+miniapp/app.wxss:447: trailing whitespace.
++  gap: var(--lb-s2);
+miniapp/app.wxss:448: trailing whitespace.
++  margin: var(--lb-s3) 0;
+miniapp/app.wxss:449: trailing whitespace.
++  font-size: 28rpx;
+miniapp/app.wxss:450: trailing whitespace.
++  line-height: 1.6;
+miniapp/app.wxss:451: trailing whitespace.
++}
+miniapp/app.wxss:452: trailing whitespace.
++
+miniapp/app.wxss:453: trailing whitespace.
++/* ---------- 提示条与状态 ---------- */
+miniapp/app.wxss:454: trailing whitespace.
++
+miniapp/app.wxss:455: trailing whitespace.
++.lb-notice {
+miniapp/app.wxss:456: trailing whitespace.
++  padding: var(--lb-s3);
+miniapp/app.wxss:457: trailing whitespace.
++  border-radius: var(--lb-r-md);
+miniapp/app.wxss:458: trailing whitespace.
++  background: var(--lb-primary-soft);
+miniapp/app.wxss:459: trailing whitespace.
++  color: var(--lb-ink);
+miniapp/app.wxss:460: trailing whitespace.
++  font-size: 28rpx;
+miniapp/app.wxss:461: trailing whitespace.
++  line-height: 1.6;
+miniapp/app.wxss:462: trailing whitespace.
++  margin: 0 0 var(--lb-s3);
+miniapp/app.wxss:463: trailing whitespace.
++  overflow-wrap: anywhere;
+miniapp/app.wxss:464: trailing whitespace.
++}
+miniapp/app.wxss:465: trailing whitespace.
++
+miniapp/app.wxss:466: trailing whitespace.
++.lb-notice-error {
+miniapp/app.wxss:467: trailing whitespace.
++  background: var(--lb-danger-soft);
+miniapp/app.wxss:468: trailing whitespace.
++  color: var(--lb-danger);
+miniapp/app.wxss:469: trailing whitespace.
++}
+miniapp/app.wxss:470: trailing whitespace.
++
+miniapp/app.wxss:471: trailing whitespace.
++.lb-notice-warn {
+miniapp/app.wxss:472: trailing whitespace.
++  background: var(--lb-warn-soft);
+miniapp/app.wxss:473: trailing whitespace.
++  color: var(--lb-warn);
+miniapp/app.wxss:474: trailing whitespace.
++}
+miniapp/app.wxss:475: trailing whitespace.
++
+miniapp/app.wxss:476: trailing whitespace.
++.lb-empty {
+miniapp/app.wxss:477: trailing whitespace.
++  padding: var(--lb-s5) var(--lb-s3);
+miniapp/app.wxss:478: trailing whitespace.
++  text-align: center;
+miniapp/app.wxss:479: trailing whitespace.
++  color: var(--lb-muted);
+miniapp/app.wxss:480: trailing whitespace.
++  font-size: 28rpx;
+miniapp/app.wxss:481: trailing whitespace.
++  line-height: 1.6;
+miniapp/app.wxss:482: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:483: trailing whitespace.
++}
+miniapp/app.wxss:484: trailing whitespace.
++
+miniapp/app.wxss:485: trailing whitespace.
++/* ---------- 数值 ---------- */
+miniapp/app.wxss:486: trailing whitespace.
++
+miniapp/app.wxss:487: trailing whitespace.
++.lb-value {
+miniapp/app.wxss:488: trailing whitespace.
++  display: block;
+miniapp/app.wxss:489: trailing whitespace.
++  margin: 0;
+miniapp/app.wxss:490: trailing whitespace.
++  font-size: 72rpx;
+miniapp/app.wxss:491: trailing whitespace.
++  font-weight: 700;
+miniapp/app.wxss:492: trailing whitespace.
++  line-height: 1.2;
+miniapp/app.wxss:493: trailing whitespace.
++  word-break: break-all;
+miniapp/app.wxss:494: trailing whitespace.
++}
+miniapp/app.wxss:495: trailing whitespace.
++
+miniapp/app.wxss:496: trailing whitespace.
++.lb-value-long {
+miniapp/app.wxss:497: trailing whitespace.
++  font-size: 44rpx;
+miniapp/app.wxss:498: trailing whitespace.
++}
+miniapp/app.wxss:499: trailing whitespace.
++
+miniapp/app.wxss:500: trailing whitespace.
++.lb-unit {
+miniapp/app.wxss:501: trailing whitespace.
++  display: inline-block;
+miniapp/app.wxss:502: trailing whitespace.
++  font-size: 28rpx;
+miniapp/app.wxss:503: trailing whitespace.
++  font-weight: 400;
+miniapp/app.wxss:504: trailing whitespace.
++  color: var(--lb-muted);
+miniapp/app.wxss:505: trailing whitespace.
++  margin: 0 0 0 var(--lb-s1);
+miniapp/app.wxss:506: trailing whitespace.
++}
+miniapp/app.wxss:507: trailing whitespace.
++
+miniapp/app.wxss:508: trailing whitespace.
++/* ---------- 窄屏 ---------- */
+miniapp/app.wxss:509: trailing whitespace.
++
+miniapp/app.wxss:510: trailing whitespace.
++@media (max-width: 340px) {
+miniapp/app.wxss:511: trailing whitespace.
++  .lb-actions .lb-btn {
+miniapp/app.wxss:512: trailing whitespace.
++    flex: 1 1 100%;
+miniapp/app.wxss:513: trailing whitespace.
++  }
+miniapp/app.wxss:514: trailing whitespace.
++
+miniapp/app.wxss:515: trailing whitespace.
++  .lb-toolbar {
+miniapp/app.wxss:516: trailing whitespace.
++    flex-wrap: wrap;
+miniapp/app.wxss:517: trailing whitespace.
++  }
+miniapp/app.wxss:518: trailing whitespace.
++}
