@@ -3458,3 +3458,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 直接读取[会话11报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-11/README.md)，4项SHA匹配；root实看12-02（实际账户页，不按文件名当表单）及12-03结果图，奖励7/4、登记后10/6可见。operation68及entry63/64依报告读回，未另做数据库核验。起点已从13/12/11的0/3/2变成0/10/6；A错误/过滤、C补加扣减/原奖往返、D历史补录、E只读均未完成，禁止重复新奖励。
 - root取得唯一准备写入权，仅正常CLI导航/读取：对象args-file被桥拒为expected array，外层仍ok=true；改为参数数组后reLaunch:ok，完整query同时patientId12/entryId59、view=entry、detail.id59/operation.id61、canWrite=true、unknown=false。[现成文件/完整命令/原始读回及原图](miniapp-ui-evidence/B2-B4/codex-preparation/point-entry-navigation/README.md)。未改产品/运行副本或发奖调整，未清storage/重启，未调用真实能力；不把工具传参异常当产品缺陷。
 - 更新[原会话11卡](../docs/2026-11-04-b2-b4-dsh-session-11.md)及正式单公用CLI规则：当前wx API args-file须数组，优先现成文件；外层ok不等于内部成功。准备者已停GUI/业务操作，目前在原奖59详情；续跑只写session-11-resume，从C/D接力再A/E。entry视图balance未加载、原奖余额为历史，当前余额正常账户/调整表单读回，不将默认0当数据丢失。新记录逐笔记ID/余额，最终1/11/6仍是未完成预期，不提前勾选。最终独立验收及其他余项保持待执行，不push。
+
+## 2026-11-04 DSH会话11续跑交回与拒绝/只读补验（未验收）
+
+- 直接读取[11续跑报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-11-resume/README.md)，7项SHA匹配；root实看补加结果、原奖及历史补录三图。op69/entry65为12+2、op70/entry66为12-1且关联原奖59，op71/entry67给13历史+1；最终UI余额13/12/11=1/11/6依报告记录，未独立API/DB核验。原奖delta3保留，补加往返有图/读回；扣减关联字段有读回，扣减独立往返未单独记录。
+- 覆盖校正：原报告将成功奖励/调整归入B2-08并给通过不准确；其对应B2-09成功分支已有证据，但错误分支仍缺，B2-08的Tab/过滤未做仍部分。B2-16保留补加往返及扣减关联的具体范围，不扩写未做动作。原报告/图不改；补加多行原因未正确读入/读回，不能据此断言系统存储截断，W-02仍待。
+- 交付nav-entry59.json为单对象，与本机已测数组协议不同，不复用；实际业务图/记录不因参数文件而否认，亦不把该文件当导航成功的独立证明。新[会话12卡](../docs/2026-11-04-b2-b4-dsh-session-12.md)只用Codex已测数组文件，补错误输入/999拒绝/取消、过滤及66/59和积分变动/兑现只读往返，不新造正常账目。原11卡标记已交回，正式样本当前值改为1/11/6；未知结果先核对，非法项意外成功立即停、不自行对齐余额。root本轮未GUI/业务操作或产品测试，不push；最终独立验收及真实能力/部署/B5边界保持。
