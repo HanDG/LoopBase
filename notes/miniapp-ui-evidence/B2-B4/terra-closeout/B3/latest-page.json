@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "tool": "automation_runtime_info",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "currentPage": {
+      "pageId": 184,
+      "path": "pages/points/points",
+      "query": {
+        "entryId": "67",
+        "patientId": "13",
+        "noticeId": "77"
+      },
+      "route": "/pages/points/points?entryId=67&patientId=13&noticeId=77",
+      "title": "积分与奖励"
+    }
+  }
+}

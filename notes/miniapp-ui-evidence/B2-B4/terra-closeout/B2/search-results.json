@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": [
+      {
+        "id": "14",
+        "identityId": "16",
+        "name": "B234资料登记人工客户",
+        "phone": "13800009749",
+        "note": "",
+        "createdAt": "2026-11-04 12:52:15.383993+08",
+        "createdBy": "1",
+        "createdRole": "OWNER",
+        "registeredPhone": "13800009749",
+        "contactDate": null,
+        "referralDate": null,
+        "contactVersion": "1",
+        "historical": false,
+        "referrerId": null,
+        "referrerName": null,
+        "referrerPhoneTail": null
+      }
+    ]
+  }
+}

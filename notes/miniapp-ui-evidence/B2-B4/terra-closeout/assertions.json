@@ -1,0 +1,22 @@
+{
+  "phone_search_id": "14",
+  "name_search_id": "14",
+  "empty_count": 0,
+  "clear_query": "",
+  "clear_count": 12,
+  "access13": {
+    "status": "ACTIVE",
+    "history": [],
+    "associated": false,
+    "statusText": "关系未停止，尚未关联本人入口"
+  },
+  "access10": {
+    "status": "ACTIVE",
+    "history": [],
+    "associated": true,
+    "statusText": "本人入口已关联"
+  },
+  "notice_before": "PENDING",
+  "notice_restored": "PENDING",
+  "scope": "1:1:OWNER"
+}

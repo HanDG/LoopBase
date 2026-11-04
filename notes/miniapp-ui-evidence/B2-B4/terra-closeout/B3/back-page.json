@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "tool": "automation_runtime_info",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "currentPage": {
+      "pageId": 183,
+      "path": "pages/notices/notices",
+      "query": {
+        "member": "0",
+        "id": "77"
+      },
+      "route": "/pages/notices/notices?member=0&id=77",
+      "title": "通知"
+    }
+  }
+}

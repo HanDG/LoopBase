@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "id": "67",
+      "operationId": "71",
+      "patientId": "13",
+      "kind": "ADD",
+      "level": null,
+      "delta": "1",
+      "balanceBefore": "0",
+      "balanceAfter": "1",
+      "originalRewardEntryId": null,
+      "operation": {
+        "id": "71",
+        "kind": "ADD",
+        "actorId": "1",
+        "actorRole": "OWNER",
+        "recordedAt": "2026-11-04 11:16:12.527442+08",
+        "source": {
+          "reason": "B2人工样本：核对后补录未兑现积分",
+          "patient": {
+            "id": "13",
+            "name": "B234人工客户姓名较长含Point用于展示换行",
+            "phoneTail": "9748",
+            "identityId": "15",
+            "referrerId": "12"
+          },
+          "actorPhoneTail": "8100",
+          "historicalOutstanding": true
+        }
+      },
+      "adjustments": [],
+      "kindLabel": "补加积分",
+      "recordedAt": "2026-11-04 11:16:12.527442+08",
+      "recordedRecipients": [],
+      "actorLabel": "老板 · 尾号 8100",
+      "rewardName": "推荐奖励"
+    }
+  }
+}

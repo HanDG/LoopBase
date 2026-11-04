@@ -1,0 +1,12 @@
+[
+  {
+    "role": "baseline",
+    "count": 80,
+    "mismatches": []
+  },
+  {
+    "role": "final",
+    "count": 80,
+    "mismatches": []
+  }
+]

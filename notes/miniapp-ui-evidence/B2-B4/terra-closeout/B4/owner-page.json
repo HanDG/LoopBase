@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "tool": "automation_runtime_info",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "currentPage": {
+      "pageId": 179,
+      "path": "pages/index/index",
+      "query": {
+        "loggedOut": "1"
+      },
+      "route": "/pages/index/index?loggedOut=1",
+      "title": "登录"
+    }
+  }
+}

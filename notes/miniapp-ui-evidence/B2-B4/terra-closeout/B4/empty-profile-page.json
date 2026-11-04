@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "tool": "automation_runtime_info",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "currentPage": {
+      "pageId": 178,
+      "path": "pages/profile/profile",
+      "query": {},
+      "route": "/pages/profile/profile",
+      "title": "我的"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "id": "77",
+      "noticeType": "ADD",
+      "recordedAt": "2026-11-04 11:16:12.527442",
+      "content": {
+        "delta": "1",
+        "title": "补加积分",
+        "balance": "1",
+        "signedDelta": "+1"
+      },
+      "latestTarget": {
+        "type": "ENTRY",
+        "id": "67",
+        "patientId": "13"
+      },
+      "state": "UNKNOWN",
+      "version": "1",
+      "needsContact": true,
+      "patientName": "B234人工客户姓名较长含Point用于展示换行",
+      "attempts": [],
+      "actions": [],
+      "simulated": false,
+      "displayTime": "2026-11-04 11:16",
+      "statusText": "待发送",
+      "canManage": true
+    }
+  }
+}

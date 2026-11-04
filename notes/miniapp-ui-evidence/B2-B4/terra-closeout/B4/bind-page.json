@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "tool": "automation_runtime_info",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "currentPage": {
+      "pageId": 177,
+      "path": "pages/tenants/tenants",
+      "query": {},
+      "route": "/pages/tenants/tenants",
+      "title": "选择商户"
+    }
+  }
+}

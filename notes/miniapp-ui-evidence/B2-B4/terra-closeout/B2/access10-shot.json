@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "tool": "simulator_screenshot",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "path": "D:\\Project\\LoopBase\\notes\\miniapp-ui-evidence\\B2-B4\\terra-closeout\\B2\\access10.jpg",
+    "imageWidth": 592,
+    "imageHeight": 1280
+  }
+}

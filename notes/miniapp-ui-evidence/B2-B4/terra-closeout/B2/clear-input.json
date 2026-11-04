@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "tool": "automation_element_action",
+  "clientName": "Codex",
+  "result": "MCP error -32602: Input validation error: Invalid arguments for tool automation_element_action: [\n  {\n    \"origin\": \"string\",\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"inclusive\": true,\n    \"path\": [\n      \"value\"\n    ],\n    \"message\": \"Too small: expected string to have >=1 characters\"\n  }\n]"
+}

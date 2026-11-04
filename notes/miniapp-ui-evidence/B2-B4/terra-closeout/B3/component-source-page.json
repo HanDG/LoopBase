@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "tool": "automation_runtime_info",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "currentPage": {
+      "pageId": 190,
+      "path": "pages/patients/patients",
+      "query": {
+        "id": "14"
+      },
+      "route": "/pages/patients/patients?id=14",
+      "title": "客户资料"
+    }
+  }
+}

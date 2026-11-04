@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "errorType": "MCP_TOOL_ERROR",
+  "message": "Expected property name or '}' in JSON at position 1 (line 1 column 2)",
+  "source": "mcp_business",
+  "detail": {
+    "rawResult": {
+      "success": false,
+      "error": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+    }
+  },
+  "reason": "mcp_business_fail",
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "suggestions": "查看该工具完整参数, wechatide -c Codex automation_page_action -h"
+}

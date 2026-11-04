@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "status": {
+          "state": "UNAVAILABLE",
+          "reason": "PRIVACY",
+          "message": "尚未启用真实数据整理，以下为已登记记录。",
+          "sourceHash": "44c1a94a85f76bd9f70dc093d9acd2ed9cfd5ca6b5863c07ddbca401a2313db1",
+          "sourceAsOf": "2026-11-04 14:15:41.00474+08",
+          "simulated": false,
+          "canGenerate": false
+        },
+        "busy": false,
+        "error": "",
+        "unknown": false,
+        "expanded": false,
+        "endpoint": "/api/clinic/briefing/interpretation",
+        "scope": "1:1:OWNER",
+        "revision": 1,
+        "autoStart": false
+      }
+    }
+  }
+}

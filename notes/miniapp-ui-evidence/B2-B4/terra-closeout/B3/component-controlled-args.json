@@ -1,0 +1,1 @@
+["#aiSummary",{"status":{"state":"READY","message":"受控画面示例","simulated":true,"generatedAt":"测试时间","result":{"summary":"这是受控的展示内容，仅用于检查原话与依据。","items":[],"evidenceQuotes":[{"sourceRef":"test","quote":"人工展示原话"}],"sources":[{"id":"test","label":"查看客户资料","url":"/pages/patients/patients?id=14"}]}},"busy":false,"error":"","unknown":false,"expanded":false}]

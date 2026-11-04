@@ -3488,3 +3488,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户询问Terra能否完成该操作后，委派同一 `/root/b234_dsh_preparation`（Codex/gpt-6.1-terra/high）作为唯一只读GUI/证据执行者；通过既有数组工具导航客户13，实际点history/overview并正常读取，无业务保存或重跑关系。[原始JSON、断言、原图和调用记录](miniapp-ui-evidence/B2-B4/codex-preparation/referral-history-readonly/README.md)共14项SHA匹配，已停GUI/DB/文件。
 - 原始history共4项，REFERRAL仅两条：记录15（13:09:49）before12→after11、记录16（13:10:56）before11→after12，actorId1/OWNER，两次原因对应原执行说明；推荐日期均2026-11-03。before/after均contactVersion2、contactDate2026-11-04及同一两行note。概览正常重读当前referrerId12、日期/版本/note一致，补足此前重复截图不能独立证明的历史字段范围，不声称补出了两次保存当时的视频证据。
 - 未查临时op68领取人、临时推荐人数或积分，不将历史补证扩成这些项目通过；B2/B3/B4整体及其余缺口仍待新非作者最终验收。root只做归档/结构化复核，未重复GUI或修改业务，未运行产品测试/dashboard，不启动真实能力/部署/B5，不push。
+
+## 2026-11-04 B2–B4 Codex 单人收尾检查点（未完成、未验收）
+
+- 从干净 `19dd8fe` 接手，未重读或修改客户13推荐历史。详见[收尾检查点与原始证据](miniapp-ui-evidence/B2-B4/terra-closeout/README.md)。
+- 实测B2姓名/号码搜索、空结果及原生清空后12条；本人访问自然读到13未关联、10已关联，两者历史为空。B4专用FAKE `entry-b234-unbound` 已绑定预留9745并进入商户空态，该号码与身份不再可作首次绑定样本；退出恢复甲OWNER。B4登录失败画面是受控注入，重试真实到租户ready。
+- B3通知77真实跳至积分entry67；通知UNKNOWN处理表单仅受控展示和取消、正常刷新恢复。组件READY示例受控、原生展开及来源到14、返回后自然UNAVAILABLE；不代表模型输出或真实通知处理。未改产品，真实微信、真实手机号、LLM、真机、上传、部署及B5均未执行。
+- 环境两副本各80项前后匹配；390 CSS，320及D/R等仍未齐。B2/B3/B4各自仍有明确缺口，尤其访问关闭/历史、自然通知处理、组件状态、窄屏对照及原有临时关系时期限制；不签整批PASS，后续仍需非作者独立验收。原始失败工具调用及重复图保留并标注，不将其计为通过。
