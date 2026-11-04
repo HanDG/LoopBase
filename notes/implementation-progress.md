@@ -3452,3 +3452,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 直接读取[会话10报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-10/README.md)，11项SHA匹配；root定向看牙医积分、简报统计和最终双false三图。积分可读/余额3/canWrite=false及简报FRONTDESK统计可读依报告和对应图，工具导航不计入口点击；最终设置页有双关闭及关闭→开放→关闭历史，version2依报告读回。未重复GUI/API/DB核验、未扩写牙医今日事项开启态或所有写入口逐一受测，B2/B3/B4最终放行仍待新非作者。
 - 标原会话10卡已交回，不重复权限切换。新[会话11卡](../docs/2026-11-04-b2-b4-dsh-session-11.md)限定人工链13→12→11，先查当前余额/奖励记录，再正常UI新增7/4奖励、12关联原奖59补加2/扣减1、13历史补录1，错误/取消/来源往返逐项留证；从0/3/2开始的预期最终1/11/6仅是未来预期，不是已产生事实。新operation/entry按实测记录，接力不重复写；关系纠正留奖励之后，客户10仅可选B2-15正确路径只读。
 - 源码核对point-number的有符号64位上限9223372036854775807，新卡上限错误用9223372036854775808；points保存为bindtap且无模态，不把staff/profile的form工具限制推广到全部按钮。不改产品/种子/配置、不增加测试代码；准备阶段没有发奖/调整或新测试，归档后交DSH，不push。真实能力/部署/B5及后续资料、组件、未绑定、W/D/R和最终验收边界保持。
+
+## 2026-11-04 DSH会话11奖励交回与原奖导航实测（待续跑）
+
+- 直接读取[会话11报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-11/README.md)，4项SHA匹配；root实看12-02（实际账户页，不按文件名当表单）及12-03结果图，奖励7/4、登记后10/6可见。operation68及entry63/64依报告读回，未另做数据库核验。起点已从13/12/11的0/3/2变成0/10/6；A错误/过滤、C补加扣减/原奖往返、D历史补录、E只读均未完成，禁止重复新奖励。
+- root取得唯一准备写入权，仅正常CLI导航/读取：对象args-file被桥拒为expected array，外层仍ok=true；改为参数数组后reLaunch:ok，完整query同时patientId12/entryId59、view=entry、detail.id59/operation.id61、canWrite=true、unknown=false。[现成文件/完整命令/原始读回及原图](miniapp-ui-evidence/B2-B4/codex-preparation/point-entry-navigation/README.md)。未改产品/运行副本或发奖调整，未清storage/重启，未调用真实能力；不把工具传参异常当产品缺陷。
+- 更新[原会话11卡](../docs/2026-11-04-b2-b4-dsh-session-11.md)及正式单公用CLI规则：当前wx API args-file须数组，优先现成文件；外层ok不等于内部成功。准备者已停GUI/业务操作，目前在原奖59详情；续跑只写session-11-resume，从C/D接力再A/E。entry视图balance未加载、原奖余额为历史，当前余额正常账户/调整表单读回，不将默认0当数据丢失。新记录逐笔记ID/余额，最终1/11/6仍是未完成预期，不提前勾选。最终独立验收及其他余项保持待执行，不push。

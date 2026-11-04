@@ -1,0 +1,18 @@
+{
+  "currentPage": {
+    "pageId": 150,
+    "path": "pages/points/points",
+    "query": {
+      "patientId": "12",
+      "entryId": "59"
+    },
+    "route": "/pages/points/points?patientId=12&entryId=59",
+    "title": "积分与奖励"
+  },
+  "view": "entry",
+  "patient.id": "12",
+  "unknown": false,
+  "detail.operation.id": "61",
+  "canWrite": true,
+  "detail.id": "59"
+}

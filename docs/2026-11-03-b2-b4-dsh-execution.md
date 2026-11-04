@@ -5,7 +5,7 @@
 ## 现场和职责
 
 - 唯一写入者：DSH 接手后只写本次 `notes/miniapp-ui-evidence/B2-B4/dsh-evidence/` 证据与报告；不改产品、既有证据、计划或 Git。发现疑似缺陷记录步骤、期望/实际、原图及是否可复现，交回修复；不扩大范围。结束明确停止 GUI、DB 和文件写入后交回。
-- Windows 微信开发者工具现有 CLI：`C:/Program Files (x86)/Tencent/微信web开发者工具/wechatide.cmd -c Codex`；`-h` 查子命令，工具帮助见[既有记录](../notes/miniapp-ui-evidence/T-POINT-B1/dsh-tooling-completion/wechatide-tools-help.txt)。导航带 `&` 的 URL 用 wx API JSON args-file；属性选择器如 `button[data-id='4']`；记录工具导航与实际点击。不可调用业务 handler 或原生模态回调冒充点击。原生确认工具无法点击时留编号并请用户亲点，先继续无依赖场景。
+- Windows 微信开发者工具现有 CLI：`C:/Program Files (x86)/Tencent/微信web开发者工具/wechatide.cmd -c Codex`；`-h` 查子命令，工具帮助见[既有记录](../notes/miniapp-ui-evidence/T-POINT-B1/dsh-tooling-completion/wechatide-tools-help.txt)。导航带 `&` 的 URL 用 wx API JSON args-file，**当前桥必须是参数数组`[{"url":"..."}]`**，不是单对象；优先复制[已实测命令和文件](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/point-entry-navigation/README.md)，旧卡对象样例仅为未执行历史计划，不复用。核result.success及页面字段，不能仅看外层ok。属性选择器如 `button[data-id='4']`；记录工具导航与实际点击。不可调用业务 handler 或原生模态回调冒充点击。原生确认工具无法点击时留编号并请用户亲点，先继续无依赖场景。
 - 从 [manifest](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/manifest.json) 打开各自完整路径的 baseline 和 final 工程；不是旧 B1 副本。两工程独立 storage 名。JAR 在隔离 WSL 的 18981，运行时 IP `172.19.154.252`、重载后 PID `51997`；开始时只读确认进程、地址与安全设置仍成立，漂移则停受影响部分交回，不改别的服务。副本非覆盖文件已按 WSL Git blob 原字节校验各78/78；配置只准 `miniapp/config.js` 和 `project.config.json` 本地覆盖，工作前后与 manifest 的 sourceSha256/runtimeSha256 逐文件核对并记录 IDE 改动，不覆盖原 manifest。
 - 320 和 390 **CSS 视口**同角色同数据对照；记录 systemInfo、基础库、缩放、截图像素。若工具不能切视口，记录能力与实际值，交用户完成，不反复重试。所有 10 页及组件均留至少一张可辨原图；保留操作日志、SHA、时间与编号。
 - 真实微信、真实手机号授权、真实 LLM、真机、上传、部署、B5 和 D-G0-17 不开展。样本均为本地人工数据，正常 API 准备不是 UI 证明。
@@ -35,6 +35,8 @@ session-08-resume已交回：合法/重复邀请、非老板拒绝、撤甲/恢�
 session-09已交回：换回9742、最终角色/待加入列表及员工管理真实入口有证据；744中间态仅现场成功反馈、无单独读回，保留给最终复核裁定，不反复重跑。下一轮按[会话10卡](2026-11-04-b2-b4-dsh-session-10.md)完成两个牙医查看设置的开启、只读与恢复false，不变动员工角色或手机号。
 
 session-10已交回：两项false→true→false、牙医积分及简报统计开启态有证据，最终OWNER设置双false、version2；未扩写牙医所有简报分区已验。下一轮按[会话11积分卡](2026-11-04-b2-b4-dsh-session-11.md)在13→12→11做独立奖励/调整，先查当前余额/记录，客户10仅可选只读往返，不重复兑换链。
+
+session-11已交回：新奖励operation68、entry63/64已完成，13/12/11交回余额0/10/6，不重复B段。C/D/A余项未做；Codex已用预制JSON参数数组正常进入12/59原奖详情并只读校验。按更新后的会话11卡写session-11-resume继续，禁止重复奖励，不改关系或其他样本。
 
 ## 样本与安全恢复
 
