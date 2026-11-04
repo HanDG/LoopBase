@@ -20,6 +20,8 @@
 
 2026-11-04 session-02/03已交回：兑换与计划结果及证据边界见[会话04准备记录](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/session-04/README.md)；下一轮优先按[会话04执行卡](2026-11-04-b2-b4-dsh-session-04.md)处理通知、简报、组件与牙医权限只读，员工管理另安排。
 
+session-04已交回：正常signed-out页切牙医成功，两项关闭态分别有图；通知仅默认CONTACT空态。见[复核及边界](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/session-05/README.md)。下一轮按[会话05卡](2026-11-04-b2-b4-dsh-session-05.md)仅补通知详情与简报分区，不改权限、不重复历史业务写入。
+
 ## 样本与安全恢复
 
 详情见[准备记录](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/README.md)。老板 `entry-owner`；牙医 `entry-dentist` 仅用作只读权限对照，不撤权/换号。原 patient4 的历史申请1已结束（兑现20、取消40），后加5，现余额85、无活动申请；`entry-member-a` 是 patient1，余额 `123456789012345678`。两者不得混同或改写历史。

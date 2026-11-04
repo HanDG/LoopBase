@@ -3402,3 +3402,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 唯一准备者`/root/b234_dsh_preparation`（Codex/gpt-6.1-terra/high）在既有WSL隔离FAKE正常会话后21个GET核验：patient10=85、申请2 ENDED/CANCELLED、兑现2现15；patient13计划3当前步骤8、预约4 BOOKED；原样本、13→12→11及余额0/3/2、员工甲乙role14/15不变，两项牙医查看权限false。[读回及静态切身份依据](miniapp-ui-evidence/B2-B4/codex-preparation/session-04/README.md)。没有业务写入、重启或全量重测。Terra完成文件后触及用量限制退出，root接作文档负责人复核并归档，不重复其读回。
 - [会话04执行卡](../docs/2026-11-04-b2-b4-dsh-session-04.md)优先通知、简报、组件及牙医只读。静态核实正常退出到`index?loggedOut=1`后应直接选择模拟身份；无参数index会自动续登，尚未GUI复现session03的唯一原因。不实际清storage；仅授权下一DSH在正常退出无法使用且无未知提交时，清final工程两个明确登录键，禁止全局清理。权限如正常UI暂开须恢复原值false。
 - root未启动DSH或改产品；归档后停止写入，下一轮由用户向新DSH会话发送卡片。B4管理另安排，全部覆盖后再由新非作者统一验收并分别给B2/B3/B4结论；真实微信、手机号、LLM、真机、上传、部署和B5继续暂停，不push。
+
+## 2026-11-04 DSH会话04交回及通知/简报补验卡（未验收）
+
+- 直接读取工作区[会话04原报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-04/README.md)，12项SHA匹配，定向查看六图。正常退出到loggedOut=1后选择牙医已有实际现场记录，不再需要清storage；当前身份FRONTDESK。B3-07只有入口和CONTACT空态，S4-09支持积分拒绝，另S4-10支持简报拒绝画面，不能以一处拒绝代替两项权限。原报告/图保持，未将局部画面计为全部覆盖。
+- [复核记录](miniapp-ui-evidence/B2-B4/codex-preparation/session-05/README.md)明确本次未重复API/数据库和全量来源检查；样本未变依DSH无业务写入声明，上一读回仍是历史快照。没有新增产品测试或根因修复，未改变两项权限。
+- [会话05执行卡](../docs/2026-11-04-b2-b4-dsh-session-05.md)缩小为老板通知全部筛选/详情/返回和简报分区/统计/来源，只读不提交；给精确选择器及失败重试上限，正常退出切回老板，不重新做已完成的核心链。权限开启恢复、组件、B4管理及其他余项留后续，最终新非作者统一验收仍待执行。归档后交用户向新DSH会话发送；不push，真实能力/部署/B5仍暂停。
