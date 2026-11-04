@@ -3420,3 +3420,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 直接读取工作区[会话06报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-06/README.md)，6项SHA均匹配；实际是README、4图、systemInfo六个目标（另有SHA清单），用户摘要中的3图不作目录事实。root实看今日变更空态、间接推荐人11来源及通知72边界三图。systemInfo原始CLI输出证实390 CSS宽、基础库3.17.5，不补称320或真机验证。
 - 来源及返回有DSH操作读回，间接来源页有图；统计刷新和通知加载更多原图未生成，只有报告读回。通知用正则计嵌套id的数量无效，首尾仍在也不能证明全前缀保持/无重复；exact length、完整顶层ID断言及统计directCount/indirectCount仍待补。canManage=false的PENDING自然边界不代替B3-09处理表单验收。原报告/图/哈希不改，B2/B3/B4整体保持未验收。
 - [会话07卡](../docs/2026-11-04-b2-b4-dsh-session-07.md)固定CLI带-c Codex，要求保存getData原始封装及结构化数组，不正则数ID；先补两处图/字段，再推进老板员工列表、专用员工甲乙FRONTDESK、非老板拒绝、账号页并恢复OWNER，只读不邀请/撤权/换号或改权限。准备没有新API/DB/GUI实操、产品改动或产品测试，待用户向新DSH会话派发。全部覆盖后新非作者统一验收不变，真实能力/部署/B5仍暂停，不push。
+
+## 2026-11-04 DSH会话07交回与员工管理接力（未验收）
+
+- 直接读取[会话07报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-07/README.md)，14项SHA匹配（README+9图+2原始JSON+2派生ID文本）。root在WSL独立解析before/after的result.data并比对两份ID文本：50→72、追加22、完整前缀保持、顶层ID唯一均成立。原始文件仅含items数组，不独立证明报告中nextCursor={}的真实类型；不把{}当null，也不据此认定产品异常。
+- root定向看统计刷新/覆盖、专用员工双租户和phoneTail9742三图；统计四行全部计数来源于DSH报告，未提供单独原始统计JSON，不声称root重新核验每一数值。甲乙FRONTDESK及恢复OWNER依DSH读回和对应图记录，B4-04已有局部证据，B4-10账号展示部分；B2/B3/B4最终PASS仍待新非作者统一验收。
+- 源码确认员工管理按钮没有aria-label，上轮button[aria-label='员工管理']不匹配，不是产品导航缺陷证据；workbench无staff/pendingInvitations/me.phone字段，读到{}不能视为空列表。新[会话08卡](../docs/2026-11-04-b2-b4-dsh-session-08.md)要求只读确认实际按钮文本/唯一匹配，路由到staff才读真实字段；工具导航只作页面验证，不冒称入口已验。
+- 下一轮按原正式执行单使用预留743邀请及专用员工742，仅动甲角色并正常邀请/重新登录恢复，乙保持；同时补非老板staff拒绝。写操作前后留目标、实际用户原生确认及状态；时间不足不启动撤权链。换号、权限/组件及其他余项另安排。root本轮未GUI/业务写入、未调用真实能力或部署、未重跑产品测试；归档后交新DSH，不push。

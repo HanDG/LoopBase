@@ -1,0 +1,1812 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": [
+      {
+        "id": "72",
+        "noticeType": "REDEEM_CORRECT",
+        "recordedAt": "2026-11-03 20:07:07.612395",
+        "content": {
+          "delta": "5",
+          "title": "兑现数量更正",
+          "balance": "85",
+          "pending": "0",
+          "redeemed": "15",
+          "requestId": "2",
+          "requested": "60",
+          "actualPoints": "15",
+          "requestState": "ENDED",
+          "preferredMethod": "WECHAT",
+          "signedDelta": "+5"
+        },
+        "latestTarget": {
+          "type": "REDEMPTION",
+          "id": "2",
+          "patientId": "10"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "B234兑换人工样本",
+        "displayTime": "2026-11-03 20:07",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "71",
+        "noticeType": "CANCEL",
+        "recordedAt": "2026-11-03 20:01:36.660621",
+        "content": {
+          "title": "兑换申请已取消未兑现部分",
+          "balance": "80",
+          "pending": "0",
+          "redeemed": "20",
+          "requestId": "2",
+          "requested": "60",
+          "requestState": "ENDED",
+          "preferredMethod": "WECHAT",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "REQUEST",
+          "id": "2",
+          "patientId": "10"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "B234兑换人工样本",
+        "displayTime": "2026-11-03 20:01",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "70",
+        "noticeType": "REDEEM",
+        "recordedAt": "2026-11-03 19:57:45.466022",
+        "content": {
+          "delta": "-20",
+          "title": "已登记实际兑现",
+          "balance": "80",
+          "pending": "40",
+          "redeemed": "20",
+          "requestId": "2",
+          "requested": "60",
+          "actualPoints": "20",
+          "insufficient": false,
+          "requestState": "OPEN",
+          "activePending": "40",
+          "activeRequestId": "2",
+          "preferredMethod": "WECHAT",
+          "signedDelta": "-20"
+        },
+        "latestTarget": {
+          "type": "REDEMPTION",
+          "id": "2",
+          "patientId": "10"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "B234兑换人工样本",
+        "displayTime": "2026-11-03 19:57",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "69",
+        "noticeType": "REQUEST",
+        "recordedAt": "2026-11-03 19:52:47.638453",
+        "content": {
+          "title": "收到兑换申请",
+          "balance": "100",
+          "pending": "60",
+          "redeemed": "0",
+          "requestId": "2",
+          "requested": "60",
+          "requestState": "OPEN",
+          "preferredMethod": "WECHAT",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "REQUEST",
+          "id": "2",
+          "patientId": "10"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "B234兑换人工样本",
+        "displayTime": "2026-11-03 19:52",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "68",
+        "noticeType": "APPOINTMENT_BOOK",
+        "recordedAt": "2026-11-03 19:50:38.050212",
+        "content": {
+          "date": "2026-11-09",
+          "time": "10:00",
+          "title": "预约成功",
+          "timeZone": "Asia/Shanghai",
+          "appointmentId": "4",
+          "durationMinutes": "30",
+          "appointmentState": "BOOKED",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "APPOINTMENT",
+          "id": "4",
+          "patientId": "13"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "B234人工客户姓名较长含Point用于展示换行",
+        "displayTime": "2026-11-03 19:50",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "67",
+        "noticeType": "REWARD",
+        "recordedAt": "2026-11-03 19:05:33.539758",
+        "content": {
+          "delta": "2",
+          "title": "推荐带来的额外奖励",
+          "balance": "2",
+          "signedDelta": "+2"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "60",
+          "patientId": "11"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "B234人工间接推荐人",
+        "displayTime": "2026-11-03 19:05",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "66",
+        "noticeType": "REWARD",
+        "recordedAt": "2026-11-03 19:05:33.539758",
+        "content": {
+          "delta": "3",
+          "title": "推荐奖励",
+          "balance": "3",
+          "signedDelta": "+3"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "59",
+          "patientId": "12"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "B234人工直接推荐人",
+        "displayTime": "2026-11-03 19:05",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "65",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 18:58:15.684281",
+        "content": {
+          "delta": "100",
+          "title": "补加积分",
+          "balance": "100",
+          "signedDelta": "+100"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "58",
+          "patientId": "10"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "B234兑换人工样本",
+        "displayTime": "2026-11-03 18:58",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "64",
+        "noticeType": "REWARD",
+        "recordedAt": "2026-11-03 13:48:04.761538",
+        "content": {
+          "delta": "5",
+          "title": "推荐带来的额外奖励",
+          "balance": "85",
+          "signedDelta": "+5"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "57",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 13:48",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "63",
+        "noticeType": "REWARD",
+        "recordedAt": "2026-11-03 13:48:04.761538",
+        "content": {
+          "delta": "1",
+          "title": "推荐奖励",
+          "balance": "1",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "56",
+          "patientId": "5"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工联合推荐来源",
+        "displayTime": "2026-11-03 13:48",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "62",
+        "noticeType": "CANCEL",
+        "recordedAt": "2026-11-03 13:06:34.074875",
+        "content": {
+          "title": "兑换申请已取消未兑现部分",
+          "balance": "80",
+          "pending": "0",
+          "redeemed": "20",
+          "requestId": "1",
+          "requested": "60",
+          "requestState": "ENDED",
+          "preferredMethod": "WECHAT",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "REQUEST",
+          "id": "1",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 13:06",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "61",
+        "noticeType": "REDEEM",
+        "recordedAt": "2026-11-03 12:56:38.410499",
+        "content": {
+          "delta": "-20",
+          "title": "已登记实际兑现",
+          "balance": "80",
+          "pending": "40",
+          "redeemed": "20",
+          "requestId": "1",
+          "requested": "60",
+          "actualPoints": "20",
+          "insufficient": false,
+          "requestState": "OPEN",
+          "activePending": "40",
+          "activeRequestId": "1",
+          "preferredMethod": "WECHAT",
+          "signedDelta": "-20"
+        },
+        "latestTarget": {
+          "type": "REDEMPTION",
+          "id": "1",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:56",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "60",
+        "noticeType": "REQUEST",
+        "recordedAt": "2026-11-03 12:37:05.908259",
+        "content": {
+          "title": "收到兑换申请",
+          "balance": "100",
+          "pending": "60",
+          "redeemed": "0",
+          "requestId": "1",
+          "requested": "60",
+          "requestState": "OPEN",
+          "preferredMethod": "WECHAT",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "REQUEST",
+          "id": "1",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "59",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.804644",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "54",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "58",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.774418",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "53",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "57",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.737884",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "52",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "56",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.703348",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "51",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "55",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.663324",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "50",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "54",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.61624",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "49",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "53",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.575352",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "48",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "52",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.540699",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "47",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "51",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.50857",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "46",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "50",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.478789",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "45",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "49",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.442878",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "44",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "48",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.405963",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "43",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "47",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.365346",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "42",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "46",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.326265",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "41",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "45",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.29259",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "40",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "44",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.252652",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "39",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "43",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.216136",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "38",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "42",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.168705",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "37",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "41",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:05.108258",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "36",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "40",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:05.04089",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "35",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "39",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.96522",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "34",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "38",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.919159",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "33",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "37",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.88323",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "32",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "36",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.856488",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "31",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "35",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.828181",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "30",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "34",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.804061",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "29",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "33",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.779779",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "28",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "32",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.756722",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "27",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "31",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.732766",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "26",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "30",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.707778",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "25",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "29",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.68558",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "24",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "28",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.659805",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "23",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "27",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.633173",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "22",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "26",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.609342",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "21",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "25",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.585798",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "20",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "24",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.559661",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "19",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "23",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.516611",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "18",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "22",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.490632",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "17",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "21",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.463109",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "16",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "20",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.435595",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "15",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "19",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.387579",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "14",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "18",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.342742",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "13",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "17",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.30832",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "12",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "16",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.272465",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "11",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "15",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.236734",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "10",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "14",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.196494",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "9",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "13",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.16389",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "8",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "12",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.125898",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "7",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "11",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.089909",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "6",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "10",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:04.050741",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "5",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "9",
+        "noticeType": "DEDUCT",
+        "recordedAt": "2026-11-03 12:37:04.011975",
+        "content": {
+          "delta": "-1",
+          "title": "扣减积分",
+          "balance": "100",
+          "signedDelta": "-1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "4",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "8",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-03 12:37:03.967115",
+        "content": {
+          "delta": "1",
+          "title": "补加积分",
+          "balance": "101",
+          "signedDelta": "+1"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "3",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "7",
+        "noticeType": "REWARD",
+        "recordedAt": "2026-11-03 12:37:03.907459",
+        "content": {
+          "delta": "100",
+          "title": "推荐奖励",
+          "balance": "100",
+          "signedDelta": "+100"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "2",
+          "patientId": "4"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工Point联合客户",
+        "displayTime": "2026-11-03 12:37",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "6",
+        "noticeType": "APPOINTMENT_BOOK",
+        "recordedAt": "2026-11-02 18:33:04.824068",
+        "content": {
+          "date": "2026-11-09",
+          "time": "09:00",
+          "title": "预约成功",
+          "timeZone": "Asia/Shanghai",
+          "appointmentId": "3",
+          "durationMinutes": "30",
+          "appointmentState": "BOOKED",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "APPOINTMENT",
+          "id": "3",
+          "patientId": "1"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工客户甲",
+        "displayTime": "2026-11-02 18:33",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "5",
+        "noticeType": "APPOINTMENT_BOOK",
+        "recordedAt": "2026-11-02 13:28:56.760502",
+        "content": {
+          "date": "2026-11-02",
+          "time": "16:00",
+          "title": "预约成功",
+          "timeZone": "Asia/Shanghai",
+          "appointmentId": "2",
+          "durationMinutes": "2147483647",
+          "appointmentState": "BOOKED",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "APPOINTMENT",
+          "id": "2",
+          "patientId": "3"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工测试长姓名甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥",
+        "displayTime": "2026-11-02 13:28",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "4",
+        "noticeType": "ADD",
+        "recordedAt": "2026-11-02 13:28:56.712584",
+        "content": {
+          "delta": "123456789012345678",
+          "title": "补加积分",
+          "balance": "123456789012345678",
+          "signedDelta": "+123456789012345678"
+        },
+        "latestTarget": {
+          "type": "ENTRY",
+          "id": "1",
+          "patientId": "1"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工客户甲",
+        "displayTime": "2026-11-02 13:28",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "3",
+        "noticeType": "APPOINTMENT_CANCEL",
+        "recordedAt": "2026-11-02 13:21:41.231332",
+        "content": {
+          "date": "2026-11-02",
+          "time": "15:00",
+          "title": "预约已取消",
+          "timeZone": "Asia/Shanghai",
+          "appointmentId": "1",
+          "durationMinutes": "30",
+          "appointmentState": "CANCELLED",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "APPOINTMENT",
+          "id": "1",
+          "patientId": "1"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工客户甲",
+        "displayTime": "2026-11-02 13:21",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "2",
+        "noticeType": "APPOINTMENT_RESCHEDULE",
+        "recordedAt": "2026-11-02 13:18:20.971499",
+        "content": {
+          "date": "2026-11-02",
+          "time": "15:00",
+          "title": "预约时间已更改",
+          "timeZone": "Asia/Shanghai",
+          "previousDate": "2026-11-02",
+          "previousTime": "14:00",
+          "appointmentId": "1",
+          "durationMinutes": "30",
+          "appointmentState": "BOOKED",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "APPOINTMENT",
+          "id": "1",
+          "patientId": "1"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工客户甲",
+        "displayTime": "2026-11-02 13:18",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      },
+      {
+        "id": "1",
+        "noticeType": "APPOINTMENT_BOOK",
+        "recordedAt": "2026-11-02 13:17:14.984878",
+        "content": {
+          "date": "2026-11-02",
+          "time": "14:00",
+          "title": "预约成功",
+          "timeZone": "Asia/Shanghai",
+          "appointmentId": "1",
+          "durationMinutes": "30",
+          "appointmentState": "BOOKED",
+          "signedDelta": ""
+        },
+        "latestTarget": {
+          "type": "APPOINTMENT",
+          "id": "1",
+          "patientId": "1"
+        },
+        "state": "PENDING",
+        "version": "1",
+        "needsContact": false,
+        "patientName": "人工客户甲",
+        "displayTime": "2026-11-02 13:17",
+        "statusText": "待发送",
+        "canManage": false,
+        "attempts": []
+      }
+    ]
+  }
+}
+
