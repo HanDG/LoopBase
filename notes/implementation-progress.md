@@ -3476,3 +3476,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 直接读取[会话13报告及后附偏差](miniapp-ui-evidence/B2-B4/dsh-evidence/session-13/README.md)，10项SHA匹配；实际写入为patient14/749基本资料（备注空）及13一次同值联系保存版本1→2，前段“唯一写入”已被后附偏差替代。root决定全部保留、不回滚版本；备注选填不补写，不把工具未填入备注当产品丢失。原报告提到15-06但无该图，不补称已提供；A完成与搜索/部分Tab未测均按实际记录，不签全批通过。
 - 原测试误找日期picker且未写入非法值，不能据同值保存判系统接受非法日期。root取得唯一GUI/文档权，用真实`input[aria-label='下次联系日期']`输入“非日期”，保存前校验view=form/mode=contact/expectedContactVersion2/unknown=false，确认实际form值后正常tap保存一次。提示“请填写有效日期（年-月-日）”、unknown=false/busy=false；取消后正常loadDetail重读，id/date/note/contactVersion与before完全一致、仍2。[原始守卫/拒绝/正常重读及原图](miniapp-ui-evidence/B2-B4/codex-preparation/contact-date-diagnostic/README.md)。这是root定向实操，不写成DSH亲测或独立最终验收；无新增成功版本、无产品修复/私有env/API直写/回滚。
 - 更新[原会话13卡](../docs/2026-11-04-b2-b4-dsh-session-13.md)：当前甲OWNER13详情，续跑只D临时关系12→11→12，原生picker核真实ID，临时态只读原奖/余额后优先恢复；contactVersion2/note/date和积分保持，客户14备注空保留。临时统计没采不称人数变化已验，剩余搜索/访问态及其他余项继续保留。root已停GUI/业务操作，归档后新DSH只写session-13-resume，不push；最终独立验收与真实能力/部署/B5仍待。
+
+
+## 2026-11-04 DSH会话13续跑与有界进度确认（未验收）
+
+- 用户要求仅确认进度；唯一文档执行者 `/root/b234_dsh_preparation`（Codex/gpt-6.1-terra/high）读取[续跑原报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-13-resume/README.md)，6项SHA匹配并实看4图。DSH报告用户实际选择及保存13推荐关系12→11→12、日期不变、contactVersion2及余额1/11/6；03/04两图同字节，均未显示推荐人，不能独立证明两次关系状态；无原始独立读回文件，本轮未调用GUI/API/DB。
+- 临时态原奖op68未重读，推荐人数变化未测，不能扩写为全部通过。新[进度确认](miniapp-ui-evidence/B2-B4/codex-preparation/session-13-progress-confirmation.md)按B2/B3/B4及横切列实际证据边界和剩余项；建议下一项只读13登记经过及两笔REFERRAL前后值/最终关系作为最小补证，不重新执行或写入关系。原报告、历史SHA及产品未改，不签整体PASS、不重跑测试或dashboard；最终新非作者验收、真实能力、部署及B5仍待。

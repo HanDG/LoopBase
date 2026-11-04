@@ -44,6 +44,8 @@ session-12已交回：错误/超余额拒绝、REWARD/ADJUSTMENT过滤、66→59
 
 session-13已交回：patient14/749建档、备注空可保留；13同值联系保存contactVersion1→2保留、不回滚。原非法日期尚未输入；Codex用正确input确认“非日期”后实际保存被拒、正常取消/重读仍版本2，见[守卫/结果](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/contact-date-diagnostic/README.md)。续跑仅D关系12→11→12，写session-13-resume，不再登记/补备注或保存联系；搜索及其他部分未覆盖不补称通过。
 
+session-13-resume已报告D完成并停写；Terra/high核6项SHA和4图，03/04同图且无推荐人区域，关系/日期/版本/余额按DSH报告读回保留，未扩为独立状态证明。见[三批实际进度及剩余清单](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/session-13-progress-confirmation.md)。旧13卡停止派发，下一最小建议只读登记经过/两笔REFERRAL前后值及最终关系，不再执行关系写入；本次只确认进度，不启动新实操或提前放行B5。
+
 ## 样本与安全恢复
 
 详情见[准备记录](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/README.md)。老板 `entry-owner`；牙医 `entry-dentist` 仅用作只读权限对照，不撤权/换号。原 patient4 的历史申请1已结束（兑现20、取消40），后加5，现余额85、无活动申请；`entry-member-a` 是 patient1，余额 `123456789012345678`。两者不得混同或改写历史。
