@@ -1,0 +1,205 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "state": "ready",
+      "busy": false,
+      "member": false,
+      "canWrite": true,
+      "view": "request",
+      "kind": "requests",
+      "filter": "OPEN",
+      "me": {
+        "kind": "TENANT",
+        "identityId": 1,
+        "restricted": false,
+        "phoneTail": "8100",
+        "canConfirmLogin": false,
+        "tenantId": 1,
+        "roleType": "OWNER",
+        "tenantName": "入口演示甲诊所"
+      },
+      "balance": "85",
+      "patient": {
+        "id": "10",
+        "name": "B234兑换人工样本",
+        "phoneTail": "9741"
+      },
+      "activeRequest": null,
+      "detail": {
+        "id": "2",
+        "points": "60",
+        "preferredMethod": "WECHAT",
+        "redeemed": "15",
+        "pending": "0",
+        "state": "ENDED",
+        "version": "4",
+        "createdAt": "2026-11-03 19:52:47.636993",
+        "endedAt": "2026-11-03 20:01:36.6589",
+        "endKind": "CANCELLED",
+        "endedByRole": "OWNER",
+        "insufficient": false,
+        "patient": {
+          "id": "10",
+          "name": "B234兑换人工样本",
+          "phoneTail": "9741"
+        },
+        "history": {
+          "items": [
+            {
+              "id": "65",
+              "action": "REDEEM_CORRECT",
+              "pointsBefore": "20",
+              "pointsAfter": "15",
+              "delta": "5",
+              "actorRole": "OWNER",
+              "recordedAt": "2026-11-03 20:07:07.612395+08",
+              "entryId": "62",
+              "actorId": "1",
+              "reason": "B2-B4：将20更正为15"
+            },
+            {
+              "id": "64",
+              "action": "CANCEL",
+              "pointsBefore": "40",
+              "pointsAfter": "0",
+              "delta": "0",
+              "actorRole": "OWNER",
+              "recordedAt": "2026-11-03 20:01:36.660621+08",
+              "entryId": null,
+              "actorId": "1",
+              "reason": null
+            },
+            {
+              "id": "63",
+              "action": "REDEEM",
+              "pointsBefore": "0",
+              "pointsAfter": "20",
+              "delta": "-20",
+              "actorRole": "OWNER",
+              "recordedAt": "2026-11-03 19:57:45.466022+08",
+              "entryId": "61",
+              "actorId": "1",
+              "reason": null
+            },
+            {
+              "id": "62",
+              "action": "REQUEST",
+              "pointsBefore": "0",
+              "pointsAfter": "60",
+              "delta": "0",
+              "actorRole": "MEMBER",
+              "recordedAt": "2026-11-03 19:52:47.638453+08",
+              "entryId": null,
+              "actorId": "11",
+              "reason": null
+            }
+          ],
+          "hasMore": false,
+          "nextBeforeId": null
+        },
+        "redemptions": {
+          "items": [
+            {
+              "id": "2",
+              "requestId": "2",
+              "originalPoints": "20",
+              "actualPoints": "15",
+              "method": "WECHAT",
+              "version": "2",
+              "recordedAt": "2026-11-03 19:57:45.464638",
+              "patient": {
+                "id": "10",
+                "name": "B234兑换人工样本",
+                "phoneTail": "9741"
+              }
+            }
+          ],
+          "hasMore": false,
+          "nextBeforeId": null
+        },
+        "when": "2026-11-03 19:52",
+        "endedWhen": "2026-11-03 20:01"
+      },
+      "items": [],
+      "history": [
+        {
+          "id": "65",
+          "action": "REDEEM_CORRECT",
+          "pointsBefore": "20",
+          "pointsAfter": "15",
+          "delta": "5",
+          "actorRole": "OWNER",
+          "recordedAt": "2026-11-03 20:07:07.612395+08",
+          "entryId": "62",
+          "actorId": "1",
+          "reason": "B2-B4：将20更正为15",
+          "when": "2026-11-03 20:07"
+        },
+        {
+          "id": "64",
+          "action": "CANCEL",
+          "pointsBefore": "40",
+          "pointsAfter": "0",
+          "delta": "0",
+          "actorRole": "OWNER",
+          "recordedAt": "2026-11-03 20:01:36.660621+08",
+          "entryId": null,
+          "actorId": "1",
+          "reason": null,
+          "when": "2026-11-03 20:01"
+        },
+        {
+          "id": "63",
+          "action": "REDEEM",
+          "pointsBefore": "0",
+          "pointsAfter": "20",
+          "delta": "-20",
+          "actorRole": "OWNER",
+          "recordedAt": "2026-11-03 19:57:45.466022+08",
+          "entryId": "61",
+          "actorId": "1",
+          "reason": null,
+          "when": "2026-11-03 19:57"
+        },
+        {
+          "id": "62",
+          "action": "REQUEST",
+          "pointsBefore": "0",
+          "pointsAfter": "60",
+          "delta": "0",
+          "actorRole": "MEMBER",
+          "recordedAt": "2026-11-03 19:52:47.638453+08",
+          "entryId": null,
+          "actorId": "11",
+          "reason": null,
+          "when": "2026-11-03 19:52"
+        }
+      ],
+      "hasMore": false,
+      "errorMessage": "",
+      "successMessage": "",
+      "form": {
+        "points": "",
+        "reason": "",
+        "methodIndex": 0
+      },
+      "methods": [
+        "微信转账",
+        "现场现金",
+        "诊所消费抵扣"
+      ],
+      "linked": true,
+      "associationChanged": false,
+      "unknown": false,
+      "preview": null,
+      "__webviewId__": 28,
+      "nextBeforeId": null,
+      "pendingPoints": "",
+      "pendingMethod": ""
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "state": "ready",
+      "busy": false,
+      "items": [],
+      "detail": null,
+      "member": false,
+      "filter": "CONTACT",
+      "isDetail": false,
+      "hasMore": false,
+      "nextCursor": null,
+      "simulated": false,
+      "errorMessage": "",
+      "note": "",
+      "formKind": "",
+      "unknown": false,
+      "__webviewId__": 26,
+      "me": null,
+      "balance": null,
+      "activeRequest": null,
+      "nextBeforeId": null
+    }
+  }
+}

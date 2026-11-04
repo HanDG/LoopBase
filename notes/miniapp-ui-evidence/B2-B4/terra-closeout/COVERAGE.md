@@ -2,7 +2,7 @@
 
 2026-11-04；状态按本轮实测、受控、旧报告和缺口区分；此表不签整批 PASS。旧证据边界以[上一检查点](README.md)与[会话13进度确认](../codex-preparation/session-13-progress-confirmation.md)为准。新图为模拟器可见区域，页面多由工具导航进入；不据截图推断实际点击或未展示内容。
 
-后续非作者独立裁定：**B2/B3/B4分别NOT PASS（证据不足）**，D-05已修复复核。下表是Terra补验时的过程清单；最终必要余项按[独立验收记录](../final-acceptance/README.md)收敛，不要求所有Tab×角色×宽度全排列，不将R-02原生picker弹层或指定请求日志格式新增为门槛。原图及本轮“已验/未验”事实保持。
+后续非作者独立裁定：初验NOT PASS及D-05修复之后，Terra按最小清单补证，Astra/high最终确认 **B2/B3/B4均本地FAKE UI限定PASS**，见[最小补证与独立回执](../minimum-supplement/README.md)。下表保留本轮过程范围和当时缺口，不再作为最新待派发清单；不追加全排列或原生picker弹层等门槛。历史限制保持，B5/真实能力/真机/部署暂停。
 
 ## B2
 

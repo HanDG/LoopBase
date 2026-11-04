@@ -1,6 +1,6 @@
 # B2–B4 DSH 联合实操执行单
 
-2026-11-03制定，2026-11-04状态更新：Copilot交付、DSH/Terra联合补验及新非作者Astra/high验收已开展，**B2、B3、B4均NOT PASS（仍缺证据）**。共用禁用文案D-05已修复并独立复核，其他门槛不因此关闭，见[最终验收记录及最小待补清单](../notes/miniapp-ui-evidence/B2-B4/final-acceptance/README.md)。基线 `d82d4a4`（产品 `72a11c1`），原交付 `0f53be9`（产品截止 `a62e6e2`）；本次另有 `app.wxss`修复。下文DSH职责及短会话记录保留原安排，当前由root单独修复归档，独立验收者不兼任作者；本单不是PASS，不交B5。
+2026-11-03制定，2026-11-04最新状态：Copilot交付、DSH/Terra联合补验、D-05修复及后续最小补证完成，**B2、B3、B4均获非作者Astra/high本地FAKE UI限定PASS**，见[补证与独立回执](../notes/miniapp-ui-evidence/B2-B4/minimum-supplement/README.md)。基线 `d82d4a4`（产品 `72a11c1`），原交付 `0f53be9`（产品截止 `a62e6e2`），D-05修复提交 `716f3e9`；本轮补证无产品代码变化。下文DSH职责及短会话保留原安排，不重复派发已完成链路。用户明确要求B5、真实能力、真机及部署继续暂停；本地限定PASS不等于全量或生产放行。
 
 ## 现场和职责
 

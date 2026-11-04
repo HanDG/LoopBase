@@ -1,0 +1,150 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "state": "ready",
+      "busy": false,
+      "member": false,
+      "canWrite": true,
+      "view": "form",
+      "kind": "requests",
+      "filter": "OPEN",
+      "me": {
+        "kind": "TENANT",
+        "identityId": 1,
+        "restricted": false,
+        "phoneTail": "8100",
+        "canConfirmLogin": false,
+        "tenantId": 1,
+        "roleType": "OWNER",
+        "tenantName": "入口演示甲诊所"
+      },
+      "balance": "85",
+      "patient": {
+        "id": "10",
+        "name": "B234兑换人工样本",
+        "phoneTail": "9741"
+      },
+      "activeRequest": null,
+      "detail": {
+        "id": "2",
+        "requestId": "2",
+        "originalPoints": "20",
+        "actualPoints": "15",
+        "method": "WECHAT",
+        "version": "2",
+        "recordedAt": "2026-11-03 19:57:45.464638",
+        "patient": {
+          "id": "10",
+          "name": "B234兑换人工样本",
+          "phoneTail": "9741"
+        },
+        "history": {
+          "items": [
+            {
+              "id": "65",
+              "action": "REDEEM_CORRECT",
+              "pointsBefore": "20",
+              "pointsAfter": "15",
+              "delta": "5",
+              "actorRole": "OWNER",
+              "recordedAt": "2026-11-03 20:07:07.612395+08",
+              "entryId": "62",
+              "actorId": "1",
+              "reason": "B2-B4：将20更正为15"
+            },
+            {
+              "id": "63",
+              "action": "REDEEM",
+              "pointsBefore": "0",
+              "pointsAfter": "20",
+              "delta": "-20",
+              "actorRole": "OWNER",
+              "recordedAt": "2026-11-03 19:57:45.466022+08",
+              "entryId": "61",
+              "actorId": "1",
+              "reason": null
+            }
+          ],
+          "hasMore": false,
+          "nextBeforeId": null
+        },
+        "request": {
+          "id": "2",
+          "points": "60",
+          "preferredMethod": "WECHAT",
+          "redeemed": "15",
+          "pending": "0",
+          "state": "ENDED",
+          "version": "4",
+          "createdAt": "2026-11-03 19:52:47.636993",
+          "endedAt": "2026-11-03 20:01:36.6589",
+          "endKind": "CANCELLED",
+          "endedByRole": "OWNER",
+          "insufficient": false,
+          "patient": {
+            "id": "10",
+            "name": "B234兑换人工样本",
+            "phoneTail": "9741"
+          }
+        },
+        "when": "2026-11-03 19:57",
+        "endedWhen": ""
+      },
+      "items": [],
+      "history": [
+        {
+          "id": "65",
+          "action": "REDEEM_CORRECT",
+          "pointsBefore": "20",
+          "pointsAfter": "15",
+          "delta": "5",
+          "actorRole": "OWNER",
+          "recordedAt": "2026-11-03 20:07:07.612395+08",
+          "entryId": "62",
+          "actorId": "1",
+          "reason": "B2-B4：将20更正为15",
+          "when": "2026-11-03 20:07"
+        },
+        {
+          "id": "63",
+          "action": "REDEEM",
+          "pointsBefore": "0",
+          "pointsAfter": "20",
+          "delta": "-20",
+          "actorRole": "OWNER",
+          "recordedAt": "2026-11-03 19:57:45.466022+08",
+          "entryId": "61",
+          "actorId": "1",
+          "reason": null,
+          "when": "2026-11-03 19:57"
+        }
+      ],
+      "hasMore": false,
+      "errorMessage": "",
+      "successMessage": "",
+      "form": {
+        "reason": "这是用于检查窄屏换行的受控更正原因，包含数字1234567890及长段文字。这是用于检查窄屏换行的受控更正原因，包含数字1234567890及长段文字。这是用于检查窄屏换行的受控更正原因，包含数字1234567890及长段文字。这是用于检查窄屏换行的受控更正原因，包含数字1234567890及长段文字。这是用于检查窄屏换行的受控更正原因，包含数字1234567890及长段文字。",
+        "points": "1234567890123456789",
+        "methodIndex": 0
+      },
+      "methods": [
+        "微信转账",
+        "现场现金",
+        "诊所消费抵扣"
+      ],
+      "linked": true,
+      "associationChanged": false,
+      "unknown": false,
+      "preview": "-1234567890123456789",
+      "__webviewId__": 32,
+      "nextBeforeId": null,
+      "pendingPoints": "",
+      "pendingMethod": "",
+      "formKind": "correct"
+    }
+  }
+}

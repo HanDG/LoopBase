@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "tool": "simulator_screenshot",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "path": "D:\\Project\\LoopBase\\notes\\miniapp-ui-evidence\\B2-B4\\minimum-supplement\\b2-form.jpg",
+    "imageWidth": 666,
+    "imageHeight": 1182
+  }
+}

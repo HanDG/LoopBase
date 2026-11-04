@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "count": 1,
+        "busy": true,
+        "pending": true,
+        "stored": true
+      }
+    }
+  }
+}

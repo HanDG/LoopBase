@@ -1,0 +1,121 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "state": "ready",
+      "tenantName": "入口演示甲诊所",
+      "roleType": "OWNER",
+      "isOwner": true,
+      "canConfirmLogin": false,
+      "returning": false,
+      "errorMessage": "",
+      "exchangeCount": "0",
+      "briefing": {
+        "title": "事实摘要",
+        "generatedAt": "2026-11-04 19:47:35.026957+08",
+        "today": "2026-11-04",
+        "timeZone": "Asia/Shanghai",
+        "start": null,
+        "end": null,
+        "missingReferralDates": "0",
+        "coverageText": "仅依据本诊所系统已有记录；未知推荐日期只计累计。历史奖励与兑现未必全量补录，未登记不等于未发生；不含消费或收入数据。",
+        "attentionText": "从已登记关系看，可考虑保持联络。",
+        "allowPoints": true,
+        "contactsCount": "1",
+        "contactsHasMore": false,
+        "contacts": [
+          {
+            "id": "13",
+            "name": "B234人工客户姓名较长含Point用于展示换行",
+            "referrerId": "12",
+            "contactDate": "2026-11-04",
+            "contactText": "下次联系 2026-11-04",
+            "directCount": "0",
+            "referralDate": "2026-11-03",
+            "indirectCount": "0",
+            "contactVersion": "2"
+          }
+        ],
+        "attentionCount": "4",
+        "attentionHasMore": false,
+        "attention": [
+          {
+            "id": "4",
+            "name": "人工Point联合客户",
+            "referrerId": null,
+            "contactDate": null,
+            "contactText": "尚未记录联系情况",
+            "directCount": "1",
+            "referralDate": null,
+            "indirectCount": "1",
+            "contactVersion": "1"
+          },
+          {
+            "id": "11",
+            "name": "B234人工间接推荐人",
+            "referrerId": null,
+            "contactDate": null,
+            "contactText": "已有情况备注，当前无待处理约定",
+            "directCount": "1",
+            "referralDate": null,
+            "indirectCount": "1",
+            "contactVersion": "1"
+          },
+          {
+            "id": "5",
+            "name": "人工联合推荐来源",
+            "referrerId": "4",
+            "contactDate": null,
+            "contactText": "已有情况备注，当前无待处理约定",
+            "directCount": "1",
+            "referralDate": "2026-11-03",
+            "indirectCount": "0",
+            "contactVersion": "1"
+          },
+          {
+            "id": "12",
+            "name": "B234人工直接推荐人",
+            "referrerId": "11",
+            "contactDate": null,
+            "contactText": "已有情况备注，当前无待处理约定",
+            "directCount": "1",
+            "referralDate": "2026-11-03",
+            "indirectCount": "0",
+            "contactVersion": "1"
+          }
+        ],
+        "appointmentsCount": "0",
+        "appointmentsHasMore": false,
+        "appointments": [],
+        "changesCount": "0",
+        "changesHasMore": false,
+        "changes": [],
+        "requestsCount": "0",
+        "requestsHasMore": false,
+        "requests": [],
+        "bookedAppointmentsCount": "0",
+        "bookedAppointmentsHasMore": false,
+        "bookedAppointments": [],
+        "bookedCustomerCount": "0",
+        "points": {
+          "added": "123456789012345806",
+          "reward": "122",
+          "balance": "123456789012345867",
+          "deducted": "27",
+          "redeemed": "35",
+          "historicalOutstanding": "1"
+        }
+      },
+      "briefingAllowed": true,
+      "briefingError": "",
+      "aiScope": "1:1:OWNER",
+      "aiRevision": 1,
+      "__webviewId__": 31,
+      "visitSummary": null,
+      "visitError": ""
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "state": "ready",
+      "busy": false,
+      "items": [],
+      "detail": {
+        "displayTime": "2026-11-04",
+        "needsContact": true,
+        "statusText": "结果未知",
+        "patientName": "受控长客户姓名受控长客户姓名受控长客户姓名受控长客户姓名受控长客户姓名",
+        "canManage": true,
+        "attempts": [
+          {
+            "statusText": "结果未知",
+            "startedAt": "2026-11-04",
+            "sequence": 1,
+            "simulated": true
+          }
+        ],
+        "actions": [],
+        "content": {
+          "balance": "1234567890123456789",
+          "title": "受控通知标题用于检查长内容换行受控通知标题用于检查长内容换行受控通知标题用于检查长内容换行"
+        },
+        "state": "UNKNOWN"
+      },
+      "member": false,
+      "filter": "CONTACT",
+      "isDetail": true,
+      "hasMore": false,
+      "nextCursor": null,
+      "simulated": true,
+      "errorMessage": "",
+      "note": "",
+      "formKind": "retry",
+      "unknown": false,
+      "__webviewId__": 26,
+      "me": null,
+      "balance": null,
+      "activeRequest": null,
+      "nextBeforeId": null
+    }
+  }
+}

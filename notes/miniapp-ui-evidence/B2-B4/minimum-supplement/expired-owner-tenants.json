@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/tenants/tenants",
+        "options": {},
+        "data": {
+          "state": "ready",
+          "merchants": [
+            {
+              "tenantId": "1",
+              "roleType": "OWNER",
+              "name": "入口演示甲诊所"
+            },
+            {
+              "tenantId": "2",
+              "roleType": "OWNER",
+              "name": "入口演示乙诊所"
+            }
+          ],
+          "kind": "PLATFORM",
+          "errorMessage": "",
+          "__webviewId__": 60
+        }
+      }
+    }
+  }
+}

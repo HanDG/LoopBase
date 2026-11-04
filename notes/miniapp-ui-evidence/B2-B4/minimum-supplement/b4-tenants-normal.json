@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "state": "error",
+      "merchants": [],
+      "kind": "",
+      "errorMessage": "当前会话不是商户选择会话",
+      "__webviewId__": 30
+    }
+  }
+}

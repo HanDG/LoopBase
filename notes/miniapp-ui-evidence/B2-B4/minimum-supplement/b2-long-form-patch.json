@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": "MCP error -32602: Input validation error: Invalid arguments for tool automation_evaluate: [\n  {\n    \"expected\": \"array\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"args\"\n    ],\n    \"message\": \"Invalid input: expected array, received object\"\n  }\n]"
+}

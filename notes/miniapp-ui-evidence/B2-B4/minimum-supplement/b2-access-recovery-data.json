@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "tool": "automation_page_action",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "data": {
+      "state": "ready",
+      "view": "detail",
+      "tab": "access",
+      "query": "",
+      "patients": [],
+      "patient": {
+        "id": "10",
+        "identityId": "11",
+        "name": "B234兑换人工样本",
+        "phone": "13800009741",
+        "note": "B234本地人工验收样本",
+        "createdAt": "2026-11-03 18:58:15.648627+08",
+        "createdBy": "1",
+        "createdRole": "OWNER",
+        "registeredPhone": "13800009741",
+        "contactDate": null,
+        "referralDate": null,
+        "contactVersion": "1",
+        "historical": false,
+        "referrerId": null,
+        "referrerName": null,
+        "referrerPhoneTail": null,
+        "createdRoleLabel": "老板",
+        "notePreview": "B234本地人工验收样本"
+      },
+      "history": [],
+      "form": {
+        "name": "",
+        "phone": "",
+        "note": "",
+        "contactDate": "",
+        "referrerId": null,
+        "referralDate": "",
+        "historical": false,
+        "reason": "",
+        "dateSpecified": false,
+        "expectedContactVersion": "",
+        "expectedContactDate": ""
+      },
+      "mode": "create",
+      "busy": false,
+      "unknown": false,
+      "errorMessage": "",
+      "successMessage": "",
+      "coverageText": "",
+      "hasMore": false,
+      "referrerQuery": "",
+      "referrerOptions": [
+        {
+          "id": null,
+          "label": "暂不登记推荐人"
+        }
+      ],
+      "referrerIndex": 0,
+      "existingId": null,
+      "tenantName": "入口演示甲诊所",
+      "actorLabel": "老板",
+      "isOwner": true,
+      "memberAccess": {
+        "status": "ACTIVE",
+        "history": [],
+        "associated": true,
+        "statusText": "本人入口已关联"
+      },
+      "accessEditing": false,
+      "accessAction": "",
+      "accessReason": "",
+      "accessUnknown": false,
+      "legacyWarning": "",
+      "aiScope": "1:1:OWNER",
+      "aiRevision": 2,
+      "noteExpanded": false,
+      "__webviewId__": 50,
+      "contactReview": null
+    }
+  }
+}

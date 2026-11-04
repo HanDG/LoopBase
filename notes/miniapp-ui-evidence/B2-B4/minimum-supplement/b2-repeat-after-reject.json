@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "busy": false,
+        "pending": false,
+        "stored": false,
+        "error": "本次未保存，请重新核对。"
+      }
+    }
+  }
+}
