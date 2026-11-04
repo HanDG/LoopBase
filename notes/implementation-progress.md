@@ -3482,3 +3482,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 
 - 用户要求仅确认进度；唯一文档执行者 `/root/b234_dsh_preparation`（Codex/gpt-6.1-terra/high）读取[续跑原报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-13-resume/README.md)，6项SHA匹配并实看4图。DSH报告用户实际选择及保存13推荐关系12→11→12、日期不变、contactVersion2及余额1/11/6；03/04两图同字节，均未显示推荐人，不能独立证明两次关系状态；无原始独立读回文件，本轮未调用GUI/API/DB。
 - 临时态原奖op68未重读，推荐人数变化未测，不能扩写为全部通过。新[进度确认](miniapp-ui-evidence/B2-B4/codex-preparation/session-13-progress-confirmation.md)按B2/B3/B4及横切列实际证据边界和剩余项；建议下一项只读13登记经过及两笔REFERRAL前后值/最终关系作为最小补证，不重新执行或写入关系。原报告、历史SHA及产品未改，不签整体PASS、不重跑测试或dashboard；最终新非作者验收、真实能力、部署及B5仍待。
+
+## 2026-11-04 Terra客户13推荐历史只读补证（非最终验收）
+
+- 用户询问Terra能否完成该操作后，委派同一 `/root/b234_dsh_preparation`（Codex/gpt-6.1-terra/high）作为唯一只读GUI/证据执行者；通过既有数组工具导航客户13，实际点history/overview并正常读取，无业务保存或重跑关系。[原始JSON、断言、原图和调用记录](miniapp-ui-evidence/B2-B4/codex-preparation/referral-history-readonly/README.md)共14项SHA匹配，已停GUI/DB/文件。
+- 原始history共4项，REFERRAL仅两条：记录15（13:09:49）before12→after11、记录16（13:10:56）before11→after12，actorId1/OWNER，两次原因对应原执行说明；推荐日期均2026-11-03。before/after均contactVersion2、contactDate2026-11-04及同一两行note。概览正常重读当前referrerId12、日期/版本/note一致，补足此前重复截图不能独立证明的历史字段范围，不声称补出了两次保存当时的视频证据。
+- 未查临时op68领取人、临时推荐人数或积分，不将历史补证扩成这些项目通过；B2/B3/B4整体及其余缺口仍待新非作者最终验收。root只做归档/结构化复核，未重复GUI或修改业务，未运行产品测试/dashboard，不启动真实能力/部署/B5，不push。

@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "tool": "simulator_screenshot",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "path": "D:\\Project\\LoopBase\\notes\\miniapp-ui-evidence\\B2-B4\\codex-preparation\\referral-history-readonly\\08-history-top.jpg",
+    "imageWidth": 592,
+    "imageHeight": 1280
+  }
+}

@@ -46,6 +46,8 @@ session-13已交回：patient14/749建档、备注空可保留；13同值联系�
 
 session-13-resume已报告D完成并停写；Terra/high核6项SHA和4图，03/04同图且无推荐人区域，关系/日期/版本/余额按DSH报告读回保留，未扩为独立状态证明。见[三批实际进度及剩余清单](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/session-13-progress-confirmation.md)。旧13卡停止派发，下一最小建议只读登记经过/两笔REFERRAL前后值及最终关系，不再执行关系写入；本次只确认进度，不启动新实操或提前放行B5。
 
+该只读补证现由Terra完成：正常点登记经过/概览，原始记录15/16为12→11→12，当前推荐人12、日期/联系版本2/note保持，[原始字段及原图](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/referral-history-readonly/README.md)已归档。不得再次派发此读取或关系写入；临时旧奖励/人数与其余项目仍按原缺口处理，不提前最终PASS。
+
 ## 样本与安全恢复
 
 详情见[准备记录](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/README.md)。老板 `entry-owner`；牙医 `entry-dentist` 仅用作只读权限对照，不撤权/换号。原 patient4 的历史申请1已结束（兑现20、取消40），后加5，现余额85、无活动申请；`entry-member-a` 是 patient1，余额 `123456789012345678`。两者不得混同或改写历史。

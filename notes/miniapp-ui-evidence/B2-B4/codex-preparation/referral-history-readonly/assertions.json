@@ -1,0 +1,83 @@
+{
+  "status": "passed",
+  "source": "result.data from history and patient getData; UI tab taps; historical entries filtered by action=REFERRAL, not REGISTER",
+  "historyTotal": 4,
+  "referralCount": 2,
+  "referrals": [
+    {
+      "id": "15",
+      "recordedAt": "2026-11-04 13:09:49.347254+08",
+      "actorId": "1",
+      "actorRole": "OWNER",
+      "form": {
+        "reason": "B2人工临时纠正，随后恢复",
+        "historical": false,
+        "referrerId": "11",
+        "operationId": "mw1nqq30_jc1qkd8bdls_ojxe8dfmhyc",
+        "referralDate": "2026-11-03"
+      },
+      "before": {
+        "id": "13",
+        "referrerId": "12",
+        "referrerName": "B234人工直接推荐人",
+        "referralDate": "2026-11-03",
+        "historical": false,
+        "contactVersion": "2",
+        "contactDate": "2026-11-04",
+        "note": "B234人工样本的可选情况第一行\n第二行保留Point原文"
+      },
+      "after": {
+        "id": "13",
+        "referrerId": "11",
+        "referrerName": "B234人工间接推荐人",
+        "referralDate": "2026-11-03",
+        "historical": false,
+        "contactVersion": "2",
+        "contactDate": "2026-11-04",
+        "note": "B234人工样本的可选情况第一行\n第二行保留Point原文"
+      }
+    },
+    {
+      "id": "16",
+      "recordedAt": "2026-11-04 13:10:56.95164+08",
+      "actorId": "1",
+      "actorRole": "OWNER",
+      "form": {
+        "reason": "B2人工验收恢复原推荐关系",
+        "historical": false,
+        "referrerId": "12",
+        "operationId": "mw1ns6fb_701gi3ds9zb_2978gjglj6u",
+        "referralDate": "2026-11-03"
+      },
+      "before": {
+        "id": "13",
+        "referrerId": "11",
+        "referrerName": "B234人工间接推荐人",
+        "referralDate": "2026-11-03",
+        "historical": false,
+        "contactVersion": "2",
+        "contactDate": "2026-11-04",
+        "note": "B234人工样本的可选情况第一行\n第二行保留Point原文"
+      },
+      "after": {
+        "id": "13",
+        "referrerId": "12",
+        "referrerName": "B234人工直接推荐人",
+        "referralDate": "2026-11-03",
+        "historical": false,
+        "contactVersion": "2",
+        "contactDate": "2026-11-04",
+        "note": "B234人工样本的可选情况第一行\n第二行保留Point原文"
+      }
+    }
+  ],
+  "overview": {
+    "id": "13",
+    "referrerId": "12",
+    "referrerName": "B234人工直接推荐人",
+    "referralDate": "2026-11-03",
+    "contactVersion": "2",
+    "contactDate": "2026-11-04",
+    "note": "B234人工样本的可选情况第一行\n第二行保留Point原文"
+  }
+}
