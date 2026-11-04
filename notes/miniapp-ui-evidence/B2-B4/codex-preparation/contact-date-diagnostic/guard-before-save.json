@@ -1,0 +1,7 @@
+{
+  "view": "form",
+  "unknown": false,
+  "mode": "contact",
+  "form.contactDate": "非日期",
+  "form.expectedContactVersion": "2"
+}

@@ -1,0 +1,9 @@
+{
+  "unknown": false,
+  "errorMessage": "请填写有效日期（年-月-日）",
+  "patient.contactVersion": "2",
+  "busy": false,
+  "form.contactDate": "非日期",
+  "view": "form",
+  "mode": "contact"
+}

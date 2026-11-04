@@ -3470,3 +3470,9 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 直接读取[会话12报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-12/README.md)，15项SHA匹配；root定向看超上限、余额不足及兑现2详情三图。空原因/小数/零/超上限/999拒绝、取消及UI账户未新增entry依报告；两过滤、66→59→返回与62→兑现2→返回有实操记录，不扩写未执行“全部”或13两Tab。余额1/11/6及10=85为UI读回声明，未独立API/DB核验，未重跑产品测试。nav-entry66.json为正确参数数组，原件保留。
 - 新[会话13卡](../docs/2026-11-04-b2-b4-dsh-session-13.md)先补B2-08剩余读取，再做资料查询/登记749/重复姓名核对、13详情/访问只读及联系非法日期取消；推荐关系12→11→12仅在完整恢复窗口开始，旧奖励不转移，临时统计未查不得称人数变化已验。正常新资料只允许新增人工749、实际ID记录且不绑定本人/造计划/奖励；正式样本规则补此B2-02必要例外，不扩展其他业务。
 - [客户导航参数](miniapp-ui-evidence/B2-B4/codex-preparation/patient-form-navigation/README.md)四数组文件只校验JSON/注册路由，本轮未新GUI导航或业务写入。新卡针对原生picker需真实选择、原因/日期选填不误作必填，现有计划3/预约4、积分、员工和权限均保护。旧12卡标已交回，归档后交DSH，不push；其他余项及最终新非作者验收待执行，真实能力/部署/B5暂停。
+
+## 2026-11-04 DSH会话13同值保存判定与非法日期补验（待关系续跑）
+
+- 直接读取[会话13报告及后附偏差](miniapp-ui-evidence/B2-B4/dsh-evidence/session-13/README.md)，10项SHA匹配；实际写入为patient14/749基本资料（备注空）及13一次同值联系保存版本1→2，前段“唯一写入”已被后附偏差替代。root决定全部保留、不回滚版本；备注选填不补写，不把工具未填入备注当产品丢失。原报告提到15-06但无该图，不补称已提供；A完成与搜索/部分Tab未测均按实际记录，不签全批通过。
+- 原测试误找日期picker且未写入非法值，不能据同值保存判系统接受非法日期。root取得唯一GUI/文档权，用真实`input[aria-label='下次联系日期']`输入“非日期”，保存前校验view=form/mode=contact/expectedContactVersion2/unknown=false，确认实际form值后正常tap保存一次。提示“请填写有效日期（年-月-日）”、unknown=false/busy=false；取消后正常loadDetail重读，id/date/note/contactVersion与before完全一致、仍2。[原始守卫/拒绝/正常重读及原图](miniapp-ui-evidence/B2-B4/codex-preparation/contact-date-diagnostic/README.md)。这是root定向实操，不写成DSH亲测或独立最终验收；无新增成功版本、无产品修复/私有env/API直写/回滚。
+- 更新[原会话13卡](../docs/2026-11-04-b2-b4-dsh-session-13.md)：当前甲OWNER13详情，续跑只D临时关系12→11→12，原生picker核真实ID，临时态只读原奖/余额后优先恢复；contactVersion2/note/date和积分保持，客户14备注空保留。临时统计没采不称人数变化已验，剩余搜索/访问态及其他余项继续保留。root已停GUI/业务操作，归档后新DSH只写session-13-resume，不push；最终独立验收与真实能力/部署/B5仍待。
