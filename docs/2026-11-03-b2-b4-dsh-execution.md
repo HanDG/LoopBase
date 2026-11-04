@@ -28,6 +28,8 @@ session-06已交回：今日变更空态、来源与PENDING边界有图；system
 
 session-07已交回，原始数组可复算50→72、追加22/前缀/唯一性；专用员工双诊所及账号页有图，员工管理用了不存在的aria-label未进入。按[会话08卡](2026-11-04-b2-b4-dsh-session-08.md)核对实际按钮/路由后，继续原授权的专用员工邀请、拒绝态及撤甲恢复；不开展换号或客户业务。
 
+session-08邀请未产生已停写；Codex在同一短号上复现CLI tap无校验、原生点击有校验，见[输入通道对照](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/staff-submit-diagnostic/README.md)。不是合法邀请后端已验失败；更新原会话08卡，续跑只写session-08-resume，使用真实原生提交，不再发一张重复排障卡或改产品绑定。撤权链在邀请通道验证前仍不启动。
+
 ## 样本与安全恢复
 
 详情见[准备记录](../notes/miniapp-ui-evidence/B2-B4/codex-preparation/README.md)。老板 `entry-owner`；牙医 `entry-dentist` 仅用作只读权限对照，不撤权/换号。原 patient4 的历史申请1已结束（兑现20、取消40），后加5，现余额85、无活动申请；`entry-member-a` 是 patient1，余额 `123456789012345678`。两者不得混同或改写历史。

@@ -3427,3 +3427,10 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - root定向看统计刷新/覆盖、专用员工双租户和phoneTail9742三图；统计四行全部计数来源于DSH报告，未提供单独原始统计JSON，不声称root重新核验每一数值。甲乙FRONTDESK及恢复OWNER依DSH读回和对应图记录，B4-04已有局部证据，B4-10账号展示部分；B2/B3/B4最终PASS仍待新非作者统一验收。
 - 源码确认员工管理按钮没有aria-label，上轮button[aria-label='员工管理']不匹配，不是产品导航缺陷证据；workbench无staff/pendingInvitations/me.phone字段，读到{}不能视为空列表。新[会话08卡](../docs/2026-11-04-b2-b4-dsh-session-08.md)要求只读确认实际按钮文本/唯一匹配，路由到staff才读真实字段；工具导航只作页面验证，不冒称入口已验。
 - 下一轮按原正式执行单使用预留743邀请及专用员工742，仅动甲角色并正常邀请/重新登录恢复，乙保持；同时补非老板staff拒绝。写操作前后留目标、实际用户原生确认及状态；时间不足不启动撤权链。换号、权限/组件及其他余项另安排。root本轮未GUI/业务写入、未调用真实能力或部署、未重跑产品测试；归档后交新DSH，不push。
+
+## 2026-11-04 DSH会话08邀请异常与原生提交对照（待续跑）
+
+- 直接读取[会话08报告](miniapp-ui-evidence/B2-B4/dsh-evidence/session-08/README.md)，6项SHA匹配；08-03/05同字节，原证据保留。staff实际列表roles1/3/14及pending=[]已有报告，入口用工具导航不计按钮点击；B4-07未验证成功，B4-08/09未执行，未将未提交误算后端拒绝。原报告的743→742恢复建议校准为743独立邀请，恢复专用员工只邀请742。
+- root接手唯一诊断写入，在同一FAKE final工程OWNER staff上运行Windows DevTools短号探针两次均退出1：实际input123+CLI tap后errorMessage为空。按钮运行态form-type=submit、disabled=false且文本正确，未修改formType或添加bindtap。再用computer-use @oai/sky真实鼠标点击同按钮两次，均出现页面校验“请输入正确的手机号”；第二次先正常输入清空反馈才点击。[重放/读回/原图及范围](miniapp-ui-evidence/B2-B4/codex-preparation/staff-submit-diagnostic/README.md)。无合法邀请、撤权、改号、改权限或产品写入；未抓取网络，不称服务端合法路径已验。
+- 对照支持当前CLI tap未触发与原生点击相同的form submit行为，CLI探针仍红，桥内部未修复/未审计，不泛化其他版本。根因处置为更换真实输入通道后继续验业务，不改产品迎合工具。更新[原会话08卡](../docs/2026-11-04-b2-b4-dsh-session-08.md)，复用当前OWNER staff，续跑只写session-08-resume并先真实提交743；不会再发一张重复摸索的执行卡。邀请/重复、非老板拒绝、撤甲及742恢复均待正常结果，时间不足不启撤权。
+- root诊断后停止GUI/业务操作，当前phone123及校验、pending=[]。只归档文档及证据，不重跑后端/全量产品测试，不启动真实能力或部署，不push；最终B2/B3/B4仍待新非作者统一验收。

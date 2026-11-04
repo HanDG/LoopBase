@@ -1,0 +1,92 @@
+[
+  {
+    "response": {
+      "ok": true,
+      "tool": "automation_page_action",
+      "clientName": "Codex",
+      "result": {
+        "success": true,
+        "data": []
+      }
+    },
+    "command": [
+      "automation_page_action",
+      "--action",
+      "getData",
+      "--data-path",
+      "pendingInvitations"
+    ]
+  },
+  {
+    "response": {
+      "ok": true,
+      "tool": "automation_element_action",
+      "clientName": "Codex",
+      "result": {
+        "success": true
+      }
+    },
+    "command": [
+      "automation_element_action",
+      "--action",
+      "input",
+      "--selector",
+      "#staff-phone",
+      "--value",
+      "123"
+    ]
+  },
+  {
+    "response": {
+      "ok": true,
+      "tool": "automation_element_action",
+      "clientName": "Codex",
+      "result": {
+        "success": true
+      }
+    },
+    "command": [
+      "automation_element_action",
+      "--action",
+      "tap",
+      "--selector",
+      "form.staff__form button"
+    ]
+  },
+  {
+    "response": {
+      "ok": true,
+      "tool": "automation_page_action",
+      "clientName": "Codex",
+      "result": {
+        "success": true,
+        "data": "123"
+      }
+    },
+    "command": [
+      "automation_page_action",
+      "--action",
+      "getData",
+      "--data-path",
+      "phone"
+    ]
+  },
+  {
+    "response": {
+      "ok": true,
+      "tool": "automation_page_action",
+      "clientName": "Codex",
+      "result": {
+        "success": true,
+        "data": ""
+      }
+    },
+    "command": [
+      "automation_page_action",
+      "--action",
+      "getData",
+      "--data-path",
+      "errorMessage"
+    ]
+  }
+]
