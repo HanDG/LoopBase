@@ -1,0 +1,38 @@
+# B5 页面、分支及样式审计索引（已独立验收）
+
+2026-11-05，非作者Astra/high已确认P3、UI-08/09/10通过，结论为全量UI本地PASS（FAKE限定），见[最终验收记录](final-independent-acceptance.md)。下文区分本轮实测与旧证据复用，不扩大为所有条件组合本轮重测。
+
+以 `6e44b0b` 注册表为序；15页加独立组件。表中“旧”指原位置、原角色、原状态和当时视口，**不代表本轮重跑**。本轮与 `716f3e9` 整个 miniapp Git diff为空，故后者的产品证据可按其原分支范围直接复用；B0/B1更早源码有迁移差异，仅借其原行为/可复核分支，不能当当前逐字相同。当前副本与HEAD的每文件比对见 runtime-manifest。每页全部条件表达式和循环见 `template-branches.json`；表内列关键路径与已知未对齐的分支，不将条件静态存在说成已实测。
+
+| ID | 页面与关键实际分支 | 本轮/具体旧证据及局限 |
+|---|---|---|
+| C01 | index signed-out、loading、unbound、failed、bound；fake身份 | 本轮 `n02-index.json` signed-out、选择身份；旧 `../B2-B4/terra-closeout/B4/unbound.jpg` 自然未绑定、`failure-controlled.jpg` 受控失败及 `retry-state.json` 恢复；9745已绑定，不能重做首次绑定。 |
+| C02 | member 无scene、entry、unknown、name、working/reading、read-error、ready；模拟/真实手机分支 | 本轮 `n03-guard.json`、`n03-relogin.json`；旧 `../T-POINT-B1/codex-completion-evidence/15-member-unknown-simulated.jpg`、`17-phone-not-open-simulated.jpg`、`19b-member-read-error-simulated.jpg` 和 `20-member-retry-home-restored.jpg` 为受控及恢复；真实授权未验。 |
+| C03 | member-home ready/expired/error、余额/申请、来诊空与计划 | 本轮 `n03-after-login.json` 正常85、无预约、有计划；旧 `../T-POINT-B1/codex-completion-evidence/07-home-read-error-simulated.jpg`、`08-home-recovered.jpg` 和 `10-home-long-and-visit-states-simulated.jpg` 分别是受控错误/恢复及长内容，非自然数据。 |
+| C04 | member-points 奖励/全部、空/列表/详情、busy/error/expired、原奖 | 本轮 `n03-points.json`、`n03-entry-detail.json`、`n03-entry-back.json`；旧 `../T-POINT-B1/codex-completion-evidence/01-linked-adjustment.jpg`、`02-original-reward.jpg`、`03-return-adjustment.jpg` 配 `calls.log` 支持原奖往返；`11-points-read-error-simulated.jpg` 和 `12-points-recovered.jpg` 为受控恢复。 |
+| C05 | exchanges 本人/员工、申请OPEN/ENDED、兑现、表单/busy/unknown | 本轮两身份读申请2详情 `n01-ended-detail.json`、`n03-request-detail.json`；旧 `../B2-B4/minimum-supplement/b2-redemption-data.json` 正常兑现2、`b2-long-form-retry.jpg` 受控表单、`b2-repeat-result.json` 拦截重复请求、`b2-repeat-after-reject.json` 恢复；不推断成功写入。 |
+| C06 | notices 角色、列表/详情、空、expired/error、UNKNOWN/处理表单 | 本轮 `n03-notices.json`、`n03-notice72.json` 与返回；旧 `../B2-B4/minimum-supplement/b3-notice-unknown.jpg` 为受控UNKNOWN、`b3-notice-form-tap.json` 打开表单；`../T-POINT-B1/codex-completion-evidence/22-old-deduct-and-reward-privacy-controlled-response.jpg` 为受控旧标题，不代表真实发送。 |
+| C07 | appointments 角色、列表/空/详情、choose/form、busy/unknown/expired | 本轮 `n01-visits.json`、`n02-visits.json`、`n03-visits.json` 正常列表及返回；旧 `../B0/supplement-evidence/README.md` 记录实际预约及取消，`../B2-B4/terra-closeout/visual/r02-final-320-form.jpg` 和 `r02-final-390-form.jpg` 仅表单展示。 |
+| C08 | visit-plans 模板/本人/员工、列表/详情/步骤/预约、unknown/form | 本轮 `n01-plans.json` 正常计划3列表和预约4，`n03-plan1.json` 本人详情及 `n03-plan-back1/2.json`；旧 `../B2-B4/minimum-supplement/b3-plan-data.json` 正常计划3详情，`b3-plan-form.jpg` 实际打开表单未保存，`../B2-B4/terra-closeout/controlled/plans-unknown.jpg` 受控。 |
+| C09 | tenants loading/ready/empty/error；多诊所/单诊所自动进入 | 本轮 `n01-after-return-wait.json`、`n01-b2.json`、`n01-a-restored.json`；旧 `../B2-B4/terra-closeout/controlled/tenants-loading.jpg`、`tenants-error.jpg` 是受控，`../B2-B4/terra-closeout/controlled/tenants-retry.json` 为实际点击，`../B2-B4/terra-closeout/controlled/tenants-after.json` 为ready读回。 |
+| C10 | workbench loading/error/empty/ready、老板/牙医、简报权限、待办/预约 | 本轮 `owner-start.json`、`n02-workbench-wait.json` 和 `n02-workbench-wxml.json`，铃铛真实进入申请；旧 `../B0/final-supplement-evidence/` 的FAKE路径按其报告，`../B2-B4/minimum-supplement/b3-dentist-workbench.jpg` 为牙医关闭态。 |
+| C11 | briefing statistics/facts/overview/settings、角色权限、空/错误/busy/unknown | 本轮 `n01-briefing.json` 正常统计；旧 `../T-POINT-B1/codex-completion-evidence/26-briefing-point-overview.jpg`、`27-briefing-permission-readonly.jpg` 为概况及只读设置；`../B2-B4/minimum-supplement/b3-original-retry-data.json` 为实际简报→已结束申请2；受控长数见 `b3-briefing-long-scrolled.jpg`，总数与注入行不一致的限制保留。 |
+| C12 | patients list/detail/form、overview/history/access、OWNER权限及busy/error/unknown | 本轮 `n01-patients.json`、`n01-patient13.json`，牙医实际进入资料；旧 `../B2-B4/terra-closeout/controlled/patients-error.jpg`、`patients-after-retry.json`、`patients-unknown.jpg` 分别受控和恢复；`../B2-B4/minimum-supplement/b2-access-history.jpg` 关闭/历史为受控。 |
+| C13 | points account received/source、原奖/调整、表单/设置、无权、busy/unknown | 本轮 `n01-points.json`、`n01-source.json`、`n01-original.json` 及返回，`n02-points.json` 牙医无权；旧 `../B2-B4/final-acceptance/points-row-busy-fixed-320.jpg` 是受控忙碌，`../B2-B4/dsh-evidence/session-12/README.md` 原奖/调整成功范围。 |
+| C14 | staff 老板列表/邀请及权限、非老板拒绝、busy/unknown | 旧 `../B2-B4/terra-closeout/visual/final-390-staff.jpg` 为正常老板首屏，`../B2-B4/dsh-evidence/session-08-resume/README.md` 邀请及拒绝依实际原记录；本轮未进入员工页或变更邀请/撤权，744中间态限制保留。 |
+| C15 | profile loading/ready/error、换号表单、退出busy/正常退出 | 本轮 `n02-profile-tap.json`、`n02-logout.json` 和 `n02-index.json` 实际退出；旧 `../B2-B4/terra-closeout/controlled/profile-error.jpg`、`profile-retry.json`，以及 `../B2-B4/final-acceptance/profile-busy-fixed-320.jpg` 为受控；无换号。 |
+| C16 | ai-summary 三宿主，UNAVAILABLE/READY、busy、unknown、来源/放弃 | 工作台受控READY展开成功见 `../B2-B4/terra-closeout/B3/component-expanded-native.jpg`、`component-expanded-state.json`，实际到客户14见同目录 `component-source-page.json`、`component-source-patient.json`，返回恢复见 `component-after.json`。忙碌/未知见 `../B2-B4/terra-closeout/controlled/component-busy.jpg`、`component-unknown.jpg`；放弃/恢复见 `../B2-B4/minimum-supplement/ai-recheck-button2.jpg`、`ai-recheck-confirm-dialog.jpg`、`ai-recheck-after.json`。客户宿主自然UNAVAILABLE见 `../B2-B4/terra-closeout/visual/final-320-patient13-ready.jpg`、`final-390-patient13.jpg`。简报宿主见 `../B2-B4/minimum-supplement/b3-briefing-long.jpg` 顶部正常UNAVAILABLE及同目录 `b3-briefing-normal.json`；该图下方事项受控，不扩大为自然数据。旧T-POINT/B1 `28-briefing-source-label-simulated.jpg`只证旧来源文案，失败的 `component-expand.json` 不计成功。无真实LLM。 |
+
+## 导入、保留和零修改判据
+
+`import-icon-audit.txt` 记录九个实际导入：member→member-home→exchanges/notices→appointments→visit-plans；member→member-points；patients→points/briefing；app→ai-summary（箭头表示被导入者到导入者）。保留 member.wxss 的 `button`、`picker,input` 等元素规则，因为会沿链影响六个消费者，不能凭页面独有class缺席删除；保留 patients.wxss 的 `button`、`label`、`input,textarea` 元素规则，因 points/briefing 引用且会参与层叠。其 `.patients__entry.lb-rowbtn`、`.points__entry.lb-rowbtn` 显式覆盖border/color等穿透属性，清上游会改变未显式声明的属性。ai-summary 为隔离组件，保留 app.wxss 导入及 `.lb-ui` 令牌，三宿主共用。组件旧 `.collapsed`/`.action` 确实存在，但当前模板用 `ai-summary__collapsed`/`lb-btn`，JS未见动态添加旧类；它们属于当前模板未引用的遗留规则，因无必要清理收益按已审计划允许保留，不声称仍在使用。member/patients两条根文件中的旧类也保留：动态 class、元素选择器、间接导入与历史测试钩子尚须逐项证明才能删除。当前没有可复现的用户可见问题或必要收益支持改WXML/WXSS；不为清理而变更，候选删除数不等于已证明所有旧规则在用。
+
+铃铛 `workbench.wxml:10` 限OWNER/ready，数量为申请数或未知横线，aria-label 为“兑换申请待办”，点击进入 exchanges；邻近摘要文字明确“阅读不表示处理”。保留 emoji、计数、文字入口及 `.lb-chevron` CSS箭头；状态辅以文字如已结束、未开放、余额不足，并非单靠颜色。铃铛aria目前表达用途但不包含动态数量，未作读屏实机验证，留独立验收评估而不自称读屏数字已验证。无新增图标。
+
+`terminology-search.txt` 记录 WXML/JSON/JS 检索：界面余额和变动用“积分/分”；预约 `durationMinutes` 的“分钟”是时长；Point/points 出现在技术字段、API、测试和用户姓名/备注，保留原文；系统历史标题仅精确 `Point补加`/`Point扣减` 展示映射为积分，其余原文不变；WSL定向脚本日志验证。prototype HTML 为未注册演示，不据此改产品。没有改动模板、JS、事件或异步所有权，S04以零差异为依据，不声称新跑竞态测试。
+
+## 视口、边界与待独立判断
+
+S02本轮 `systeminfo.json` 320、`owner-320.jpg` 实际正常OWNER；旧 `../B2-B4/terra-closeout/visual/final-320-points1.jpg` 和 `final-390-points1.jpg` 为相同客户1正常18位余额，`final-320-patient13-ready.jpg` / `final-390-patient13.jpg` 为正常长姓名，配各自system/scope；旧文件当时产品 `8d761c0`，相对当前共享app.wxss后来有 D-05 禁用修复，所以这组只复用正常布局、不证明当前禁用。当前共享禁用修复后的 `../B2-B4/final-acceptance/patients-busy-final-lf-320.jpg` 和 `points-busy-fixed-320.jpg` 为320受控忙碌；390禁用未单独重新验。旧T-POINT/B1 390受控长数 `../T-POINT-B1/codex-completion-evidence/13-points-long-positive-negative-simulated.jpg` 为3.17.5，不能伪装为当前SDK3.17.6对照。320/390并非全角色全状态组合。详见旧来源清单与历史限制。
+
+N01、N02、N03执行细节和失败见 README。`template-branches.json` 是条件枚举，不自动证明每个组合均可达或有证据；各页细分错误/unknown及三宿主全部状态并未逐一重新实测。非作者已对照具体旧原件及本轮冻结源码，确认关键分支按原证明范围可复用，三宿主材料足够，无需重复全部组合；据此给出全量UI本地PASS，而非作者先行自签或累加旧批次PASS。真实微信、手机号授权、LLM、真机、上传及部署未执行；历史限制继续保留。

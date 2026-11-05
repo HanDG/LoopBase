@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/patients/patients",
+        "view": "detail",
+        "patient": {
+          "id": "13",
+          "identityId": "15",
+          "name": "B234人工客户姓名较长含Point用于展示换行",
+          "phone": "13800009748",
+          "note": "B234人工样本的可选情况第一行\n第二行保留Point原文",
+          "createdAt": "2026-11-03 19:05:33.482252+08",
+          "createdBy": "1",
+          "createdRole": "OWNER",
+          "registeredPhone": "13800009748",
+          "contactDate": "2026-11-04",
+          "referralDate": "2026-11-03",
+          "contactVersion": "2",
+          "historical": false,
+          "referrerId": "12",
+          "referrerName": "B234人工直接推荐人",
+          "referrerPhoneTail": "9747",
+          "createdRoleLabel": "老板",
+          "notePreview": "B234人工样本的可选情况第一行\n第二行保留Point原文"
+        }
+      }
+    }
+  }
+}

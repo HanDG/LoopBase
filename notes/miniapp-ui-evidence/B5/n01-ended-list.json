@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/exchanges/exchanges",
+        "view": "list",
+        "filter": "ENDED",
+        "items": [
+          {
+            "id": "2",
+            "points": "60",
+            "preferredMethod": "WECHAT",
+            "redeemed": "15",
+            "pending": "0",
+            "state": "ENDED",
+            "version": "4",
+            "createdAt": "2026-11-03 19:52:47.636993",
+            "endedAt": "2026-11-03 20:01:36.6589",
+            "endKind": "CANCELLED",
+            "endedByRole": "OWNER",
+            "insufficient": false,
+            "patient": {
+              "id": "10",
+              "name": "B234兑换人工样本",
+              "phoneTail": "9741"
+            },
+            "when": "2026-11-03 19:52"
+          },
+          {
+            "id": "1",
+            "points": "60",
+            "preferredMethod": "WECHAT",
+            "redeemed": "20",
+            "pending": "0",
+            "state": "ENDED",
+            "version": "3",
+            "createdAt": "2026-11-03 12:37:05.905343",
+            "endedAt": "2026-11-03 13:06:34.073513",
+            "endKind": "CANCELLED",
+            "endedByRole": "OWNER",
+            "insufficient": false,
+            "patient": {
+              "id": "4",
+              "name": "人工Point联合客户",
+              "phoneTail": "8301"
+            },
+            "when": "2026-11-03 12:37"
+          }
+        ]
+      }
+    }
+  }
+}

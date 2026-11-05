@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "tool": "automation_element_action",
+  "clientName": "Codex",
+  "result": "<view class=\"lb-ui lb-page\"><view class=\"workbench-page__header lb-card\" aria-label=\"当前商户信息\"><view class=\"workbench-page__identity\"><view class=\"workbench-page__tenant-name lb-title\">入口演示甲诊所</view><view class=\"lb-meta\">牙医</view></view><view class=\"workbench-page__header-actions\"><button class=\"lb-btn lb-btn-sm\" disabled=\"false\">返回商户选择</button></view></view><view><view class=\"visit-summary lb-card\"><view class=\"lb-section\">当天来诊</view><view class=\"lb-body\">待来诊 0 笔 · 0 位客户</view><button class=\"lb-btn lb-btn-primary\" aria-label=\"诊所预约\">查看预约 / 登记单次来诊</button></view><view class=\"lb-card\"><view class=\"lb-section\">常用操作</view><button class=\"lb-btn\" aria-label=\"公共来诊模板\">公共来诊模板</button></view><view class=\"lb-card\"><view class=\"lb-section\">客户资料与推荐登记</view><button class=\"lb-btn lb-btn-primary\" aria-label=\"登记客户\">＋ 登记客户</button><button class=\"lb-btn\" aria-label=\"查找客户\">查找客户</button></view><button class=\"lb-btn lb-btn-ghost\" aria-label=\"我的账号\">我的</button></view></view>"
+}

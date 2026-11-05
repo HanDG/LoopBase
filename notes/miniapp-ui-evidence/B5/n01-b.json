@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/workbench/workbench",
+        "state": "ready",
+        "tenantName": "入口演示甲诊所",
+        "roleType": "OWNER",
+        "isOwner": true,
+        "aiScope": "1:1:OWNER",
+        "briefingAllowed": true
+      }
+    }
+  }
+}

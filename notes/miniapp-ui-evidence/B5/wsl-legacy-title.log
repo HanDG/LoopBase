@@ -1,0 +1,7 @@
+source HEAD: 8d761c051871adb9b6027e6c6758991044f3709b
+script blob: 5ea09684c44c7bfc25b9bbbbe5060f3b8278630c
+module blob: e65580e3436ec29f58212a0c0eea861a91bef7ed
+PASS list (owner/member): only exact Point补加/Point扣减 are renamed; new, unknown, prototype-key and user-text titles unchanged.
+PASS detail (owner/member): same mapping; patientName, note, exact large balance/delta and signedDelta preserved; input not mutated.
+PASS display(): returns a new content object; original row keeps legacy title Point扣减.
+exit=0

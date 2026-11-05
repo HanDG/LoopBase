@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/exchanges/exchanges",
+        "view": "request",
+        "detail": {
+          "id": "2",
+          "points": "60",
+          "preferredMethod": "WECHAT",
+          "redeemed": "15",
+          "pending": "0",
+          "state": "ENDED",
+          "version": "4",
+          "createdAt": "2026-11-03 19:52:47.636993",
+          "endedAt": "2026-11-03 20:01:36.6589",
+          "endKind": "CANCELLED",
+          "endedByRole": "OWNER",
+          "insufficient": false,
+          "history": {
+            "items": [
+              {
+                "id": "65",
+                "action": "REDEEM_CORRECT",
+                "pointsBefore": "20",
+                "pointsAfter": "15",
+                "delta": "5",
+                "actorRole": "OWNER",
+                "recordedAt": "2026-11-03 20:07:07.612395+08",
+                "entryId": "62"
+              },
+              {
+                "id": "64",
+                "action": "CANCEL",
+                "pointsBefore": "40",
+                "pointsAfter": "0",
+                "delta": "0",
+                "actorRole": "OWNER",
+                "recordedAt": "2026-11-03 20:01:36.660621+08",
+                "entryId": null
+              },
+              {
+                "id": "63",
+                "action": "REDEEM",
+                "pointsBefore": "0",
+                "pointsAfter": "20",
+                "delta": "-20",
+                "actorRole": "OWNER",
+                "recordedAt": "2026-11-03 19:57:45.466022+08",
+                "entryId": "61"
+              },
+              {
+                "id": "62",
+                "action": "REQUEST",
+                "pointsBefore": "0",
+                "pointsAfter": "60",
+                "delta": "0",
+                "actorRole": "MEMBER",
+                "recordedAt": "2026-11-03 19:52:47.638453+08",
+                "entryId": null
+              }
+            ],
+            "hasMore": false,
+            "nextBeforeId": null
+          },
+          "redemptions": {
+            "items": [
+              {
+                "id": "2",
+                "requestId": "2",
+                "originalPoints": "20",
+                "actualPoints": "15",
+                "method": "WECHAT",
+                "version": "2",
+                "recordedAt": "2026-11-03 19:57:45.464638"
+              }
+            ],
+            "hasMore": false,
+            "nextBeforeId": null
+          },
+          "when": "2026-11-03 19:52",
+          "endedWhen": "2026-11-03 20:01"
+        }
+      }
+    }
+  }
+}

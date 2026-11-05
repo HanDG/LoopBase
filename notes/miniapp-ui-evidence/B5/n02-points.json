@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/points/points",
+        "state": "error",
+        "view": "account",
+        "canView": false,
+        "errorMessage": "老板尚未开放积分查看权限。"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/workbench/workbench",
+        "state": "ready",
+        "roleType": "FRONTDESK",
+        "tenantName": "入口演示甲诊所",
+        "briefingAllowed": false,
+        "aiScope": "2:1:FRONTDESK",
+        "visitSummary": {
+          "appointmentCount": "0",
+          "customerCount": "0",
+          "items": [],
+          "asOf": "2026-11-05T01:09:15.078156Z"
+        }
+      }
+    }
+  }
+}

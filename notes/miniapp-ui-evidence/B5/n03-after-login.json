@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/member-home/member-home",
+        "options": {
+          "scene": "clinic-a"
+        },
+        "data": {
+          "state": "ready",
+          "busy": false,
+          "me": {
+            "name": "B234兑换人工样本",
+            "phoneTail": "9741",
+            "roleType": "MEMBER",
+            "verificationSource": "FAKE",
+            "patientId": 10,
+            "tenantName": "入口演示甲诊所"
+          },
+          "balance": "85",
+          "asOf": "2026-11-05 09:10:19.079571+08",
+          "errorMessage": "",
+          "__webviewId__": 92,
+          "activeRequest": null,
+          "items": [],
+          "detail": null,
+          "hasMore": false,
+          "nextBeforeId": null,
+          "visitSummary": {
+            "next": null,
+            "overdueCount": "0",
+            "planPreviews": [
+              {
+                "id": "2",
+                "title": "B234人工个人计划二",
+                "expectedDate": "2026-11-03"
+              },
+              {
+                "id": "1",
+                "title": "B234人工个人计划一",
+                "expectedDate": "2026-11-10"
+              }
+            ],
+            "asOf": "2026-11-05T01:10:19.111822Z"
+          },
+          "visitError": ""
+        }
+      }
+    }
+  }
+}

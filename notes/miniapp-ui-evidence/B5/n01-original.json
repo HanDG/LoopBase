@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/points/points",
+        "view": "entry",
+        "detail": {
+          "id": "63",
+          "operationId": "68",
+          "patientId": "12",
+          "kind": "REWARD",
+          "level": "DIRECT",
+          "delta": "7",
+          "balanceBefore": "3",
+          "balanceAfter": "10",
+          "originalRewardEntryId": null,
+          "operation": {
+            "id": "68",
+            "kind": "REWARD",
+            "actorId": "1",
+            "actorRole": "OWNER",
+            "recordedAt": "2026-11-04 11:04:49.300472+08",
+            "source": {
+              "note": "B2人工UI验收：新奖励一次",
+              "direct": {
+                "id": "12",
+                "name": "B234人工直接推荐人",
+                "phoneTail": "9747",
+                "identityId": "14",
+                "referrerId": "11"
+              },
+              "consumer": {
+                "id": "13",
+                "name": "B234人工客户姓名较长含Point用于展示换行",
+                "phoneTail": "9748",
+                "identityId": "15",
+                "referrerId": "12"
+              },
+              "indirect": {
+                "id": "11",
+                "name": "B234人工间接推荐人",
+                "phoneTail": "9746",
+                "identityId": "13",
+                "referrerId": null
+              },
+              "actorPhoneTail": "8100"
+            }
+          },
+          "adjustments": [],
+          "kindLabel": "推荐奖励",
+          "recordedAt": "2026-11-04 11:04:49.300472+08",
+          "recordedRecipients": [],
+          "actorLabel": "老板 · 尾号 8100",
+          "rewardName": "推荐奖励"
+        }
+      }
+    }
+  }
+}

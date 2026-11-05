@@ -1,0 +1,571 @@
+{
+  "head": "6e44b0b477d0d21f742e94eaa70f1ad14cc0ac77",
+  "runtime": "C:\\Users\\HanDianGuang\\AppData\\Local\\Temp\\loopbase-b234-reviewfix-8b892f1f",
+  "count": 80,
+  "unexpected": [],
+  "files": [
+    {
+      "path": "miniapp/app.js",
+      "gitSha256": "6a9dd4b7be0e3dd8bc1e8dad504c73611e175ca7ae0207e5a4afaf26d88918da",
+      "runtimeSha256": "6a9dd4b7be0e3dd8bc1e8dad504c73611e175ca7ae0207e5a4afaf26d88918da",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/app.json",
+      "gitSha256": "7a9b964f41ac031d39f688d4ea35190901a7c3a67fed10b1caa1f181e21c93bb",
+      "runtimeSha256": "7a9b964f41ac031d39f688d4ea35190901a7c3a67fed10b1caa1f181e21c93bb",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/app.wxss",
+      "gitSha256": "ed9a982fe3287267ada2c74d5da50954b5c3acedd0b0431750fdf92ff665d25c",
+      "runtimeSha256": "ed9a982fe3287267ada2c74d5da50954b5c3acedd0b0431750fdf92ff665d25c",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/components/ai-summary/ai-summary.js",
+      "gitSha256": "bb52bd06093ffa7970363c10444488ec41d64ebee5a3108cba9fe1e7ec69193c",
+      "runtimeSha256": "bb52bd06093ffa7970363c10444488ec41d64ebee5a3108cba9fe1e7ec69193c",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/components/ai-summary/ai-summary.json",
+      "gitSha256": "6bcc2e9e536384851fcfbdd823aee8ae4331243636adc4a656a64a44d9cf9318",
+      "runtimeSha256": "6bcc2e9e536384851fcfbdd823aee8ae4331243636adc4a656a64a44d9cf9318",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/components/ai-summary/ai-summary.wxml",
+      "gitSha256": "602502e99d3b274746a42ca3068ab8cab7df3f83b7fd1a56f1488d9c9939eb52",
+      "runtimeSha256": "602502e99d3b274746a42ca3068ab8cab7df3f83b7fd1a56f1488d9c9939eb52",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/components/ai-summary/ai-summary.wxss",
+      "gitSha256": "97396ad06282035300a4c0f62c9da1427d20a2b9e5d7136fb610a6eeeffe5e71",
+      "runtimeSha256": "97396ad06282035300a4c0f62c9da1427d20a2b9e5d7136fb610a6eeeffe5e71",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/config.js",
+      "gitSha256": "8dcd166dd52ca0698ab6cc1a25ca9ff6b51a6f13da0b759f5cf254ed55949fb6",
+      "runtimeSha256": "e724113a7cd84b079f7f93b94419cc893289dc17c0a5d0d7c3cfa14886c00999",
+      "equal": false,
+      "allowedOverride": true
+    },
+    {
+      "path": "miniapp/pages/appointments/appointments.js",
+      "gitSha256": "2060057f8e65f722f8a22dc97359818f2a7e372d0f7f96a6cce5740061b70d1d",
+      "runtimeSha256": "2060057f8e65f722f8a22dc97359818f2a7e372d0f7f96a6cce5740061b70d1d",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/appointments/appointments.json",
+      "gitSha256": "5f997aea6e2d7bf8977a9290acec1ead031a0bdfd849f03ba0b0b65249d44188",
+      "runtimeSha256": "5f997aea6e2d7bf8977a9290acec1ead031a0bdfd849f03ba0b0b65249d44188",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/appointments/appointments.wxml",
+      "gitSha256": "89fd007fcbe227fc2a0f8ad67cfa0cbd1f94052a179435fc028c4db9206926a2",
+      "runtimeSha256": "89fd007fcbe227fc2a0f8ad67cfa0cbd1f94052a179435fc028c4db9206926a2",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/appointments/appointments.wxss",
+      "gitSha256": "668324f43bc3c33d2f0d682fc557e2d533341b79f487256fc483899beb5ab5d1",
+      "runtimeSha256": "668324f43bc3c33d2f0d682fc557e2d533341b79f487256fc483899beb5ab5d1",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/briefing/briefing.js",
+      "gitSha256": "18efd0adccff5a9e17fc161f76162ab58e7cb4ace2b3daf2fab179b60eb79e3b",
+      "runtimeSha256": "18efd0adccff5a9e17fc161f76162ab58e7cb4ace2b3daf2fab179b60eb79e3b",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/briefing/briefing.json",
+      "gitSha256": "976a7085197987dabad38871bfa014a6d43ccfbb818a8fc715807d3e4a59952b",
+      "runtimeSha256": "976a7085197987dabad38871bfa014a6d43ccfbb818a8fc715807d3e4a59952b",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/briefing/briefing.wxml",
+      "gitSha256": "4bed6f84fa71c237b6e90e9c8d7729caf13e225f66d599e9fe203fa8f9d5395f",
+      "runtimeSha256": "4bed6f84fa71c237b6e90e9c8d7729caf13e225f66d599e9fe203fa8f9d5395f",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/briefing/briefing.wxss",
+      "gitSha256": "6daacbbfaf932765f3b8dd0296ff7d553a00904e4e36d776d031d5e6adfd3d4b",
+      "runtimeSha256": "6daacbbfaf932765f3b8dd0296ff7d553a00904e4e36d776d031d5e6adfd3d4b",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/exchanges/exchanges.js",
+      "gitSha256": "fc3e737fb964346686ef4c4bab8b5c0b7dfcb9bdeb3492f5bf0f7dc1317a1ad4",
+      "runtimeSha256": "fc3e737fb964346686ef4c4bab8b5c0b7dfcb9bdeb3492f5bf0f7dc1317a1ad4",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/exchanges/exchanges.json",
+      "gitSha256": "727153978be343148c22c943dd50c9f8dd42668debb46fb2a8a86f3dbeccf0f8",
+      "runtimeSha256": "727153978be343148c22c943dd50c9f8dd42668debb46fb2a8a86f3dbeccf0f8",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/exchanges/exchanges.wxml",
+      "gitSha256": "dfcfd2c4ee4413ed661764388b2d0de8d234c87f1b1a7f23b998eaaa78e798ab",
+      "runtimeSha256": "dfcfd2c4ee4413ed661764388b2d0de8d234c87f1b1a7f23b998eaaa78e798ab",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/exchanges/exchanges.wxss",
+      "gitSha256": "b9e75e161b8e34bb5f723d1010c4c2b33d0419fe9df49b9697b61d28a872550b",
+      "runtimeSha256": "b9e75e161b8e34bb5f723d1010c4c2b33d0419fe9df49b9697b61d28a872550b",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/index/index.js",
+      "gitSha256": "edda4863032fd311b573b28a15b3b3b1bd5e2e8a4136a6913a928db26c767c43",
+      "runtimeSha256": "edda4863032fd311b573b28a15b3b3b1bd5e2e8a4136a6913a928db26c767c43",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/index/index.json",
+      "gitSha256": "69cf61be268a97eda90c5df0cd1b5f0105551c11d36827eba8316fdf08fd7cf8",
+      "runtimeSha256": "69cf61be268a97eda90c5df0cd1b5f0105551c11d36827eba8316fdf08fd7cf8",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/index/index.wxml",
+      "gitSha256": "0edae7b0ef64bb605d2ce3a1a5924c6eb6e4dd31d287e443464c671fea974d32",
+      "runtimeSha256": "0edae7b0ef64bb605d2ce3a1a5924c6eb6e4dd31d287e443464c671fea974d32",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/index/index.wxss",
+      "gitSha256": "fae3ff7a1fd6128c78bbd86351deffbad5840b7a7f027fd746acfd2b8020ca37",
+      "runtimeSha256": "fae3ff7a1fd6128c78bbd86351deffbad5840b7a7f027fd746acfd2b8020ca37",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/login-confirm/login-confirm.js",
+      "gitSha256": "73724eca9d1ce0b9a52967f6e33c015c043ca7b9a4a638f5e6d800eab1d18f65",
+      "runtimeSha256": "73724eca9d1ce0b9a52967f6e33c015c043ca7b9a4a638f5e6d800eab1d18f65",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/login-confirm/login-confirm.json",
+      "gitSha256": "dc386dbb8a7bc23ba106fb305f2eee32f8a1ec4f3fa968ac50a6f6342bb0b441",
+      "runtimeSha256": "dc386dbb8a7bc23ba106fb305f2eee32f8a1ec4f3fa968ac50a6f6342bb0b441",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/login-confirm/login-confirm.wxml",
+      "gitSha256": "be7c2877fa5f76d059bf86fd96a306e56d2b52e0e3ba3c9dbcee3d85f77e9a46",
+      "runtimeSha256": "be7c2877fa5f76d059bf86fd96a306e56d2b52e0e3ba3c9dbcee3d85f77e9a46",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/login-confirm/login-confirm.wxss",
+      "gitSha256": "7b9f6aa7ed0e1958c6ab73a04e9bb6099ec039c64bffc62e47928ffa6ec651c3",
+      "runtimeSha256": "7b9f6aa7ed0e1958c6ab73a04e9bb6099ec039c64bffc62e47928ffa6ec651c3",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member-home/member-home.js",
+      "gitSha256": "1d50b74f92b6f041af0baed736fc5d234d52a68db7d48c2732c3b9aad2d258a7",
+      "runtimeSha256": "1d50b74f92b6f041af0baed736fc5d234d52a68db7d48c2732c3b9aad2d258a7",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member-home/member-home.json",
+      "gitSha256": "7e0c6716b56b6ad3611bb537b2b031784e062393ce9d380d46f4f0671e0e7055",
+      "runtimeSha256": "7e0c6716b56b6ad3611bb537b2b031784e062393ce9d380d46f4f0671e0e7055",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member-home/member-home.wxml",
+      "gitSha256": "1f5380885c307505bc5476cbdbb598eaba4b23858364a8d5cf5aebb5f4baf2f3",
+      "runtimeSha256": "1f5380885c307505bc5476cbdbb598eaba4b23858364a8d5cf5aebb5f4baf2f3",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member-home/member-home.wxss",
+      "gitSha256": "dac55db3a0d2b923409376e41c9676318d620fb791151928ccaef9565fe11ecf",
+      "runtimeSha256": "dac55db3a0d2b923409376e41c9676318d620fb791151928ccaef9565fe11ecf",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member-points/member-points.js",
+      "gitSha256": "9276be29ca681300b4efdbef493114f1d3acd3500402db827237f4b8066d585f",
+      "runtimeSha256": "9276be29ca681300b4efdbef493114f1d3acd3500402db827237f4b8066d585f",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member-points/member-points.json",
+      "gitSha256": "5d9b6da941f626cb7726d2e5084de7fda8de678c0d2dbe549788f26b4bf90bca",
+      "runtimeSha256": "5d9b6da941f626cb7726d2e5084de7fda8de678c0d2dbe549788f26b4bf90bca",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member-points/member-points.wxml",
+      "gitSha256": "49f530bfd43d7740759c049cf23585a050ad19ebc38af046823b049efee60c49",
+      "runtimeSha256": "49f530bfd43d7740759c049cf23585a050ad19ebc38af046823b049efee60c49",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member-points/member-points.wxss",
+      "gitSha256": "95bcf21b3b53ffa7f3cd7630a25e4dc7bd2b54ae4ce50305a72fbc2e21016706",
+      "runtimeSha256": "95bcf21b3b53ffa7f3cd7630a25e4dc7bd2b54ae4ce50305a72fbc2e21016706",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member/member.js",
+      "gitSha256": "37ba8be2bcfa70ccb4c964d89718ce8ee5e7f3420cef193cdd2fd4707f06f4d5",
+      "runtimeSha256": "37ba8be2bcfa70ccb4c964d89718ce8ee5e7f3420cef193cdd2fd4707f06f4d5",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member/member.json",
+      "gitSha256": "2f03b0c6b1513749ba819b65c98e7f7d6a43450e823b66209808c6d7bca73e18",
+      "runtimeSha256": "2f03b0c6b1513749ba819b65c98e7f7d6a43450e823b66209808c6d7bca73e18",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member/member.wxml",
+      "gitSha256": "9a6d5e7ee5163231efc5976c2f57a1e79b8bef3e3e749533948d639df421180d",
+      "runtimeSha256": "9a6d5e7ee5163231efc5976c2f57a1e79b8bef3e3e749533948d639df421180d",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/member/member.wxss",
+      "gitSha256": "bbf14ee24ac0dc39144c436f6dca22b7c9b42ac234dca29881eb16af47f475d6",
+      "runtimeSha256": "bbf14ee24ac0dc39144c436f6dca22b7c9b42ac234dca29881eb16af47f475d6",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/notices/notices.js",
+      "gitSha256": "bd40960fdf301a44bfdf30f75278e101a288dac91af8fe6730ffbd1c3fcb778a",
+      "runtimeSha256": "bd40960fdf301a44bfdf30f75278e101a288dac91af8fe6730ffbd1c3fcb778a",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/notices/notices.json",
+      "gitSha256": "d3260f7890cd5abb0a34df5352a1139a4a76fc8411692756490890be3e65fb39",
+      "runtimeSha256": "d3260f7890cd5abb0a34df5352a1139a4a76fc8411692756490890be3e65fb39",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/notices/notices.wxml",
+      "gitSha256": "35d0a3fcaf207726ec782e007570c21b3057a836109310d831fde6e78dda6c5a",
+      "runtimeSha256": "35d0a3fcaf207726ec782e007570c21b3057a836109310d831fde6e78dda6c5a",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/notices/notices.wxss",
+      "gitSha256": "d73b4411fee12fd5fd0fa104e007aefdc45f095912d2880928f28490176bed84",
+      "runtimeSha256": "d73b4411fee12fd5fd0fa104e007aefdc45f095912d2880928f28490176bed84",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/patients/patients.js",
+      "gitSha256": "3351356c0a34000e46e9ad2856993509d363302554435ff91b7967874eaf675d",
+      "runtimeSha256": "3351356c0a34000e46e9ad2856993509d363302554435ff91b7967874eaf675d",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/patients/patients.json",
+      "gitSha256": "9e537d74a340c35ec9508dbe87f14c8fa0a6a1f31772389b1f8112d8405aee5e",
+      "runtimeSha256": "9e537d74a340c35ec9508dbe87f14c8fa0a6a1f31772389b1f8112d8405aee5e",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/patients/patients.wxml",
+      "gitSha256": "6372ce07c6d40ea119a0ef304415d23f93e0769b2641b5ae7d42a0bcb153a374",
+      "runtimeSha256": "6372ce07c6d40ea119a0ef304415d23f93e0769b2641b5ae7d42a0bcb153a374",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/patients/patients.wxss",
+      "gitSha256": "92b967b842eb434a2bf540d68ddaa5868b8ea81d6bf20560b7ca76e0cec8224b",
+      "runtimeSha256": "92b967b842eb434a2bf540d68ddaa5868b8ea81d6bf20560b7ca76e0cec8224b",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/points/points.js",
+      "gitSha256": "addf539e1a04c81fd5252702b7fdd92afdca3e373b9a39a0ae31a5be126d0805",
+      "runtimeSha256": "addf539e1a04c81fd5252702b7fdd92afdca3e373b9a39a0ae31a5be126d0805",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/points/points.json",
+      "gitSha256": "d2123d8367bfbff3ed835c51372e43f8b03bb251f456ba8e1aa5d66e765e4fc1",
+      "runtimeSha256": "d2123d8367bfbff3ed835c51372e43f8b03bb251f456ba8e1aa5d66e765e4fc1",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/points/points.wxml",
+      "gitSha256": "c02ac919bc6b13936f52283d048f615128a32f67377e2db2d6a120fa1c7ef502",
+      "runtimeSha256": "c02ac919bc6b13936f52283d048f615128a32f67377e2db2d6a120fa1c7ef502",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/points/points.wxss",
+      "gitSha256": "304519d85169071e71d3abed06b4cbec7de90eeae507714fe8f3e0200fa04ba8",
+      "runtimeSha256": "304519d85169071e71d3abed06b4cbec7de90eeae507714fe8f3e0200fa04ba8",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/profile/profile.js",
+      "gitSha256": "0f74a05cdb5641f1a44da9be2cfb9d8287a4bff74498fab9c0bd3b6149f64263",
+      "runtimeSha256": "0f74a05cdb5641f1a44da9be2cfb9d8287a4bff74498fab9c0bd3b6149f64263",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/profile/profile.json",
+      "gitSha256": "10e378eca9eb2b638533413015e9ccf7fd8aa0371c4ffbe5c162c3dea9d155df",
+      "runtimeSha256": "10e378eca9eb2b638533413015e9ccf7fd8aa0371c4ffbe5c162c3dea9d155df",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/profile/profile.wxml",
+      "gitSha256": "af1b64003ae73ab8ee53353369af014af94df52e8f76fb92af93de225b9046f6",
+      "runtimeSha256": "af1b64003ae73ab8ee53353369af014af94df52e8f76fb92af93de225b9046f6",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/profile/profile.wxss",
+      "gitSha256": "f098f529ce85dea387cbd81fa5e7aed8e0bd46684791b7ec539d6c3f3b556aab",
+      "runtimeSha256": "f098f529ce85dea387cbd81fa5e7aed8e0bd46684791b7ec539d6c3f3b556aab",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/staff/staff.js",
+      "gitSha256": "b6d72379c5717e62523a87b4c065ecfcd0318589975c1093f79c1e668b3bca3f",
+      "runtimeSha256": "b6d72379c5717e62523a87b4c065ecfcd0318589975c1093f79c1e668b3bca3f",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/staff/staff.json",
+      "gitSha256": "ee942b1d9661712a5f25399a746f6f09b5a9abcabf2c3512f143b1f4db522275",
+      "runtimeSha256": "ee942b1d9661712a5f25399a746f6f09b5a9abcabf2c3512f143b1f4db522275",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/staff/staff.wxml",
+      "gitSha256": "2728be4486ca6cbdc6a86c44b5cc8a2a958d11b8d3890ebf68673cd948c882a7",
+      "runtimeSha256": "2728be4486ca6cbdc6a86c44b5cc8a2a958d11b8d3890ebf68673cd948c882a7",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/staff/staff.wxss",
+      "gitSha256": "ed308008df99e45869a1ded9e1358e2f748533c49c3afb87bdf48c0c4c07115f",
+      "runtimeSha256": "ed308008df99e45869a1ded9e1358e2f748533c49c3afb87bdf48c0c4c07115f",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/tenants/tenants.js",
+      "gitSha256": "3aae3b5a5e8ca47d685da332a30701fb1bc1ac3cd92bc4429ae3274fa257b827",
+      "runtimeSha256": "3aae3b5a5e8ca47d685da332a30701fb1bc1ac3cd92bc4429ae3274fa257b827",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/tenants/tenants.json",
+      "gitSha256": "81ca683f37d71605589fcad47d17d967844b8b86dc09914ade6a5ea439f3beb9",
+      "runtimeSha256": "81ca683f37d71605589fcad47d17d967844b8b86dc09914ade6a5ea439f3beb9",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/tenants/tenants.wxml",
+      "gitSha256": "33e1e03a64dd4adcf66112bee48e29fd7f50a5d5420c0b503dec989a237ede2c",
+      "runtimeSha256": "33e1e03a64dd4adcf66112bee48e29fd7f50a5d5420c0b503dec989a237ede2c",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/tenants/tenants.wxss",
+      "gitSha256": "3f05ff5033e8416846c4e346487355ae6daa6f870cbe601b6009224aa1c34e9a",
+      "runtimeSha256": "3f05ff5033e8416846c4e346487355ae6daa6f870cbe601b6009224aa1c34e9a",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/visit-plans/visit-plans.js",
+      "gitSha256": "9e0af90603630ee27d320114e9f13ff41b73a1732d7127729fa0153067920bfc",
+      "runtimeSha256": "9e0af90603630ee27d320114e9f13ff41b73a1732d7127729fa0153067920bfc",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/visit-plans/visit-plans.json",
+      "gitSha256": "6c5cd8c8f8470c80aa0d751257af14f90b52709a583e098d48e0a8d1f621580c",
+      "runtimeSha256": "6c5cd8c8f8470c80aa0d751257af14f90b52709a583e098d48e0a8d1f621580c",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/visit-plans/visit-plans.wxml",
+      "gitSha256": "e72670d58598a2a00a1322e0d4be4ac03a339de0be7d26bed7f408477b71204a",
+      "runtimeSha256": "e72670d58598a2a00a1322e0d4be4ac03a339de0be7d26bed7f408477b71204a",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/visit-plans/visit-plans.wxss",
+      "gitSha256": "873090a1391ebf56859d4ad1a7675eef20ea20df3c244e6574428b27ab6d62f3",
+      "runtimeSha256": "873090a1391ebf56859d4ad1a7675eef20ea20df3c244e6574428b27ab6d62f3",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/workbench/business-flow.prototype.html",
+      "gitSha256": "579bc2e2ba2f143e91895a659c90f508b8d8cc14e953cfa27cd475c7a292cddc",
+      "runtimeSha256": "579bc2e2ba2f143e91895a659c90f508b8d8cc14e953cfa27cd475c7a292cddc",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/workbench/workbench.js",
+      "gitSha256": "30305cf7d18da689de05686c61e2222e3af696cac6198617b920ae2be8eb7a2e",
+      "runtimeSha256": "30305cf7d18da689de05686c61e2222e3af696cac6198617b920ae2be8eb7a2e",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/workbench/workbench.json",
+      "gitSha256": "db19ffd3002b398cb5e2a8e795450f300d2025f1fce26806206dded88578ddd5",
+      "runtimeSha256": "db19ffd3002b398cb5e2a8e795450f300d2025f1fce26806206dded88578ddd5",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/workbench/workbench.wxml",
+      "gitSha256": "008f9c5ed09d4e844aa17311b75eabe63f058a9f7dc3ae77344395069972a21b",
+      "runtimeSha256": "008f9c5ed09d4e844aa17311b75eabe63f058a9f7dc3ae77344395069972a21b",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/pages/workbench/workbench.wxss",
+      "gitSha256": "520e9d11ab362d19bb8ae7f9d737fe35891c35b5115d7e405a3ad98ac9b68e0f",
+      "runtimeSha256": "520e9d11ab362d19bb8ae7f9d737fe35891c35b5115d7e405a3ad98ac9b68e0f",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/project.config.json",
+      "gitSha256": "40e4e3a980c5decd7c1e5f9244baead4ae4c02c67e991a1cb1492801a57cbd85",
+      "runtimeSha256": "40e4e3a980c5decd7c1e5f9244baead4ae4c02c67e991a1cb1492801a57cbd85",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/utils/entry-scene.js",
+      "gitSha256": "5c579a29c0564a6c5c6af5a9aea1ed74e25521dc6c52db7569064836e4c6a1ff",
+      "runtimeSha256": "5c579a29c0564a6c5c6af5a9aea1ed74e25521dc6c52db7569064836e4c6a1ff",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/utils/member-read.js",
+      "gitSha256": "4c6fc8e4b865adcbf5cfbe9aab26d7de95a0f1534dc1a1ea841f7dd0e0f7f6b0",
+      "runtimeSha256": "4c6fc8e4b865adcbf5cfbe9aab26d7de95a0f1534dc1a1ea841f7dd0e0f7f6b0",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/utils/notice-link.js",
+      "gitSha256": "4286b84f11aac30109d73cdbbcb6f777d58c2a182fb450dc8c00470a1bff50c5",
+      "runtimeSha256": "4286b84f11aac30109d73cdbbcb6f777d58c2a182fb450dc8c00470a1bff50c5",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/utils/point-number.js",
+      "gitSha256": "02b5a0742e6c188d2018ba6cff2fdc85e0092de53994b972590478a7e91c4724",
+      "runtimeSha256": "02b5a0742e6c188d2018ba6cff2fdc85e0092de53994b972590478a7e91c4724",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "miniapp/utils/request.js",
+      "gitSha256": "f676c7405ee0ddf97b120c7be749a1b478727f268af9a57e89df728e78fb9bba",
+      "runtimeSha256": "f676c7405ee0ddf97b120c7be749a1b478727f268af9a57e89df728e78fb9bba",
+      "equal": true,
+      "allowedOverride": false
+    },
+    {
+      "path": "project.config.json",
+      "gitSha256": "df58c30632650d3970f788d70634668ec6dcd0141a8ae4f8cd595391606d59d5",
+      "runtimeSha256": "eebdd293219f0b303870ed79b6a81c6e30b6849f977f5873224ab0571082097c",
+      "equal": false,
+      "allowedOverride": true
+    }
+  ],
+  "gitTrackedCount": 80,
+  "unlistedTracked": [],
+  "notTracked": []
+}

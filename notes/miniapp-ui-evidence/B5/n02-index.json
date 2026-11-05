@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/index/index",
+        "options": {
+          "loggedOut": "1"
+        },
+        "data": {
+          "fakeIdentity": true,
+          "simIdentities": [
+            "entry-owner",
+            "entry-dentist",
+            "entry-b234-staff",
+            "entry-b234-unbound"
+          ],
+          "simIdentity": "entry-owner",
+          "state": "signed-out",
+          "phone": "",
+          "binding": false,
+          "errorMessage": "",
+          "kind": "",
+          "merchants": [],
+          "__webviewId__": 82
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+notes/miniapp-ui-evidence/T-POINT/legacy-title-check.cjs HEAD=5ea09684c44c7bfc25b9bbbbe5060f3b8278630c WSL=5ea09684c44c7bfc25b9bbbbe5060f3b8278630c match=True
+miniapp/pages/notices/notices.js HEAD=d206545e8cb70b3ef1c73b2dc6689682aaece34c WSL=d206545e8cb70b3ef1c73b2dc6689682aaece34c match=True
+miniapp/config.js HEAD=e5f9e9b39048933679edb47e3722759eb8934c9f WSL=e5f9e9b39048933679edb47e3722759eb8934c9f match=True
+miniapp/utils/request.js HEAD=e7134ff419c8302fc69b16e2a4f2fdbe8266bd2d WSL=e7134ff419c8302fc69b16e2a4f2fdbe8266bd2d match=True
+miniapp/utils/notice-link.js HEAD=e65580e3436ec29f58212a0c0eea861a91bef7ed WSL=e65580e3436ec29f58212a0c0eea861a91bef7ed match=True

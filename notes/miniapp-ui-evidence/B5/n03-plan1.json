@@ -1,0 +1,79 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/visit-plans/visit-plans",
+        "view": "detail",
+        "detail": {
+          "id": "1",
+          "title": "B234人工个人计划一",
+          "version": "2",
+          "firstExpectedDate": "2026-11-03",
+          "templateId": null,
+          "templateVersion": null,
+          "steps": [
+            {
+              "id": "1",
+              "title": "初诊人工步骤",
+              "days": "0",
+              "durationMinutes": "45",
+              "hasAppointments": false,
+              "actualCompletedDate": "2026-11-03",
+              "expectedDate": "2026-11-03"
+            },
+            {
+              "id": "2",
+              "title": "复诊人工步骤",
+              "days": "7",
+              "durationMinutes": "30",
+              "hasAppointments": false,
+              "actualCompletedDate": null,
+              "expectedDate": "2026-11-10"
+            },
+            {
+              "id": "3",
+              "title": "随访人工步骤",
+              "days": "14",
+              "durationMinutes": "30",
+              "hasAppointments": false,
+              "actualCompletedDate": null,
+              "expectedDate": "2026-11-24"
+            }
+          ],
+          "currentStepId": "2",
+          "state": "ACTIVE",
+          "bookedAppointment": null,
+          "history": [
+            {
+              "id": "4",
+              "action": "COMPLETE",
+              "recordedAt": "2026-11-03 19:02:51.967068",
+              "actualCompletedDate": "2026-11-03"
+            },
+            {
+              "id": "2",
+              "action": "PLAN_CREATE",
+              "recordedAt": "2026-11-03 19:02:51.906685"
+            }
+          ],
+          "historyHasMore": false,
+          "nextHistoryId": null,
+          "current": {
+            "id": "2",
+            "title": "复诊人工步骤",
+            "days": "7",
+            "durationMinutes": "30",
+            "hasAppointments": false,
+            "actualCompletedDate": null,
+            "expectedDate": "2026-11-10"
+          },
+          "statusText": "进行中"
+        }
+      }
+    }
+  }
+}

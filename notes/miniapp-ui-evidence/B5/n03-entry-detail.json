@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/member-points/member-points",
+        "isDetail": true,
+        "detail": {
+          "id": "62",
+          "kind": "REDEEM_CORRECT",
+          "label": "兑现数量更正",
+          "delta": "5",
+          "balanceBefore": "80",
+          "balanceAfter": "85",
+          "recordedAt": "2026-11-03 20:07:07.612395+08",
+          "originalEntryId": null,
+          "signedDelta": "+5",
+          "displayTime": "2026-11-03 20:07"
+        }
+      }
+    }
+  }
+}

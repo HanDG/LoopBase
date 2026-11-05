@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/points/points",
+        "view": "reward",
+        "detail": {
+          "id": "68",
+          "kind": "REWARD",
+          "actorId": "1",
+          "actorRole": "OWNER",
+          "recordedAt": "2026-11-04 11:04:49.300472+08",
+          "source": {
+            "note": "B2人工UI验收：新奖励一次",
+            "direct": {
+              "id": "12",
+              "name": "B234人工直接推荐人",
+              "phoneTail": "9747",
+              "identityId": "14",
+              "referrerId": "11"
+            },
+            "consumer": {
+              "id": "13",
+              "name": "B234人工客户姓名较长含Point用于展示换行",
+              "phoneTail": "9748",
+              "identityId": "15",
+              "referrerId": "12"
+            },
+            "indirect": {
+              "id": "11",
+              "name": "B234人工间接推荐人",
+              "phoneTail": "9746",
+              "identityId": "13",
+              "referrerId": null
+            },
+            "actorPhoneTail": "8100"
+          },
+          "entries": [
+            {
+              "id": "63",
+              "operationId": "68",
+              "patientId": "12",
+              "kind": "REWARD",
+              "level": "DIRECT",
+              "delta": "7",
+              "balanceBefore": "3",
+              "balanceAfter": "10",
+              "originalRewardEntryId": null
+            },
+            {
+              "id": "64",
+              "operationId": "68",
+              "patientId": "11",
+              "kind": "REWARD",
+              "level": "INDIRECT",
+              "delta": "4",
+              "balanceBefore": "2",
+              "balanceAfter": "6",
+              "originalRewardEntryId": null
+            }
+          ],
+          "kindLabel": "推荐奖励",
+          "recordedRecipients": [
+            {
+              "id": "63",
+              "name": "B234人工直接推荐人",
+              "points": "7",
+              "rewardName": "推荐奖励"
+            },
+            {
+              "id": "64",
+              "name": "B234人工间接推荐人",
+              "points": "4",
+              "rewardName": "推荐带来的额外奖励"
+            }
+          ],
+          "actorLabel": "老板 · 尾号 8100",
+          "rewardName": "推荐奖励"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+miniapp\pages\workbench\workbench.wxml:10:      <button wx:if="{{isOwner && state === 'ready'}}" class="exchange-bell lb-btn lb-btn-sm" aria-label="兑换申请待办" bindtap="openExchanges">🔔 {{exchangeCount !== null ? exchangeCount : '—'}}</button>
+miniapp\pages\visit-plans\visit-plans.wxss:1:@import "../appointments/appointments.wxss";
+miniapp\components\ai-summary\ai-summary.wxss:1:@import "../../app.wxss";
+miniapp\components\ai-summary\ai-summary.wxss:5:/* B3：组件保持默认样式隔离，app.wxss 的 lb- 类不会自动进入组件，因此在顶部显式 @import "../../app.wxss"，
+miniapp\pages\exchanges\exchanges.wxss:1:@import "../member-home/member-home.wxss";
+miniapp\pages\appointments\appointments.wxss:1:@import "../notices/notices.wxss";
+miniapp\pages\briefing\briefing.wxss:1:@import "../patients/patients.wxss";
+miniapp\pages\notices\notices.wxss:1:@import "../member-home/member-home.wxss";
+miniapp\pages\points\points.wxss:1:@import "../patients/patients.wxss";
+miniapp\pages\member-home\member-home.wxss:1:@import "../member/member.wxss";
+miniapp\pages\member-points\member-points.wxss:1:@import "../member/member.wxss";

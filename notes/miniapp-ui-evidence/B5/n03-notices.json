@@ -1,0 +1,114 @@
+{
+  "ok": true,
+  "tool": "automation_evaluate",
+  "clientName": "Codex",
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/notices/notices",
+        "state": "ready",
+        "items": [
+          {
+            "id": "72",
+            "noticeType": "REDEEM_CORRECT",
+            "recordedAt": "2026-11-03 20:07:07.612395",
+            "content": {
+              "delta": "5",
+              "title": "兑现数量更正",
+              "balance": "85",
+              "pending": "0",
+              "redeemed": "15",
+              "requestId": "2",
+              "requested": "60",
+              "actualPoints": "15",
+              "requestState": "ENDED",
+              "preferredMethod": "WECHAT",
+              "signedDelta": "+5"
+            },
+            "latestTarget": {
+              "type": "REDEMPTION",
+              "id": "2"
+            },
+            "displayTime": "2026-11-03 20:07",
+            "statusText": "",
+            "canManage": false,
+            "attempts": []
+          },
+          {
+            "id": "71",
+            "noticeType": "CANCEL",
+            "recordedAt": "2026-11-03 20:01:36.660621",
+            "content": {
+              "title": "兑换申请已取消未兑现部分",
+              "balance": "80",
+              "pending": "0",
+              "redeemed": "20",
+              "requestId": "2",
+              "requested": "60",
+              "requestState": "ENDED",
+              "preferredMethod": "WECHAT",
+              "signedDelta": ""
+            },
+            "latestTarget": {
+              "type": "REQUEST",
+              "id": "2"
+            },
+            "displayTime": "2026-11-03 20:01",
+            "statusText": "",
+            "canManage": false,
+            "attempts": []
+          },
+          {
+            "id": "70",
+            "noticeType": "REDEEM",
+            "recordedAt": "2026-11-03 19:57:45.466022",
+            "content": {
+              "delta": "-20",
+              "title": "已登记实际兑现",
+              "balance": "80",
+              "pending": "40",
+              "redeemed": "20",
+              "requestId": "2",
+              "requested": "60",
+              "actualPoints": "20",
+              "insufficient": false,
+              "requestState": "OPEN",
+              "activePending": "40",
+              "activeRequestId": "2",
+              "preferredMethod": "WECHAT",
+              "signedDelta": "-20"
+            },
+            "latestTarget": {
+              "type": "REDEMPTION",
+              "id": "2"
+            },
+            "displayTime": "2026-11-03 19:57",
+            "statusText": "",
+            "canManage": false,
+            "attempts": []
+          },
+          {
+            "id": "65",
+            "noticeType": "ADD",
+            "recordedAt": "2026-11-03 18:58:15.684281",
+            "content": {
+              "delta": "100",
+              "title": "补加积分",
+              "balance": "100",
+              "signedDelta": "+100"
+            },
+            "latestTarget": {
+              "type": "ENTRY",
+              "id": "58"
+            },
+            "displayTime": "2026-11-03 18:58",
+            "statusText": "",
+            "canManage": false,
+            "attempts": []
+          }
+        ]
+      }
+    }
+  }
+}
