@@ -648,7 +648,7 @@ class PointExchangeIT extends AbstractPostgresIT {
             exec("INSERT INTO point_operation(tenant_id,actor_id,actor_role,operation_id,kind,payload,source_snapshot,result) VALUES (1,1,'OWNER','pre-v7','ADD','"+payload+"','{}','"+result+"')");
             exec("INSERT INTO point_entry(tenant_id,patient_id,account_id,operation_id,kind,delta,balance_before,balance_after) VALUES (1,1,1,1,'ADD',100,0,100)");
             var snapshot=queryStrings("SELECT to_jsonb(t)::text FROM point_operation t");var entries=queryStrings("SELECT to_jsonb(t)::text FROM point_entry t");
-            assertEquals(7,FLYWAY.migrate().migrationsExecuted);
+            assertEquals(migrationCount()-6,FLYWAY.migrate().migrationsExecuted);
             assertEquals(snapshot,queryStrings("SELECT (to_jsonb(t)-'exchange_patient_id'-'request_id'-'redemption_id')::text FROM point_operation t"));assertEquals(entries,queryStrings("SELECT to_jsonb(t)::text FROM point_entry t"));
             owner=sessions.issue(new SessionService.IssueSpec(1L,SessionKind.TENANT,false,1L,RoleType.OWNER,0L,0L,SessionChannel.MINIAPP,"old-owner")).token();
             var replay=post("/api/clinic/patients/1/point-adjustments",owner,f);assertTrue(replay.path("id").isTextual());assertEquals("1",replay.path("entries").get(0).path("id").asText());

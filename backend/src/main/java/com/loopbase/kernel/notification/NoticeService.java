@@ -75,6 +75,7 @@ public class NoticeService {
         out.set("content",parse(r.get("content")));out.set("latestTarget",json.createObjectNode().put("type",r.get("target_type").toString()).put("id",r.get("target_id").toString()));
         if(!c.member()){
             ((ObjectNode)out.path("latestTarget")).put("patientId",r.get("patient_id").toString());
+            out.put("blockReason",(String)r.get("block_reason"));
             out.put("state",r.get("state").toString()).put("version",r.get("version").toString()).put("needsContact",(Boolean)r.get("needs_contact"));
             out.put("patientName",db.queryForObject("SELECT name FROM clinic_patient WHERE tenant_id=? AND id=?",String.class,c.tenant(),r.get("patient_id")));
             if(detail){
@@ -120,6 +121,7 @@ public class NoticeService {
             if(Boolean.TRUE.equals(row.get("needs_contact")))db.update("UPDATE business_notice SET needs_contact=false,version=version+1 WHERE id=?",notice);
             else throw reject(409,"已记录另行联系，请查看经过");
         }else{
+            if(row.get("audience").equals("MEMBER")&&row.get("recipient_identity_id")==null)throw reject(409,"尚无可用接收身份，请另行联系");
             if(!Set.of("FAILED","UNKNOWN","BLOCKED").contains(state))throw reject(409,"当前不能重新发送");
             if(state.equals("UNKNOWN") && (!raw.path("confirmedNotReceived").isBoolean() || !raw.path("confirmedNotReceived").asBoolean() || note.isEmpty()))throw reject(400,"请先核实未收到并填写核实依据");
             db.update("UPDATE business_notice SET state='PENDING',needs_contact=false,version=version+1 WHERE id=?",notice);
@@ -145,7 +147,7 @@ public class NoticeService {
         grants.lockGrantDomain();
         var candidates=db.queryForList("SELECT * FROM business_notice WHERE id=?",target);if(candidates.isEmpty())return null;var n=candidates.get(0);
         long tenant=number(n,"tenant_id");boolean owner=n.get("audience").equals("OWNER");
-        var recipients=owner?db.queryForList("SELECT identity_id FROM role WHERE tenant_id=? AND role_type='OWNER' AND status='ACTIVE'",Long.class,tenant):List.of(number(n,"recipient_identity_id"));
+        var recipients=owner?db.queryForList("SELECT identity_id FROM role WHERE tenant_id=? AND role_type='OWNER' AND status='ACTIVE'",Long.class,tenant):(n.get("recipient_identity_id")==null?List.<Long>of():List.of(number(n,"recipient_identity_id")));
         Long recipient=recipients.size()==1?recipients.get(0):null;
         boolean active=recipient!=null && "ACTIVE".equals(identities.lockStatusByIdNoKeyUpdate(recipient));
         db.queryForList("SELECT id FROM tenant WHERE id=? FOR NO KEY UPDATE",tenant);

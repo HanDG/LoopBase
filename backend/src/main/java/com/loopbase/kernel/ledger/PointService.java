@@ -49,7 +49,7 @@ public class PointService {
         return Boolean.TRUE.equals(db.queryForObject("SELECT COALESCE((SELECT allow_dentist_view_points FROM clinic_point_setting WHERE tenant_id=?),false)",Boolean.class,c.tenantId()));
     }
     private ObjectNode patient(Context c, long id) {
-        var rows=db.query("SELECT p.id,p.identity_id,p.name,p.referrer_id,i.phone FROM clinic_patient p JOIN identity i ON i.id=p.identity_id WHERE p.tenant_id=? AND p.id=?",
+        var rows=db.query("SELECT p.id,p.identity_id,p.name,p.referrer_id,COALESCE(i.phone,'') AS phone FROM clinic_patient p LEFT JOIN identity i ON i.id=p.identity_id WHERE p.tenant_id=? AND p.id=?",
                 (r,n) -> {
                     var p=json.createObjectNode().put("id",r.getString("id")).put("identityId",r.getString("identity_id")).put("name",r.getString("name"));
                     Long ref=r.getObject("referrer_id",Long.class); if(ref==null)p.putNull("referrerId");else p.put("referrerId",Long.toString(ref));
@@ -131,7 +131,7 @@ public class PointService {
         return node;
     }
     private void lock(Context c,Collection<ObjectNode> patients) {
-        var targets=new TreeSet<Long>(); for(var p:patients)targets.add(p.path("identityId").asLong());
+        var targets=new TreeSet<Long>(); for(var p:patients)if(p.hasNonNull("identityId"))targets.add(p.path("identityId").asLong());
         var ids=new TreeSet<>(targets);ids.add(c.actorId());
         for(long identity:ids) {
             var status=targets.contains(identity)?identities.lockStatusById(identity):identities.lockStatusByIdNoKeyUpdate(identity);

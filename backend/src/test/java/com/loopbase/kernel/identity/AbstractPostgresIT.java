@@ -60,8 +60,17 @@ public abstract class AbstractPostgresIT {
 
     /** FK 安全序清库：子表在前；九表同属一条 TRUNCATE（引用表全部在内，无悬挂引用）。 */
     private void truncateAllInFkSafeOrder() throws SQLException {
-        exec("TRUNCATE TABLE platform_admin_password, clinic_ai_interpretation, briefing_setting_operation, notice_action, notice_attempt, business_notice, appointment_reminder, appointment_operation, clinic_appointment, clinic_opening, visit_plan_operation, visit_plan_step, visit_plan, visit_template, member_patient_link, member_operation, member_authorization, point_entry, point_operation, point_redemption, point_exchange_request, point_account, clinic_point_setting, patient_operation, patient_history, clinic_patient, session, admin_audit, login_confirmation, platform_admin_grant, "
+        exec("TRUNCATE TABLE patient_contact, clinic_contact, platform_admin_password, clinic_ai_interpretation, briefing_setting_operation, notice_action, notice_attempt, business_notice, appointment_reminder, appointment_operation, clinic_appointment, clinic_opening, visit_plan_operation, visit_plan_step, visit_plan, visit_template, member_patient_link, member_operation, member_authorization, point_entry, point_operation, point_redemption, point_exchange_request, point_account, clinic_point_setting, patient_operation, patient_history, clinic_patient, session, admin_audit, login_confirmation, platform_admin_grant, "
                 + "invitation, role, wechat_credential, tenant, identity RESTART IDENTITY");
+    }
+
+    protected static int migrationCount(){try{return new org.springframework.core.io.support.PathMatchingResourcePatternResolver().getResources("classpath:db/migration/V*__*.sql").length;}catch(java.io.IOException e){throw new IllegalStateException(e);}}
+    /** Historical-schema fixtures must not call a newer application against an old schema. */
+    protected void legacyPointNotice(long patient,long identity) throws SQLException {
+        exec("INSERT INTO point_account(tenant_id,patient_id,balance) VALUES (1,"+patient+",10)");
+        exec("INSERT INTO point_operation(tenant_id,actor_id,actor_role,operation_id,kind,payload,source_snapshot) VALUES (1,1,'OWNER','historical-notice','ADD','{}','{}')");
+        exec("INSERT INTO point_entry(tenant_id,patient_id,account_id,operation_id,kind,delta,balance_before,balance_after) SELECT 1,"+patient+",id,1,'ADD',10,0,10 FROM point_account WHERE patient_id="+patient);
+        exec("INSERT INTO business_notice(tenant_id,operation_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id) VALUES (1,1,"+patient+","+identity+",'MEMBER','ADD','{\"title\":\"历史人工夹具\"}','ENTRY',1)");
     }
 
     /** 执行单条 SQL（DDL/DML），返回受影响行数。 */

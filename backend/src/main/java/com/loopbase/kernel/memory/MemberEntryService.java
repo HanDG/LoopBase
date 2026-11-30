@@ -117,7 +117,9 @@ public class MemberEntryService {
         return accessView(s.tenantId(),patient);
     }
     private Map<String,Object> accessView(long tenant,long patient) {
-        long identity=((Number)target(tenant,patient).get("identity_id")).longValue();
+        Object identityValue=target(tenant,patient).get("identity_id");
+        if(identityValue==null)return Map.of("status","UNASSOCIATED","associated",false,"statusText","尚未关联客户本人身份","history",List.of());
+        long identity=((Number)identityValue).longValue();
         boolean active=db.queryForObject("SELECT count(*) FROM role WHERE identity_id=? AND tenant_id=? AND role_type='MEMBER' AND status='ACTIVE'",Long.class,identity,tenant)>0;
         boolean associated=db.queryForObject("SELECT count(*) FROM member_patient_link l JOIN member_authorization a ON a.id=l.authorization_id JOIN identity i ON i.id=a.identity_id "
                 +"JOIN wechat_credential c ON c.id=a.credential_id WHERE l.patient_id=? AND l.tenant_id=? AND a.status='VALID' AND a.verified_phone=i.phone AND i.status='ACTIVE' "
@@ -138,7 +140,8 @@ public class MemberEntryService {
         String op=MemberForms.operation(form),action=MemberForms.text(form,"action",16,true),reason=MemberForms.text(form,"reason",500,true);
         if(!Set.of("REVOKE","RESTORE").contains(action)) throw new MemberAccessException(400,"请选择停止或恢复访问");
         var located=owner(source);long tenant=located.tenantId(),actor=located.identityId();
-        long identity=((Number)target(tenant,patient).get("identity_id")).longValue();
+        Object identityValue=target(tenant,patient).get("identity_id");if(identityValue==null)throw new MemberAccessException(409,"尚无本人身份，请先核实对象授权");
+        long identity=((Number)identityValue).longValue();
         String payload=json.createObjectNode().put("patientId",patient).put("action",action).put("reason",reason).toString();
         db.queryForObject("SELECT pg_advisory_xact_lock(hashtextextended(?,0))",Object.class,"patient:"+tenant+":"+actor+":"+op);
         grants.lockGrantDomain();

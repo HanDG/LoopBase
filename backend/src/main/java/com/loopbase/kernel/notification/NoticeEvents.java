@@ -20,7 +20,8 @@ public class NoticeEvents {
         Object value=row.get("starts_at");var instant=value instanceof java.time.OffsetDateTime at?at.toInstant():((java.sql.Timestamp)value).toInstant();var start=instant.atZone(java.time.ZoneId.of("Asia/Shanghai"));
         var content=json.createObjectNode().put("title","来诊提醒").put("appointmentId",row.get("appointment_id").toString()).put("date",start.toLocalDate().toString()).put("time",start.toLocalTime().toString()).put("timeZone","Asia/Shanghai").put("appointmentState","BOOKED");
         content.put("durationMinutes",db.queryForObject("SELECT duration_minutes::text FROM clinic_appointment WHERE tenant_id=? AND id=?",String.class,tenant,row.get("appointment_id")));
-        db.update("INSERT INTO business_notice(tenant_id,reminder_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id) VALUES (?,?,?,?,'MEMBER','APPOINTMENT_REMINDER',?::jsonb,'APPOINTMENT',?)",tenant,reminder,row.get("patient_id"),row.get("recipient_identity_id"),content.toString(),row.get("appointment_id"));
+        db.update("INSERT INTO business_notice(tenant_id,reminder_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id,state,needs_contact,block_reason) VALUES (?,?,?,?,'MEMBER','APPOINTMENT_REMINDER',?::jsonb,'APPOINTMENT',?,CASE WHEN ? THEN 'BLOCKED' ELSE 'PENDING' END,?,CASE WHEN ? THEN 'NO_ELIGIBLE_RECIPIENT' END)",tenant,reminder,row.get("patient_id"),row.get("recipient_identity_id"),content.toString(),row.get("appointment_id"),row.get("recipient_identity_id")==null,row.get("recipient_identity_id")==null,row.get("recipient_identity_id")==null);
+
     }
     @Transactional(propagation=Propagation.MANDATORY)
     public void appointment(long tenant,long operation) {
@@ -30,7 +31,8 @@ public class NoticeEvents {
         var value=row.get("starts_at");var instant=value instanceof java.time.OffsetDateTime at?at.toInstant():((java.sql.Timestamp)value).toInstant();var start=instant.atZone(java.time.ZoneId.of("Asia/Shanghai"));
         var content=json.createObjectNode().put("title",title).put("appointmentId",row.get("appointment_id").toString()).put("date",start.toLocalDate().toString()).put("time",start.toLocalTime().toString()).put("durationMinutes",row.get("duration_minutes").toString()).put("timeZone","Asia/Shanghai").put("appointmentState",row.get("status").toString());
         if(action.equals("RESCHEDULE"))try{var before=json.readTree(row.get("before_data").toString());content.put("previousDate",before.path("date").asText()).put("previousTime",before.path("time").asText());}catch(Exception e){throw new IllegalStateException(e);}
-        db.update("INSERT INTO business_notice(tenant_id,appointment_operation_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id,recorded_at) VALUES (?,?,?,?,'MEMBER',?,?::jsonb,'APPOINTMENT',?,?)",tenant,operation,row.get("patient_id"),row.get("identity_id"),"APPOINTMENT_"+action,content.toString(),row.get("appointment_id"),row.get("recorded_at"));
+        db.update("INSERT INTO business_notice(tenant_id,appointment_operation_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id,recorded_at,state,needs_contact,block_reason) VALUES (?,?,?,?,'MEMBER',?,?::jsonb,'APPOINTMENT',?,?,CASE WHEN ? THEN 'BLOCKED' ELSE 'PENDING' END,?,CASE WHEN ? THEN 'NO_ELIGIBLE_RECIPIENT' END)",tenant,operation,row.get("patient_id"),row.get("identity_id"),"APPOINTMENT_"+action,content.toString(),row.get("appointment_id"),row.get("recorded_at"),row.get("identity_id")==null,row.get("identity_id")==null,row.get("identity_id")==null);
+
     }
     @Transactional(propagation=Propagation.MANDATORY)
     public void record(long tenant,long operation) {
@@ -74,8 +76,8 @@ public class NoticeEvents {
             .put("pending",r.get("pending").toString()).put("requestState",r.get("status").toString()).put("preferredMethod",r.get("preferred_method").toString());
     }
     private void create(long tenant,long op,long patient,String audience,String kind,ObjectNode content,String target,Object targetId) {
-        db.update("INSERT INTO business_notice(tenant_id,operation_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id,recorded_at) "
-                +"SELECT ?,?,?,CASE WHEN ?='MEMBER' THEN p.identity_id ELSE NULL END,?,?,?::jsonb,?,?,o.recorded_at FROM clinic_patient p JOIN point_operation o ON o.id=? AND o.tenant_id=p.tenant_id WHERE p.tenant_id=? AND p.id=?",
-                tenant,op,patient,audience,audience,kind,content.toString(),target,targetId,op,tenant,patient);
+        db.update("INSERT INTO business_notice(tenant_id,operation_id,patient_id,recipient_identity_id,audience,notice_type,content,target_type,target_id,recorded_at,state,needs_contact,block_reason) "
+                +"SELECT ?,?,?,CASE WHEN ?='MEMBER' THEN p.identity_id ELSE NULL END,?,?,?::jsonb,?,?,o.recorded_at,CASE WHEN ?='MEMBER' AND p.identity_id IS NULL THEN 'BLOCKED' ELSE 'PENDING' END,(?='MEMBER' AND p.identity_id IS NULL),CASE WHEN ?='MEMBER' AND p.identity_id IS NULL THEN 'NO_ELIGIBLE_RECIPIENT' END FROM clinic_patient p JOIN point_operation o ON o.id=? AND o.tenant_id=p.tenant_id WHERE p.tenant_id=? AND p.id=?",
+                tenant,op,patient,audience,audience,kind,content.toString(),target,targetId,audience,audience,audience,op,tenant,patient);
     }
 }

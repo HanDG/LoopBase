@@ -34,12 +34,13 @@ public class PatientService {
     private final PlatformAdminGrantService grants;
     private final RoleService roles;
     private final SessionService sessions;
+    private final ContactService contacts;
 
     public PatientService(JdbcTemplate db, ObjectMapper json, IdentityService identities,
                           IdentityMapper identityMapper, PlatformAdminGrantService grants,
-                          RoleService roles, SessionService sessions) {
+                          RoleService roles, SessionService sessions, ContactService contacts) {
         this.db = db; this.json = json; this.identities = identities;
-        this.identityMapper = identityMapper; this.grants = grants; this.roles = roles; this.sessions = sessions;
+        this.identityMapper = identityMapper; this.grants = grants; this.roles = roles; this.sessions = sessions; this.contacts=contacts;
     }
 
     private RoleType authorize(Context c) {
@@ -52,8 +53,8 @@ public class PatientService {
         return s.roleType();
     }
 
-    private static final String VIEW = "SELECT p.*, i.phone, r.name AS referrer_name, ri.phone AS referrer_phone "
-            + "FROM clinic_patient p JOIN identity i ON i.id=p.identity_id "
+    private static final String VIEW = "SELECT p.*, COALESCE((SELECT c.phone FROM patient_contact pc JOIN clinic_contact c ON c.id=pc.contact_id AND c.tenant_id=pc.tenant_id WHERE pc.patient_id=p.id AND pc.active AND pc.is_primary AND c.status='ACTIVE'),i.phone,'') AS phone, r.name AS referrer_name, ri.phone AS referrer_phone "
+            + "FROM clinic_patient p LEFT JOIN identity i ON i.id=p.identity_id "
             + "LEFT JOIN clinic_patient r ON r.id=p.referrer_id AND r.tenant_id=p.tenant_id "
             + "LEFT JOIN identity ri ON ri.id=r.identity_id WHERE p.tenant_id=? ";
 
@@ -79,7 +80,7 @@ public class PatientService {
         String q = query == null ? "" : query.trim();
         if (q.length() > 80) throw new PatientException(400, "查找内容不能超过 80 字");
         String like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-        var found = db.query(VIEW + "AND (p.name ILIKE ? OR i.phone LIKE ?) ORDER BY p.id DESC LIMIT 51", this::view, c.tenantId(), like, like);
+        var found = db.query(VIEW + "AND (p.name ILIKE ? OR i.phone LIKE ? OR EXISTS(SELECT 1 FROM patient_contact pc JOIN clinic_contact cc ON cc.id=pc.contact_id AND cc.tenant_id=pc.tenant_id WHERE pc.patient_id=p.id AND pc.tenant_id=p.tenant_id AND pc.active AND cc.status='ACTIVE' AND (cc.phone LIKE ? OR cc.name ILIKE ?))) ORDER BY p.id DESC LIMIT 51", this::view, c.tenantId(), like, like, like, like);
         ObjectNode result = json.createObjectNode();
         result.set("patients", json.valueToTree(found.subList(0, Math.min(50, found.size()))));
         return result.put("hasMore", found.size() > 50).put("coverageText", "仅查找本诊所已登记资料；最多显示 50 位，可输入姓名或手机号缩小范围。");
@@ -89,7 +90,7 @@ public class PatientService {
     private ObjectNode read(long tenant, long id) {
         var rows = db.query(VIEW + "AND p.id=?", this::view, tenant, id);
         if (rows.isEmpty()) throw new PatientException(404, "未找到本诊所客户资料");
-        return rows.get(0);
+        var result=rows.get(0); result.set("contacts",contacts.rows(tenant,id)); return result;
     }
 
     public JsonNode history(Context c, long id) {
@@ -111,7 +112,10 @@ public class PatientService {
     @Transactional
     public JsonNode create(Context c, JsonNode form) {
         authorize(c);
-        fields(form, Set.of("operationId", "name", "phone", "referrerId", "referralDate", "historical", "note", "contactDate"));
+        fields(form, Set.of("operationId", "name", "phone", "referrerId", "referralDate", "historical", "note", "contactDate", "recordOnly", "contactId", "contactName", "contactPhone", "relationship"));
+        if(form.has("recordOnly")&&!form.path("recordOnly").isBoolean())throw new PatientException(400,"请核对建档方式");
+        if(form.path("recordOnly").asBoolean())return createRecord(c,form);
+        for(String key:List.of("contactId","contactName","contactPhone","relationship"))if(form.has(key))throw new PatientException(400,"请使用无账号建档方式登记联系人");
         String name = text(form, "name", 80, true), phone = text(form, "phone", 20, true);
         if (!phone.matches("[0-9]{6,20}")) throw new PatientException(400, "请输入正确的手机号");
         String op = operation(form);
@@ -149,6 +153,18 @@ public class PatientService {
         return saved;
     }
 
+    private JsonNode createRecord(Context c,JsonNode form){
+        if(form.has("phone"))throw new PatientException(400,"请在联系人中填写电话");
+        String name=text(form,"name",80,true),op=operation(form);
+        grants.lockGrantDomain();JsonNode payload=payload("REGISTER",null,form),old=replay(c,op,payload);
+        lock(c,null,null);RoleType role=authorize(c);if(old!=null){finish(c,role);return old;}
+        long id=db.queryForObject("INSERT INTO clinic_patient(tenant_id,identity_id,name,registered_phone,created_by,created_role) VALUES (?,NULL,?,'',?,?) RETURNING id",Long.class,c.tenantId(),name,c.actorId(),role.name());
+        contacts.attachForRegistration(c.tenantId(),id,c.actorId(),role.name(),form);
+        setReferral(c,id,form,null);
+        db.update("UPDATE clinic_patient SET note=?,contact_date=? WHERE tenant_id=? AND id=?",text(form,"note",2000,false),date(form,"contactDate",false),c.tenantId(),id);
+        var saved=read(c.tenantId(),id);record(c,id,role,"REGISTER",form,null,saved);remember(c,op,payload,saved);finish(c,role);return saved;
+    }
+
     @Transactional
     public JsonNode update(Context c, long id, String action, JsonNode form) {
         authorize(c);
@@ -160,7 +176,7 @@ public class PatientService {
         String op = operation(form);
         grants.lockGrantDomain();
         ObjectNode located = read(c.tenantId(), id);
-        lock(c, located.path("identityId").asLong(), id);
+        lock(c, located.hasNonNull("identityId")?located.path("identityId").asLong():null, id);
         RoleType role = authorize(c);
         JsonNode payload = payload(action, id, form);
         JsonNode replay = replay(c, op, payload);

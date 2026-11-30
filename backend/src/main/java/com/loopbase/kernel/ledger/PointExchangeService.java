@@ -130,7 +130,7 @@ public class PointExchangeService {
         if(!c.member())out.set("patient",patient(c,patient));return out;
     }
     private ObjectNode patient(Actor c,long id) {
-        return db.queryForObject("SELECT p.id,p.name,i.phone FROM clinic_patient p JOIN identity i ON i.id=p.identity_id WHERE p.tenant_id=? AND p.id=?",
+        return db.queryForObject("SELECT p.id,p.name,COALESCE(i.phone,'') AS phone FROM clinic_patient p LEFT JOIN identity i ON i.id=p.identity_id WHERE p.tenant_id=? AND p.id=?",
                 (r,n)->{String phone=r.getString("phone");return json.createObjectNode().put("id",r.getString("id")).put("name",r.getString("name")).put("phoneTail",phone.substring(Math.max(0,phone.length()-4)));},c.tenant(),id);
     }
     private ObjectNode redemption(Actor c,Map<String,Object> r) {
