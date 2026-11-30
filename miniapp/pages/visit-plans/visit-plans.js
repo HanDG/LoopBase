@@ -17,7 +17,7 @@ Page({
     const ctx = this.begin();if (!ctx) return;
     this.get(ctx, this.base() + '/appointment-context', scope => {
       if (!valid(scope.actorId) || !valid(scope.tenantId) || (this._member ? scope.role !== 'MEMBER' || !valid(scope.patientId) : !['OWNER','FRONTDESK'].includes(scope.role))) { this.setData({ state: 'expired', busy: false, errorMessage: '无法核对当前身份。' });return; }
-      const key = 'visit-plan-pending:' + scope.actorId + ':' + scope.tenantId + ':' + scope.role;
+      const key = (this._member?'visit-plan-pending-v2:':'visit-plan-pending:') + scope.actorId + ':' + scope.tenantId + ':' + scope.role + (this._member?':'+scope.patientId:'');
       if (this._scope && this._scope !== key) { this._id = '';this._patient = '';this._view = 'list';this._formLoaded = false;this.setData({form:blank(),historyExpanded:false,successMessage:'',patientScope:false}); }
       this._scope = key;this.setData({ scope });
       try { this._pending = wx.getStorageSync(key) || null; } catch (_) { this.setData({ state: 'error', busy: false, errorMessage: '无法读取上次提交，请重试。' });return; }

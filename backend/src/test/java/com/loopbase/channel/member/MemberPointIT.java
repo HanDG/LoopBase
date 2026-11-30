@@ -114,7 +114,8 @@ class MemberPointIT extends AbstractPostgresIT {
         for(var row:rows){safe(row);assertEquals(row,get("/api/member/point-entries/"+row.path("id").asText(),a.token()));}
         assertEquals(Long.toString(original),rows.get(0).path("originalEntryId").asText());
         assertEquals(2,get("/api/member/point-entries?kind=REWARD",a.token()).path("items").size());
-        assertEquals(6, get("/api/member/me",a.token()).size());
+        assertEquals(8, get("/api/member/me",a.token()).size());
+        assertFalse(get("/api/member/me",a.token()).path("proxy").asBoolean());
     }
     @ParameterizedTest @ValueSource(strings={"patientId=2","tenantId=2","identityId=1","openid=other","kind=ADD","kind=REWARD&kind=ALL","beforeId=0","beforeId=-1","beforeId=1.5","beforeId=9223372036854775808","beforeId=","kind="})
     void invalidOrAccountSelectingQueriesAreRejected(String query) throws Exception {

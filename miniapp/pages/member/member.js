@@ -8,7 +8,7 @@ Page({
   data: { scene: '', state: 'entry', busy: false, name: '', me: null, clinics: [], errorMessage: '',
     simulated: !!config.fakeMemberAuthorization, phoneAvailable: config.phoneAuthorizationEnabled === true,
     fixtures: config.memberFixtures || [], fixtureIndex: 0,
-    phoneAttempt: '', phoneButtons: [] },
+    subjects:[], phoneAttempt: '', phoneButtons: [] },
   _generation: 0,
   _visible: false,
   _flow: null,
@@ -25,7 +25,7 @@ Page({
   _invalidate() {
     this._generation++; this._flow = null; this._phoneFlow = null; this._visible = false;
     const phoneAttempt = operation();
-    this.setData({ busy: false, state: 'entry', name: '', me: null, clinics: [], errorMessage: '',
+    this.setData({ busy: false, state: 'entry', name: '', me: null, clinics: [], subjects:[], errorMessage: '',
       phoneAttempt, phoneButtons: [{ attempt: phoneAttempt }] });
   },
   changeScene(scene) {
@@ -120,9 +120,13 @@ Page({
   _authorize(ctx, loginCode, phoneAuthorizationCode) {
     this._api(ctx, '/api/member/authorize', 'POST', { operationId: ctx.attempt, scene: ctx.scene, loginCode, phoneAuthorizationCode }, false, data => {
       if (!this._store(ctx, data.token)) return;
-      this._enter(ctx, '');
+      this._loadSubjects(ctx);
     });
   },
+  _loadSubjects(ctx){this._api(ctx,'/api/member/subjects?scene='+encodeURIComponent(ctx.scene),'GET',null,true,r=>{if(r.items.length)this.setData({state:'subjects',subjects:r.items,busy:false,errorMessage:''});else this._enter(ctx,'');});},
+  refreshSubjects(){const ctx=this._flow;if(ctx&&this._owns(ctx)&&!this.data.busy){this.setData({busy:true});this._loadSubjects(ctx);}},
+  selectSubject(e){const ctx=this._flow;if(!ctx||!this._owns(ctx)||this.data.busy)return;const grant=this.data.subjects.find(g=>g.grantId===e.currentTarget.dataset.id);if(!grant)return;this.setData({busy:true});this._api(ctx,'/api/member/select-subject','POST',{operationId:operation(),scene:ctx.scene,grantId:grant.grantId,expectedVersion:grant.version},true,r=>{if(this._store(ctx,r.token))this._readMe(ctx);});},
+  enterSelf(){const ctx=this._flow;if(ctx&&this._owns(ctx)&&!this.data.busy){this.setData({busy:true});this._enter(ctx,'');}},
   _enter(ctx, name) {
     this._api(ctx, '/api/member/enter-clinic', 'POST', { operationId: ctx.enterOp, scene: ctx.scene, ...(name ? { name } : {}) }, true, data => {
       if (data.status === 'NAME_REQUIRED') { this.setData({ state: 'name', busy: false }); return; }
@@ -145,7 +149,7 @@ Page({
     if (!this._owns(ctx)) return;
     this.setData({ busy: true, state: 'reading', errorMessage: '' });
     this._api(ctx, '/api/member/me', 'GET', null, true, me => {
-      this.setData({ busy: false, state: 'ready', me, name: '', errorMessage: '' });
+      this.setData({ busy: false, state: 'ready', me, name: '', errorMessage: '' });if(me.proxy)this._noticeId='';
       if (this._owns(ctx)) wx.redirectTo({ url: this._noticeId ? noticeLink.page(this._noticeId, true, ctx.scene) : '/pages/member-home/member-home?scene=' + encodeURIComponent(ctx.scene), fail: () => {
         if (this._owns(ctx)) this.setData({ busy: false, state: 'read-error', me: null, errorMessage: '资料已关联，暂时无法打开首页。请重新读取后重试。' });
       } });
@@ -167,7 +171,7 @@ Page({
         this._api(ctx, '/api/member/clinics', 'GET', null, true, result => {
           if (this._chooseClinic) this.setData({ busy: false, state: 'entry', clinics: result.clinics,
             errorMessage: result.clinics.length ? '' : '尚无可用的本人关联；已停止访问时请联系诊所，首次进入请授权手机号。' });
-          else if (result.clinics.some(c => c.scene === ctx.scene)) this._enter(ctx, '');
+          else if (result.clinics.some(c => c.scene === ctx.scene)) this._loadSubjects(ctx);
           else this.setData({ busy: false, state: 'entry', clinics: result.clinics, errorMessage: '本入口尚无可用本人关联，请授权手机号；已停止访问时请联系诊所。' });
         });
       }, res => {

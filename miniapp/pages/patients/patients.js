@@ -11,7 +11,7 @@ Page({
     errorMessage: '', successMessage: '', coverageText: '', hasMore: false,
     referrerQuery: '', referrerOptions: [{ id: null, label: '暂不登记推荐人' }], referrerIndex: 0,
     existingId: null, tenantName: '', actorLabel: '', isOwner: false, memberAccess: null,
-    accessEditing: false, accessAction: '', accessReason: '', accessUnknown: false, legacyWarning: '', aiScope: '', aiRevision: 0, noteExpanded: false },
+    grants:[],grantForm:null,grantUnknown:false,grantCandidates:[],grantContactOptions:[],grantContactIndex:0,grantCandidateIndex:0,grantTypeIndex:0,grantTypes:[{value:'PROXY',label:'家属：仅来诊安排'},{value:'SELF',label:'本人：含本人积分与兑现'}],accessEditing: false, accessAction: '', accessReason: '', accessUnknown: false, legacyWarning: '', aiScope: '', aiRevision: 0, noteExpanded: false },
   _generation: 0,
   _visible: false,
   _scope: '',
@@ -22,7 +22,7 @@ Page({
   onShow() {
     this._visible = true;
     this._verifiedToken = '';
-    this._pending=null;this._accessPending=null;this._familyPending=null;
+    this._pending=null;this._accessPending=null;this._familyPending=null;this._grantPending=null;
     const token = wx.getStorageSync(config.storage.token);
     this.setData({ state: 'loading', busy: false, errorMessage: '', patients: [], patient: null,
       history: [], form:emptyForm(), contactReview:null, unknown:false, legacyWarning:'', tenantName: '', actorLabel: '', isOwner: false, memberAccess: null, accessReason: '', accessEditing: false, accessUnknown: false });
@@ -38,11 +38,11 @@ Page({
       this._verifiedToken = token;
       this.setData({ state: 'ready', tenantName: me.tenantName, actorLabel: roles[me.roleType], isOwner: me.roleType === 'OWNER' });
       try{this._accessPending = me.roleType === 'OWNER' ? wx.getStorageSync(scope + '_member_access') || null : null;
-      this._pending = wx.getStorageSync(scope) || null;this._familyPending=wx.getStorageSync(scope+'_contacts')||null;}catch(e){this._verifiedToken='';this.setData({state:'error',errorMessage:'无法读取本地待核对提交，请保留设备记录后重试。'});return;}
+      this._pending = wx.getStorageSync(scope) || null;this._familyPending=wx.getStorageSync(scope+'_contacts')||null;this._grantPending=me.roleType==='OWNER'?wx.getStorageSync(scope+'_grants')||null:null;}catch(e){this._verifiedToken='';this.setData({state:'error',errorMessage:'无法读取本地待核对提交，请保留设备记录后重试。'});return;}
       this._legacyScope={actorId:me.identityId,tenantId:me.tenantId,role:me.roleType};
       this._checkLegacy(()=>{
         if(this._pending){this._restorePending();return;}
-        if(this._familyPending){this.loadDetail(this._familyPending.patientId);return;}
+        if(this._familyPending){this.loadDetail(this._familyPending.patientId);return;}if(this._grantPending){this.loadDetail(this._grantPending.patientId);return;}
         if(this._accessPending){this.loadDetail(this._accessPending.patientId);return;}
         if(this._initialId){const id=this._initialId;this._initialId='';this.loadDetail(id);return;}
         if(same&&this.data.view==='form'&&this._formDraft){this.setData({form:this._formDraft});return;}
@@ -80,10 +80,11 @@ Page({
   findContacts(){if(!this._hasScope()||this.data.busy||this.data.unknown)return;this._api('/api/clinic/contacts?query='+encodeURIComponent(this.data.contactQuery.trim()),'GET',null,rows=>this.setData({contactOptions:[{id:null,label:'新建联系人 / 暂不填写'}].concat(rows.map(c=>({...c,label:c.name+' · '+(c.phone||'未留电话')+' · 关联'+c.linkedCount+'位客户'}))),contactIndex:0,form:{...this.data.form,contactId:null}}));},
   chooseContact(e){if(this.data.busy||this.data.unknown)return;const i=Number(e.detail.value),c=this.data.contactOptions[i];if(!c)return;this.setData({contactIndex:i,form:{...this.data.form,contactId:c.id,contactName:'',phone:''}});},
   chooseRelationship(e){if(this.data.busy||this.data.unknown)return;const i=Number(e.detail.value);if(!relationships[i])return;this.setData({relationshipIndex:i,form:{...this.data.form,relationship:relationships[i].value}});},
-  startFamily(){if(!this._hasScope()||this.data.busy)return;if(this._familyPending){this.loadDetail(this._familyPending.patientId);return;}this._generation++;this.setData({familyForm:{mode:'link',contactName:'',contactPhone:'',relationship:'FAMILY'},familyUnknown:false,errorMessage:''});},
+  startFamily(){if(!this._hasScope()||this.data.busy)return;if(this._familyPending){this.loadDetail(this._familyPending.patientId);return;}this._generation++;this.setData({familyForm:{mode:'link',contactName:'',contactPhone:'',relationship:'FAMILY'},familyRelationIndex:2,familyUnknown:false,errorMessage:''});},
   editFamily(e){if(!this._hasScope()||this.data.busy)return;if(this._familyPending){this.loadDetail(this._familyPending.patientId);return;}const c=this.data.patient.contacts.find(x=>x.id===e.currentTarget.dataset.id);if(!c)return;this._generation++;this.setData({familyForm:{mode:'edit',id:c.id,name:c.name,phone:c.phone,preference:c.preference,expectedVersion:c.version,linkedCount:c.linkedCount},preferenceIndex:Math.max(0,["UNSPECIFIED","ALLOWED","DO_NOT_CONTACT"].indexOf(c.preference)),familyShared:false,familyUnknown:false,errorMessage:''});},
   onFamilyField(e){if(!this._hasScope()||this.data.busy||this.data.familyUnknown||!this.data.familyForm)return;const key=e.currentTarget.dataset.field;if(!['name','phone','contactName','contactPhone'].includes(key))return;this.setData({familyForm:{...this.data.familyForm,[key]:e.detail.value}});},
   choosePreference(e){if(this.data.busy||this.data.familyUnknown)return;const i=Number(e.detail.value);if(!this.data.preferences[i])return;this.setData({preferenceIndex:i,familyForm:{...this.data.familyForm,preference:this.data.preferences[i].value}});},
+  chooseFamilyRelationship(e){if(this.data.busy||this.data.familyUnknown)return;const i=Number(e.detail.value),r=relationships[i];if(r)this.setData({familyRelationIndex:i,familyForm:{...this.data.familyForm,relationship:r.value}});},
   onFamilyShared(e){if(!this.data.busy&&!this.data.familyUnknown)this.setData({familyShared:!!e.detail.value});},
   cancelFamily(){if(this.data.busy)return;this._generation++;this.setData({familyForm:null});},
   unlinkFamily(e){if(!this._hasScope()||this.data.busy)return;if(this._familyPending){this.loadDetail(this._familyPending.patientId);return;}const c=this.data.patient.contacts.find(x=>x.id===e.currentTarget.dataset.id);if(!c)return;const gen=this._generation,token=this._verifiedToken,pid=this._patientId;wx.showModal({title:'解除这位客户的联系人？',content:'其他客户的联系关系保留。',success:r=>{if(!this._owns(gen,token)||pid!==this._patientId||!r.confirm)return;this.setData({familyForm:{mode:'unlink',id:c.id,expectedVersion:c.linkVersion}});this.saveFamily();}});},
@@ -124,11 +125,12 @@ Page({
     if (!this._hasScope()) return;
     this._patientId = id;
     this.setData({ view: 'detail', state: 'loading', patient: null, form: emptyForm(), contactReview:null,
-      unknown: false, busy: true, errorMessage: '', existingId: null, memberAccess: null, accessEditing: false, accessReason: '', accessUnknown: false });
+      unknown: false, busy: true, errorMessage: '', existingId: null, memberAccess: null, grants:[],grantForm:null,grantUnknown:false,accessEditing: false, accessReason: '', accessUnknown: false });
     this._api('/api/clinic/patients/' + id, 'GET', null, p => {
       p.createdRoleLabel = roles[p.createdRole] || '登记人未补录';
       p.notePreview = (p.note || '').length > 120 ? p.note.slice(0,120) + '…' : p.note;
       this.setData({ state: 'ready', view: 'detail', patient: p, tab, history: [], busy: false, aiRevision:this._generation, noteExpanded:false, familyForm:this._familyPending&&this._familyPending.patientId===id?this._familyPending.draft:null,familyUnknown:!!this._familyPending });
+      if (this._grantPending && this._grantPending.patientId === id) {this.setData({tab:'access'});this.loadAccess();return;}
       if (this._accessPending && this._accessPending.patientId === id) { this.setData({ tab: 'access' }); this.loadAccess(); }
     });
   },
@@ -153,9 +155,20 @@ Page({
       const p = this._accessPending && this._accessPending.patientId === this._patientId ? this._accessPending : null;
       this.setData({ busy: false, memberAccess: access, accessEditing: !!p, accessUnknown: !!p,
         accessAction: p ? p.payload.action : '', accessReason: p ? p.payload.reason : '',
-        errorMessage: p ? '上次访问管理结果尚未核对，请核对原提交。' : '' });
+        errorMessage: p ? '上次访问管理结果尚未核对，请核对原提交。' : '' });this.loadGrants();
     });
   },
+  loadGrants(){if(!this._hasScope()||!this.data.isOwner)return;this.setData({busy:true});this._api('/api/clinic/patients/'+this._patientId+'/access-grants','GET',null,rows=>{const p=this._grantPending&&this._grantPending.patientId===this._patientId?this._grantPending:null;this.setData({grants:rows,busy:false,grantContactOptions:(this.data.patient.contacts||[]).map(c=>({...c,label:c.name+' · '+(c.phone||'未留电话')})),grantForm:p?p.draft:null,grantTypeIndex:p&&p.draft.type==='SELF'?1:0,grantContactIndex:p?Math.max(0,(this.data.patient.contacts||[]).findIndex(c=>c.id===p.draft.contactId)):0,grantCandidates:p?p.candidates:[],grantUnknown:!!p});});},
+  startGrant(e){if(!this._hasScope()||this.data.busy||!this.data.isOwner)return;if(this._grantPending){this.loadDetail(this._grantPending.patientId);return;}const id=e&&e.currentTarget.dataset.id,old=id?this.data.grants.find(g=>g.id===id):null;const options=this.data.grantContactOptions;if(!options.length){this.setData({errorMessage:'请先为这位客户登记本人或家属联系人。'});return;}const i=Math.max(0,options.findIndex(c=>c.id===(old&&old.contactId)));this._generation++;this.setData({grantForm:{mode:'grant',contactId:options[i].id,type:old?old.type:'PROXY',reason:'',confirmedRelationship:false},grantContactIndex:i,grantTypeIndex:old&&old.type==='SELF'?1:0,grantCandidates:[],grantCandidateIndex:0,grantUnknown:false,errorMessage:''});},
+  chooseGrantContact(e){if(this.data.busy||this.data.grantUnknown)return;const i=Number(e.detail.value),c=this.data.grantContactOptions[i];if(c)this.setData({grantContactIndex:i,grantCandidates:[],grantCandidateIndex:0,grantForm:{...this.data.grantForm,contactId:c.id,viewerIdentityId:null,expectedVersion:null,confirmedRelationship:false}});},
+  chooseGrantType(e){if(this.data.busy||this.data.grantUnknown)return;const i=Number(e.detail.value),t=this.data.grantTypes[i];if(t)this.setData({grantTypeIndex:i,grantForm:{...this.data.grantForm,type:t.value,confirmedRelationship:false}});},
+  findGrantCandidate(){if(!this._hasScope()||this.data.busy||this.data.grantUnknown||!this.data.grantForm)return;this.setData({busy:true});this._api('/api/clinic/patients/'+this._patientId+'/access-candidates?contactId='+this.data.grantForm.contactId,'GET',null,rows=>{const candidates=rows.map(c=>({...c,label:'手机号尾号 '+c.phoneTail+(c.verificationSource==='FAKE'?' · 模拟核验':' · 当前已核验')}));const c=candidates[0],old=c&&this.data.grants.find(g=>g.viewerIdentityId===c.identityId);this.setData({busy:false,grantCandidates:candidates,grantCandidateIndex:0,grantForm:{...this.data.grantForm,viewerIdentityId:c?c.identityId:null,expectedVersion:old?old.version:null,confirmedRelationship:false},errorMessage:c?'':'尚无有效核验，请让本人或家属先在当前诊所入口授权手机号，再重新核对。'});});},
+  chooseGrantCandidate(e){if(this.data.busy||this.data.grantUnknown)return;const i=Number(e.detail.value),c=this.data.grantCandidates[i];if(!c)return;const old=this.data.grants.find(g=>g.viewerIdentityId===c.identityId);this.setData({grantCandidateIndex:i,grantForm:{...this.data.grantForm,viewerIdentityId:c.identityId,expectedVersion:old?old.version:null,confirmedRelationship:false}});},
+  onGrantReason(e){if(!this.data.busy&&!this.data.grantUnknown&&this.data.grantForm)this.setData({grantForm:{...this.data.grantForm,reason:e.detail.value}});},
+  onGrantConfirmed(e){if(!this.data.busy&&!this.data.grantUnknown&&this.data.grantForm)this.setData({grantForm:{...this.data.grantForm,confirmedRelationship:!!e.detail.value}});},
+  startGrantRevoke(e){if(!this._hasScope()||this.data.busy)return;if(this._grantPending){this.loadDetail(this._grantPending.patientId);return;}const g=this.data.grants.find(x=>x.id===e.currentTarget.dataset.id);if(!g)return;this._generation++;this.setData({grantForm:{mode:'revoke',id:g.id,expectedVersion:g.version,reason:'',phoneTail:g.phoneTail},grantUnknown:false,errorMessage:''});},
+  cancelGrant(){if(this.data.busy)return;this._generation++;this.setData({grantForm:null});},
+  saveGrant(){if(!this._hasScope()||this.data.busy||!this.data.isOwner||!this.data.grantForm)return;if(!this._grantPending){const f=this.data.grantForm;if(!f.reason.trim()||f.mode==='grant'&&(!f.viewerIdentityId||!f.confirmedRelationship)){this.setData({errorMessage:'请核对访问者、关系、范围并填写确认依据。'});return;}const payload={operationId:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)+'_grant',reason:f.reason.trim()};let path='/api/clinic/patients/'+this._patientId+'/access-grants';if(f.mode==='revoke'){path='/api/clinic/access-grants/'+f.id+'/revoke';payload.expectedVersion=f.expectedVersion;}else{Object.assign(payload,{contactId:f.contactId,viewerIdentityId:f.viewerIdentityId,type:f.type,confirmedRelationship:true});if(f.expectedVersion)payload.expectedVersion=f.expectedVersion;}const p={patientId:this._patientId,path,payload,draft:f,candidates:this.data.grantCandidates};try{wx.setStorageSync(this._scope+'_grants',p);}catch(e){this.setData({errorMessage:'无法保留原提交，尚未发送。'});return;}this._grantPending=p;}const p=this._grantPending;if(p.patientId!==this._patientId){this.loadDetail(p.patientId);return;}this.setData({busy:true});this._api(p.path,'POST',p.payload,()=>{try{wx.removeStorageSync(this._scope+'_grants');}catch(e){this.setData({busy:false,grantUnknown:true,errorMessage:'结果已保存，待核对记录未能清除，请核对原提交。'});return;}this._grantPending=null;this.setData({busy:false,grantForm:null,grantUnknown:false,successMessage:'访问授权已保存。'});this.loadAccess();},r=>{const unknown=r.statusCode===0||r.statusCode>=500||r.statusCode===403;if(!unknown){try{wx.removeStorageSync(this._scope+'_grants');}catch(e){}this._grantPending=null;}this.setData({busy:false,grantUnknown:unknown,errorMessage:unknown?'访问授权结果尚未确认，请核对原提交。':r.data&&r.data.message||'未保存，请重新核对。'});});},
   startAccess() {
     if (!this._hasScope() || !this.data.isOwner || this.data.busy || !this.data.memberAccess) return;
     if (this._accessPending && this._accessPending.patientId !== this._patientId) { this.loadDetail(this._accessPending.patientId); return; }

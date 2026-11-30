@@ -43,10 +43,8 @@ public class PointExchangeService {
             var row=rows.selectCurrentById(source);if(row==null)throw reject(401,"访问已失效");
             proofs.lockMemberPrefix(row);
             s=valid(source);role(s,true,write);
-            var own=db.queryForList("SELECT p.id FROM member_patient_link l JOIN clinic_patient p ON p.id=l.patient_id AND p.tenant_id=l.tenant_id "
-                    +"WHERE l.authorization_id=? AND l.identity_id=? AND l.tenant_id=? AND p.identity_id=?",Long.class,
-                    row.getAuthorizationId(),s.identityId(),s.tenantId(),s.identityId());
-            if(own.size()!=1)throw reject(401,"本人资料关联已失效");patient=own.get(0);
+            if(proofs.isProxy(row))throw reject(403,"家属授权不包含积分或兑现");
+            Long own=proofs.patient(row);if(own==null)throw reject(401,"本人资料关联已失效");patient=own;
         } else {
             if(write)grants.lockGrantDomain();
             Long target=null;

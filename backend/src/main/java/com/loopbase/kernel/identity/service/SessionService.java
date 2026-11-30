@@ -185,7 +185,7 @@ public class SessionService {
             memberProofs.lockMember(row);
             if(validateById(sessionId).isEmpty()) return null;
             OffsetDateTime expires=OffsetDateTime.now().plus(ttl);
-            return sessionMapper.casExtendMember(sessionId,expires,memberProofs.allowFake())>0?expires:null;
+            return (memberProofs.selected(row)?sessionMapper.casExtendSubjectMember(sessionId,expires,memberProofs.allowFake()):sessionMapper.casExtendMember(sessionId,expires,memberProofs.allowFake()))>0?expires:null;
         }
         OffsetDateTime newExpiresAt = OffsetDateTime.now().plus(ttl);
         return sessionMapper.casExtend(sessionId, newExpiresAt) > 0 ? newExpiresAt : null;

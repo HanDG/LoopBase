@@ -33,7 +33,7 @@ abstract class SmallClinicFixture extends AbstractPostgresIT {
     String token(long identity,long tenant){return sessions.issue(new SessionService.IssueSpec(identity,SessionKind.TENANT,false,tenant,RoleType.OWNER,0L,0L,SessionChannel.MINIAPP,"family-test")).token();}
     ObjectNode form(Object... fields){var f=json.createObjectNode();for(int i=0;i<fields.length;i+=2)f.set(fields[i].toString(),json.valueToTree(fields[i+1]));return f;}
     String op(){return UUID.randomUUID().toString();}
-    ResponseEntity<JsonNode> call(HttpMethod method,String path,String token,Object body){var h=new HttpHeaders();h.setBearerAuth(token);return rest.exchange(path,method,new HttpEntity<>(body,h),JsonNode.class);}
+    ResponseEntity<JsonNode> call(HttpMethod method,String path,String token,Object body){var h=new HttpHeaders();if(token!=null)h.setBearerAuth(token);return rest.exchange(path,method,new HttpEntity<>(body,h),JsonNode.class);}
     JsonNode ok(HttpMethod method,String path,String token,Object body){var r=call(method,path,token,body);assertEquals(200,r.getStatusCode().value(),String.valueOf(r.getBody()));return r.getBody();}
     JsonNode child(String name){return ok(HttpMethod.POST,"/api/clinic/patients",owner,form("operationId",op(),"recordOnly",true,"name",name,"contactName","测试母亲","contactPhone","13900009111","relationship","PARENT"));}
 }

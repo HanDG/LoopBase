@@ -82,7 +82,7 @@ class MemberAccessIT extends AbstractPostgresIT {
         String member=entered.getBody().path("token").asText();
         var own=call(HttpMethod.GET,"/api/member/me",member,null);
         assertEquals(200,own.getStatusCode().value(),own.getBody().toString());
-        assertEquals(java.util.Set.of("patientId","name","phoneTail","tenantName","roleType","verificationSource"),fieldNames(own.getBody()));
+        assertEquals(java.util.Set.of("patientId","name","phoneTail","tenantName","roleType","verificationSource","proxy","canPoints"),fieldNames(own.getBody()));
         assertEquals("小李",own.getBody().path("name").asText());
         assertEquals("2002",own.getBody().path("phoneTail").asText());
         assertEquals(java.util.List.of("MEMBER:REGISTER"),queryStrings("SELECT actor_role||':'||action FROM patient_history"));

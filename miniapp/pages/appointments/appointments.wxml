@@ -1,4 +1,4 @@
-<view class="lb-ui lb-page">
+<view class="lb-ui lb-page"><view wx:if="{{legacyWarning}}" class="lb-notice lb-notice-warn">{{legacyWarning}}</view>
   <view class="lb-toolbar"><button class="lb-btn lb-btn-sm" aria-label="返回预约上一级" bindtap="back">‹ 返回</button><text class="lb-toolbar-title">{{member ? '来诊安排' : '诊所预约'}}</text><button class="lb-btn lb-btn-sm" aria-label="预约首页" bindtap="goHome">首页</button></view>
   <view wx:if="{{busy}}" class="lb-notice" aria-live="polite">正在读取或保存…</view>
   <view wx:if="{{successMessage}}" class="lb-notice" aria-live="polite">{{successMessage}}</view>

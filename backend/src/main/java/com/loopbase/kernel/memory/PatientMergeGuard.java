@@ -11,6 +11,6 @@ public class PatientMergeGuard implements IdentityMergeGuard {
     @Override
     public boolean hasBusinessData(long identityId) {
         return Boolean.TRUE.equals(db.queryForObject(
-                "SELECT EXISTS(SELECT 1 FROM clinic_patient WHERE identity_id=?)", Boolean.class, identityId));
+                "SELECT EXISTS(SELECT 1 FROM clinic_patient WHERE identity_id=?) OR EXISTS(SELECT 1 FROM patient_access_grant WHERE viewer_identity_id=?)", Boolean.class, identityId,identityId));
     }
 }

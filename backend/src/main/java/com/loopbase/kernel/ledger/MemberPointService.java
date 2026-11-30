@@ -32,11 +32,8 @@ public class MemberPointService {
         proofs.lockMember(row);
         var s=sessions.validateById(source).orElseThrow(this::expired);
         barrier(source);
-        var ids=db.queryForList("SELECT p.id FROM member_patient_link l JOIN clinic_patient p ON p.id=l.patient_id AND p.tenant_id=l.tenant_id "
-                +"WHERE l.authorization_id=? AND l.identity_id=? AND l.tenant_id=? AND p.identity_id=?",Long.class,
-                row.getAuthorizationId(),s.identityId(),s.tenantId(),s.identityId());
-        if(ids.size()!=1)throw expired();
-        return new Scope(s.tenantId(),ids.get(0));
+        if(proofs.isProxy(row))throw new MemberAccessException(403,"家属授权仅包含来诊安排，不包含积分与兑现");
+        Long patient=proofs.patient(row);if(patient==null)throw expired();return new Scope(s.tenantId(),patient);
     }
     private void barrier(long source) {
         if(db.queryForObject("SELECT count(*) FROM session WHERE id=? AND revoked=false AND expires_at>clock_timestamp()",Long.class,source)!=1)throw expired();

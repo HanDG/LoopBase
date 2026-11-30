@@ -23,7 +23,7 @@ public class VisitAccess {
     SessionService.SessionView valid(long source,boolean member){var s=sessions.validateById(source).orElseThrow(()->reject(401,"访问已失效，请重新进入"));if(s.kind()!=SessionKind.TENANT || s.restricted() || (member?s.roleType()!=RoleType.MEMBER || s.channel()!=SessionChannel.MINIAPP:!Set.of(RoleType.OWNER,RoleType.FRONTDESK).contains(s.roleType())))throw reject(403,"请从客户本人或诊所入口进入");return s;}
     Actor actor(long source,boolean member,boolean write,Long patient){
         var s=valid(source,member);if(write)grants.lockGrantDomain();
-        if(member){var row=rows.selectCurrentById(source);if(row==null)throw reject(401,"访问已失效");proofs.lockMemberPrefix(row);s=valid(source,true);var own=db.queryForList("SELECT patient_id FROM member_patient_link WHERE authorization_id=? AND identity_id=? AND tenant_id=?",Long.class,row.getAuthorizationId(),s.identityId(),s.tenantId());if(own.size()!=1)throw reject(401,"本人关联已失效");if(patient!=null && !patient.equals(own.get(0)))throw reject(404,"未找到可访问的来诊记录");patient=own.get(0);}
+        if(member){var row=rows.selectCurrentById(source);if(row==null)throw reject(401,"访问已失效");proofs.lockMemberPrefix(row);s=valid(source,true);Long own=proofs.patient(row);if(own==null)throw reject(401,"客户授权已失效");if(patient!=null && !patient.equals(own))throw reject(404,"未找到可访问的来诊记录");patient=own;}
         else{
             Long target=null;if(patient!=null){var found=db.queryForList("SELECT identity_id FROM clinic_patient WHERE tenant_id=? AND id=?",Long.class,s.tenantId(),patient);if(found.isEmpty())throw reject(404,"未找到本诊所客户");target=found.get(0);}
             var ids=new TreeSet<Long>();ids.add(s.identityId());if(write && target!=null)ids.add(target);

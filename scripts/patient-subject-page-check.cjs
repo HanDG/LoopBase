@@ -1,0 +1,29 @@
+const assert = require('node:assert/strict');
+const config = require('../miniapp/config.js');
+const storage = new Map([[config.storage.token,'initial']]), requests=[], navigation=[];
+let definition;
+global.Page = p => {definition=p;};
+global.getCurrentPages = () => [{},{}];
+global.wx = {
+  getStorageInfoSync:()=>({keys:[...storage.keys()]}),getStorageSync:k=>storage.get(k)||'',
+  setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k),
+  request:r=>requests.push(r),reLaunch:r=>navigation.push(r.url),redirectTo:r=>navigation.push(r.url),navigateTo:r=>navigation.push(r.url),navigateBack(){},showToast(){},showModal:r=>r.success({confirm:true})
+};
+function load(file){delete require.cache[require.resolve(file)];require(file);return Object.assign({},definition,{data:structuredClone(definition.data),setData(x){Object.assign(this.data,x);}});}
+const reply=(r,data,statusCode=200)=>r.success({statusCode,data});
+const latest=()=>requests.at(-1);
+const subjects=[{grantId:'9007199254740993',patientId:'11',version:'1',name:'测试孩子甲',type:'PROXY'},{grantId:'9007199254740994',patientId:'12',version:'1',name:'测试孩子乙',type:'PROXY'}];
+
+const entry=load('../miniapp/pages/member/member.js');entry.onLoad({scene:'clinic-a'});entry.onShow();const entryContext=entry._begin();entry._authorize(entryContext,'fixture-login','fixture-phone');reply(latest(),{token:'platform-proof'});assert.ok(latest().url.includes('/api/member/subjects?'));reply(latest(),{items:subjects});assert.equal(entry.data.state,'subjects');entry.selectSubject({currentTarget:{dataset:{id:subjects[0].grantId}}});const oldSelection=latest();assert.equal(oldSelection.data.grantId,'9007199254740993');entry.changeScene('clinic-b');reply(oldSelection,{token:'must-not-adopt'});assert.equal(storage.get(config.storage.token),'platform-proof');assert.deepEqual(entry.data.subjects,[]);
+console.log('PASS: explicit subject selection and a late selection cannot install a token after changing clinics');
+
+storage.set(config.storage.token,'child-a');const home=load('../miniapp/pages/member-home/member-home.js');home.onLoad({scene:'clinic-a'});home.onShow();reply(latest(),{patientId:'11',name:'测试孩子甲',proxy:true,canPoints:false});
+const oldVisits=requests.findLast(r=>r.url.endsWith('/api/member/appointment-summary'));reply(latest(),{items:subjects});assert.equal(home.data.subjects[1].grantId,'9007199254740994');home.chooseSubject({detail:{value:'1'}});const selection=latest();assert.equal(selection.data.grantId,'9007199254740994');assert.equal(home.data.me,null);assert.equal(home.data.visitSummary,null);reply(oldVisits,{next:{id:'A-PRIVATE'}});assert.equal(home.data.visitSummary,null);reply(selection,{token:'child-b'});reply(latest(),{patientId:'12',name:'测试孩子乙',proxy:true,canPoints:false});const visitsB=requests.findLast(r=>r.url.endsWith('/api/member/appointment-summary'));reply(visitsB,{next:null,overdueCount:'0',planPreviews:[]});reply(latest(),{items:subjects});reply(oldVisits,{},401);assert.equal(storage.get(config.storage.token),'child-b');assert.equal(home.data.me.patientId,'12');assert.equal(home.data.visitSummary.next,null);const before=navigation.length;home.openPoints();home.openExchange();home.openNotices();assert.equal(navigation.length,before);assert.equal(requests.some(r=>r.url.endsWith('/api/member/exchange-summary')),false);
+console.log('PASS: switching clears old details, late appointment/401 responses cannot cross subjects, proxy does not request finance');
+
+const keyA='appointment-pending-v2:3:1:MEMBER:11';storage.set(keyA,{scope:keyA,action:'book',id:'',patient:'',body:{operationId:'original-child-a'},form:{date:'2026-12-20',time:'10:00'}});
+const visits=load('../miniapp/pages/appointments/appointments.js');visits.onLoad({member:'1',scene:'clinic-a'});visits.onShow();reply(latest(),{actorId:'3',tenantId:'1',role:'MEMBER',patientId:'11',today:'2026-11-30'});assert.equal(visits._pending.body.operationId,'original-child-a');visits.onHide();storage.set(config.storage.token,'selected-child-b');visits.onShow();reply(latest(),{actorId:'3',tenantId:'1',role:'MEMBER',patientId:'12',today:'2026-11-30'});assert.equal(visits._scope,'appointment-pending-v2:3:1:MEMBER:12');assert.equal(visits._pending,null);assert.equal(visits.data.unknown,false);assert.equal(storage.get(keyA).body.operationId,'original-child-a');
+console.log('PASS: appointment pending operations are scoped to the selected child and remain preserved for the original child');
+
+const staff=load('../miniapp/pages/patients/patients.js');storage.set(config.storage.token,'owner');staff.onLoad({id:'11'});staff.onShow();reply(latest(),{actorId:'1',tenantId:'1',role:'OWNER',tenantName:'测试诊所'});reply(latest(),{id:'11',name:'测试孩子',identityId:null,contacts:[{id:'21',name:'测试母亲',phone:'13900009111',version:'1',linkVersion:'1',relationship:'PARENT'}]});staff.switchTab({currentTarget:{dataset:{tab:'access'}}});reply(latest(),{status:'UNASSOCIATED',history:[]});reply(latest(),[]);staff.startGrant();staff.findGrantCandidate();reply(latest(),[{identityId:'3',phoneTail:'9111',verificationSource:'FAKE'}]);staff.onGrantReason({detail:{value:'已当面核对'}});const count=requests.length;staff.saveGrant();assert.equal(requests.length,count,'Relationship confirmation is required');staff.onGrantConfirmed({detail:{value:true}});staff.saveGrant();const write=latest(),original=structuredClone(write.data);write.fail({errMsg:'timeout'});assert.equal(staff.data.grantUnknown,true);staff.saveGrant();assert.deepEqual(latest().data,original);staff.onHide();storage.set(config.storage.token,'another-clinic');reply(latest(),{},401);assert.equal(storage.get(config.storage.token),'another-clinic');
+console.log('PASS: owner must confirm relationship and unknown grants replay only the original operation');

@@ -22,10 +22,11 @@ public class MemberEntryService {
     private final MemberSettings settings;
     private final PlatformAdminGrantService grants;
     private final TokenGenerator hashes;
+    private final PatientAccessService patientAccess;
     public MemberEntryService(JdbcTemplate db,ObjectMapper json,SessionService sessions,SessionMapper sessionMapper,
-            IdentityMapper identities,MemberProofService proofs,MemberSettings settings,PlatformAdminGrantService grants,TokenGenerator hashes) {
+            IdentityMapper identities,MemberProofService proofs,MemberSettings settings,PlatformAdminGrantService grants,TokenGenerator hashes,PatientAccessService patientAccess) {
         this.db=db;this.json=json;this.sessions=sessions;this.sessionMapper=sessionMapper;this.identities=identities;
-        this.proofs=proofs;this.settings=settings;this.grants=grants;this.hashes=hashes;
+        this.proofs=proofs;this.settings=settings;this.grants=grants;this.hashes=hashes;this.patientAccess=patientAccess;
     }
     private SessionService.SessionView session(long id) {
         return sessions.validateById(id).orElseThrow(()->new MemberAccessException(401,"会话已失效，请重新登录"));
@@ -83,24 +84,13 @@ public class MemberEntryService {
             throw new MemberAccessException(401,"会话已失效，请重新登录");
         var issued=sessions.issue(new SessionService.IssueSpec(s.identityId(),SessionKind.TENANT,false,tenant,RoleType.MEMBER,roleVersion,
                 ((Number)a.get("tenant_version")).longValue(),SessionChannel.MINIAPP,s.openid(),proof,((Number)a.get("version")).longValue()));
+        patientAccess.bindSelfSession(issued.sessionId(),tenant,s.identityId(),patient,proof,s.phone());
         db.update("INSERT INTO member_operation(application,action,operation_id,payload_digest,identity_id,tenant_id,authorization_id,source_session_id,issued_session_id) VALUES ('MINIAPP','ENTER',?,?,?,?,?,?,?)",
                 op,digest,s.identityId(),tenant,proof,source,issued.sessionId());
         return Map.of("status","ENTERED","token",issued.token(),"expiresAt",issued.expiresAt(),"kind","TENANT","roleType","MEMBER");
     }
     @Transactional
-    public Object me(long source) {
-        Session row=sessionMapper.selectCurrentById(source);
-        if(row==null) throw new MemberAccessException(401,"会话已失效，请重新登录");
-        if(row.getKind()!=SessionKind.TENANT || row.getRoleType()!=RoleType.MEMBER || row.getChannel()!=SessionChannel.MINIAPP)
-            throw new MemberAccessException(403,"请从客户本人入口进入");
-        proofs.lockMember(row);var s=session(source);sourceBarrier(source);
-        var result=db.queryForMap("SELECT p.id,p.name,t.name AS tenant_name,a.source FROM member_patient_link l JOIN clinic_patient p ON p.id=l.patient_id "
-                +"JOIN member_authorization a ON a.id=l.authorization_id JOIN tenant t ON t.id=l.tenant_id WHERE l.authorization_id=? AND l.identity_id=? AND l.tenant_id=?",
-                row.getAuthorizationId(),s.identityId(),s.tenantId());
-        String phone=s.phone();
-        return Map.of("patientId",result.get("id"),"name",result.get("name"),"phoneTail",phone.substring(Math.max(0,phone.length()-4)),
-                "tenantName",result.get("tenant_name"),"roleType","MEMBER","verificationSource",result.get("source"));
-    }
+    public Object me(long source) { return patientAccess.me(source); }
     private SessionService.SessionView owner(long source) {
         var s=session(source);
         if(s.kind()!=SessionKind.TENANT || s.roleType()!=RoleType.OWNER || s.restricted())
@@ -121,6 +111,7 @@ public class MemberEntryService {
         if(identityValue==null)return Map.of("status","UNASSOCIATED","associated",false,"statusText","尚未关联客户本人身份","history",List.of());
         long identity=((Number)identityValue).longValue();
         boolean active=db.queryForObject("SELECT count(*) FROM role WHERE identity_id=? AND tenant_id=? AND role_type='MEMBER' AND status='ACTIVE'",Long.class,identity,tenant)>0;
+        if(db.queryForObject("SELECT count(*) FROM patient_access_grant WHERE tenant_id=? AND patient_id=? AND viewer_identity_id=? AND grant_type='SELF' AND status='REVOKED'",Long.class,tenant,patient,identity)>0)active=false;
         boolean associated=db.queryForObject("SELECT count(*) FROM member_patient_link l JOIN member_authorization a ON a.id=l.authorization_id JOIN identity i ON i.id=a.identity_id "
                 +"JOIN wechat_credential c ON c.id=a.credential_id WHERE l.patient_id=? AND l.tenant_id=? AND a.status='VALID' AND a.verified_phone=i.phone AND i.status='ACTIVE' "
                 +"AND c.status='ACTIVE' AND c.identity_id=i.id AND c.application='MINIAPP' AND (a.source='WECHAT' OR (a.source='FAKE' AND ?))",Long.class,patient,tenant,settings.allowFake())>0;
@@ -163,11 +154,13 @@ public class MemberEntryService {
         boolean active="ACTIVE".equals(before.get("status"));
         if((action.equals("REVOKE") && !active) || (action.equals("RESTORE") && active)) throw new MemberAccessException(409,"访问状态已变化，请重新打开资料");
         if(action.equals("REVOKE")) {
-            db.update("UPDATE role SET status='DISABLED',version=version+1 WHERE identity_id=? AND tenant_id=? AND role_type='MEMBER' AND status='ACTIVE'",identity,tenant);
-            db.update("UPDATE session SET revoked=true,revoked_at=clock_timestamp() WHERE identity_id=? AND tenant_id=? AND kind='TENANT' AND role_type='MEMBER' AND revoked=false",identity,tenant);
+            if(db.queryForObject("SELECT count(*) FROM patient_access_grant WHERE tenant_id=? AND viewer_identity_id=? AND grant_type='PROXY' AND status='ACTIVE'",Long.class,tenant,identity)==0)db.update("UPDATE role SET status='DISABLED',version=version+1 WHERE identity_id=? AND tenant_id=? AND role_type='MEMBER' AND status='ACTIVE'",identity,tenant);
+            db.update("UPDATE patient_access_grant SET status='REVOKED',version=version+1 WHERE tenant_id=? AND patient_id=? AND viewer_identity_id=? AND grant_type='SELF' AND status='ACTIVE'",tenant,patient,identity);
+            db.update("UPDATE session s SET revoked=true,revoked_at=clock_timestamp() WHERE identity_id=? AND tenant_id=? AND kind='TENANT' AND role_type='MEMBER' AND revoked=false AND (NOT EXISTS(SELECT 1 FROM member_subject_session m WHERE m.session_id=s.id) OR EXISTS(SELECT 1 FROM member_subject_session m JOIN patient_access_grant g ON g.id=m.grant_id WHERE m.session_id=s.id AND g.grant_type='SELF'))",identity,tenant);
         } else {
             long version=db.queryForObject("SELECT coalesce(max(version),0)+1 FROM role WHERE identity_id=? AND tenant_id=? AND role_type='MEMBER'",Long.class,identity,tenant);
-            db.update("INSERT INTO role(identity_id,tenant_id,role_type,status,version) VALUES (?,?,'MEMBER','ACTIVE',?)",identity,tenant,version);
+            if(db.queryForObject("SELECT count(*) FROM role WHERE identity_id=? AND tenant_id=? AND role_type='MEMBER' AND status='ACTIVE'",Long.class,identity,tenant)==0)db.update("INSERT INTO role(identity_id,tenant_id,role_type,status,version) VALUES (?,?,'MEMBER','ACTIVE',?)",identity,tenant,version);
+            db.update("UPDATE patient_access_grant SET status='ACTIVE',version=version+1,verified_phone=(SELECT phone FROM identity WHERE id=?) WHERE tenant_id=? AND patient_id=? AND viewer_identity_id=? AND grant_type='SELF' AND status='REVOKED'",identity,tenant,patient,identity);
         }
         var after=accessView(tenant,patient);
         try {

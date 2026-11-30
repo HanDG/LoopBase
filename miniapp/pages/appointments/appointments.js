@@ -27,8 +27,9 @@ Page({
     const pages = restore === true ? this._loadedPages : 1;const ctx = this.begin();if (!ctx) return;
     this.get(ctx, this.base() + '/appointment-context', scope => {
       if (!valid(scope.actorId) || !valid(scope.tenantId) || (this._member ? scope.role !== 'MEMBER' || !valid(scope.patientId) : !['OWNER','FRONTDESK'].includes(scope.role))) { this.setData({ state: 'expired', busy: false, errorMessage: '无法核对当前访问身份。' });return; }
-      const key = 'appointment-pending:' + scope.actorId + ':' + scope.tenantId + ':' + scope.role;
+      const key = (this._member?'appointment-pending-v2:':'appointment-pending:') + scope.actorId + ':' + scope.tenantId + ':' + scope.role + (this._member?':'+scope.patientId:'');
       if (this._scope && this._scope !== key) { this._id = '';this._patient = '';this._plan = '';this._view = 'list';this._loadedPages = 1;this._scroll = 0;this.setData({ form: empty(), openingDraft: null, formKind: '', date: scope.today, successMessage: '', patientScope: false }); }
+      try{this._legacyBlocked=this._member&&!!wx.getStorageSync('appointment-pending:'+scope.actorId+':'+scope.tenantId+':MEMBER');}catch(e){this.setData({state:'error',busy:false,errorMessage:'无法核对原预约提交，请检查本地存储后重试。'});return;}this.setData({legacyWarning:this._legacyBlocked?'旧版本有预约提交待核对，请联系诊所核对原操作；可以查看已有安排。':''});
       this._scope = key;this.setData({ scope, date: this.data.date || scope.today });
       try { this._pending = wx.getStorageSync(key) || null; } catch (_) { this.setData({ state: 'error', busy: false, errorMessage: '无法读取上次提交，请重试。' });return; }
       if (this._pending) {
@@ -92,7 +93,7 @@ Page({
   filter(e) { if (this.data.busy || !this.owns(this._ctx)) return;const filter = e.currentTarget.dataset.filter;if (!['BOOKED','ALL','HISTORY'].includes(filter)) return;this._scroll = 0;this.setData({ filter });this.reload(); },
   onDate(e) { if (!this.data.busy && this.owns(this._ctx)) { this._scroll = 0;this.setData({ date: e.detail.value });this.reload(); } },
   open(e) { const id = e.currentTarget.dataset.id;if (valid(id) && !this.data.busy && this.owns(this._ctx)) this.move('/pages/appointments/appointments' + this.suffixFor({ id })); },
-  startBook() { if(this.data.detail&&this.data.detail.planId){this.openPlan();return;}if (this.data.busy || !this.owns(this._ctx) || this._pending) return;this.move('/pages/appointments/appointments' + this.suffixFor({ action: 'book', ...(this._patient ? { patientId: this._patient } : {}) })); },
+  startBook() { if(this._legacyBlocked){this.setData({errorMessage:this.data.legacyWarning});return;} if(this.data.detail&&this.data.detail.planId){this.openPlan();return;}if (this.data.busy || !this.owns(this._ctx) || this._pending) return;this.move('/pages/appointments/appointments' + this.suffixFor({ action: 'book', ...(this._patient ? { patientId: this._patient } : {}) })); },
   openPlans() { if(this.owns(this._ctx)&&!this.data.busy)this.move('/pages/visit-plans/visit-plans'+this.suffixFor(this._patient?{patientId:this._patient}:{})); },
   openPlan() { const p=this.data.detail;if(p&&valid(p.planId)&&this.owns(this._ctx)&&!this.data.busy)this.move('/pages/visit-plans/visit-plans'+this.suffixFor({id:p.planId})); },
   openOpening() { if (!this.data.busy && this.owns(this._ctx) && !this._member) this.move('/pages/appointments/appointments' + this.suffixFor({ opening: '1' })); },
@@ -103,6 +104,7 @@ Page({
   onField(e) { if (this.data.busy || this._pending) return;const key = e.currentTarget.dataset.field;if (['date','time','durationMinutes','actualDate','note'].includes(key)) this.setData({ ['form.' + key]: e.detail.value, errorMessage: '' }); },
   onConsent(e) { if (!this.data.busy && !this._pending) this.setData({ 'form.consent': e.detail.value.includes('consent') }); },
   startChange(e) {
+    if(this._legacyBlocked){this.setData({errorMessage:this.data.legacyWarning});return;}
     const action = e.currentTarget.dataset.action;if (!this.owns(this._ctx) || this.data.busy || this._pending || !this.data.detail || this.data.detail.state !== 'BOOKED') return;
     if (!['reschedule','cancel','arrive','no-show'].includes(action) || (this._member && action !== 'cancel')) return;
     this.stop();this._view = 'form';const d = this.data.detail;
@@ -112,6 +114,7 @@ Page({
   cancelForm() { if (this.data.busy) return;if (this._pending) { this.back();return; }this.stop();if (this._id) { this._view = 'detail';this.setData({ form: empty(), formKind: '', errorMessage: '' });this.reload(); }else this.back(); },
   refreshRange() { if (!this.owns(this._ctx) || this.data.busy || this._pending) return;const ctx = this.begin(false);this.get(ctx, this.base() + '/opening', value => { this.setData({ opening: value });this.finishRead(ctx); }); },
   submit() {
+    if(this._legacyBlocked){this.setData({errorMessage:this.data.legacyWarning});return;}
     if (!this.owns(this._ctx) || this.data.busy || this._pending) return;
     const kind = this.data.formKind, f = this.data.form, d = this.data.detail;
     if (kind === 'book' || kind === 'reschedule') {
@@ -151,7 +154,7 @@ Page({
   reconcile() { if (!this.data.busy && this.owns(this._ctx) && this._pending) this.sendPending(); },
   pendingMessage(message) { this.setData({ state: 'ready', busy: false, unknown: true, errorMessage: message }); },
   sendPending() {
-    const p = this._pending;if (!p || p.scope !== this._scope || !this.owns(this._ctx)) return;
+    if(this._legacyBlocked){this.setData({errorMessage:this.data.legacyWarning});return;}const p = this._pending;if (!p || p.scope !== this._scope || !this.owns(this._ctx)) return;
     const ctx = this.begin(false);let path;
     if (p.action === 'opening') path = '/api/clinic/opening';
     else if (p.action === 'book') path = this._member ? '/api/member/appointments' : '/api/clinic/patients/' + p.patient + '/appointments';

@@ -58,4 +58,14 @@ public interface SessionMapper extends BaseMapper<Session> {
             +"AND (a.source='WECHAT' OR (a.source='FAKE' AND #{allowFake})) AND t.status='ACTIVE' AND t.version=s.tenant_version "
             +"AND r.role_type='MEMBER' AND r.status='ACTIVE' AND r.version=s.role_version)")
     int casExtendMember(@Param("id") Long id,@Param("expires") OffsetDateTime expires,@Param("allowFake") boolean allowFake);
+    @Update("UPDATE session s SET expires_at=#{expires} WHERE s.id=#{id} AND s.kind='TENANT' AND s.role_type='MEMBER' AND s.channel='MINIAPP' AND NOT s.revoked AND s.expires_at>clock_timestamp() AND EXISTS ("
+        +"SELECT 1 FROM member_authorization a JOIN identity i ON i.id=a.identity_id JOIN wechat_credential c ON c.id=a.credential_id "
+        +"JOIN member_subject_session m ON m.session_id=s.id AND m.identity_id=a.identity_id AND m.tenant_id=a.tenant_id JOIN patient_access_grant g ON g.id=m.grant_id AND g.version=m.grant_version "
+        +"JOIN clinic_patient p ON p.id=m.patient_id AND p.tenant_id=m.tenant_id JOIN tenant t ON t.id=a.tenant_id JOIN role r ON r.identity_id=i.id AND r.tenant_id=t.id "
+        +"WHERE a.id=s.authorization_id AND a.version=s.authorization_version AND a.identity_id=s.identity_id AND a.tenant_id=s.tenant_id "
+        +"AND a.status='VALID' AND a.application='MINIAPP' AND a.verified_phone=i.phone AND i.status='ACTIVE' AND c.status='ACTIVE' AND c.identity_id=i.id AND c.application=a.application AND c.openid=s.openid "
+        +"AND (a.source='WECHAT' OR (a.source='FAKE' AND #{allowFake})) AND t.status='ACTIVE' AND t.version=s.tenant_version AND r.role_type='MEMBER' AND r.status='ACTIVE' AND r.version=s.role_version AND "
+        +com.loopbase.kernel.identity.service.MemberProofService.SUBJECT_ELIGIBLE+" AND (g.grant_type='PROXY' OR EXISTS(SELECT 1 FROM member_patient_link l WHERE l.authorization_id=a.id AND l.patient_id=g.patient_id AND l.identity_id=i.id AND l.tenant_id=a.tenant_id)))")
+    int casExtendSubjectMember(@Param("id") Long id,@Param("expires") OffsetDateTime expires,@Param("allowFake") boolean allowFake);
+
 }

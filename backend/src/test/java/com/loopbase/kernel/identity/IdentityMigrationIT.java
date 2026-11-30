@@ -43,10 +43,10 @@ class IdentityMigrationIT extends AbstractPostgresIT {
     void migrationReplaysOnEmptyDatabase() throws SQLException {
         FLYWAY.clean();
         var first = FLYWAY.migrate();
-        assertEquals(migrationCount(), first.migrationsExecuted, "clean 后首轮应执行 V1–V14");
+        assertEquals(migrationCount(), first.migrationsExecuted, "clean 后首轮应执行 当前迁移目录");
         assertEquals(java.util.stream.IntStream.rangeClosed(1,migrationCount()).mapToObj(Integer::toString).toList(), queryStrings(
                 "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank"),
-                "schema history 应恰有 V1–V14 十四条迁移");
+                "schema history 应恰有 当前迁移目录 顺序迁移");
 
         var rerun = FLYWAY.migrate();
         assertEquals(0, rerun.migrationsExecuted, "已迁移库再次 migrate 应为 no-op（幂等）");
@@ -56,7 +56,7 @@ class IdentityMigrationIT extends AbstractPostgresIT {
 
         FLYWAY.clean();
         var replay = FLYWAY.migrate();
-        assertEquals(migrationCount(), replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 V1–V14");
+        assertEquals(migrationCount(), replay.migrationsExecuted, "重放：clean→migrate 第二轮仍应执行 当前迁移目录");
     }
 
     @Test
@@ -88,9 +88,9 @@ class IdentityMigrationIT extends AbstractPostgresIT {
                         + "AND table_name <> 'flyway_schema_history' ORDER BY table_name");
         assertEquals(List.of(
                 "admin_audit", "appointment_operation", "appointment_reminder", "briefing_setting_operation", "business_notice", "clinic_ai_interpretation", "clinic_appointment", "clinic_contact", "clinic_followup_action", "clinic_followup_draft", "clinic_followup_task", "clinic_opening", "clinic_patient", "clinic_point_setting", "identity", "invitation", "login_confirmation",
-                "member_authorization", "member_operation", "member_patient_link",
-                "notice_action", "notice_attempt", "patient_contact", "patient_history", "patient_operation", "platform_admin_grant", "platform_admin_password", "point_account", "point_entry", "point_exchange_request", "point_operation", "point_redemption", "role", "session", "tenant", "visit_plan", "visit_plan_operation", "visit_plan_step", "visit_template", "wechat_credential"),
-                tables, "当前V1–V14精确清单；预约、个人计划及提醒有当前调用方，无SMS或未来空表");
+                "member_authorization", "member_operation", "member_patient_link", "member_subject_session",
+                "notice_action", "notice_attempt", "patient_access_grant", "patient_access_operation", "patient_contact", "patient_history", "patient_operation", "platform_admin_grant", "platform_admin_password", "point_account", "point_entry", "point_exchange_request", "point_operation", "point_redemption", "role", "session", "tenant", "visit_plan", "visit_plan_operation", "visit_plan_step", "visit_template", "wechat_credential"),
+                tables, "当前当前迁移目录精确清单；预约、个人计划及提醒有当前调用方，无SMS或未来空表");
 
         List<String> indexes = queryStrings(
                 "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'");

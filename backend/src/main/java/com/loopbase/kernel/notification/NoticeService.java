@@ -49,7 +49,7 @@ public class NoticeService {
     private Actor actor(long source,boolean member,boolean write){
         var s=valid(source,member);Long patient=null;
         if(member){
-            var row=sessionRows.selectCurrentById(source);if(row==null)throw reject(401,"访问已失效");proofs.lockMemberPrefix(row);
+            var row=sessionRows.selectCurrentById(source);if(row==null)throw reject(401,"访问已失效");proofs.lockMemberPrefix(row);if(proofs.isProxy(row))throw reject(403,"家属授权仅包含来诊安排");
             s=valid(source,true);
             var found=db.queryForList("SELECT patient_id FROM member_patient_link WHERE authorization_id=? AND identity_id=? AND tenant_id=?",Long.class,row.getAuthorizationId(),s.identityId(),s.tenantId());
             if(found.size()!=1)throw reject(401,"本人资料关联已失效");patient=found.get(0);
@@ -158,6 +158,7 @@ public class NoticeService {
         if(!owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM role WHERE tenant_id=? AND identity_id=? AND role_type='MEMBER' AND status='ACTIVE'",Long.class,tenant,recipient)==1;
         if(!owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM member_authorization a JOIN member_patient_link l ON l.authorization_id=a.id JOIN wechat_credential c ON c.id=a.credential_id JOIN identity i ON i.id=a.identity_id "
                 +"WHERE l.patient_id=? AND l.tenant_id=? AND l.identity_id=? AND a.status='VALID' AND a.verified_phone=i.phone AND c.status='ACTIVE' AND c.application='MINIAPP' AND c.identity_id=i.id AND (a.source='WECHAT' OR (a.source='FAKE' AND ?))",Long.class,row.get("patient_id"),tenant,recipient,members.allowFake())==1;
+        if(!owner && eligible)eligible=proofs.selfRecipientEligible(tenant,number(row,"patient_id"),recipient);
         if(owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM role WHERE tenant_id=? AND identity_id=? AND role_type='OWNER' AND status='ACTIVE'",Long.class,tenant,recipient)==1;
         if(!eligible || !simulated){db.update("UPDATE business_notice SET state='BLOCKED',needs_contact=true,version=version+1 WHERE id=?",target);return null;}
         int seq=db.queryForObject("SELECT COALESCE(max(sequence),0)+1 FROM notice_attempt WHERE notice_id=?",Integer.class,target);
