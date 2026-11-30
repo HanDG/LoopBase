@@ -24,3 +24,14 @@ assert.equal(w.data.followupSummary.dueCount,'2');
 w.onHide();storage.set(config.storage.token,'workbench-b');due.success({statusCode:401,data:{}});
 assert.equal(storage.get(config.storage.token),'workbench-b');
 console.log('PASS: today workbench task counts and late-summary isolation');
+
+delete require.cache[require.resolve('../miniapp/pages/followups/followups.js')];
+require('../miniapp/pages/followups/followups.js');
+storage.set(config.storage.token,'draft-a');
+const d=page();d.onLoad({patientId:'11',action:'new'});d.onShow();reply({actorId:'3',tenantId:'3',role:'OWNER'});reply({id:'11',name:'测试孩子',contacts:[]});
+d.onAiText({detail:{value:'暂不联系，改天再说'}});d.generateDraft();reply({sourceHash:'a'.repeat(64),engine:'LOCAL_RULES'});
+const generation=requests.at(-1),generationBody=structuredClone(generation.data);assert.equal(Object.hasOwn(generationBody,'origin'),false);generation.fail({errMsg:'timeout'});assert.equal(d.data.aiUnknown,true);d.generateDraft();assert.deepEqual(requests.at(-1).data,generationBody);
+reply({id:'41',state:'READY',engine:'LOCAL_RULES',sourceHash:'a'.repeat(64),proposal:{title:'核对联系意愿',note:'暂不联系，改天再说',dueDate:null,duePeriod:'ANY',dueTime:null,warnings:['先核对意愿']}});
+assert.equal(d.data.aiDraft.id,'41');assert.equal(d.data.view,'form');assert.equal(d.data.form.dueDate,'');
+d.submit();assert.ok(requests.at(-1).url.endsWith('/api/clinic/followup-drafts/41/confirm'));assert.equal(requests.at(-1).data.confirmed,true);const confirmation=structuredClone(requests.at(-1).data);requests.at(-1).fail({errMsg:'timeout'});d.submit();assert.deepEqual(requests.at(-1).data,confirmation,'Draft confirmation retries the original business operation');reply({id:'31'});reply({id:'31',patientId:'11',state:'OPEN',version:'1',history:[]});assert.equal(d.data.view,'detail');
+console.log('PASS: draft generation remains unsaved, origin is server-owned, unknown generation and confirmation retain original operations');
