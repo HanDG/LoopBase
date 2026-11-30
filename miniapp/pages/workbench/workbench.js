@@ -1,5 +1,6 @@
 const config = require('../../config.js');
 const request = require('../../utils/request.js');
+const ui = require('../../utils/clinic-ui.js');
 
 Page({
   data: {
@@ -10,6 +11,7 @@ Page({
     canConfirmLogin: false,
     returning: false,
     errorMessage: '',
+    area: 'today', todayLabel: '',
     followupSummary:null,followupError:'',exchangeCount: null, briefing: null, briefingAllowed: false, briefingError: '', aiScope: '', aiRevision: 0
   },
 
@@ -18,7 +20,7 @@ Page({
 
   onShow() {
     this._visible = true;
-    this.setData({ returning: false });
+    this.setData({ returning: false, area: 'today', todayLabel: ui.chinaDate() });
     this.loadWorkbench();
   },
 
@@ -120,6 +122,16 @@ Page({
   openBriefing(e){if(this._visible&&this.data.state==='ready'){const section=e.currentTarget.dataset.section||'',settings=e.currentTarget.dataset.settings==='1';this._invalidate();wx.navigateTo({url:'/pages/briefing/briefing'+(settings?'?settings=1':section?'?section='+section:'')});}},
   openBriefPatient(e){const id=String(e.currentTarget.dataset.id||'');if(this._visible&&this.data.state==='ready'&&/^[1-9][0-9]{0,18}$/.test(id)){this._invalidate();wx.navigateTo({url:'/pages/patients/patients?id='+id});}},
   openVisits() { if (this._visible && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/appointments/appointments' }); } },
+  openVisit(e) {
+    const id = String(e.currentTarget.dataset.id || '');
+    if (this._visible && this.data.state === 'ready' && /^[1-9][0-9]{0,18}$/.test(id)) {
+      this._invalidate(); wx.navigateTo({ url: '/pages/appointments/appointments?id=' + id });
+    }
+  },
+  showArea(e) {
+    const area = e.currentTarget.dataset.area;
+    if (this._visible && this.data.state === 'ready' && ['today', 'more'].includes(area)) this.setData({ area });
+  },
   openTemplates() { if(this._visible&&this.data.state==='ready'){this._invalidate();wx.navigateTo({url:'/pages/visit-plans/visit-plans?templates=1'});} },
   openNotices() { if (this._visible && this.data.isOwner && this.data.state === 'ready') { this._invalidate();wx.navigateTo({ url: '/pages/notices/notices?member=0' }); } },
   openExchanges() {

@@ -1,4 +1,6 @@
 {
-  "navigationBarTitleText": "工作台",
-  "usingComponents": {"ai-summary":"/components/ai-summary/ai-summary"}
+  "navigationBarTitleText": "诊所工作台",
+  "usingComponents": {
+    "ai-summary": "/components/ai-summary/ai-summary"
+  }
 }

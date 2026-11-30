@@ -8,7 +8,7 @@ const reminderLabels = { NOT_SCHEDULED:'无待发24小时提醒（不足24小时
 const empty = () => ({ date: '', time: '09:00', durationMinutes: '30', actualDate: '', note: '', consent: false });
 Page({
   ...read,
-  data: { state: 'loading', busy: false, member: true, view: 'list', filter: 'BOOKED', date: '', query: '', patients: [], patient: null,
+  data: { selectedPerson:null,state: 'loading', busy: false, member: true, view: 'list', filter: 'BOOKED', date: '', query: '', patients: [], patient: null,
     scope: null, opening: null, openingDraft: null, days: ['周一','周二','周三','周四','周五','周六','周日'], items: [], detail: null,
     form: empty(), formKind: '', unknown: false, errorMessage: '', successMessage: '', history: [], historyExpanded: false, hasMore: false },
   onLoad(options) {
@@ -17,7 +17,7 @@ Page({
     this._view = options.opening === '1' ? 'opening' : this._id ? 'detail' : options.action === 'book' ? this._patient || this._member ? 'form' : 'choose' : 'list';
     this.setData({ member: this._member, view: this._view, patientScope: !!this._patient, formKind: this._view === 'form' ? 'book' : '' });
   },
-  clear() { read.clear.call(this);this.setData({ scope: null, opening: null, patient: null, patients: [], history: [], unknown: false }); },
+  clear() { read.clear.call(this);this.setData({ selectedPerson:null,scope: null, opening: null, patient: null, patients: [], history: [], unknown: false }); },
   onShow() { this._visible = true;this._navigating = false;this.reload(true); },
   onPageScroll(e) { this._scroll = e.scrollTop; },
   base() { return this._member ? '/api/member' : '/api/clinic'; },
@@ -27,6 +27,10 @@ Page({
     const pages = restore === true ? this._loadedPages : 1;const ctx = this.begin();if (!ctx) return;
     this.get(ctx, this.base() + '/appointment-context', scope => {
       if (!valid(scope.actorId) || !valid(scope.tenantId) || (this._member ? scope.role !== 'MEMBER' || !valid(scope.patientId) : !['OWNER','FRONTDESK'].includes(scope.role))) { this.setData({ state: 'expired', busy: false, errorMessage: '无法核对当前访问身份。' });return; }
+      if(this._member)this.get(ctx,'/api/member/me',me=>{
+        if(me.patientId!==scope.patientId){this.stop();this.clear();this.setData({state:'expired',busy:false,errorMessage:'就诊人已变化，请回首页重新选择。'});return;}
+        this.setData({selectedPerson:{name:me.name,proxy:!!me.proxy}});
+      });
       const key = (this._member?'appointment-pending-v2:':'appointment-pending:') + scope.actorId + ':' + scope.tenantId + ':' + scope.role + (this._member?':'+scope.patientId:'');
       if (this._scope && this._scope !== key) { this._id = '';this._patient = '';this._plan = '';this._view = 'list';this._loadedPages = 1;this._scroll = 0;this.setData({ form: empty(), openingDraft: null, formKind: '', date: scope.today, successMessage: '', patientScope: false }); }
       try{this._legacyBlocked=this._member&&!!wx.getStorageSync('appointment-pending:'+scope.actorId+':'+scope.tenantId+':MEMBER');}catch(e){this.setData({state:'error',busy:false,errorMessage:'无法核对原预约提交，请检查本地存储后重试。'});return;}this.setData({legacyWarning:this._legacyBlocked?'旧版本有预约提交待核对，请联系诊所核对原操作；可以查看已有安排。':''});

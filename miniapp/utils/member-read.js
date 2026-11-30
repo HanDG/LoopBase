@@ -22,7 +22,7 @@ module.exports = {
       if (res.statusCode === 401 && this._visible && this._ctx === ctx && ctx.seq === this._seq && !wx.getStorageSync(config.storage.token)) ctx.token = '';
       if (!this.owns(ctx)) return;
       if (res.statusCode === 401 || res.statusCode === 403) {
-        this.stop();this.clear(); this.setData({ state: 'expired', errorMessage: this._member === false ? (res.data && res.data.message || '诊所访问已失效，请重新进入。') : '本人访问已失效，请重新进入；需要时联系诊所。' });
+        this.stop();this.clear(); this.setData({ state: 'expired', errorMessage: this._member === false ? (res.data && res.data.message || '诊所访问已失效，请重新进入。') : '资料访问已失效，请重新进入；需要时联系诊所。' });
       } else this.setData({ busy: false, state: 'error', errorMessage: res.data && res.data.message || '暂时无法读取，请重试。' });
     } });
   },

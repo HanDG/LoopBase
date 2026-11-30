@@ -43,3 +43,6 @@ input { height: 92rpx; } textarea { height: 200rpx; }
 .patients__switch{display:flex;align-items:center;justify-content:space-between;gap:var(--lb-s3);margin:var(--lb-s3) 0}
 .patients__switch .lb-body{flex:1;min-width:0}
 .patients__actions{margin-top:var(--lb-s3)}
+
+.patients__manage-actions { margin-top: var(--lb-s2); }
+.patients__actions .lb-btn { min-width: 160rpx; }

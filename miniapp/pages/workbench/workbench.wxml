@@ -1,57 +1,50 @@
 <view class="lb-ui lb-page">
-  <view class="workbench-page__header lb-card" aria-label="当前商户信息">
-    <view class="workbench-page__identity">
-      <view class="workbench-page__tenant-name lb-title">{{tenantName || '未选择商户'}}</view>
-      <view class="lb-meta" wx:if="{{roleType === 'OWNER'}}">老板</view>
-      <view class="lb-meta" wx:elif="{{roleType === 'FRONTDESK'}}">牙医</view>
+  <view class="lb-region-head workbench-page__identity">
+    <view><text class="lb-title">{{tenantName || '诊所工作台'}}</text><text class="lb-meta">{{todayLabel}} · {{roleType === 'OWNER' ? '老板' : '牙医'}}</text></view>
+    <button wx:if="{{isOwner && state === 'ready'}}" class="lb-btn lb-btn-sm" aria-label="兑换申请待办" bindtap="openExchanges">兑换待办 {{exchangeCount !== null ? exchangeCount : '—'}}</button>
+  </view>
+  <view wx:if="{{state === 'loading'}}" class="lb-card lb-empty" aria-live="polite">正在读取工作台…</view>
+  <view wx:elif="{{state === 'error'}}" class="lb-card"><text class="lb-notice lb-notice-error" aria-live="assertive">{{errorMessage}}</text><button class="lb-btn" bindtap="loadWorkbench">重新读取</button></view>
+  <view wx:elif="{{state === 'empty'}}" class="lb-card"><text class="lb-empty">请先选择要使用的诊所。</text><button class="lb-btn" bindtap="backToTenants">选择诊所</button></view>
+  <block wx:elif="{{state === 'ready'}}">
+    <view class="lb-tabs" aria-label="工作台区域">
+      <button class="lb-tab {{area === 'today' ? 'lb-tab-on' : ''}}" data-area="today" bindtap="showArea">今天</button>
+      <button class="lb-tab" bindtap="openPatients">客户</button>
+      <button class="lb-tab {{area === 'more' ? 'lb-tab-on' : ''}}" data-area="more" bindtap="showArea">更多</button>
     </view>
-    <view class="workbench-page__header-actions">
-      <button class="lb-btn lb-btn-sm {{returning ? 'lb-btn-off' : ''}}" disabled="{{returning}}" bindtap="backToTenants">{{returning ? '返回中…' : '返回商户选择'}}</button>
-      <button wx:if="{{isOwner && state === 'ready'}}" class="exchange-bell lb-btn lb-btn-sm" aria-label="兑换申请待办" bindtap="openExchanges">🔔 {{exchangeCount !== null ? exchangeCount : '—'}}</button>
-    </view>
-  </view>
-
-  <!-- 加载态 -->
-  <view class="lb-card" wx:if="{{state === 'loading'}}" aria-live="polite">
-    <view class="lb-empty">正在加载工作台…</view>
-  </view>
-
-  <!-- 基本错误提示 -->
-  <view class="lb-card" wx:elif="{{state === 'error'}}" aria-live="assertive">
-    <view class="lb-notice lb-notice-error">{{errorMessage || '工作台加载失败，请重试'}}</view>
-  </view>
-
-  <!-- 基本空态 -->
-  <view class="lb-card" wx:elif="{{state === 'empty'}}" aria-live="polite">
-    <view class="lb-empty">暂无商户信息，请返回商户选择。</view>
-  </view>
-
-  <!-- 当前首流：只展示已接通的客户资料入口。 -->
-  <view wx:elif="{{state === 'ready'}}">
-    <view class="lb-card"><view class="lb-section">今天要跟进</view><view wx:if="{{followupSummary}}"><text class="lb-body">{{followupSummary.dueCount}} 项 · {{followupSummary.patientCount}} 位客户，其中超期 {{followupSummary.overdueCount}} 项</text><button wx:for="{{followupSummary.items}}" wx:key="id" class="lb-rowbtn lb-row" data-id="{{item.id}}" bindtap="openFollowups"><view class="lb-row-body"><text class="lb-body">{{item.patientName}} · {{item.title}}</text><text class="lb-meta">{{item.dueDate}} {{item.duePeriod === 'AFTERNOON' ? '下午' : item.duePeriod === 'MORNING' ? '上午' : ''}}</text></view></button><text class="lb-hint">另有 {{followupSummary.unscheduledCount}} 项待约定日期。</text></view><text wx:else class="lb-hint">{{followupError || '正在读取回访事项…'}}</text><view class="lb-actions"><button class="lb-btn lb-btn-primary" data-new="1" bindtap="openFollowups">＋ 记一笔</button><button class="lb-btn" bindtap="openFollowups">查看全部事项</button></view><text class="lb-disclaimer">结束事项、联系上、已预约和实际到诊分别记录。</text></view>
-    <view wx:if="{{briefingError}}" class="lb-card"><view class="lb-notice lb-notice-error">{{briefingError}}</view><button class="lb-btn" bindtap="loadWorkbench">重新读取</button></view>
-    <block wx:if="{{briefingAllowed && briefing}}">
-      <view class="lb-card"><view class="lb-section">事实摘要 · {{briefing.today}}</view><text class="lb-disclaimer">仅依据已登记事实，不代表已联系、已兑现或已到诊。</text><text class="lb-meta">更新于 {{briefing.generatedAt}}</text></view>
-      <view wx:if="{{briefing.allowPoints}}" class="lb-card"><view class="lb-section">待处理申请 {{briefing.requestsCount}} 笔</view><text wx:if="{{!briefing.requests.length}}" class="lb-empty">当前没有待处理申请。</text><view wx:for="{{briefing.requests}}" wx:key="id" class="lb-row"><view class="lb-row-body"><text class="lb-body">{{item.name}} · 尚余 {{item.remaining}} 分</text><text wx:if="{{item.insufficient}}" class="lb-tag lb-tag-danger">余额不足，原余量保留</text></view></view><view class="lb-actions"><button class="lb-btn" data-section="requests" bindtap="openBriefing">查看原申请</button><button class="lb-btn" data-section="points" bindtap="openBriefing">查看积分概况</button></view><text class="lb-disclaimer">铃铛、简报与通知对应同一笔申请；阅读不表示处理。</text></view>
-      <view wx:else class="lb-card lb-hint">积分 / 申请概况：老板尚未开放查看。</view>
+    <block wx:if="{{area === 'today'}}">
+      <view class="lb-card workbench-page__quick">
+        <text class="lb-section">快捷操作</text>
+        <button class="lb-btn lb-btn-primary" data-new="1" bindtap="openFollowups">记一笔回访</button>
+        <view class="lb-actions"><button class="lb-btn" bindtap="openPatients">查找客户</button><button class="lb-btn" bindtap="registerPatient">登记客户</button></view>
+      </view>
+      <view class="lb-card visit-summary">
+        <view class="lb-region-head"><text class="lb-section">今天来诊</text><button class="lb-btn lb-btn-sm lb-btn-ghost" bindtap="openVisits">全部预约</button></view>
+        <block wx:if="{{briefing || visitSummary}}">
+          <text class="lb-body">待来诊 {{briefing ? briefing.bookedAppointmentsCount : visitSummary.appointmentCount}} 笔 · {{briefing ? briefing.bookedCustomerCount : visitSummary.customerCount}} 位客户</text>
+          <block wx:if="{{briefing}}"><button wx:for="{{briefing.bookedAppointments}}" wx:key="id" class="lb-row lb-rowbtn lb-row-tap" data-id="{{item.id}}" bindtap="openVisit"><view class="lb-row-body"><text class="lb-section">{{item.time}} · {{item.name}}</text><text class="lb-meta">预计 {{item.durationMinutes}} 分钟</text></view><view class="lb-chevron"></view></button></block>
+          <block wx:else><button wx:for="{{visitSummary.items}}" wx:key="id" class="lb-row lb-rowbtn lb-row-tap" data-id="{{item.id}}" bindtap="openVisit"><view class="lb-row-body"><text class="lb-section">{{item.time}} · {{item.patientName}}</text><text class="lb-meta">预计 {{item.durationMinutes}} 分钟</text></view><view class="lb-chevron"></view></button></block>
+        </block>
+        <text wx:else class="lb-hint">{{visitError || '正在读取当天预约…'}}</text>
+        <button class="lb-btn" aria-label="诊所预约" bindtap="openVisits">查看 / 登记预约</button>
+      </view>
+      <view class="lb-card">
+        <view class="lb-region-head"><text class="lb-section">今天要回访</text><button class="lb-btn lb-btn-sm lb-btn-ghost" bindtap="openFollowups">全部事项</button></view>
+        <block wx:if="{{followupSummary}}">
+          <text class="lb-body">{{followupSummary.dueCount}} 项 · {{followupSummary.patientCount}} 位客户</text>
+          <text wx:if="{{followupSummary.overdueCount !== '0'}}" class="lb-tag lb-tag-warn">其中 {{followupSummary.overdueCount}} 项已超期</text>
+          <text wx:if="{{!followupSummary.items.length}}" class="lb-hint">今天没有到期的回访事项。</text>
+          <button wx:for="{{followupSummary.items}}" wx:key="id" class="lb-rowbtn lb-row lb-row-tap" data-id="{{item.id}}" bindtap="openFollowups"><view class="lb-row-body"><text class="lb-section">{{item.patientName}}</text><text class="lb-body">{{item.title}}</text><text class="lb-meta">{{item.dueDate}} {{item.duePeriod === 'AFTERNOON' ? '下午' : item.duePeriod === 'MORNING' ? '上午' : item.duePeriod === 'EVENING' ? '晚上' : ''}}</text></view><view class="lb-chevron"></view></button>
+          <text wx:if="{{followupSummary.unscheduledCount !== '0'}}" class="lb-hint">另有 {{followupSummary.unscheduledCount}} 项尚未约定日期。</text>
+        </block>
+        <text wx:else class="lb-hint">{{followupError || '正在读取回访事项…'}}</text>
+      </view>
+      <view wx:if="{{briefingError}}" class="lb-notice lb-notice-warn">{{briefingError}}<button class="lb-btn lb-btn-sm" bindtap="loadWorkbench">重新读取</button></view>
     </block>
-    <view class="visit-summary lb-card"><view class="lb-section">当天来诊</view><block wx:if="{{briefing}}"><view class="lb-body">待来诊 {{briefing.bookedAppointmentsCount}} 笔 · {{briefing.bookedCustomerCount}} 位客户</view><view wx:for="{{briefing.bookedAppointments}}" wx:key="id" class="lb-row"><view class="lb-row-body"><text class="lb-body">{{item.time}} · {{item.name}}</text><text class="lb-meta">预计 {{item.durationMinutes}} 分钟</text></view></view></block><block wx:elif="{{visitSummary}}"><view class="lb-body">待来诊 {{visitSummary.appointmentCount}} 笔 · {{visitSummary.customerCount}} 位客户</view><view wx:for="{{visitSummary.items}}" wx:key="id" class="lb-row"><view class="lb-row-body"><text class="lb-body">{{item.time}} · {{item.patientName}}</text><text class="lb-meta">预计 {{item.durationMinutes}} 分钟</text></view></view></block><view wx:else class="lb-empty">{{visitError || '正在读取当天预约…'}}</view><button class="lb-btn lb-btn-primary" aria-label="诊所预约" bindtap="openVisits">查看预约 / 登记单次来诊</button><button wx:if="{{briefingAllowed}}" class="lb-btn" data-section="changes" bindtap="openBriefing">查看今日改约与取消 {{briefing ? briefing.changesCount : '—'}} 条</button></view>
-    <view wx:if="{{briefingAllowed && briefing}}" class="lb-card"><view class="lb-section">可考虑保持联络</view><text class="lb-hint">{{briefing.attentionText}}</text><view wx:for="{{briefing.attention}}" wx:key="id" class="lb-row"><view class="lb-row-body"><text class="lb-body">{{item.name}} · 直接 {{item.directCount}} 人 · 二级 {{item.indirectCount}} 人</text><text class="lb-meta">{{item.contactText}}</text></view></view><button class="lb-btn" aria-label="推荐统计与来源" bindtap="openBriefing">查看推荐统计与来源</button><text class="lb-hint">{{briefing.coverageText}}</text></view>
-    <ai-summary wx:if="{{briefingAllowed && briefing}}" id="aiSummary" endpoint="/api/clinic/briefing/interpretation" scope="{{aiScope}}" revision="{{aiRevision}}" bind:accesschange="loadWorkbench"/>
-    <view class="lb-card"><view class="lb-section">常用操作</view><button wx:if="{{briefingAllowed}}" class="lb-btn" data-section="contacts" bindtap="openBriefing">联系约定与简报</button><button class="lb-btn" aria-label="公共来诊模板" bindtap="openTemplates">公共来诊模板</button></view>
-    <view class="lb-card">
-      <view class="lb-section">客户资料与推荐登记</view>
-      <button class="lb-btn lb-btn-primary" aria-label="登记客户" bindtap="registerPatient">＋ 登记客户</button>
-      <button class="lb-btn" aria-label="查找客户" bindtap="openPatients">查找客户</button>
-    </view>
-
-    <view wx:if="{{isOwner}}" class="lb-card">
-      <button class="lb-btn" bindtap="openStaff">员工管理</button>
-      <button class="lb-btn" aria-label="积分查看权限" bindtap="openPointSettings">积分查看权限</button>
-      <button class="lb-btn" aria-label="简报查看权限" data-settings="1" bindtap="openBriefing">简报查看权限</button>
-      <button class="lb-btn" aria-label="通知情况" bindtap="openNotices">通知情况</button>
-    </view>
-
-    <button class="lb-btn lb-btn-ghost" aria-label="我的账号" bindtap="openProfile">我的</button>
-  </view>
+    <block wx:else>
+      <view class="lb-card"><text class="lb-section">业务记录</text><button class="lb-btn" bindtap="openFollowups">回访事项</button><button class="lb-btn" bindtap="openVisits">来诊预约</button><button wx:if="{{briefingAllowed}}" class="lb-btn" bindtap="openBriefing">联系约定与诊所简报</button><button class="lb-btn" aria-label="公共来诊模板" bindtap="openTemplates">来诊参考模板</button><button wx:if="{{isOwner}}" class="lb-btn" bindtap="openExchanges">兑换申请 {{exchangeCount !== null ? exchangeCount : '—'}}</button></view>
+      <view wx:if="{{isOwner}}" class="lb-card"><text class="lb-section">诊所管理</text><button class="lb-btn" bindtap="openStaff">员工管理</button><button class="lb-btn" aria-label="积分查看权限" bindtap="openPointSettings">积分查看权限</button><button class="lb-btn" aria-label="简报查看权限" data-settings="1" bindtap="openBriefing">简报查看权限</button><button class="lb-btn" aria-label="通知情况" bindtap="openNotices">通知与人工联系记录</button></view>
+      <view class="lb-card"><text class="lb-section">账号与诊所</text><button class="lb-btn" aria-label="我的账号" bindtap="openProfile">我的账号</button><button class="lb-btn {{returning ? 'lb-btn-off' : ''}}" bindtap="backToTenants" disabled="{{returning}}">{{returning ? '正在切换…' : '切换诊所'}}</button></view>
+    </block>
+  </block>
 </view>

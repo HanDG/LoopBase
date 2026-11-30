@@ -7,9 +7,9 @@ const blank = () => ({ title: '', firstExpectedDate: '', note: '', actualComplet
 const names = { TEMPLATE_CREATE: '建立模板', TEMPLATE_UPDATE: '修改模板', PLAN_CREATE: '建立个人安排', PLAN_UPDATE: '调整个人安排', COMPLETE: '确认步骤完成' };
 Page({
   ...read,
-  data: { state: 'loading', busy: false, member: true, templates: false, view: 'list', items: [], detail: null, form: blank(), unknown: false, errorMessage: '', successMessage: '', templateOptions: [], templateIndex: 0, historyExpanded: false, history: [], filter: 'ALL' },
+  data: { selectedPerson:null,state: 'loading', busy: false, member: true, templates: false, view: 'list', items: [], detail: null, form: blank(), unknown: false, errorMessage: '', successMessage: '', templateOptions: [], templateIndex: 0, historyExpanded: false, history: [], filter: 'ALL' },
   onLoad(o = {}) { this.init(o);this._member = o.member === '1';this._templates = o.templates === '1' && !this._member;this._id = valid(o.id) ? o.id : '';this._patient = valid(o.patientId) ? o.patientId : '';this._view = this._id ? 'detail' : o.action === 'new' ? 'form' : 'list';this._scope = '';this._pending = null;this._formLoaded = false;this.setData({ member: this._member, templates: this._templates, view: this._view, patientScope:!!this._patient }); },
-  clear() { read.clear.call(this);this.setData({ scope: null, detail: null, history: [], unknown: false, templateOptions: [] }); },
+  clear() { read.clear.call(this);this.setData({ selectedPerson:null,scope: null, detail: null, history: [], unknown: false, templateOptions: [] }); },
   onShow() { this._visible = true;this._navigating = false;this.reload(); },
   base() { return this._member ? '/api/member' : '/api/clinic'; },
   suffixFor(extra = {}) { const args = { member: this._member ? '1' : '0', ...extra };if (this._scene) args.scene = this._scene;return '?' + Object.keys(args).map(k => k + '=' + encodeURIComponent(args[k])).join('&'); },
@@ -17,6 +17,10 @@ Page({
     const ctx = this.begin();if (!ctx) return;
     this.get(ctx, this.base() + '/appointment-context', scope => {
       if (!valid(scope.actorId) || !valid(scope.tenantId) || (this._member ? scope.role !== 'MEMBER' || !valid(scope.patientId) : !['OWNER','FRONTDESK'].includes(scope.role))) { this.setData({ state: 'expired', busy: false, errorMessage: '无法核对当前身份。' });return; }
+      if(this._member)this.get(ctx,'/api/member/me',me=>{
+        if(me.patientId!==scope.patientId){this.stop();this.clear();this.setData({state:'expired',busy:false,errorMessage:'就诊人已变化，请回首页重新选择。'});return;}
+        this.setData({selectedPerson:{name:me.name,proxy:!!me.proxy}});
+      });
       const key = (this._member?'visit-plan-pending-v2:':'visit-plan-pending:') + scope.actorId + ':' + scope.tenantId + ':' + scope.role + (this._member?':'+scope.patientId:'');
       if (this._scope && this._scope !== key) { this._id = '';this._patient = '';this._view = 'list';this._formLoaded = false;this.setData({form:blank(),historyExpanded:false,successMessage:'',patientScope:false}); }
       this._scope = key;this.setData({ scope });

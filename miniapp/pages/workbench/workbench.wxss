@@ -1,54 +1,9 @@
-/* 工作台页专有样式。
- * 通用配色、排版、卡片、行、按钮、标签均来自 app.wxss 的 lb- 类，
- * 此处只保留本页独有的布局与强调。 */
-
-.workbench-page__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--lb-s3);
-}
-
-.workbench-page__identity {
-  flex: 1;
-  min-width: 0;
-}
-
-.workbench-page__tenant-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.workbench-page__header-actions {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--lb-s2);
-}
-
-.workbench-page__header-actions .lb-btn {
-  margin-top: 0;
-}
-
-.exchange-bell {
-  min-width: 120rpx;
-}
-
-/* 当天来诊是工作台的首要信息，用浅主色底与其余区块区分 */
-.visit-summary {
-  background: var(--lb-primary-soft);
-}
-
-/* 断点沿用改写前的 520rpx->520px 语义：手机视口一律纵向堆叠，
- * 避免长商户名在 375px / 390px 主流机型上被挤成省略号。 */
-@media (max-width: 520px) {
-  .workbench-page__header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .workbench-page__header-actions {
-    justify-content: flex-start;
-  }
+.workbench-page__identity { align-items: flex-start; }
+.workbench-page__identity > view { flex: 1; min-width: 0; }
+.workbench-page__identity .lb-title { font-size: 38rpx; }
+.workbench-page__quick .lb-actions { margin-top: var(--lb-s2); }
+.visit-summary { border-top: 6rpx solid var(--lb-primary); }
+@media (max-width: 340px) {
+  .workbench-page__identity { flex-wrap: wrap; }
+  .workbench-page__identity > view { flex-basis: 100%; }
 }

@@ -18,7 +18,7 @@
     "pages/profile/profile"
   ],
   "window": {
-    "navigationBarTitleText": "LoopBase",
+    "navigationBarTitleText": "店汇客",
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black"
   }

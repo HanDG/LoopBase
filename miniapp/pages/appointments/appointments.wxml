@@ -6,6 +6,7 @@
   <view wx:if="{{state === 'expired'}}" class="lb-card"><button class="lb-btn" aria-label="重新进入预约" bindtap="goEntry">重新进入</button></view>
   <view wx:elif="{{state === 'error'}}" class="lb-card"><button class="lb-btn" aria-label="重新读取预约" bindtap="reload">重新读取</button></view>
   <block wx:if="{{state === 'ready'}}">
+    <view wx:if="{{member}}" class="lb-card lb-subject"><text class="lb-meta">当前就诊人</text><text class="lb-section">{{selectedPerson ? selectedPerson.name : '正在核对就诊人…'}}</text><text wx:if="{{selectedPerson.proxy}}" class="lb-hint">家属代办 · 来诊安排</text></view>
     <view wx:if="{{unknown}}" class="lb-card"><view class="lb-notice lb-notice-error">上次操作结果待核对，请勿重新登记。</view><button class="lb-btn lb-btn-primary {{busy ? 'lb-btn-off' : ''}}" aria-label="核对本次预约操作" bindtap="reconcile" disabled="{{busy}}">核对本次操作</button><button class="lb-btn" aria-label="返回保留预约提交" bindtap="back">返回，保留待核对提交</button></view>
     <block wx:elif="{{view === 'list'}}">
       <view class="lb-card"><button class="lb-btn lb-btn-primary {{busy ? 'lb-btn-off' : ''}}" aria-label="预约一次来诊" bindtap="startBook" disabled="{{busy}}">{{member ? '预约一次来诊' : '登记单次预约'}}</button><button wx:if="{{!member}}" class="lb-btn {{busy ? 'lb-btn-off' : ''}}" aria-label="开放范围设置" bindtap="openOpening" disabled="{{busy}}">开放范围设置</button><picker wx:if="{{!member && !patientScope}}" mode="date" value="{{date}}" bindchange="onDate"><view class="lb-picker">查看日期 {{date}}</view></picker></view>

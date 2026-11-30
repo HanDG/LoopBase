@@ -13,3 +13,5 @@
 .member-home__greeting{margin:var(--lb-s1) 0}
 .member-home__next{margin:var(--lb-s2) 0 var(--lb-s1)}
 .member-home__actions{margin-top:var(--lb-s2)}
+
+.member-home__visits { border-top: 6rpx solid var(--lb-primary); }

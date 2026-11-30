@@ -1,1 +1,6 @@
-{"navigationBarTitleText":"客户资料","usingComponents":{"ai-summary":"/components/ai-summary/ai-summary"}}
+{
+  "navigationBarTitleText": "客户资料",
+  "usingComponents": {
+    "ai-summary": "/components/ai-summary/ai-summary"
+  }
+}

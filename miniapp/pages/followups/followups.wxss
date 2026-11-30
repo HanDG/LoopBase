@@ -1,2 +1,4 @@
-.followups__gap { margin: 20rpx 0; }
 .followups__note { white-space: pre-wrap; }
+.followups__entry.lb-rowbtn { display: block; padding: var(--lb-s4); line-height: 1.6; white-space: normal; text-align: left; }
+.followups__results .lb-choice { flex: 1 1 42%; box-sizing: border-box; }
+.followups__completion { display: flex; align-items: center; justify-content: space-between; gap: var(--lb-s2); padding: var(--lb-s2) 0; }

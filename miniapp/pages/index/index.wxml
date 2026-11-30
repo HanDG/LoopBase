@@ -44,7 +44,7 @@
   <!-- 已登录占位（T10 前的占位商户页） -->
   <view class="lb-card" wx:elif="{{state === 'bound'}}">
     <view class="lb-title">已登录</view>
-    <view class="lb-hint">商户工作台建设中（T10 后进入）</view>
+    <view class="lb-hint">请选择要使用的诊所继续。</view>
     <view class="index__merchants">
       <view class="lb-row index__merchant" wx:for="{{merchants}}" wx:key="tenantId">
         {{item.tenantName}} · {{item.roleType}}

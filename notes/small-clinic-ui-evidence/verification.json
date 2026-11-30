@@ -1,0 +1,111 @@
+{
+  "capturedAt": "2026-11-30T22:58:20.976609+08:00",
+  "baseCommit": "7cc29b1063e8bb7862e76805416d3042322bdab5",
+  "branch": "codex/small-clinic-implementation-20261130",
+  "uiBehaviorScenarios": 20,
+  "templateAndRegionScenarios": 13,
+  "javascriptFilesChecked": 34,
+  "jsonFilesChecked": 20,
+  "backendChanged": false,
+  "backendSuiteRerun": false,
+  "browserVisualTested": false,
+  "nativeWeChatTested": false,
+  "realCustomerUsabilityTested": false,
+  "realPhoneCalls": 0,
+  "results": [
+    {
+      "command": "node scripts/ui-ux-page-check.cjs",
+      "exitCode": 0,
+      "output": [
+        "PASS explicit date choices follow Beijing midnight, month and year boundaries",
+        "PASS draft expansion keeps manual notes and never schedules or sends a request",
+        "PASS clearing a new date also clears its time and period without inventing another date",
+        "PASS unknown saves disable date editing and retain the exact original operation",
+        "PASS an appointment result does not carry a hidden date from a previous contact result",
+        "PASS a newly chosen period without a new date cannot be silently applied",
+        "PASS copying or dialing a follow-up contact never writes a contact result",
+        "PASS do-not-contact asks explicitly and a stale confirmation cannot dial",
+        "PASS contact device actions reject incomplete numbers",
+        "PASS a short customer form keeps optional data when folded",
+        "PASS unknown registration keeps the selected contact label and original request",
+        "PASS customer dates can be cleared explicitly, including an unknown historical referral date",
+        "PASS a contact confirmation cannot follow navigation to another customer",
+        "PASS switching clinics clears old contact search results",
+        "PASS workbench areas are local and appointment rows navigate to the chosen appointment",
+        "PASS a contact result is chosen explicitly instead of silently recording unanswered",
+        "PASS appointments person labels are authenticated and late labels cannot cross sessions",
+        "PASS visit-plans person labels are authenticated and late labels cannot cross sessions",
+        "PASS appointments mismatched person data expires the page instead of labeling another child",
+        "PASS visit-plans mismatched person data expires the page instead of labeling another child",
+        "PASS 20 UI/UX behavior scenarios"
+      ]
+    },
+    {
+      "command": "node scripts/small-clinic-page-check.cjs",
+      "exitCode": 0,
+      "output": [
+        "PASS: name-only registration, original-operation retries, contact draft isolation and late-response protection"
+      ]
+    },
+    {
+      "command": "node scripts/followup-page-check.cjs",
+      "exitCode": 0,
+      "output": [
+        "PASS: no invented date, original-operation recovery, conflict keeps notes, explicit version review and late-response isolation",
+        "PASS: today workbench task counts and late-summary isolation",
+        "PASS: draft generation remains unsaved, origin is server-owned, unknown generation and confirmation retain original operations"
+      ]
+    },
+    {
+      "command": "node scripts/patient-subject-page-check.cjs",
+      "exitCode": 0,
+      "output": [
+        "PASS: explicit subject selection and a late selection cannot install a token after changing clinics",
+        "PASS: switching clears old details, late appointment/401 responses cannot cross subjects, proxy does not request finance",
+        "PASS: appointment pending operations are scoped to the selected child and remain preserved for the original child",
+        "PASS: owner must confirm relationship and unknown grants replay only the original operation",
+        "PASS: disabled notification channel offers manual contact and no ineffective resend action"
+      ]
+    },
+    {
+      "command": "node scripts/miniapp-ui-preview.cjs",
+      "exitCode": 0,
+      "output": [
+        "PASS 13 template/binding and visible-region cases"
+      ]
+    }
+  ],
+  "sourceSha256": {
+    "miniapp/app.json": "d4265d97b87bff317e8680b0b4091519c916feeae24c2b4213e6b8d0c0372e3d",
+    "miniapp/app.wxss": "fb53a0eaf0cbc5b427189cee1df63daec1b8e3a5256d2b4c747fb7ee93c9afad",
+    "miniapp/pages/appointments/appointments.js": "337b90f223ef1c2ffb7fcd7fa9374fc5e079612f2ed7f4e82ec5e93d22289a37",
+    "miniapp/pages/appointments/appointments.wxml": "ae3f40e8e6afcb7a682aa5f62e7004e468d8ae6b2837a376b0003b1332d394c2",
+    "miniapp/pages/followups/followups.js": "7aca5d58cb37c412cfdc969e250d77e685088e902e941d03c8e9c0668b8984b5",
+    "miniapp/pages/followups/followups.json": "c9cda789609e81c4134dfe580dabab16b18d7d0e60c04405a4327e268c2f8439",
+    "miniapp/pages/followups/followups.wxml": "b99d8c15dce5fb9cc1131d7df9eba678ff23f0a96ef4894d741fe78662aff0e3",
+    "miniapp/pages/followups/followups.wxss": "cabfa378614fa1244dccaab5d22f1bf676b86a766cf73ff1de753ae2b069ff20",
+    "miniapp/pages/index/index.wxml": "e87a91bfcc004eaa5333e2783bf3288a199d3299c99da495cb6e221e697db399",
+    "miniapp/pages/member-home/member-home.js": "6c3e2a7dcc994e7ba55dfbd44470befb3cb788c526be42d1fc006f477d1df69e",
+    "miniapp/pages/member-home/member-home.json": "42920502a3f8f81cd500308e50e0d651b1d47c08b5cb1cc92c7a486eb1acaf09",
+    "miniapp/pages/member-home/member-home.wxml": "a8e3e5158cd115e0dd8b6a33b5c89f3e90d4ed943d1c66d43d17342960789d31",
+    "miniapp/pages/member-home/member-home.wxss": "f25f17e32881f00e6d0fe53d7ca69d455ecdfd5580183b1bffc3928d293d73b4",
+    "miniapp/pages/member/member.json": "03bd0316491ffe7072e014f1e20410d8769ce7221f0263f0d63b37bb07090593",
+    "miniapp/pages/member/member.wxml": "c41d770139a9d9fe73a554401d1c65fae4a68eef81805856c686d3b7742ef2c0",
+    "miniapp/pages/patients/patients.js": "cbc62cc5a50f0b51adcac210b2a9d178de4bc512f66a0724f8af996bd859aee5",
+    "miniapp/pages/patients/patients.json": "abb8b7dddba87e2e29dbe83dcff27d09f17fca97638ba5541f33077290c5290f",
+    "miniapp/pages/patients/patients.wxml": "f8196652973b6a121b451e5a85e07152272ddcf32401a942430b0c1f2d329953",
+    "miniapp/pages/patients/patients.wxss": "2e6fef0f0ace16c37d49d569795d3bb4d0127bfff5eb618264983367d4398283",
+    "miniapp/pages/visit-plans/visit-plans.js": "bb772d378db9e2db2e391568ab5141681bf71b4dd4032d928841ca27cc3133fd",
+    "miniapp/pages/visit-plans/visit-plans.wxml": "d10ffc127ca39222350dac690baf634b71f86379b76508966c4fc2a7fe2d16d3",
+    "miniapp/pages/workbench/workbench.js": "d88e5947252b522e8828b94f967c915cbf5dc5b0ca5547b0b319f31df3b7c2c0",
+    "miniapp/pages/workbench/workbench.json": "7097f827281c474893a5103cc62b8b19720dec33dd743bfa2839dfc3126c57b3",
+    "miniapp/pages/workbench/workbench.wxml": "d99dce0a8ce17f4b6efa52d3fd03187db17d67713ef94dbeb8bf0abfc2e1067a",
+    "miniapp/pages/workbench/workbench.wxss": "b8406ad172a6ebc004118d04ba9851609b3870546a06a16007d9e46fbf332cbe",
+    "miniapp/utils/clinic-ui.js": "8bccc12d6064828aeff77c7adfb704f0bc1abcf8a1d3c4ecea7c600c524fc9ae",
+    "miniapp/utils/contact-action.js": "91668685bd68252b9ad6b938f0c7ba9687f1cd059517727044007d9d40a61e2e",
+    "miniapp/utils/member-read.js": "2e12320dfb5be7f7a103d212e755c318aecb32a106ecd1030cb6348d76c7de64",
+    "scripts/followup-page-check.cjs": "394f5b3b37eb83137bdcf88424501ddd74179227e8cb9a3c397ad867d36ffb88",
+    "scripts/miniapp-ui-preview.cjs": "295cc91a153746f1c84b3427e01e57fcbbdaa6f9b5827d3a41f3df819b1309c7",
+    "scripts/ui-ux-page-check.cjs": "0178fa28300b25a4f3a8e01578ac8df767ff75ce35ddb23bb86b2ee7e8fffa15"
+  }
+}
