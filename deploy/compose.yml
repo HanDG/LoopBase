@@ -32,6 +32,7 @@ services:
       LOOPBASE_NOTIFICATIONS_MODE: disabled
       LOOPBASE_NOTIFICATIONS_SCHEDULED: 'false'
       LOOPBASE_AI_MODE: disabled
+      LOOPBASE_FOLLOWUP_DRAFTS_MODE: local
     ports:
       - ${LOOPBASE_BIND_IP:-127.0.0.1}:18090:8090
     depends_on:

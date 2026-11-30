@@ -1,0 +1,525 @@
+{
+  "capturedAt": "2026-11-30T21:12:45.023407+08:00",
+  "environment": {
+    "os": "isolated Linux",
+    "java": "21.0.13.1",
+    "compileTarget": "17",
+    "postgresql": "17.12",
+    "database": "loopbase_test",
+    "testJvmAgent": "Byte Buddy 1.14.19"
+  },
+  "postgresEnabled": true,
+  "independentReview": false,
+  "realWeChatTested": false,
+  "realModelTested": false,
+  "productionServerTested": false,
+  "totals": {
+    "tests": 1033,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reportCount": 51,
+  "expectedIntegrationClasses": [
+    "com.loopbase.channel.admin.AdminAuditQueryIT",
+    "com.loopbase.channel.admin.AdminConsoleIT",
+    "com.loopbase.channel.admin.AdminGrantIT",
+    "com.loopbase.channel.admin.AdminTenantIT",
+    "com.loopbase.channel.admin.AdminTenantRolesIT",
+    "com.loopbase.channel.admin.CredentialUnbindIT",
+    "com.loopbase.channel.admin.MergeIT",
+    "com.loopbase.channel.admin.TenantGovernanceIT",
+    "com.loopbase.channel.auth.AdminPasswordIT",
+    "com.loopbase.channel.auth.IdentityPhoneIT",
+    "com.loopbase.channel.auth.InvitationConsumptionIT",
+    "com.loopbase.channel.auth.LoginConfirmationIT",
+    "com.loopbase.channel.auth.MiniappAuthIT",
+    "com.loopbase.channel.auth.TenantSessionIT",
+    "com.loopbase.channel.clinic.AiGenerationIT",
+    "com.loopbase.channel.clinic.AiSummaryIT",
+    "com.loopbase.channel.clinic.BriefingIT",
+    "com.loopbase.channel.clinic.ClinicPatientIT",
+    "com.loopbase.channel.clinic.ClinicPointIT",
+    "com.loopbase.channel.clinic.FamilyContactIT",
+    "com.loopbase.channel.clinic.FollowupDraftIT",
+    "com.loopbase.channel.clinic.FollowupDraftProviderIT",
+    "com.loopbase.channel.clinic.FollowupIT",
+    "com.loopbase.channel.clinic.NotificationReadinessIT",
+    "com.loopbase.channel.clinic.PatientSubjectIT",
+    "com.loopbase.channel.member.AppointmentIT",
+    "com.loopbase.channel.member.MemberAccessIT",
+    "com.loopbase.channel.member.MemberConcurrencyIT",
+    "com.loopbase.channel.member.MemberPointIT",
+    "com.loopbase.channel.member.NotificationIT",
+    "com.loopbase.channel.member.PointExchangeIT",
+    "com.loopbase.channel.member.VisitPlanIT",
+    "com.loopbase.channel.shared.AuthTokenFilterIT",
+    "com.loopbase.channel.wechat.PhoneAuthorizationDisabledIT",
+    "com.loopbase.channel.wechat.WeChatPhoneAuthorizationIT",
+    "com.loopbase.kernel.identity.IdentityCredentialServiceIT",
+    "com.loopbase.kernel.identity.IdentityMigrationIT"
+  ],
+  "missingIntegrationClasses": [],
+  "fullLogSha256": "fa3298c4d9e898de472f0d0f9572655491c6893b79d32be69ced9eef088eaba2",
+  "suites": [
+    {
+      "name": "com.loopbase.architecture.ArchitectureWallTest",
+      "time": "7.482",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "6f9707f74b17bf1303834b60edbb138ebc3b62b273b27ae35531a0c701ccfb42"
+    },
+    {
+      "name": "com.loopbase.assistant.CompatibleOrganizerTest",
+      "time": "1.187",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "cd1751c012290873b2423066240466b9d4e9bce51f6b64d2314beb749310853d"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminAuditQueryIT",
+      "time": "1.958",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "9fb1e109d1c7484b5479d0a25b3d8b47adac78157fe9d8f8eaf593290dc67c09"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminConsoleIT",
+      "time": "16.149",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "1722bad62faf5d959a857c847f33ef4767fdb91cd37798dc90bef6789b5add86"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminGrantIT",
+      "time": "1.586",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "8f67d098df2b2afe3388a7d1bd33a22aea647e6c024d9cdfeb2dc3f7bcaa0ab8"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminTenantIT",
+      "time": "1.321",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "b66186595408f1e07fa7aa2b82c6a46db24f98ff40da12d1a94dba1e2bb2e928"
+    },
+    {
+      "name": "com.loopbase.channel.admin.AdminTenantRolesIT",
+      "time": "0.356",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "a82a57018219af49421bfc6d3aa0a735c54eb7da3b6fa910d1d4d91946a6edab"
+    },
+    {
+      "name": "com.loopbase.channel.admin.CredentialUnbindIT",
+      "time": "1.886",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "6008e4f257fab6732e8ffad72a7ed8ccf8f48c1a19f6390e19318883788c154f"
+    },
+    {
+      "name": "com.loopbase.channel.admin.MergeIT",
+      "time": "2.988",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "23822d8c1e8f84849205cb3783e8b8bc80c73b9f452fdae85b82ff1e5c2f183d"
+    },
+    {
+      "name": "com.loopbase.channel.admin.TenantGovernanceIT",
+      "time": "4.032",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "6707c78719e9f9ce98f0727c0dd59276ece34a176d9b85362d3b2022c0720a8f"
+    },
+    {
+      "name": "com.loopbase.channel.auth.AdminPasswordIT",
+      "time": "14.984",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "f1558ef114394b5830086662f9a8ff2af3a7c32f5b8a2ccef82e07faf263d8d1"
+    },
+    {
+      "name": "com.loopbase.channel.auth.IdentityPhoneIT",
+      "time": "4.148",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "dacaacc3cfeb694d3777caf12aeb678dd6ca3d3bbfc6939dfbf720bbe80b5db8"
+    },
+    {
+      "name": "com.loopbase.channel.auth.InvitationConsumptionIT",
+      "time": "3.257",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "2f8636ccaabb97d1faa773649dd17a2b9556ba4927a57610ab9284091ce5ed1e"
+    },
+    {
+      "name": "com.loopbase.channel.auth.LoginConfirmationIT",
+      "time": "20.351",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "dfad225eb47fb56f430c31916e819899f1889bc9c637832cad8ed41f913ee9d6"
+    },
+    {
+      "name": "com.loopbase.channel.auth.MiniappAuthControllerTest",
+      "time": "0.202",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "1d15f2f61dfffacd1878da4ce877a6fd8c25faefc971f0e72cea6db71ec135c8"
+    },
+    {
+      "name": "com.loopbase.channel.auth.MiniappAuthIT",
+      "time": "2.709",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "d2f7f5f2e8228294bcad02417b4c1708fc2e57ce96d8022a5630dcfade62ba54"
+    },
+    {
+      "name": "com.loopbase.channel.auth.TenantSessionIT",
+      "time": "2.819",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "b9f58d7c813cad9ae7a3c002b69806a112deaa11b1628bf8d417ff645d5b2f2c"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.AiGenerationIT",
+      "time": "6.288",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "61dba2dc5c4103498fbec3c8e83fc66dc06bb08b99635554e3b9d1762658adf6"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.AiSummaryIT",
+      "time": "0.755",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "b2002c9aad02f219c2a149a84d47e20e850a13ff3beadf2f202ac946e714e44e"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.BriefingIT",
+      "time": "6.809",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "254327d5477cc71802dc09ca688aea7adf26e13a662c5d835acf48ad99092f78"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.ClinicPatientIT",
+      "time": "3.978",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "8e4c72dfab24653a87679e097d97aba6c11d3ccb191882b3345b4062a81d2508"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.ClinicPointIT",
+      "time": "22.459",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "c62d53fb9d5c7d278aee24707b175fb4dfdeacca274783019609d801db70fc83"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.FamilyContactIT",
+      "time": "1.606",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "90919e0339ec40e99e8dca1c5447fadfd911bdc24510669d5fa40d34ec3f7313"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.FollowupDraftIT",
+      "time": "0.481",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "38fa52a28849d4f5d395c90157fccc4bce1d79b83a08ee40b1a725e68f589f13"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.FollowupDraftProviderIT",
+      "time": "1.477",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "42b639893d8c6f1a7c90a22b64f34773ed0db3353afb03183cdc8617d9ed9f6e"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.FollowupIT",
+      "time": "2.078",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "4e2b0fdc74e1cae517a426caa4f24202cbb95b1e377f85b297d93f5be479638c"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.NotificationReadinessIT",
+      "time": "1.223",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "3b4f25baa88f1952d1b092a5affa99248b62886a1bee5407ffad8e26ab36adfc"
+    },
+    {
+      "name": "com.loopbase.channel.clinic.PatientSubjectIT",
+      "time": "2.292",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "ef4a1e463c79823e2dffc8e96b68b0cc6593c3b62f0e4ec733ea71ba724a093e"
+    },
+    {
+      "name": "com.loopbase.channel.member.AppointmentIT",
+      "time": "15.161",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "9095cf019fab3dff5564042dd12b176a4b9d6313970118e0b310baced675a964"
+    },
+    {
+      "name": "com.loopbase.channel.member.MemberAccessIT",
+      "time": "12.773",
+      "tests": 56,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "6413d6c8e369131f37378a9a8ea3d9f7996472cc8861febc576612224db053a5"
+    },
+    {
+      "name": "com.loopbase.channel.member.MemberConcurrencyIT",
+      "time": "17.424",
+      "tests": 57,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "99a3639fdbbf1f310bc8d7a0929cd03a831f6fec6ce199a6a8b24d1013ca0f3b"
+    },
+    {
+      "name": "com.loopbase.channel.member.MemberPointIT",
+      "time": "47.483",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "ccb4c29bf58d7a11e8b6ab81f9fb1b7e36045ad66d4f40cb2548ad81d5d70356"
+    },
+    {
+      "name": "com.loopbase.channel.member.NotificationIT",
+      "time": "15.144",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "9aec0f3787b306c762c2e978b99a3d042a8ec4dc5d4fce752113214d1116e166"
+    },
+    {
+      "name": "com.loopbase.channel.member.PointExchangeIT",
+      "time": "125.645",
+      "tests": 238,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "0f1cd71ecdc2a2cce224090ae95997f7779a4da8fa6674412e537fe7e90310af"
+    },
+    {
+      "name": "com.loopbase.channel.member.VisitPlanIT",
+      "time": "15.792",
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "6a70ef6f6b0d3ab6aa71fd54defaa49f84dba14632a24fb7661b6daf345366bc"
+    },
+    {
+      "name": "com.loopbase.channel.shared.AuthTokenFilterIT",
+      "time": "1.21",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "875072c71e1f09830c61f877d257aaa59262016f31454db815600893781562cd"
+    },
+    {
+      "name": "com.loopbase.channel.shared.AuthTokenFilterWhitelistTest",
+      "time": "0.003",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "4c1c60766e3600117cf9953b0a5d82a015b373cc0ca28d53fd9618019b1eb53c"
+    },
+    {
+      "name": "com.loopbase.channel.wechat.LocalMemberPhoneAuthorizationTest",
+      "time": "0.008",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "296b0397dac058bcc695becefb2fee0439b4c7ad409de795baffbf373de43ca4"
+    },
+    {
+      "name": "com.loopbase.channel.wechat.PhoneAuthorizationDisabledIT",
+      "time": "1.064",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "9793a238a9bffb7d6fa2801011d7392ed72d8c311ed596ae713c3791d24fb503"
+    },
+    {
+      "name": "com.loopbase.channel.wechat.WeChatMiniappSessionExchangeTest",
+      "time": "7.194",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "8bd1497c95f83930e4838dc253a0c8a626270d897dfeaf6a813746fb7d11f354"
+    },
+    {
+      "name": "com.loopbase.channel.wechat.WeChatPhoneAuthorizationIT",
+      "time": "1.774",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "38f09d5e0c2f3d0ef6c046d0e1cd6daa6c7a8dc134db589f46096d9fd0828f17"
+    },
+    {
+      "name": "com.loopbase.channel.wechat.WeChatPhoneAuthorizationTest",
+      "time": "12.984",
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "1ebb5a50fdbb07ec58ad02b7883ef86b01d81f66e0d40f34fdccdf369f153432"
+    },
+    {
+      "name": "com.loopbase.kernel.briefing.FollowupDraftRulesTest",
+      "time": "0.025",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "4e6666c3ee38626380f16968b05010710f9f0a1d226f645af787eba9c5407bef"
+    },
+    {
+      "name": "com.loopbase.kernel.briefing.SummaryOutputTest",
+      "time": "0.1",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "86ddbfcc889d4daa4790ea44a36ab798d731dbeef884a335bc62be765741cddb"
+    },
+    {
+      "name": "com.loopbase.kernel.identity.IdentityCredentialServiceIT",
+      "time": "7.153",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "fda3e79d9e1de16a9833f62ec645b26baf322bed276b5ec09a7f9837077b3bfc"
+    },
+    {
+      "name": "com.loopbase.kernel.identity.IdentityMigrationIT",
+      "time": "9.735",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "b4159ef5fc91be0c4a35d749c419c381d6bbfa843f7aee902c46b9229f613c6e"
+    },
+    {
+      "name": "com.loopbase.kernel.identity.service.BindingServiceClassifyTest",
+      "time": "0.01",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "acf46c5748c7229c7dbd47af9157a6d88d7ae5a2b0504df74864545ff4d58856"
+    },
+    {
+      "name": "com.loopbase.kernel.identity.service.PlatformAlertsTest",
+      "time": "0.002",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "7906e4a7d4c563521f66f1ccd836a30cb6b018c35c81360b931f4ec0c514e05e"
+    },
+    {
+      "name": "com.loopbase.kernel.notification.ReminderPolicyTest",
+      "time": "0.006",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "bda46dec70a10e7f13dce93a578fe69abcbc8b3b09be309c1e0282b9c37a3a24"
+    },
+    {
+      "name": "com.loopbase.platform.NotificationConfigTest",
+      "time": "0.002",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "123ebf64e4d44443530e5e64c41b8d1c7a293ff1ff209a66c80790673d7f16ef"
+    },
+    {
+      "name": "com.loopbase.platform.RuntimeSafetyTest",
+      "time": "0.31",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "d0594e7f08a971acbca611c75eded0cdbe518aa0d73d9f41c176449b7390a912"
+    }
+  ]
+}

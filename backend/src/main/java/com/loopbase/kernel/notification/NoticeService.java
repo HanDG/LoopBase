@@ -75,7 +75,7 @@ public class NoticeService {
         out.set("content",parse(r.get("content")));out.set("latestTarget",json.createObjectNode().put("type",r.get("target_type").toString()).put("id",r.get("target_id").toString()));
         if(!c.member()){
             ((ObjectNode)out.path("latestTarget")).put("patientId",r.get("patient_id").toString());
-            out.put("blockReason",(String)r.get("block_reason"));
+            out.put("blockReason",(String)r.get("block_reason")).put("canRetry",simulated && (r.get("audience").equals("OWNER")||r.get("recipient_identity_id")!=null) && Set.of("FAILED","UNKNOWN","BLOCKED").contains(r.get("state").toString()));
             out.put("state",r.get("state").toString()).put("version",r.get("version").toString()).put("needsContact",(Boolean)r.get("needs_contact"));
             out.put("patientName",db.queryForObject("SELECT name FROM clinic_patient WHERE tenant_id=? AND id=?",String.class,c.tenant(),r.get("patient_id")));
             if(detail){
@@ -89,7 +89,7 @@ public class NoticeService {
         }
         return out;
     }
-    @Transactional public ObjectNode context(long source){var c=actor(source,false,false);var out=json.createObjectNode().put("role","OWNER").put("actorId",Long.toString(c.identity())).put("tenantId",Long.toString(c.tenant()));finish(c);return out;}
+    @Transactional public ObjectNode context(long source){var c=actor(source,false,false);var out=json.createObjectNode().put("role","OWNER").put("actorId",Long.toString(c.identity())).put("tenantId",Long.toString(c.tenant())).put("realSendingReady",false).put("channelState",simulated?"LOCAL_SIMULATION":"DISABLED");out.put("manualContactCount",db.queryForObject("SELECT count(*)::text FROM business_notice WHERE tenant_id=? AND needs_contact",String.class,c.tenant()));out.put("readinessMessage",simulated?"当前为本地模拟，未验证真实微信收件。":"真实消息通道尚未完成验收；业务已保存，需要时请另行联系。");finish(c);return out;}
     @Transactional public ObjectNode list(long source,boolean member,String filter,String cursor){
         var c=actor(source,member,false);if(filter!=null && (member || !Set.of("CONTACT","ALL").contains(filter)))throw reject(400,"请核对通知筛选");
         long before=cursor==null?Long.MAX_VALUE:id(cursor);var args=new ArrayList<Object>(List.of(c.tenant()));String sql="SELECT * FROM business_notice WHERE tenant_id=?";
@@ -121,10 +121,11 @@ public class NoticeService {
             if(Boolean.TRUE.equals(row.get("needs_contact")))db.update("UPDATE business_notice SET needs_contact=false,version=version+1 WHERE id=?",notice);
             else throw reject(409,"已记录另行联系，请查看经过");
         }else{
+            if(!simulated)throw reject(409,"消息通道尚未开启，请先另行联系");
             if(row.get("audience").equals("MEMBER")&&row.get("recipient_identity_id")==null)throw reject(409,"尚无可用接收身份，请另行联系");
             if(!Set.of("FAILED","UNKNOWN","BLOCKED").contains(state))throw reject(409,"当前不能重新发送");
             if(state.equals("UNKNOWN") && (!raw.path("confirmedNotReceived").isBoolean() || !raw.path("confirmedNotReceived").asBoolean() || note.isEmpty()))throw reject(400,"请先核实未收到并填写核实依据");
-            db.update("UPDATE business_notice SET state='PENDING',needs_contact=false,version=version+1 WHERE id=?",notice);
+            db.update("UPDATE business_notice SET state='PENDING',block_reason=NULL,needs_contact=false,version=version+1 WHERE id=?",notice);
         }
         var result=view(c,find(c,notice,false),false);
         db.update("INSERT INTO notice_action(tenant_id,notice_id,actor_id,operation_id,action,payload,result) VALUES (?,?,?,?,?,?::jsonb,?::jsonb)",c.tenant(),notice,c.identity(),op,action,payload.toString(),result.toString());finish(c);return result;
@@ -160,11 +161,11 @@ public class NoticeService {
                 +"WHERE l.patient_id=? AND l.tenant_id=? AND l.identity_id=? AND a.status='VALID' AND a.verified_phone=i.phone AND c.status='ACTIVE' AND c.application='MINIAPP' AND c.identity_id=i.id AND (a.source='WECHAT' OR (a.source='FAKE' AND ?))",Long.class,row.get("patient_id"),tenant,recipient,members.allowFake())==1;
         if(!owner && eligible)eligible=proofs.selfRecipientEligible(tenant,number(row,"patient_id"),recipient);
         if(owner && eligible)eligible=db.queryForObject("SELECT count(*) FROM role WHERE tenant_id=? AND identity_id=? AND role_type='OWNER' AND status='ACTIVE'",Long.class,tenant,recipient)==1;
-        if(!eligible || !simulated){db.update("UPDATE business_notice SET state='BLOCKED',needs_contact=true,version=version+1 WHERE id=?",target);return null;}
+        if(!eligible || !simulated){db.update("UPDATE business_notice SET state='BLOCKED',block_reason=?,needs_contact=true,version=version+1 WHERE id=?",eligible?"CHANNEL_DISABLED":"RECIPIENT_NOT_ELIGIBLE",target);return null;}
         int seq=db.queryForObject("SELECT COALESCE(max(sequence),0)+1 FROM notice_attempt WHERE notice_id=?",Integer.class,target);
         long attempt=db.queryForObject("INSERT INTO notice_attempt(notice_id,tenant_id,sequence,recipient_identity_id,channel,account_key,state) VALUES (?,?,?,?,'FAKE','LOCAL_SIMULATION','SENDING') RETURNING id",Long.class,target,tenant,seq,recipient);
         long version=number(row,"version")+1;
-        db.update("UPDATE business_notice SET state='SENDING',current_attempt_id=?,version=?,needs_contact=false WHERE id=?",attempt,version,target);
+        db.update("UPDATE business_notice SET state='SENDING',block_reason=NULL,current_attempt_id=?,version=?,needs_contact=false WHERE id=?",attempt,version,target);
         return new Delivery(target,attempt,version,recipient,row.get("content").toString());
     }
     private void complete(Delivery d,OutboundSender.Result result){

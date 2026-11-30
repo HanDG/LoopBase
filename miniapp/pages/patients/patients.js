@@ -7,7 +7,7 @@ const roles = { OWNER: '老板', FRONTDESK: '牙医', MEMBER: '客户本人' };
 
 Page({
   data: { state: 'loading', view: 'list', tab: 'overview', query: '', patients: [], patient: null,
-    preferences:[{value:"UNSPECIFIED",label:"联系偏好未记录"},{value:"ALLOWED",label:"可联系"},{value:"DO_NOT_CONTACT",label:"不希望主动联系"}],preferenceIndex:0,relationships, relationshipIndex:0, contactOptions:[{id:null,label:'新建联系人 / 暂不填写'}], contactIndex:0, contactQuery:'', familyForm:null, familyUnknown:false, familyShared:false, history: [], form: emptyForm(), mode: 'create', busy: false, unknown: false,
+    preferences:[{value:"UNSPECIFIED",label:"联系偏好未记录"},{value:"ALLOWED",label:"可联系"},{value:"DO_NOT_CONTACT",label:"不希望主动联系"}],preferenceIndex:0,relationships, relationshipIndex:0, contactOptions:[{id:null,label:'新建联系人 / 暂不填写'}], contactIndex:0, contactQuery:'', familyForm:null, familyRelationIndex:2, familyUnknown:false, familyShared:false, history: [], form: emptyForm(), mode: 'create', busy: false, unknown: false,
     errorMessage: '', successMessage: '', coverageText: '', hasMore: false,
     referrerQuery: '', referrerOptions: [{ id: null, label: '暂不登记推荐人' }], referrerIndex: 0,
     existingId: null, tenantName: '', actorLabel: '', isOwner: false, memberAccess: null,
@@ -310,7 +310,7 @@ Page({
     if (!this._hasScope()) return;
     const p = this._pending;
     this._patientId = p.patientId;
-    this.setData({ view: 'form', mode: p.mode, form: p.form, referrerOptions: p.options, referrerIndex: p.index,
+    this.setData({ view: 'form', mode: p.mode, form: {...emptyForm(),...p.form}, referrerOptions: p.options, referrerIndex: p.index,
       unknown: true, busy: false, errorMessage: '上次保存结果尚未核对，请先核对结果。' });
   },
   _checkLegacy(done) {

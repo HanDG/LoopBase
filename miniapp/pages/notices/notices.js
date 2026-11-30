@@ -23,6 +23,7 @@ Page({
     this.get(ctx, this._member ? '/api/member/me' : '/api/clinic/notice-context', scope => {
       if (!this._member) {
         if (scope.role !== 'OWNER' || !links.valid(scope.actorId) || !links.valid(scope.tenantId)) { this.setData({ state: 'error', busy: false, errorMessage: '无法核对当前老板身份。' });return; }
+        this.setData({readinessMessage:scope.readinessMessage||''});
         this._scope = 'notice-pending:' + scope.actorId + ':' + scope.tenantId;
         try { this._pending = wx.getStorageSync(this._scope) || null; } catch (_) { this.setData({ state: 'error', busy: false, errorMessage: '无法读取上次操作，请重试。' });return; }
         if (this._pending) {
@@ -40,7 +41,7 @@ Page({
     const c = row.content;
     return { ...row, displayTime: row.recordedAt.replace('T', ' ').slice(0, 16), statusText: states[row.state] || '',
       content: { ...c, ...(legacyTitles.has(c.title) ? { title: legacyTitles.get(c.title) } : {}), signedDelta: c.delta ? (c.delta.startsWith('-') ? c.delta : '+' + c.delta) : '' },
-      canManage: ['FAILED', 'UNKNOWN', 'BLOCKED'].includes(row.state),
+      canManage: ['FAILED', 'UNKNOWN', 'BLOCKED'].includes(row.state),canRetry:row.canRetry!==false&&['FAILED','UNKNOWN','BLOCKED'].includes(row.state),blockText:{NO_ELIGIBLE_RECIPIENT:'尚无可用接收身份，请电话或线下联系。',RECIPIENT_NOT_ELIGIBLE:'当前接收资格或访问授权已变化，请重新核对。',CHANNEL_DISABLED:'消息通道尚未开启，业务记录已保存。'}[row.blockReason]||'',
       attempts: (row.attempts || []).map(a => ({ ...a, statusText: states[a.state] || '' })) };
   },
   fetch(ctx, pages = 1, cursor = null, previous = []) {
@@ -64,7 +65,7 @@ Page({
   onNote(e) { if (!this.data.busy && !this._pending) this.setData({ note: e.detail.value, errorMessage: '' }); },
   form(e) {
     if (!this.owns(this._ctx) || this.data.busy || this._member || this._pending || !this.data.detail.canManage) return;
-    const action = e.currentTarget.dataset.action;if (!['contact', 'retry'].includes(action)) return;
+    const action = e.currentTarget.dataset.action;if (!['contact', 'retry'].includes(action)||action==='retry'&&!this.data.detail.canRetry) return;
     this.setData({ formKind: action, note: '', errorMessage: '' });
   },
   cancelForm() { if (this.data.busy || this._pending) return;this.stop();this.setData({ formKind: '', note: '', errorMessage: '' });this.reload(); },

@@ -1,4 +1,4 @@
-<view class="lb-ui lb-page">
+<view class="lb-ui lb-page"><view wx:if="{{!member && readinessMessage}}" class="lb-notice lb-notice-warn">{{readinessMessage}}</view>
   <view class="lb-toolbar"><button class="lb-btn lb-btn-sm" aria-label="返回通知上一级" bindtap="back">‹ 返回</button><text class="lb-toolbar-title">{{member ? '我的通知' : '通知情况'}}</text><button class="lb-btn lb-btn-sm" aria-label="通知首页" bindtap="goHome">首页</button></view>
   <view wx:if="{{simulated}}" class="lb-notice lb-notice-warn">模拟通知 · 不代表公众号已发送</view>
   <view wx:if="{{!member && !isDetail}}" class="lb-tabs"><button class="lb-tab {{filter === 'CONTACT' ? 'lb-tab-on' : ''}}" data-filter="CONTACT" aria-label="通知筛选" bindtap="filter">需另行联系</button><button class="lb-tab {{filter === 'ALL' ? 'lb-tab-on' : ''}}" data-filter="ALL" aria-label="通知筛选" bindtap="filter">全部通知</button></view>
@@ -25,10 +25,10 @@
         <text wx:if="{{detail.content.insufficient}}" class="lb-notice lb-notice-error notices__notice">登记时余额不足以处理当前申请余量 {{detail.content.activePending}} 分，请联系诊所。</text>
         <text class="lb-disclaimer">{{detail.content.appointmentId ? '以上为登记时记录；当前来诊安排请查看最新记录。' : '以上为登记时记录；当前余额与办理情况请查看最新记录。'}}</text><button class="lb-btn {{busy ? 'lb-btn-off' : ''}}" aria-label="查看最新记录" bindtap="latest" disabled="{{busy}}">查看最新记录</button>
       </view>
-      <view wx:if="{{!member}}" class="lb-card"><text class="lb-section">通知发送情况</text><text class="lb-tag lb-tag-neutral">{{detail.statusText}}</text><text wx:if="{{detail.needsContact}}" class="lb-tag lb-tag-danger">需要另行联系</text>
+      <view wx:if="{{!member}}" class="lb-card"><text class="lb-section">通知发送情况</text><text class="lb-tag lb-tag-neutral">{{detail.statusText}}</text><text wx:if="{{detail.blockText}}" class="lb-hint">{{detail.blockText}}</text><text wx:if="{{detail.needsContact}}" class="lb-tag lb-tag-danger">需要另行联系</text>
         <view wx:for="{{detail.attempts}}" wx:key="id" class="notices__entry"><text class="lb-body">第 {{item.sequence}} 次 · {{item.statusText}}{{item.simulated ? ' · 模拟' : ''}}</text><text class="lb-meta">{{item.startedAt}}</text></view>
         <text wx:if="{{!detail.attempts.length && detail.state === 'BLOCKED'}}" class="lb-notice lb-notice-warn notices__notice">通道、收件关联或当前发送条件尚未就绪。</text>
-        <block wx:if="{{detail.canManage && !formKind}}"><view class="lb-actions notices__actions"><button class="lb-btn {{busy || !detail.needsContact ? 'lb-btn-off' : ''}}" data-action="contact" aria-label="处理通知" bindtap="form" disabled="{{busy || !detail.needsContact}}">已另行联系</button><button class="lb-btn {{busy ? 'lb-btn-off' : ''}}" data-action="retry" aria-label="处理通知" bindtap="form" disabled="{{busy}}">重新发送</button></view></block>
+        <block wx:if="{{detail.canManage && !formKind}}"><view class="lb-actions notices__actions"><button class="lb-btn {{busy || !detail.needsContact ? 'lb-btn-off' : ''}}" data-action="contact" aria-label="处理通知" bindtap="form" disabled="{{busy || !detail.needsContact}}">已另行联系</button><button wx:if="{{detail.canRetry}}" class="lb-btn {{busy ? 'lb-btn-off' : ''}}" data-action="retry" aria-label="处理通知" bindtap="form" disabled="{{busy}}">重新发送</button></view></block>
       </view>
       <view wx:if="{{!member && formKind}}" class="lb-card"><text class="lb-section">{{formKind === 'contact' ? '记录另行联系' : '核对后重新发送'}}</text>
         <block wx:if="{{unknown}}"><text class="lb-notice lb-notice-error notices__notice">上次操作结果待核对，不要重新登记。</text><button class="lb-btn lb-btn-primary {{busy ? 'lb-btn-off' : ''}}" aria-label="核对本次通知操作" bindtap="reconcile" disabled="{{busy}}">核对本次操作</button></block>
