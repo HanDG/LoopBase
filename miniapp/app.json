@@ -12,6 +12,7 @@
     "pages/workbench/workbench",
     "pages/briefing/briefing",
     "pages/patients/patients",
+    "pages/followups/followups",
     "pages/points/points",
     "pages/staff/staff",
     "pages/profile/profile"

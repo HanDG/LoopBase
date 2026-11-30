@@ -35,12 +35,13 @@ public class PatientService {
     private final RoleService roles;
     private final SessionService sessions;
     private final ContactService contacts;
+    private final FollowupService followups;
 
     public PatientService(JdbcTemplate db, ObjectMapper json, IdentityService identities,
                           IdentityMapper identityMapper, PlatformAdminGrantService grants,
-                          RoleService roles, SessionService sessions, ContactService contacts) {
+                          RoleService roles, SessionService sessions, ContactService contacts, FollowupService followups) {
         this.db = db; this.json = json; this.identities = identities;
-        this.identityMapper = identityMapper; this.grants = grants; this.roles = roles; this.sessions = sessions; this.contacts=contacts;
+        this.identityMapper = identityMapper; this.grants = grants; this.roles = roles; this.sessions = sessions; this.contacts=contacts; this.followups=followups;
     }
 
     private RoleType authorize(Context c) {
@@ -145,6 +146,7 @@ public class PatientService {
             setReferral(c, id, form, null);
             db.update("UPDATE clinic_patient SET note=?,contact_date=? WHERE tenant_id=? AND id=?",
                     text(form, "note", 2000, false), date(form, "contactDate", false), c.tenantId(), id);
+            followups.syncLegacy(c.sessionId(),id,form);
             saved = read(c.tenantId(), id);
             record(c, id, actorRole, "REGISTER", form, null, saved);
         }
@@ -162,6 +164,7 @@ public class PatientService {
         contacts.attachForRegistration(c.tenantId(),id,c.actorId(),role.name(),form);
         setReferral(c,id,form,null);
         db.update("UPDATE clinic_patient SET note=?,contact_date=? WHERE tenant_id=? AND id=?",text(form,"note",2000,false),date(form,"contactDate",false),c.tenantId(),id);
+        followups.syncLegacy(c.sessionId(),id,form);
         var saved=read(c.tenantId(),id);record(c,id,role,"REGISTER",form,null,saved);remember(c,op,payload,saved);finish(c,role);return saved;
     }
 
@@ -194,6 +197,7 @@ public class PatientService {
                 db.update("UPDATE clinic_patient SET contact_date=NULL,contact_version=contact_version+1 WHERE tenant_id=? AND id=?",c.tenantId(),id);
             }else db.update("UPDATE clinic_patient SET note=?,contact_date=?,contact_version=contact_version+1 WHERE tenant_id=? AND id=?",text(form,"note",2000,false),date(form,"contactDate",false),c.tenantId(),id);
         }
+        if(!action.equals("REFERRAL"))followups.syncLegacy(c.sessionId(),id,form);
         ObjectNode saved = read(c.tenantId(), id);
         record(c, id, role, action, form, before, saved);
         remember(c, op, payload, saved);

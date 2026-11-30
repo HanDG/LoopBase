@@ -87,7 +87,7 @@ class IdentityMigrationIT extends AbstractPostgresIT {
                         + "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' "
                         + "AND table_name <> 'flyway_schema_history' ORDER BY table_name");
         assertEquals(List.of(
-                "admin_audit", "appointment_operation", "appointment_reminder", "briefing_setting_operation", "business_notice", "clinic_ai_interpretation", "clinic_appointment", "clinic_contact", "clinic_opening", "clinic_patient", "clinic_point_setting", "identity", "invitation", "login_confirmation",
+                "admin_audit", "appointment_operation", "appointment_reminder", "briefing_setting_operation", "business_notice", "clinic_ai_interpretation", "clinic_appointment", "clinic_contact", "clinic_followup_action", "clinic_followup_task", "clinic_opening", "clinic_patient", "clinic_point_setting", "identity", "invitation", "login_confirmation",
                 "member_authorization", "member_operation", "member_patient_link",
                 "notice_action", "notice_attempt", "patient_contact", "patient_history", "patient_operation", "platform_admin_grant", "platform_admin_password", "point_account", "point_entry", "point_exchange_request", "point_operation", "point_redemption", "role", "session", "tenant", "visit_plan", "visit_plan_operation", "visit_plan_step", "visit_template", "wechat_credential"),
                 tables, "当前V1–V14精确清单；预约、个人计划及提醒有当前调用方，无SMS或未来空表");

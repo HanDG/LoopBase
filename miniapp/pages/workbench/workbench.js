@@ -10,7 +10,7 @@ Page({
     canConfirmLogin: false,
     returning: false,
     errorMessage: '',
-    exchangeCount: null, briefing: null, briefingAllowed: false, briefingError: '', aiScope: '', aiRevision: 0
+    followupSummary:null,followupError:'',exchangeCount: null, briefing: null, briefingAllowed: false, briefingError: '', aiScope: '', aiRevision: 0
   },
 
   _flowGen: 0,
@@ -56,7 +56,7 @@ Page({
       return;
     }
     this.setData({ state: 'loading', errorMessage: '', tenantName: '', roleType: '',
-      isOwner: false, canConfirmLogin: false, visitSummary: null, visitError: '', exchangeCount:null, briefing:null, briefingAllowed:false, briefingError:'',aiScope:'',aiRevision:gen });
+      isOwner: false, canConfirmLogin: false, visitSummary: null, visitError: '', followupSummary:null,followupError:'',exchangeCount:null, briefing:null, briefingAllowed:false, briefingError:'',aiScope:'',aiRevision:gen });
     request({
       url: '/api/me',
       isCurrent: () => this._isCurrent(gen, token),
@@ -77,7 +77,7 @@ Page({
           isOwner: me.roleType === 'OWNER',
           canConfirmLogin: me.canConfirmLogin === true
         });
-        this.loadBriefing(gen,token);
+        this.loadBriefing(gen,token);this.loadFollowups(gen,token);
       },
       fail: res => {
         if (!this._canHandleFailure(res, gen, token)) return;
@@ -90,6 +90,8 @@ Page({
     });
   },
 
+  loadFollowups(gen,token){this.setData({followupSummary:null,followupError:''});request({url:'/api/clinic/followups/summary',capturedToken:token,isCurrent:()=>this._isCurrent(gen,token),success:r=>{if(this._isCurrent(gen,token))this.setData({followupSummary:r});},fail:r=>{if(this._canHandleFailure(r,gen,token))this.setData({followupSummary:null,followupError:'回访事项暂时无法读取，请进入回访页重新核对。',...([401,403].includes(r.statusCode)?{state:'error',errorMessage:'诊所访问已变化，请重新进入。'}:{})});}});},
+  openFollowups(e){if(this._visible&&this.data.state==='ready'){const id=e.currentTarget.dataset.id||'',action=e.currentTarget.dataset.new==='1';this._invalidate();wx.navigateTo({url:'/pages/followups/followups'+(id?'?id='+id:action?'?action=new':'')});}},
   loadExchangeBell(gen, token) {
     this.setData({ exchangeCount: null });
     request({ url: '/api/clinic/exchange-context', isCurrent: () => this._isCurrent(gen, token), success: value => {

@@ -17,7 +17,7 @@
     </block>
     <block wx:elif="{{view === 'detail' && patient}}">
       <view class="lb-card"><view class="lb-title">{{patient.name}}</view><text class="lb-body">{{patient.phone || '尚未留联系电话'}}</text><text wx:if="{{!patient.identityId}}" class="lb-hint">诊所内部档案 · 尚未关联本人账号</text></view>
-      <view class="lb-card"><view class="lb-section">家属与联系人</view><text class="lb-hint">联系记录不代表已开通客户资料访问权限。</text>
+      <view class="lb-card"><view class="lb-section">家属与联系人</view><button class="lb-btn" bindtap="openFollowups" disabled="{{busy}}">查看 / 记录回访事项</button><text class="lb-hint">联系记录不代表已开通客户资料访问权限。</text>
         <view wx:for="{{patient.contacts}}" wx:key="id"><text class="lb-body">{{item.name}} · {{item.phone || '未留电话'}}{{item.primary ? ' · 主要联系人' : ''}}</text><text class="lb-hint">{{item.relationship === 'SELF' ? '本人' : item.relationship === 'PARENT' ? '父母 / 监护人' : item.relationship === 'FAMILY' ? '家属' : '其他'}} · {{item.preference === 'DO_NOT_CONTACT' ? '不希望主动联系' : item.preference === 'ALLOWED' ? '可联系' : '联系偏好未记录'}}</text><view class="lb-actions"><button class="lb-btn lb-btn-sm" data-id="{{item.id}}" bindtap="editFamily" disabled="{{busy}}">更正联系人</button><button class="lb-btn lb-btn-sm" data-id="{{item.id}}" bindtap="unlinkFamily" disabled="{{busy}}">解除关联</button></view></view>
         <button class="lb-btn" bindtap="startFamily" disabled="{{busy}}">添加联系人</button>
         <view wx:if="{{familyForm}}"><text class="lb-section">{{familyForm.mode === 'edit' ? '更正联系人' : familyForm.mode === 'unlink' ? '核对解除关联' : '添加家属联系人'}}</text>

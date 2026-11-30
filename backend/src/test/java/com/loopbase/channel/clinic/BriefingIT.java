@@ -166,7 +166,7 @@ class BriefingIT extends AbstractPostgresIT {
         try{
             clinic();exec("INSERT INTO clinic_patient(tenant_id,identity_id,name,registered_phone,created_by,created_role,note,contact_date) VALUES (1,1,'旧客户','13800004100',1,'OWNER','保留原话','2026-01-01')");exec("INSERT INTO clinic_point_setting(tenant_id,allow_dentist_view_points) VALUES (1,true)");
             var before=queryStrings("SELECT row(id,tenant_id,identity_id,name,note,contact_date,created_at)::text FROM clinic_patient");assertEquals(migrationCount()-10,FLYWAY.migrate().migrationsExecuted);assertEquals(before,queryStrings("SELECT row(id,tenant_id,identity_id,name,note,contact_date,created_at)::text FROM clinic_patient"));
-            assertEquals(List.of("1"),queryStrings("SELECT contact_version FROM clinic_patient"));assertEquals(List.of("false:true:0"),queryStrings("SELECT allow_dentist_view_briefing||':'||allow_dentist_view_points||':'||briefing_version FROM clinic_point_setting"));assertEquals(List.of("37"),queryStrings("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history'"));assertEquals(0,FLYWAY.migrate().migrationsExecuted);
+            assertEquals(List.of("1"),queryStrings("SELECT contact_version FROM clinic_patient"));assertEquals(List.of("false:true:0"),queryStrings("SELECT allow_dentist_view_briefing||':'||allow_dentist_view_points||':'||briefing_version FROM clinic_point_setting"));assertEquals(List.of("39"),queryStrings("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history'"));assertEquals(0,FLYWAY.migrate().migrationsExecuted);
         }finally{FLYWAY.migrate();}
     }
     @Test void auditFailureRollsBackContactAndSettingAtomically() throws Exception {
@@ -223,9 +223,9 @@ class BriefingIT extends AbstractPostgresIT {
     @Test void todayShowsCurrentBookingsSeparatelyFromChangesAndNeverAdvancesPlans() throws Exception {
         String p=patient("今日客户","13800004101",null,null).path("id").asText();String today=get("briefing",owner).path("today").asText();
         // Boundary fixtures include an overdue BOOKED row, which is intentionally still current.
-        db.update("INSERT INTO clinic_appointment(tenant_id,patient_id,identity_id,starts_at,duration_minutes) VALUES (1,?,3,?::date+time '00:01' AT TIME ZONE 'Asia/Shanghai',30)",Long.parseLong(p),today);
-        db.update("INSERT INTO clinic_appointment(tenant_id,patient_id,identity_id,starts_at,duration_minutes,status) VALUES (1,?,3,?::date+time '11:00' AT TIME ZONE 'Asia/Shanghai',30,'NO_SHOW')",Long.parseLong(p),today);
-        var f=get("briefing",owner);assertEquals("2",f.path("appointmentsCount").asText());assertEquals("BOOKED",f.path("appointments").get(0).path("state").asText());assertEquals("NO_SHOW",f.path("appointments").get(1).path("state").asText());
+        db.update("INSERT INTO clinic_appointment(tenant_id,patient_id,identity_id,starts_at,duration_minutes) VALUES (1,?,3,(?::date+time '00:01') AT TIME ZONE 'Asia/Shanghai',30)",Long.parseLong(p),today);
+        db.update("INSERT INTO clinic_appointment(tenant_id,patient_id,identity_id,starts_at,duration_minutes,status) VALUES (1,?,3,(?::date+time '11:00') AT TIME ZONE 'Asia/Shanghai',30,'NO_SHOW')",Long.parseLong(p),today);
+        var f=get("briefing",owner);assertEquals("2",f.path("appointmentsCount").asText());assertEquals("BOOKED",f.path("appointments").get(0).path("state").asText(),f.toPrettyString());assertEquals("NO_SHOW",f.path("appointments").get(1).path("state").asText());
         var before=form("id","1","patientId",p,"date",today,"time","00:01");var after=form("id","1","patientId",p,"date",LocalDate.parse(today).plusDays(1).toString(),"time","10:00");
         db.update("UPDATE clinic_appointment SET starts_at=starts_at+interval '1 day' WHERE id=1");
         db.update("INSERT INTO appointment_operation(tenant_id,actor_id,actor_role,operation_id,action,appointment_id,patient_id,payload,result,before_data) VALUES (1,1,'OWNER',?,'RESCHEDULE',1,?,'{}',?::jsonb,?::jsonb)",op(),Long.parseLong(p),after.toString(),before.toString());

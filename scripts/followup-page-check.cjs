@@ -1,0 +1,26 @@
+const assert = require('node:assert/strict');
+const config = require('../miniapp/config.js');
+const storage = new Map([[config.storage.token,'clinic-a']]), requests=[];
+let definition;
+global.Page = p => { definition=p; };
+global.wx = {getStorageSync:k=>storage.get(k)||'',setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k),request:r=>requests.push(r),reLaunch(){},navigateBack(){},navigateTo(){},showModal:r=>r.success({confirm:true})};
+require('../miniapp/pages/followups/followups.js');
+const page=()=>Object.assign({},definition,{data:structuredClone(definition.data),setData(x){Object.assign(this.data,x);}});
+const reply=(value,statusCode=200)=>requests.at(-1).success({statusCode,data:value});
+const field=(p,key,value)=>p.onField({currentTarget:{dataset:{field:key}},detail:{value}});
+const p=page();p.onLoad({patientId:'11',action:'new'});p.onShow();reply({actorId:'1',tenantId:'1',role:'OWNER'});reply({id:'11',name:'测试孩子',contacts:[]});
+field(p,'title','核对后续安排');p.submit();const first=requests.at(-1),payload=structuredClone(first.data);assert.equal(payload.patientId,'11');assert.equal(payload.dueDate,null,'An unspecified date is not invented');first.fail({errMsg:'timeout'});assert.equal(p.data.unknown,true);p.submit();assert.deepEqual(requests.at(-1).data,payload);reply({id:'21'});reply({id:'21',patientId:'11',patientName:'测试孩子',title:'核对后续安排',state:'OPEN',version:'1',history:[]});
+p.record();field(p,'note','未接通，保留原话');p.submit();reply({message:'事项已变化'},409);assert.equal(p.data.form.note,'未接通，保留原话');assert.equal(p.data.unknown,false);p.review();reply({id:'21',patientId:'11',state:'OPEN',version:'2'});assert.equal(p.data.task.version,'2');assert.equal(p.data.form.note,'未接通，保留原话');p.submit();assert.equal(requests.at(-1).data.expectedVersion,'2');const late=requests.at(-1);p.onHide();storage.set(config.storage.token,'clinic-b');late.success({statusCode:401,data:{}});assert.equal(storage.get(config.storage.token),'clinic-b');
+const q=page();q.onLoad({});q.onShow();reply({actorId:'2',tenantId:'2',role:'OWNER'});reply({items:[],nextCursor:null});assert.equal(q.data.form.note,'');assert.equal(q.data.unknown,false);
+console.log('PASS: no invented date, original-operation recovery, conflict keeps notes, explicit version review and late-response isolation');
+
+require('../miniapp/pages/workbench/workbench.js');
+storage.set(config.storage.token,'workbench-a');
+const w=page();w.onShow();reply({kind:'TENANT',roleType:'OWNER',tenantName:'测试诊所'});
+const due=requests.findLast(r=>r.url.endsWith('/api/clinic/followups/summary'));
+assert.ok(due,'The workbench requests the operational task summary for clinic staff');
+due.success({statusCode:200,data:{dueCount:'2',patientCount:'1',overdueCount:'1',unscheduledCount:'0',items:[]}});
+assert.equal(w.data.followupSummary.dueCount,'2');
+w.onHide();storage.set(config.storage.token,'workbench-b');due.success({statusCode:401,data:{}});
+assert.equal(storage.get(config.storage.token),'workbench-b');
+console.log('PASS: today workbench task counts and late-summary isolation');
