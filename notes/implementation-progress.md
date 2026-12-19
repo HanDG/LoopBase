@@ -3571,7 +3571,7 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
   - `pages/workbench`：顶部区域分段器收敛为纯本地双 Tab（`今天 / 更多`），返回时同会话保留所选区域；`loadBriefing` 失败或无简报权限时调用 `loadExchangeBell` 兜底老板兑换待办数。
   - `pages/member`：当可访问列表已含 `SELF` 授权时隐藏重复的“进入我本人的资料”按钮。
 - **实测结果**：
-  - 后端隔离 PostgreSQL 17.5 实例（JDK 17.0.2）：12 个受影响核心集成测试类（`FamilyContactIT`、`PatientSubjectIT`、`FollowupIT`、`FollowupDraftIT`、`FollowupDraftProviderIT`、`NotificationReadinessIT`、`IdentityMigrationIT`、`ClinicPatientIT`、`AppointmentIT`、`VisitPlanIT`、`MemberAccessIT`、`MemberConcurrencyIT`）共 **259 项全部通过，0 失败、0 错误、0 跳过**。
-  - WSL Ubuntu（JDK 17.0.21.1）：全量编译 + 129 项非 PG 单元测试（含 `ArchitectureWallTest`、`FollowupDraftRulesTest`、`RuntimeSafetyTest`）全部通过；`test_backup_guards.py` 5/5 通过。
+  - WSL Ubuntu（OpenJDK 17.0.21.1）+ Docker `loopbase-pg`（PostgreSQL 16.14）全量 `scripts/backend-pg-tests.sh` 门控通过：**Tests run: 1034，0 失败、0 错误、0 跳过**；预期 37 个具体集成测试类逐类核对全部实际执行且零漏跑。
+  - WSL Ubuntu `test_backup_guards.py` 5/5 通过。
   - 小程序校验：新增 5 项行为回归，`ui-ux-page-check.cjs` 共 **25 项通过**，原三组页面 harness 全部通过，`miniapp-ui-preview.cjs` 13 项模板/事件绑定/区域显隐检查通过，全仓 JS/CJS 语法与 `git diff --check` 通过。
-- **仍保留的外部/真机缺口**：本机 Docker Desktop 未启动，未在 WSL `loopbase-pg`（PostgreSQL 16）容器重跑全量 37 个 IT 类；微信开发者工具编译、320/390 真机视觉与键盘交互、E01 公众号能力与服务器部署仍待实际环境完成。
+- **仍保留的外部/真机缺口**：微信开发者工具编译、320/390 真机视觉与键盘交互、E01 公众号能力与服务器部署仍待实际环境完成。
