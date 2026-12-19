@@ -119,4 +119,54 @@ for(const name of ['appointments','visit-plans'])check(name+' mismatched person 
   me.success({statusCode:200,data:{patientId:'12',name:'另一个孩子',proxy:true}});assert.equal(p.data.state,'expired');assert.equal(p.data.selectedPerson,null);
   other.success({statusCode:200,data:{items:[],weekly:[],configured:true,version:'1'}});assert.equal(p.data.state,'expired');
 });
+check('follow-up period and exact time are mutually exclusive and prevent 400 conflicts',()=>{
+  const p=followup();p.quickDate(event({field:'dueDate',days:'1'}));
+  p.choosePeriod({currentTarget:{dataset:{}},detail:{value:'2'}});assert.equal(p.data.form.duePeriod,'AFTERNOON');
+  field(p,'dueTime','14:30');assert.equal(p.data.form.dueTime,'14:30');assert.equal(p.data.form.duePeriod,'ANY');assert.equal(p.data.periodIndex,0);
+  p.choosePeriod({currentTarget:{dataset:{}},detail:{value:'1'}});assert.equal(p.data.form.duePeriod,'MORNING');assert.equal(p.data.form.dueTime,'');
+  p.setData({mode:'result',task:{id:'21',patientId:'11',version:'1'}});p.record();p.pickResult(event({index:1}));
+  const before=requests.length;p.submit();assert.equal(requests.length,before);assert.ok(p.data.errorMessage.includes('下次联系日期'));
+  field(p,'nextDate','2026-12-08');p.choosePeriod({currentTarget:{dataset:{next:'1'}},detail:{value:'2'}});field(p,'nextTime','15:00');
+  assert.equal(p.data.form.nextPeriod,'ANY');assert.equal(p.data.nextPeriodIndex,0);
+  p.pickResult(event({index:2}));assert.equal(p.data.busy,true);reply({items:[]});reply({version:'1'});assert.equal(p.data.busy,false);
+  const beforeBook=requests.length;p.submit();assert.equal(requests.length,beforeBook);assert.ok(p.data.errorMessage.includes('来诊日期'));
+});
+check('patient detail supports linking existing contacts without overriding primary and guards storage failure',()=>{
+  const p=patient();p.loadDetail('11');reply({id:'11',name:'小林',contacts:[{id:'9',name:'林女士',phone:'13900009111',primary:true}]});
+  p.startFamily();assert.equal(p.data.familyForm.primary,false);
+  p.toggleFamilyContactLookup();p.onFamilyContactQuery({detail:{value:'林'}});p.findFamilyContacts();
+  reply([{id:'10',name:'林先生',phone:'13900009112',linkedCount:'1'}]);
+  p.chooseFamilyContact({detail:{value:'1'}});assert.equal(p.data.familyForm.contactId,'10');
+  p.saveFamily();const body=requests.at(-1).data;assert.equal(body.contactId,'10');assert.equal(body.primary,false);
+  const origRemove=wx.removeStorageSync;wx.removeStorageSync=()=>{throw new Error('disk');};
+  try{reply([]);assert.equal(p.data.familyUnknown,true);}finally{wx.removeStorageSync=origRemove;}
+  p.onHide();storage.set(config.storage.token,'clinic-other');p.onShow();reply({actorId:'2',tenantId:'2',role:'OWNER',tenantName:'乙诊所'});
+  assert.equal(p.data.familyContactOptions.length,1);assert.equal(p.data.familyContactOptions[0].id,null);
+});
+check('grant form supports preset confirmation reasons',()=>{
+  const p=patient();p.loadDetail('11');reply({id:'11',name:'小林',contacts:[{id:'9',name:'林女士',phone:'13900009111'}]});
+  p.switchTab(event({tab:'access'}));reply({status:'UNASSOCIATED',statusText:'未关联',history:[]});reply([]);
+  p.startGrant();p.pickGrantReason(event({reason:'诊所现场核实家长/家属'}));
+  assert.equal(p.data.grantForm.reason,'诊所现场核实家长/家属');
+});
+check('workbench preserves selected area on return and falls back to exchange bell on briefing error',()=>{
+  storage.clear();storage.set(config.storage.token,'ui-owner');const w=load('workbench');w.onShow();
+  reply({kind:'TENANT',roleType:'OWNER',tenantName:'测试诊所'});
+  const briefingCtx=requests.findLast(r=>r.url.endsWith('/api/clinic/briefing-context'));
+  briefingCtx.success({statusCode:200,data:{allowBriefing:true,actorId:'1',tenantId:'1',role:'OWNER'}});
+  const briefingReq=requests.findLast(r=>r.url.endsWith('/api/clinic/briefing'));
+  briefingReq.success({statusCode:500,data:{message:'err'}});
+  const bellReq=requests.findLast(r=>r.url.endsWith('/api/clinic/exchange-context'));assert.ok(bellReq);
+  bellReq.success({statusCode:200,data:{openCount:'3'}});assert.equal(w.data.exchangeCount,'3');
+  w.showArea(event({area:'more'}));w.onHide();w.onShow();assert.equal(w.data.area,'more');
+  w.onHide();storage.set(config.storage.token,'ui-owner-2');w.onShow();assert.equal(w.data.area,'today');
+});
+check('member entry hides duplicate self button when self grant is already listed',()=>{
+  storage.clear();storage.set(config.storage.token,'mem-tok');const m=load('member');m.onLoad({scene:'clinic-a'});m.onShow();
+  const ctx=m._begin();m._loadSubjects(ctx);
+  reply({items:[{grantId:'1',patientId:'11',version:'1',name:'林女士',type:'SELF'}]});
+  assert.equal(m.data.hasSelfSubject,true);
+  m.refreshSubjects();reply({items:[{grantId:'2',patientId:'12',version:'1',name:'小林',type:'PROXY'}]});
+  assert.equal(m.data.hasSelfSubject,false);
+});
 console.log('PASS '+count+' UI/UX behavior scenarios');

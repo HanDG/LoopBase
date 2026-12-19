@@ -9,7 +9,6 @@
   <block wx:elif="{{state === 'ready'}}">
     <view class="lb-tabs" aria-label="工作台区域">
       <button class="lb-tab {{area === 'today' ? 'lb-tab-on' : ''}}" data-area="today" bindtap="showArea">今天</button>
-      <button class="lb-tab" bindtap="openPatients">客户</button>
       <button class="lb-tab {{area === 'more' ? 'lb-tab-on' : ''}}" data-area="more" bindtap="showArea">更多</button>
     </view>
     <block wx:if="{{area === 'today'}}">
@@ -42,7 +41,7 @@
       <view wx:if="{{briefingError}}" class="lb-notice lb-notice-warn">{{briefingError}}<button class="lb-btn lb-btn-sm" bindtap="loadWorkbench">重新读取</button></view>
     </block>
     <block wx:else>
-      <view class="lb-card"><text class="lb-section">业务记录</text><button class="lb-btn" bindtap="openFollowups">回访事项</button><button class="lb-btn" bindtap="openVisits">来诊预约</button><button wx:if="{{briefingAllowed}}" class="lb-btn" bindtap="openBriefing">联系约定与诊所简报</button><button class="lb-btn" aria-label="公共来诊模板" bindtap="openTemplates">来诊参考模板</button><button wx:if="{{isOwner}}" class="lb-btn" bindtap="openExchanges">兑换申请 {{exchangeCount !== null ? exchangeCount : '—'}}</button></view>
+      <view class="lb-card"><text class="lb-section">业务记录</text><button class="lb-btn" bindtap="openPatients">客户资料</button><button class="lb-btn" bindtap="openFollowups">回访事项</button><button class="lb-btn" bindtap="openVisits">来诊预约</button><button wx:if="{{briefingAllowed}}" class="lb-btn" bindtap="openBriefing">联系约定与诊所简报</button><button class="lb-btn" aria-label="公共来诊模板" bindtap="openTemplates">来诊参考模板</button><button wx:if="{{isOwner}}" class="lb-btn" bindtap="openExchanges">兑换申请 {{exchangeCount !== null ? exchangeCount : '—'}}</button></view>
       <view wx:if="{{isOwner}}" class="lb-card"><text class="lb-section">诊所管理</text><button class="lb-btn" bindtap="openStaff">员工管理</button><button class="lb-btn" aria-label="积分查看权限" bindtap="openPointSettings">积分查看权限</button><button class="lb-btn" aria-label="简报查看权限" data-settings="1" bindtap="openBriefing">简报查看权限</button><button class="lb-btn" aria-label="通知情况" bindtap="openNotices">通知与人工联系记录</button></view>
       <view class="lb-card"><text class="lb-section">账号与诊所</text><button class="lb-btn" aria-label="我的账号" bindtap="openProfile">我的账号</button><button class="lb-btn {{returning ? 'lb-btn-off' : ''}}" bindtap="backToTenants" disabled="{{returning}}">{{returning ? '正在切换…' : '切换诊所'}}</button></view>
     </block>

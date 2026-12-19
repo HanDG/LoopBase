@@ -50,6 +50,10 @@ class FamilyContactIT extends SmallClinicFixture {
         ok(HttpMethod.POST,"/api/clinic/patients/"+pid+"/contacts/"+cid+"/unlink",owner,form("operationId",op(),"expectedVersion","1"));
         assertEquals(0,ok(HttpMethod.GET,"/api/clinic/patients/"+pid,owner,null).path("contacts").size());
         assertEquals(1,ok(HttpMethod.GET,"/api/clinic/patients/"+b.path("id").asText(),owner,null).path("contacts").size());
+        var relinked=ok(HttpMethod.POST,"/api/clinic/patients/"+pid+"/contacts",owner,form("operationId",op(),"contactId",cid,"relationship","PARENT","primary",true));
+        assertEquals(1,relinked.size());assertEquals("3",relinked.get(0).path("linkVersion").asText());
+        var backup=ok(HttpMethod.POST,"/api/clinic/patients/"+pid+"/contacts",owner,form("operationId",op(),"contactName","测试父亲","contactPhone","13900009113","relationship","PARENT","primary",false));
+        assertEquals(2,backup.size());assertTrue(backup.get(0).path("primary").asBoolean());assertEquals(cid,backup.get(0).path("id").asText());assertFalse(backup.get(1).path("primary").asBoolean());
         assertEquals("13800009100",db.queryForObject("SELECT phone FROM identity WHERE id=1",String.class));
     }
     @Test void invalidContactRollsBackWholeRegistration(){

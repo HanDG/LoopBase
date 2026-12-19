@@ -8,7 +8,7 @@ Page({
   data: { scene: '', state: 'entry', busy: false, name: '', me: null, clinics: [], errorMessage: '',
     simulated: !!config.fakeMemberAuthorization, phoneAvailable: config.phoneAuthorizationEnabled === true,
     fixtures: config.memberFixtures || [], fixtureIndex: 0,
-    subjects:[], phoneAttempt: '', phoneButtons: [] },
+    subjects:[], hasSelfSubject:false, phoneAttempt: '', phoneButtons: [] },
   _generation: 0,
   _visible: false,
   _flow: null,
@@ -25,7 +25,7 @@ Page({
   _invalidate() {
     this._generation++; this._flow = null; this._phoneFlow = null; this._visible = false;
     const phoneAttempt = operation();
-    this.setData({ busy: false, state: 'entry', name: '', me: null, clinics: [], subjects:[], errorMessage: '',
+    this.setData({ busy: false, state: 'entry', name: '', me: null, clinics: [], subjects:[], hasSelfSubject:false, errorMessage: '',
       phoneAttempt, phoneButtons: [{ attempt: phoneAttempt }] });
   },
   changeScene(scene) {
@@ -123,7 +123,7 @@ Page({
       this._loadSubjects(ctx);
     });
   },
-  _loadSubjects(ctx){this._api(ctx,'/api/member/subjects?scene='+encodeURIComponent(ctx.scene),'GET',null,true,r=>{if(r.items.length)this.setData({state:'subjects',subjects:r.items,busy:false,errorMessage:''});else this._enter(ctx,'');});},
+  _loadSubjects(ctx){this._api(ctx,'/api/member/subjects?scene='+encodeURIComponent(ctx.scene),'GET',null,true,r=>{if(r.items.length)this.setData({state:'subjects',subjects:r.items,hasSelfSubject:r.items.some(x=>x.type==='SELF'),busy:false,errorMessage:''});else this._enter(ctx,'');});},
   refreshSubjects(){const ctx=this._flow;if(ctx&&this._owns(ctx)&&!this.data.busy){this.setData({busy:true});this._loadSubjects(ctx);}},
   selectSubject(e){const ctx=this._flow;if(!ctx||!this._owns(ctx)||this.data.busy)return;const grant=this.data.subjects.find(g=>g.grantId===e.currentTarget.dataset.id);if(!grant)return;this.setData({busy:true});this._api(ctx,'/api/member/select-subject','POST',{operationId:operation(),scene:ctx.scene,grantId:grant.grantId,expectedVersion:grant.version},true,r=>{if(this._store(ctx,r.token))this._readMe(ctx);});},
   enterSelf(){const ctx=this._flow;if(ctx&&this._owns(ctx)&&!this.data.busy){this.setData({busy:true});this._enter(ctx,'');}},

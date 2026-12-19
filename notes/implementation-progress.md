@@ -3556,3 +3556,22 @@ identity FOR UPDATE 等共享行 CAS × 迁移方持共享行等审计 FK KEY SH
 - 用户要求简洁、操作清晰、区域分离，不做炫酷特效；在原实施分支继续。工作台区分今天/客户/更多，客户详情区分来诊回访、联系人、记录和访问管理；建档收起选填资料，回访区分手工与可选整理，家属入口持续标示当前就诊人。见[本轮说明](../docs/superpowers/plans/2026-11-30-small-clinic-ui-ux.md)。
 - 原操作核对和对象授权边界保留；原生日期选择不补造日期，拨号/复制不写业务事实，联系结果必须明确选择。新增 20 组交互场景、13 组模板/事件/区域显隐检查及原三组页面回归通过；语法、JSON 和 diff 检查通过，具体统计及源码 SHA 见[验证记录](small-clinic-ui-evidence/verification.json)。
 - 本轮只改小程序及验证/说明，未改后端、迁移、部署或真实通道，不把旧 1033 项后端结果写成新跑。浏览器预览连接受限，未完成浏览器布局检查、微信开发者工具编译、手机视觉或实际客户易用性验收。原生 320/390、键盘/选择器、家属切换、拨号返回和实际任务耗时仍待现场核验。
+
+
+## 2026-12-19 小诊所分支复审定向修复、UI/UX 收口与合并到 `main`
+
+- 针对 `codex/small-clinic-design-20261130` 与 `codex/small-clinic-implementation-20261130`（`307131c..ec3dad9`）完成独立工程复审与产品经理视角 UI/UX 评审，并按用户确认在实施分支上完成全部阻断项修复与 UI 收口后合入本地 `main`（未推送远端）。
+- **后端修复**：
+  - 修复 `PatientAccessService.create`/`revoke` 与读路径之间的锁序反转（`VisitAccess.actor` 纳入目标 `viewer` 身份 ID 升序锁定，统一保持 `identity → tenant → clinic_patient` 锁序，消除 AB-BA 死锁隐患）。
+  - 修复 `ContactService.attachForRegistration` 在软解除（`active=false`）后永久报 409 无法重连同一联系人的缺陷；重连时恢复 `active=true` 并递增 `version`，保持旧 `PROXY` 授权不自动复活的安全边界。
+  - 新增 `FamilyContactIT` 软解除重连及非主联系人保留回归，与 `PatientSubjectIT` 重连不复活旧代理授权及并发读写无死锁集成测试。
+- **小程序修复与 UI/UX 收口**：
+  - `pages/followups`：时段与精确时间改为互斥联动，防止提交命中后端 400；`_loadBooking()` 补齐 `busy` 保护；前置校验 `RECONTACT` 必填日期与 `BOOKED` 新建预约必填日期时间。
+  - `pages/patients`：详情页添加联系人接入已有联系人查找与“设为主要联系人”开关（已有联系人时默认 `false` 不静默覆盖）；修复 `saveFamily` 删除本地存储失败静默吞错；老板授权表单增加常用核对原因快捷选择；概览区明确区隔“固定备注与旧联系约定”与上方“回访事项”；访问管理 Tab 整合“本人入口总状态”消除双卡片重叠。
+  - `pages/workbench`：顶部区域分段器收敛为纯本地双 Tab（`今天 / 更多`），返回时同会话保留所选区域；`loadBriefing` 失败或无简报权限时调用 `loadExchangeBell` 兜底老板兑换待办数。
+  - `pages/member`：当可访问列表已含 `SELF` 授权时隐藏重复的“进入我本人的资料”按钮。
+- **实测结果**：
+  - 后端隔离 PostgreSQL 17.5 实例（JDK 17.0.2）：12 个受影响核心集成测试类（`FamilyContactIT`、`PatientSubjectIT`、`FollowupIT`、`FollowupDraftIT`、`FollowupDraftProviderIT`、`NotificationReadinessIT`、`IdentityMigrationIT`、`ClinicPatientIT`、`AppointmentIT`、`VisitPlanIT`、`MemberAccessIT`、`MemberConcurrencyIT`）共 **259 项全部通过，0 失败、0 错误、0 跳过**。
+  - WSL Ubuntu（JDK 17.0.21.1）：全量编译 + 129 项非 PG 单元测试（含 `ArchitectureWallTest`、`FollowupDraftRulesTest`、`RuntimeSafetyTest`）全部通过；`test_backup_guards.py` 5/5 通过。
+  - 小程序校验：新增 5 项行为回归，`ui-ux-page-check.cjs` 共 **25 项通过**，原三组页面 harness 全部通过，`miniapp-ui-preview.cjs` 13 项模板/事件绑定/区域显隐检查通过，全仓 JS/CJS 语法与 `git diff --check` 通过。
+- **仍保留的外部/真机缺口**：本机 Docker Desktop 未启动，未在 WSL `loopbase-pg`（PostgreSQL 16）容器重跑全量 37 个 IT 类；微信开发者工具编译、320/390 真机视觉与键盘交互、E01 公众号能力与服务器部署仍待实际环境完成。

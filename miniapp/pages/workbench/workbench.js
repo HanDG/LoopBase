@@ -17,10 +17,14 @@ Page({
 
   _flowGen: 0,
   _visible: false,
+  _areaToken: '',
 
   onShow() {
     this._visible = true;
-    this.setData({ returning: false, area: 'today', todayLabel: ui.chinaDate() });
+    const token = wx.getStorageSync(config.storage.token) || '';
+    const area = token && token === this._areaToken ? this.data.area : 'today';
+    this._areaToken = token;
+    this.setData({ returning: false, area, todayLabel: ui.chinaDate() });
     this.loadWorkbench();
   },
 
@@ -96,7 +100,7 @@ Page({
   openFollowups(e){if(this._visible&&this.data.state==='ready'){const id=e.currentTarget.dataset.id||'',action=e.currentTarget.dataset.new==='1';this._invalidate();wx.navigateTo({url:'/pages/followups/followups'+(id?'?id='+id:action?'?action=new':'')});}},
   loadExchangeBell(gen, token) {
     this.setData({ exchangeCount: null });
-    request({ url: '/api/clinic/exchange-context', isCurrent: () => this._isCurrent(gen, token), success: value => {
+    request({ url: '/api/clinic/exchange-context', capturedToken: token, isCurrent: () => this._isCurrent(gen, token), success: value => {
       if (this._isCurrent(gen, token)) this.setData({ exchangeCount: value.openCount });
     }, fail: res => {
       if (!this._canHandleFailure(res, gen, token)) return;
@@ -112,12 +116,13 @@ Page({
     request({url:'/api/clinic/briefing-context',isCurrent:()=>this._isCurrent(gen,token),success:scope=>{
       if(!this._isCurrent(gen,token))return;
       this.setData({briefingAllowed:scope.allowBriefing,aiScope:scope.actorId+':'+scope.tenantId+':'+scope.role});
-      if(!scope.allowBriefing){this.loadVisits(gen,token);return;}
+      if(!scope.allowBriefing){this.loadVisits(gen,token);if(this.data.isOwner)this.loadExchangeBell(gen,token);return;}
       request({url:'/api/clinic/briefing',isCurrent:()=>this._isCurrent(gen,token),success:value=>{if(this._isCurrent(gen,token))this.setData({briefing:value,briefingError:'',exchangeCount:this.data.isOwner?value.requestsCount:null});},fail:res=>{
         if(!this._canHandleFailure(res,gen,token))return;
         this.setData({briefing:null,briefingError:'事实摘要暂时无法读取，请重新核对。',visitError:'当天安排暂时无法读取，请从预约页核对。',...([401,403].includes(res.statusCode)?{briefingAllowed:false,state:'error',errorMessage:'查看权限已变化，请重新进入。'}:{})});
+        if(this.data.isOwner&&![401,403].includes(res.statusCode))this.loadExchangeBell(gen,token);
       }});
-    },fail:res=>{if(this._canHandleFailure(res,gen,token))this.setData({briefing:null,briefingError:'暂时无法核对简报查看权限。',visitError:'当天安排暂时无法读取，请从预约页核对。',...([401,403].includes(res.statusCode)?{state:'error',errorMessage:'诊所访问已变化，请重新进入。'}:{})});}});
+    },fail:res=>{if(this._canHandleFailure(res,gen,token)){this.setData({briefing:null,briefingError:'暂时无法核对简报查看权限。',visitError:'当天安排暂时无法读取，请从预约页核对。',...([401,403].includes(res.statusCode)?{state:'error',errorMessage:'诊所访问已变化，请重新进入。'}:{})});if(this.data.isOwner&&![401,403].includes(res.statusCode))this.loadExchangeBell(gen,token);}}});
   },
   openBriefing(e){if(this._visible&&this.data.state==='ready'){const section=e.currentTarget.dataset.section||'',settings=e.currentTarget.dataset.settings==='1';this._invalidate();wx.navigateTo({url:'/pages/briefing/briefing'+(settings?'?settings=1':section?'?section='+section:'')});}},
   openBriefPatient(e){const id=String(e.currentTarget.dataset.id||'');if(this._visible&&this.data.state==='ready'&&/^[1-9][0-9]{0,18}$/.test(id)){this._invalidate();wx.navigateTo({url:'/pages/patients/patients?id='+id});}},

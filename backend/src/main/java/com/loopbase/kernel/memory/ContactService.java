@@ -40,9 +40,11 @@ public class ContactService {
         if(existing){contact=id(f,"contactId");if(db.queryForObject("SELECT count(*) FROM clinic_contact WHERE tenant_id=? AND id=? AND status='ACTIVE'",Long.class,tenant,contact)!=1)throw reject(404,"未找到本诊所联系人");}
         else contact=db.queryForObject("INSERT INTO clinic_contact(tenant_id,name,phone,created_by,source) VALUES (?,?,?,?,'STAFF') RETURNING id",Long.class,tenant,name,phone,actor);
         boolean primary=flag(f,"primary",true);
-        if(db.queryForObject("SELECT count(*) FROM patient_contact WHERE patient_id=? AND contact_id=?",Long.class,patient,contact)>0)throw reject(409,"该联系人关系已存在，请重新核对");
+        var existingLinks=db.queryForList("SELECT active FROM patient_contact WHERE patient_id=? AND contact_id=?",patient,contact);
+        if(!existingLinks.isEmpty()&&Boolean.TRUE.equals(existingLinks.get(0).get("active")))throw reject(409,"该联系人关系已存在，请重新核对");
         if(primary)db.update("UPDATE patient_contact SET is_primary=false,version=version+1 WHERE patient_id=? AND active AND is_primary",patient);
-        db.update("INSERT INTO patient_contact(tenant_id,patient_id,contact_id,relationship,is_primary,created_by) VALUES (?,?,?,?,?,?)",tenant,patient,contact,relation,primary,actor);
+        if(existingLinks.isEmpty())db.update("INSERT INTO patient_contact(tenant_id,patient_id,contact_id,relationship,is_primary,created_by) VALUES (?,?,?,?,?,?)",tenant,patient,contact,relation,primary,actor);
+        else db.update("UPDATE patient_contact SET relationship=?,active=true,is_primary=?,version=version+1 WHERE tenant_id=? AND patient_id=? AND contact_id=?",relation,primary,tenant,patient,contact);
         audit(tenant,patient,actor,role,"CONTACT_LINK",f,null,rows(tenant,patient));
     }
     @Transactional public JsonNode attach(long source,long patient,JsonNode f){fields(f,Set.of("operationId","contactId","contactName","contactPhone","relationship","primary"));String operation=op(f);var c=access.actor(source,false,true,patient);var p=json.createObjectNode().put("action","CONTACT_LINK").put("patientId",Long.toString(patient));p.set("form",f);var old=replay(c,operation,p);if(old!=null)return old;attachForRegistration(c.tenant(),patient,c.identity(),c.role().name(),f);return save(c,operation,p,rows(c.tenant(),patient));}
